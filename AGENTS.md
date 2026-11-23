@@ -35,11 +35,16 @@
   counts toward the 13-character limit; the inserted layout spaces do not.
 - Write the Chinese codex copy first, then derive the English localization from its meaning.
 - English codex body copy needs roughly twice the lines of its Chinese source, and a page never clips: too many lines
-  are drawn straight over the book frame. Page capacities are TextPage 16, HeadlineTextPage 14, HeadlineTextItemPage 9,
-  SpiritRiteTextPage 9 lines. When the English does not fit the page its Chinese source is happy with, add a `TextPage`
-  continuation key rather than trimming the translation, and re-split the Chinese across the same two pages (words
-  unchanged). `node tools/lang-layout/check-lang-layout.mjs` measures both languages against the real layout, see
-  `tools/lang-layout/README.md`.
+  are drawn straight over the book frame. Page capacities are TextPage 17, HeadlineTextPage 15, HeadlineTextItemPage 10,
+  SpiritRiteTextPage 10 lines, about 24 Latin letters to a line. The TextPage figure is what a page was seen holding
+  in-game (`void.maledict.right_to_fall.1`: 17 lines, the last one short, still well inside the book frame); the other
+  three follow the same shift and are not worth trusting to the exact line. Only add a `TextPage` continuation key when
+  the text truly runs past that, rather than trimming the translation; when it does, re-split the Chinese across the
+  same two pages (words unchanged).
+- `node tools/lang-layout/check-lang-layout.mjs` reproduces the game's wrapping and capacities (it allows one line more
+  than the 172px page texture, because the book's parchment runs lower); it was checked line for line against the
+  in-game `void.maledict.right_to_fall.1` page. Exit 0 is the standard: an OVERFLOW there means the text really does not
+  fit, so add the continuation page instead of trimming. See `tools/lang-layout/README.md`.
 
 ## Settled contracts
 

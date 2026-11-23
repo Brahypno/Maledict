@@ -19,9 +19,15 @@ node tools/lang-layout/check-lang-layout.mjs   # 退出码 0 = 全部放得下
 | 折行宽度 | 130 px，按空格断词；`\n` 强制换行；行内每个词后面都补一个空格并计入宽度 |
 | 行高 | `font.lineHeight + 1` = 10 px；画在第 i 行的字形占 `[y0 + 10i, y0 + 10i + 9)` |
 | 正文起点 | `TextPage` y0=5、`HeadlineTextPage` y0=25、`HeadlineTextItemPage` y0=75、`SpiritRiteTextPage` y0=78 |
-| 页容量 | TextPage 16 行、HeadlineTextPage 14 行、HeadlineTextItemPage 9 行、SpiritRiteTextPage 9 行 |
+| 正文可用底边 | 182 px（见下条），不是页贴图的 172 |
+| 页容量 | TextPage 17 行、HeadlineTextPage 15 行、HeadlineTextItemPage 10 行、SpiritRiteTextPage 10 行 |
 
-正文没有任何裁剪：行数超了就直接画到页框外面（Malum 自己的英文页也有 17–19 行的）。
+正文可用底边比页贴图低一行的原因：书框贴图是 312 × 200，羊皮纸一直铺到 200 的底边，
+而叠在上面的页贴图只有 172 高，两者差出来的那一截还能再放一行。实测页
+`void.maledict.right_to_fall.1` 就是 17 行（最后一行只有 `fall.`，离书框还有余量），
+本脚本按 17 行算之后跟游戏里逐行对得上，所以 `PAGE_BOTTOM` 取 182。
+
+超出容量才会画到页框外面——Malum 自己的英文页也有 17–19 行的，但那不是本仓库的标准。
 
 字形宽度用的是原版 `ascii.png` 的实测值（墨迹宽度 + 1 px 字距），可从
 `~/.gradle/caches/forge_gradle/minecraft_repo/versions/1.20.1/client-extra/assets/minecraft/textures/font/ascii.png`
@@ -31,6 +37,6 @@ node tools/lang-layout/check-lang-layout.mjs   # 退出码 0 = 全部放得下
 ## 中英不齐长是常态
 
 同一段话，英文的行数大约是中文的两倍——所以中文 6 行的页，英文可能 11 行。中文正文
-按 13 字断句排得进 9 行的首页时，英文往往排不进；这种情况要给条目补一页 `TextPage`
+按 13 字断句排得进首页时，英文往往接近页容量；真超过 17 行才要给条目补一页 `TextPage`
 续页（`MaledictCodexEntries` 里加一行 `new TextPage(键 + ".2")`），中文把同一段话拆到
-两页、字句不动。
+两页、字句不动。别为了塞进一页去删英文。

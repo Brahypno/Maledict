@@ -95,6 +95,13 @@ public final class MaledictCodexEntries {
     private static final ResourceLocation UMBRAL_SHARD_ICON =
             ResourceLocation.fromNamespaceAndPath("malum", "textures/gui/book/icons/umbral_shard.png");
 
+    /**
+     * 哭泣之井那枚按钮图标：{@code LightfallArcanaScreen} / {@code LightfallVoidScreen} 的
+     * {@code buildLightfallLink()} 画的就是它，本模组自己只有这一份，路径与那两处一模一样。
+     */
+    private static final ResourceLocation WEEPING_WELL_ICON =
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "textures/gui/book/icons/void_depot_button.png");
+
     // 索引移到左侧符文区原「饱腹符文」的位置，四枚符文只在索引内显示。
     private static final int TOTEMIC_RUNES_CONTINUED_X = 4;
     private static final int TOTEMIC_RUNES_CONTINUED_Y = 15;
@@ -114,6 +121,13 @@ public final class MaledictCodexEntries {
     // EntryObjectHandler 按 top - y * 40 排布，下方十格必须减去 10。
     private static final int BLEEDING_EYE_X = SACRIFICE_RITE_X;
     private static final int BLEEDING_EYE_Y = SACRIFICE_RITE_Y - 10;
+    /**
+     * 「坠落的资格」：流血之眼正下方第十格 (0,-30)，同样占 x=0 那条竖列。
+     * 图标借 {@code buildLightfallLink()} 那张哭泣之井按钮，正文只有四段、没有标题页。
+     */
+    private static final String RIGHT_TO_FALL_ENTRY = "void.maledict.right_to_fall";
+    private static final int RIGHT_TO_FALL_X = BLEEDING_EYE_X;
+    private static final int RIGHT_TO_FALL_Y = BLEEDING_EYE_Y - 10;
 
     @SubscribeEvent
     public static void setupEntries(SetupMalumCodexEntriesEvent event) {
@@ -127,6 +141,7 @@ public final class MaledictCodexEntries {
         addVicissitudeRiteEntry();
         addSacrificeRiteEntry();
         addBleedingEyeEntry();
+        addRightToFallEntry();
         addVoidRuneworkingEntry();
         addUmbralExperimentEntry();
 
@@ -314,6 +329,33 @@ public final class MaledictCodexEntries {
                 HIGH_PRIESTESS_PAGE, HIGH_PRIESTESS_PAGE + ".1", MaledictItems.EIDOLON_OF_THE_HIGH_PRIESTESS.get()));
         builder.addPage(SpiritInfusionPage.fromId(ResourceLocation.fromNamespaceAndPath(
                 Maledict.MODID, "spirit_infusion/eidolon_of_the_high_priestess")));
+
+        VoidProgressionScreen.VOID_ENTRIES.add(builder.build());
+    }
+
+    /**
+     * 「坠落的资格」：流血之眼正下方第十格。图标是 {@code buildLightfallLink()} 那张哭泣之井按钮
+     * （纹理图标只能换部件供应商，{@code setIcon} 只收物品），点开翻正文、不换屏。
+     *
+     * <p>正文只有四段，没有标题页；中文按每 13 个可见字加一个空格断句，英文照中文同一处分段。
+     * 英文十七行、超过 {@code TextPage} 的十六行——作者要先看一页硬塞的实际效果，暂不拆续页。
+     *
+     * <p>与其它虚空条目一致挂 {@code afterUmbralCrystal()}：没看见幽影精魂就不显示这一条。
+     */
+    private static void addRightToFallEntry() {
+        if (containsEntry(VoidProgressionScreen.VOID_ENTRIES, RIGHT_TO_FALL_ENTRY)){
+            return;
+        }
+
+        PlacedBookEntryBuilder builder = BookEntry.build(
+                RIGHT_TO_FALL_ENTRY, RIGHT_TO_FALL_X, RIGHT_TO_FALL_Y);
+        // 20x20 与 buildLightfallLink() 的写法、以及图标本身的分辨率都对得上。
+        builder.setWidgetSupplier((entry, x, y) -> new IconObject(entry, x, y, WEEPING_WELL_ICON, 20, 20));
+        // 底衬照 Malum「灵魂通史」(chronicles_of_the_soul) 那个节点：DARK_GRAND_SOULWOOD（40x40 grand 框），
+        // 深色填充正好也满足波纹图标的加色混合。
+        builder.configureWidget(widget -> widget.setStyle(BookWidgetStyle.DARK_GRAND_SOULWOOD));
+        builder.addPage(new TextPage(RIGHT_TO_FALL_ENTRY + ".1"));
+        builder.afterUmbralCrystal();
 
         VoidProgressionScreen.VOID_ENTRIES.add(builder.build());
     }

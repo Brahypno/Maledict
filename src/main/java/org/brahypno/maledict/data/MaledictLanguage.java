@@ -21,6 +21,11 @@ public final class MaledictLanguage extends LanguageProvider {
     private static final String HANGMAN_FOOL_PAGE = BLEEDING_EYE_ENTRY + ".hangman_fool";
     private static final String HIGH_PRIESTESS_PAGE = BLEEDING_EYE_ENTRY + ".high_priestess";
 
+    /**
+     * 流血之眼正下方第十格的纯正文条目，标题与副标题是作者定的。
+     */
+    private static final String RIGHT_TO_FALL_ENTRY = "void.maledict.right_to_fall";
+
     private static final String TOTEMIC_RUNES_CONTINUED_ENTRY = "maledict.totemic_runes_continued";
     private static final String RUNE_OF_SATIATION_ENTRY = "maledict.rune_of_satiation";
     private static final String RUNE_OF_DECAY_ENTRY = "maledict.rune_of_decay";
@@ -82,6 +87,7 @@ public final class MaledictLanguage extends LanguageProvider {
         addAgeOfEnlightenmentTranslations();
         addEmperorInTheEggshellTranslations();
         addBleedingEyeTranslations();
+        addRightToFallTranslations();
         addEnchantmentsTranslations();
         addAxesTranslations();
         addBaronStaffTranslations();
@@ -447,6 +453,29 @@ public final class MaledictLanguage extends LanguageProvider {
         add("malum.gui.book.entry.page.text." + HIGH_PRIESTESS_PAGE + ".1",
             "在面纱之后，渴望超越的道路",
             "Beyond the veil, yearning for the path to transcendence.");
+    }
+
+    /**
+     * 「坠落的资格」：流血之眼正下方第十格的纯正文条目，只挂一页。
+     *
+     * <p>中文四段、每 13 个可见字补一个空格；英文照中文同一处分段，四段之间用 {@code \n} 分行。
+     * 英文十七行超过 {@code TextPage} 的十六行，作者要先看一页硬塞的实际效果，暂不拆续页。
+     */
+    private void addRightToFallTranslations() {
+        add("malum.gui.book.entry." + RIGHT_TO_FALL_ENTRY, "坠落的资格", "The Right to Fall");
+        add("malum.gui.book.entry." + RIGHT_TO_FALL_ENTRY + ".description",
+            "唯有鲜血得以见证",
+            "Only Blood May Bear Witness");
+        add("malum.gui.book.entry.page.text." + RIGHT_TO_FALL_ENTRY + ".1",
+            "并非所有坠入哭泣之井的人， 都有资格抵达它的彼岸。 \n"
+            + "那些仅凭凡俗之眼窥探深渊的 人，终究只会遭到拒绝。 \n"
+            + "或许，唯有抛却凡造的肉眼， 以鲜血铸就新的视界，才能看 见井底真正的道路。 \n"
+            + "届时，便不必再畏惧坠落。",
+            "Not all who descend into the Weeping Well are worthy of reaching the realm beyond.\n"
+            + "Those who gaze into the abyss with naught but mortal eyes shall find themselves rejected.\n"
+            + "Perhaps only by forsaking the eyes of flesh and forging a new vision in blood can one behold "
+            + "the true path at the bottom of the well.\n"
+            + "Only then shall there be no reason to fear the fall.");
     }
 
     private void addEnchantmentsTranslations() {

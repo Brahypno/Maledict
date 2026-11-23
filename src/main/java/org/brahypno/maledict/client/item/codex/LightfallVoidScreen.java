@@ -20,7 +20,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * The third book's Void view. It mirrors the Void book but its return link goes back to our
- * Arcana view, and it has one extra jump node below that link.
+ * Arcana view, and it has one extra jump node below that link. The mirror is literal: the whole
+ * Void entry table, this mod's own void entries included, with only the return link swapped.
  */
 public final class LightfallVoidScreen extends AbstractProgressionCodexScreen {
     private static final String SOUL_LINK = "chronicles_of_the_soul";
@@ -76,11 +77,9 @@ public final class LightfallVoidScreen extends AbstractProgressionCodexScreen {
 
     private void buildEntries() {
         entries.add(buildSoulLink());
+        // The whole entry table, our own void entries included; entries are shared objects, not copies.
         for (PlacedBookEntry entry : VoidProgressionScreen.VOID_ENTRIES) {
             if (SOUL_LINK.equals(entry.identifier)){
-                continue;
-            }
-            if (entry.identifier.startsWith("maledict.") || entry.identifier.startsWith("void.maledict.")){
                 continue;
             }
             entries.add(entry);
@@ -100,8 +99,9 @@ public final class LightfallVoidScreen extends AbstractProgressionCodexScreen {
         PlacedBookEntryBuilder builder = BookEntry.build(DESCENT_LINK, 0, -1);
         builder.setWidgetSupplier((entry, x, y) -> new ScreenOpenerObject(
                 entry, x, y, LightfallCodexScreen::openCodexViaItem, WEEPING_WELL_ICON, 20, 20));
-        // Wavy icons use additive blending and need a dark filling to retain their colors.
-        builder.configureWidget(widget -> widget.setStyle(BookWidgetStyle.DARK_GILDED_SOULWOOD));
+        // The frame is Malum's own "chronicles_of_the_soul" look (DARK_GRAND_SOULWOOD); its dark
+        // filling also keeps the wavy icon's colors, since additive blending needs dark backing.
+        builder.configureWidget(widget -> widget.setStyle(BookWidgetStyle.DARK_GRAND_SOULWOOD));
         return builder.build();
     }
 }

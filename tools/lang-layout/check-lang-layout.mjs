@@ -12,7 +12,12 @@
 // Page geometry (EntryScreen): page texture is 142x172 at (guiLeft + 9 | 161, guiTop + 8).
 // Body text offsets: TextPage y0=5, HeadlineTextPage y0=25, HeadlineTextItemPage y0=75,
 // SpiritRiteTextPage y0=78; wrapping width 130 for all of them.
-// A glyph drawn at y occupies [y, y + 9), so the last line must satisfy y0 + 10i + 9 <= 172.
+// A glyph drawn at y occupies [y, y + 9), so the last line must satisfy y0 + 10i + 9 <= PAGE_BOTTOM.
+//
+// PAGE_BOTTOM is 182, not the page texture's 172: the book texture is 312x200 and its parchment
+// runs lower than the page texture drawn on top of it, so the text can use one more 10px line.
+// Verified in-game on void.maledict.right_to_fall.1, which holds 17 TextPage lines with the last
+// one short and clear of the frame; the wrapping below reproduced that page line for line.
 //
 // Usage: node tools/lang-layout/check-lang-layout.mjs
 import { readFileSync, existsSync } from "node:fs";
@@ -24,7 +29,8 @@ const root = resolve(here, "..", "..");
 const langDir = resolve(root, "src/generated/resources/assets/maledict/lang");
 
 const WRAP_WIDTH = 130;
-const PAGE_BOTTOM = 172;
+// 172 (page texture) + one line step: the book's parchment runs lower than the page texture.
+const PAGE_BOTTOM = 182;
 const LINE_HEIGHT = 10;
 const GLYPH_HEIGHT = 9;
 
@@ -167,6 +173,7 @@ const PAGES = {
   "malum.gui.book.entry.page.text.void.maledict.bleeding_eye.hangman_fool.1": "headlineItem",
   "malum.gui.book.entry.page.text.void.maledict.bleeding_eye.hangman_fool.2": "text",
   "malum.gui.book.entry.page.text.void.maledict.bleeding_eye.high_priestess.1": "headlineItem",
+  "malum.gui.book.entry.page.text.void.maledict.right_to_fall.1": "text",
 };
 
 function load(locale) {
