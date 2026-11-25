@@ -34,11 +34,25 @@ public final class MaledictTooltipBackgrounds {
             new TooltipFrameLayout.Insets(23, 14, 23, 15),
             TooltipBackground.Mode.DECORATE, TooltipBackground.EdgeMode.STRETCH);
 
+    public static final TooltipBackground EMPEROR_IN_THE_EGGSHELL = new TooltipBackground(
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID,
+                    "textures/gui/tooltip/emperor_in_the_eggshell.png"),
+            132, 134,
+            // Keep the overlapping plates whole where they wrap across adjacent rails.
+            new TooltipFrameLayout.Insets(55, 64, 55, 49),
+            new TooltipFrameLayout.Insets(19, 14, 19, 15),
+            TooltipBackground.Mode.REPLACE, TooltipBackground.EdgeMode.STRETCH,
+            new TooltipBackground.TopDecoration(
+                    ResourceLocation.fromNamespaceAndPath(Maledict.MODID,
+                            "textures/gui/tooltip/emperor_in_the_eggshell_crest.png"),
+                    72, 28, 72, 28, 2));
+
     private MaledictTooltipBackgrounds() {}
 
     @SubscribeEvent
     public static void register(RegisterTooltipBackgroundsEvent event) {
         event.register(MaledictItems.AGE_OF_ENLIGHTENMENT.get(), AGE_OF_ENLIGHTENMENT);
         event.register(MaledictItems.HANGMAN_FOOL.get(), HANGMAN_FOOL);
+        event.register(MaledictItems.EMPEROR_IN_THE_EGGSHELL.get(), EMPEROR_IN_THE_EGGSHELL);
     }
 }

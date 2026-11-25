@@ -15,13 +15,27 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.client.combat.vitals.DelayedVitalsOverlay;
+import org.brahypno.maledict.client.entity.demiurge.DemiurgePillarRenderer;
+import org.brahypno.maledict.client.entity.demiurge.DemiurgeStatueRenderer;
 import org.brahypno.maledict.client.entity.demiurge.DemiurgeTearRenderer;
+import org.brahypno.maledict.client.entity.demiurge.PurpleSoulFireParticle;
 import org.brahypno.maledict.client.entity.raven.RavenFeatherRenderer;
 import org.brahypno.maledict.client.entity.raven.RavenModel;
 import org.brahypno.maledict.client.entity.raven.RavenRenderer;
 import org.brahypno.maledict.client.entity.raven.RavenShoulderLayer;
+import org.brahypno.maledict.client.entity.vicissitude.model.FirstVicissitudeBossModel;
+import org.brahypno.maledict.client.entity.vicissitude.render.FirstVicissitudeBossRenderer;
+import org.brahypno.maledict.client.entity.vicissitude.render.VicissitudeLightOrbRenderer;
+import org.brahypno.maledict.client.entity.vicissitude.render.VicissitudeScytheRenderer;
+import org.brahypno.maledict.client.entity.vicissitude.render.VicissitudeSpiritBoltRenderer;
+import org.brahypno.maledict.client.entity.vicissitude.vfx.VicissitudeSummoningPostProcessor;
+import org.brahypno.maledict.client.entity.weepingWither.OssuaryFangsRenderer;
 import org.brahypno.maledict.client.entity.weepingWither.WeepingWitherRenderer;
+import org.brahypno.maledict.client.entity.weepingWither.WeepingWitherSkeletonRenderer;
 import org.brahypno.maledict.client.entity.weepingWither.WeepingWitherSkullRenderer;
+import org.brahypno.maledict.client.item.curio.eggshell.EggshellWardClient;
+import org.brahypno.maledict.client.item.curio.eggshell.EggshellWardOverlay;
 import org.brahypno.maledict.client.item.curio.enlightenment.AgeOfEnlightenmentCurioRenderer;
 import org.brahypno.maledict.client.item.curio.enlightenment.AgeOfEnlightenmentModel;
 import org.brahypno.maledict.client.item.curio.hangman.HangmanTrapRenderer;
@@ -32,18 +46,6 @@ import org.brahypno.maledict.client.item.weapon.incursus.rift.IncursusRiftReload
 import org.brahypno.maledict.client.item.weapon.remembrance.SpiritArrowRenderer;
 import org.brahypno.maledict.client.item.weapon.scythe.DiplopiaScytheBoomerangRenderer;
 import org.brahypno.maledict.client.realm.BlightedRealmEffects;
-import org.brahypno.maledict.client.entity.weepingWither.OssuaryFangsRenderer;
-import org.brahypno.maledict.client.entity.weepingWither.WeepingWitherSkeletonRenderer;
-import org.brahypno.maledict.client.entity.demiurge.DemiurgePillarRenderer;
-import org.brahypno.maledict.client.entity.demiurge.DemiurgeStatueRenderer;
-import org.brahypno.maledict.client.entity.demiurge.PurpleSoulFireParticle;
-import org.brahypno.maledict.client.entity.vicissitude.model.FirstVicissitudeBossModel;
-import org.brahypno.maledict.client.entity.vicissitude.render.FirstVicissitudeBossRenderer;
-import org.brahypno.maledict.client.entity.vicissitude.render.VicissitudeLightOrbRenderer;
-import org.brahypno.maledict.client.entity.vicissitude.render.VicissitudeScytheRenderer;
-import org.brahypno.maledict.client.entity.vicissitude.render.VicissitudeSpiritBoltRenderer;
-import org.brahypno.maledict.client.entity.vicissitude.vfx.VicissitudeSummoningPostProcessor;
-import org.brahypno.maledict.client.combat.vitals.DelayedVitalsOverlay;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowItem;
 import org.brahypno.maledict.common.realm.BlightedRealm;
 import org.brahypno.maledict.common.ritual.invocation.InvocationDefinition;
@@ -158,6 +160,14 @@ public final class MaledictClientSetup {
     }
 
     /**
+     * 蛋壳皇帝的受击反馈：投递由 ChangeLib 负责，这里只在客户端注册一次表现入口。
+     */
+    @SubscribeEvent
+    public static void registerHitFeedback(FMLClientSetupEvent event) {
+        event.enqueueWork(EggshellWardClient::register);
+    }
+
+    /**
      * Curios 在 AddLayers 时冻结渲染器表，必须在客户端初始化阶段完成绑定。
      */
     @SubscribeEvent
@@ -167,10 +177,11 @@ public final class MaledictClientSetup {
     }
 
     /**
-     * 两条延迟池显示叠在原版红心之后、护甲之前，不占新的 HUD 行。
+     * 蛋壳纹画在快捷栏之前。两条延迟池显示叠在原版红心之后、护甲之前。
      */
     @SubscribeEvent
     public static void registerGuiOverlays(RegisterGuiOverlaysEvent event) {
+        event.registerBelow(VanillaGuiOverlay.HOTBAR.id(), "eggshell_ward", EggshellWardOverlay::render);
         event.registerAbove(VanillaGuiOverlay.PLAYER_HEALTH.id(), "delayed_vitals_heal",
                             DelayedVitalsOverlay.PENDING_HEAL);
         event.registerAbove(VanillaGuiOverlay.PLAYER_HEALTH.id(), "delayed_vitals_damage",
@@ -218,7 +229,7 @@ public final class MaledictClientSetup {
             ParticleEmitterHandler.registerItemParticleEmitter(
                     ESOTERICA_PARTICLES,
                     MaledictItems.ELEGY_BOW.get(), MaledictItems.BLEEDING_EYE.get(), MaledictItems.HANGMAN_FOOL.get(),
-                    MaledictItems.EIDOLON_OF_THE_HIGH_PRIESTESS.get(), MaledictItems.LIGHTFALL_CODEX.get());
+                    MaledictItems.EIDOLON_OF_THE_HIGH_PRIESTESS.get(), MaledictItems.LIGHTFALL_CODEX.get(), MaledictItems.LIGHT_FRAGMENT.get());
         });
     }
 
