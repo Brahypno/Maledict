@@ -351,7 +351,7 @@ private final ServerBossEvent bossEvent = new ServerBossEvent(
 > 落地 ≠ 验证。血条和音乐一样**没有实机跑过**，见 §0。
 
 血条部分已实现，见 §0.1。当前图稿以 Boss 的紫晶头和肩甲为中央缩略图标，
-一阶段覆羽遮血，二阶段脱羽露出血槽。底条为 256×16；装饰贴图为 512×64，绘制为 256×32 GUI 像素。
+一阶段覆羽遮血，二阶段脱羽露出血槽。底条贴图为 256×16，装饰贴图为 512×64，装饰层绘制为 256×32 GUI 像素。
 Java 居中偏移、血槽位置及叠放间距已随图稿更新，具体见 §2.6–2.7。
 
 **没有做的事**（都是有意的，不是漏了）：
@@ -490,7 +490,7 @@ CustomBossBar(baseTex, overlayTex,
               textColor)
 ```
 
-绘制是两次 `blit`（用的是 9 参重载，声明贴图尺寸 256 × baseTextureHeight）：
+参考实现以 `blit` 绘制空槽、填充和装饰，底条声明的贴图尺寸为 256 × baseTextureHeight。
 
 ```java
 // 空槽
@@ -506,15 +506,16 @@ gui.blit(overlayTex, x + offX + ovOffX, y + ovOffY + offY, 0, 0,
 
 | 文件 | 尺寸 | 当前内容 |
 | --- | --- | --- |
-| `first_vicissitude_bar_phase_one.png` | 256 × 16 | 空槽与填充各 182 × 5；一阶段客户端不绘制 |
+| `first_vicissitude_bar_phase_one.png` | 256 × 16 | 底条图集，一阶段客户端只使用装饰层 |
 | `first_vicissitude_bar_phase_one_frame.png` | 512 × 64 | 晶体头、肩甲及覆盖整个血槽的叠层覆羽 |
-| `first_vicissitude_bar_phase_two.png` | 256 × 16 | 紫色血量填充，使用原有插值进度 |
+| `first_vicissitude_bar_phase_two.png` | 256 × 16 | 空槽与填充各占 182 × 5 纹理像素，按 1:1 绘制 |
 | `first_vicissitude_bar_phase_two_frame.png` | 512 × 64 | 同一 Boss 的头肩缩略图标、骨翼与外露血槽 |
 
 2026-10-12 用户确认原版造型方向，撤去简化重设计；以原版为底细化羽片叠压、骨翼边缘光和晶体明暗面。
 中央图标保留非人晶体头、金纹及骨白叠层肩甲，无眼鼻口；仅血条图标按用户要求移除头后缺口圆环。
-针对实机显示粗糙的问题，图案从原稿直接采样为 384×60，放在 512×64 贴图的 (64,2)。
-GUI 图案仍占 192×30；绘制重载分别指定目标 256×32 与源区域/贴图 512×64，不放大血条。
+对比度精修将白紫高光收窄，补上灰紫中间调和部件接触阴影。装饰从精修稿直接采样为 384×60，
+放在 512×64 贴图的 (64,2)。图案占 192×30 GUI 像素。
+底条在五行内区分内壁、亮芯和暗面，填充的截断按 182 个 GUI 像素计算。
 
 **当前几何**（Java 与打包脚本一致）：
 
@@ -546,11 +547,9 @@ GUI 图案仍占 192×30；绘制重载分别指定目标 256×32 与源区域/�
 ### 2.7 图稿源与可复现打包
 
 图稿源和完整提示词在 [boss-bar](../../../art/first-vicissitude/boss-bar/README.md)。
-两张透明图稿由内置 `image_gen.imagegen` 制作；
-`art/first-vicissitude/tools/make_boss_bar.py` 保留原圆环上沿的留空，避免去环后拉大图案；
-用预乘透明度的面积采样直接生成高分辨率色块，最近邻采样保留硬轮廓及二值透明像素，
-取消 24 色量化，重新输出四张游戏 PNG。底条、GUI 绘制坐标、名称和叠放间距保持原版。
-图稿原件保留，不使用旧几何占位脚本重建装饰。
+当前两张透明精修图稿由内置 `image_gen.imagegen` 制作。`art/first-vicissitude/tools/make_boss_bar.py`
+保留原圆环上沿的留空，通过预乘透明度的面积采样缩小色块，通过最近邻保留二值轮廓。
+脚本同时绘制有内壁和填充亮芯的血槽贴图，输出四张游戏 PNG。
 
 ```powershell
 python art/first-vicissitude/tools/make_boss_bar.py
@@ -559,11 +558,10 @@ python art/first-vicissitude/tools/make_boss_bar.py
 - 输出四张游戏贴图到 `src/main/resources/assets/maledict/textures/gui/boss_bar/`。
 - 两阶段概览、叠放检查和实测尺寸报告在 `build/first-vicissitude-review/boss-bar/`。
 - 遮血及 100%、51%、50%、49%、10%、0% 检查图为 `build/first-vicissitude-review/boss_bar_preview.png`。
-- 同尺寸原版/当前对照为 `build/first-vicissitude-review/boss-bar/comparison.png`。
+- 同占位的精修前后对照为 `build/first-vicissitude-review/boss-bar/comparison.png`。
 - `preview/` 保留原有固定文件，本轮不增加模型预览图。
 
-**本轮已验证**：`compileJava --offline` 通过；贴图尺寸、透明像素、血槽位置、
-名称与叠放位置经过离线检查。高分辨率贴图尺寸、二值透明度与一阶段遮血断言通过；
-同尺寸对照直接使用 512×64 资产，检查 4 倍 GUI 缩放下的实际采样密度。
+贴图尺寸、二值透明度与一阶段遮血由脚本验证。前后对照以 2× GUI 缩放合成，
+按实际占位绘制两阶段装饰，并检查 72% 血量的截断位置。
 **尚未验证**：游戏内资源重载、不同 GUI 缩放下的实际显示、实战阶段切换。
 所有血条检查图都是离线 UI 合成图，不是游戏截图。
