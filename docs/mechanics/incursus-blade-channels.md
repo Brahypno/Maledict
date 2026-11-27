@@ -36,10 +36,18 @@ Forge 的多部位 Boss 会把本体和每个动画部件暴露成独立实体�
 `DamageTier` 只有两档：**light** 与 **final**。八项精魂全部涨到 7（`FINAL_DAMAGE_LEVEL`）就进 final 档，
 否则留在 light 档；没有中间档。
 
-| 档 | 普通目标探针 | 自有血池内部等级 |
-| --- | --- | --- |
-| light | medium 梯级但拿到真实掉血就收手（`lighterDamageMethod`）、D3、尊重防御 | D3 |
-| final | final 梯级（`finalDamageMethod`）、D4、忽略声明 | D5 |
+| 档 | 探针 |
+| --- | --- |
+| light | medium 梯级但拿到真实掉血就收手（`lighterDamageMethod`）、D3、尊重防御 |
+| final | final 梯级（`finalDamageMethod`）、D4、忽略声明 |
+
+- 刀**没有**「自有血池内部等级」：打 Maledict 自己的血池和打别的目标都走 `deal` 选中的那条探针
+  （light → `lighterDamageMethod`、final → `finalDamageMethod`），两条探针都照常派发
+  `DamageRequestEvent`，符文是在这条事件上把 `priority`/`strength` 各抬一级。刀不再有第二张私有等级表
+  在派发前替换上限、也不再替调用方把 `compensateDamage` 钉成 true。
+- 打自己的 Boss 时结果也按「这一档 + 是否补满」走：**不补满的一击拿到第一笔真实伤害就收手**，实际就停在
+  对方的单次上限（实测终档 500 打腐枯凋灵只掉 5%）。只有补满的请求（扬弃逐光 5 级的近战、或显式传
+  `compensateDamage = true`）才会继续往上结算，才可能打出单次上限之外。
 
 - 近战主伤害、冻结属性请求、**投掷返程（回旋）**与**飞升横扫**都按刀的当前档结算：喂满精魂的刀，
   两个技能一起进 final。技能命中不做补满（`compensateDamage = false`）。

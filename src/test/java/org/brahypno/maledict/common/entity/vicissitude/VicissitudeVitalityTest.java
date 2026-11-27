@@ -116,7 +116,10 @@ public final class VicissitudeVitalityTest {
         var display = (EntityDataAccessor<Float>) field.get(null);
         boss.getEntityData().set(display, 0.0F);
         helper.runAtTickTime(25, () -> {
-            helper.assertTrue(!boss.isRemoved() && boss.isAlive(), "Canceled death must survive removal deadline");
+            helper.assertTrue(!boss.isRemoved() && boss.isAlive(), "Canceled death must survive removal deadline"
+                                                                   + ": removed=" + boss.isRemoved() + ", alive="
+                                                                   + boss.isAlive() + ", deathTime=" + boss.deathTime
+                                                                   + ", health=" + boss.getHealth());
             helper.assertTrue(boss.finalDeaths == 0 && boss.lootDrops == 0, "No death callbacks or rewards");
             equal(helper, 1, boss.getEntityData().get(display), "A stale zero display must recover without a new health commit");
             helper.succeed();
@@ -147,6 +150,8 @@ public final class VicissitudeVitalityTest {
             helper.assertTrue(result.instantEffective(), tier + " must recognize a capped authoritative hit");
             probed.remove(net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_TO_CHUNK);
         }
+        // 刀没有「自有血池内部等级」：final 档提交的仍是自己的 D4，不再有私表把这一笔的上限换成 D5，
+        // 所以打自己的 D4 池和打别人的 D4 池都按对方防御等级结算。
         TestBoss owned = spawn(helper);
         LivingEntity external = EntityType.COW.create(helper.getLevel());
         external.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
@@ -156,14 +161,12 @@ public final class VicissitudeVitalityTest {
         CombatProtection.protect(external, DamageStage.D4_CONSISTENCY_WRITE, 8);
         try {
             float before = owned.getHealth();
-            var light = IncursusBladeItem.DamageTier.LIGHT;
-            var result = light.deal(owned, owned.damageSources().mobAttack(owned), 160, false,
-                                    DamageStage.D5_RECOVERY_SOURCE);
-            equal(helper, before - 160, owned.getHealth(), "Light with internal D5 can penetrate a Maledict D4 pool");
-            helper.assertTrue(result.effectiveStage() == DamageStage.D5_RECOVERY_SOURCE,
-                              "D5 must actually settle the part that D4 blocked");
-            light.deal(external, external.damageSources().generic(), 20, false, DamageStage.D5_RECOVERY_SOURCE);
-            equal(helper, 92, external.getHealth(), "Light keeps its ordinary probe on an external D4 pool");
+            IncursusBladeItem.DamageTier.FINAL.deal(owned, owned.damageSources().mobAttack(owned), 160);
+            float ownLoss = before - owned.getHealth();
+            helper.assertTrue(ownLoss > 0 && ownLoss <= 100,
+                              "A final blade must be capped by Maledict's own D4 pool like any other hit: " + ownLoss);
+            IncursusBladeItem.DamageTier.LIGHT.deal(external, external.damageSources().generic(), 20);
+            equal(helper, 92, external.getHealth(), "The light probe respects an external D4 pool");
         }
         finally {
             owned.remove(net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_TO_CHUNK);

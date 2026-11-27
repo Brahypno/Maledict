@@ -185,15 +185,21 @@ public final class WeepingWitherEncounterTest {
             Vec3 blastCenter = new Vec3(wither.getX(), wither.getEyeY(), wither.getZ());
             blastTarget.set(shockTarget(realm, blastCenter.add(10, 0, 0)));
             outsideTarget.set(shockTarget(realm, blastCenter.add(15, 0, 0)));
-            var hit = IncursusBladeItem.dealTieredDamage(bladeAt(7), wither, wither.damageSources().generic(), 500);
-            helper.assertTrue(hit.effectiveStage() == DamageStage.D4_CONSISTENCY_WRITE,
-                              "The medium blade can settle a lethal hit via its legitimate D4 step: " + hit.debugText());
+            // 这一击的目的是「打出致死、被拒绝、进入重铸」，所以要显式补满：
+            // 轻打（compensate=false）拿到第一笔真实伤害就收手，停在单次上限上。
+            var hit = IncursusBladeItem.dealTieredDamage(bladeAt(7), wither, wither.damageSources().generic(), 500, true);
+            helper.assertTrue(hit.instantEffective(),
+                              "The final blade can settle a lethal hit through the wither's D3 pool: " + hit.debugText());
         });
         helper.runAtTickTime(37, () -> {
             var wither = encounter.get();
             helper.assertTrue(wither.isReforming() && wither.getHealth() == 1 && wither.deathTime == 0
                               && wither.getPose() == Pose.STANDING && wither.isPowered(),
-                              "Refused death remains alive and upright with the half-health shield active");
+                              "Refused death remains alive and upright with the half-health shield active"
+                              + ": reforming=" + wither.isReforming() + ", health=" + wither.getHealth()
+                              + ", deathTime=" + wither.deathTime + ", pose=" + wither.getPose()
+                              + ", powered=" + wither.isPowered() + ", removed=" + wither.isRemoved()
+                              + ", alive=" + wither.isAlive());
             IncursusBladeItem.dealTieredDamage(bladeAt(11), wither, wither.damageSources().generic(), 500);
             wither.setHealth(0);
             wither.deathTime = 12;
@@ -259,7 +265,8 @@ public final class WeepingWitherEncounterTest {
                                   + skeleton.getAttributeValue(Attributes.MOVEMENT_SPEED) + ", weapon="
                                   + skeleton.getMainHandItem() + ", lifetime=" + skeleton.remainingLifetime());
             }
-            IncursusBladeItem.dealTieredDamage(bladeAt(7), wither, wither.damageSources().generic(), 100);
+            // 重铸结束、池回到 80：这一记要的是「真正致死」，所以同样显式补满。
+            IncursusBladeItem.dealTieredDamage(bladeAt(7), wither, wither.damageSources().generic(), 100, true);
         });
         helper.runAtTickTime(110, () -> {
             var wither = encounter.get();
@@ -452,14 +459,14 @@ public final class WeepingWitherEncounterTest {
         for (int level : new int[]{0, 7, 11}) {
             var target = damageTarget(helper);
             try {
-                var hit = IncursusBladeItem.dealTieredDamage(bladeAt(level), target,
-                                                             target.damageSources().generic(), 80, true);
+                IncursusBladeItem.dealTieredDamage(bladeAt(level), target,
+                                                   target.damageSources().generic(), 80, true);
                 helper.assertTrue(target.getHealth() == (level == 0 ? maxHealth - cap : maxHealth - 80.0F),
-                                  "Light with compensation stays capped; medium and final may penetrate D3");
-                if (level > 0){
-                    helper.assertTrue(hit.effectiveStage() == DamageStage.D4_CONSISTENCY_WRITE,
-                                      "The effective stage records the successful step, including when final stops at D4");
-                }
+                                  "Light with compensation stays capped; the final tier may penetrate D3");
+                // 这里曾断言 final 的 effectiveStage 是 D4 —— 那是已删除的「自有血池内部等级」
+                // （through(D5) 走 StagedDamagePipeline，停在 D4）留下的读数。final 现在走
+                // finalDamageMethod，ChangeLib 的 final 管线不记录 attempted/effective 等级
+                // （实测都是 null、dealt 仍是 80），所以这里只钉伤害本身。
                 target.setHealth(0);
                 target.die(target.damageSources().genericKill());
                 helper.assertTrue(target.isAlive() && !target.isReforming(),

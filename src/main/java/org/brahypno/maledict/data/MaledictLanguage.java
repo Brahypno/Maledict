@@ -716,7 +716,7 @@ public final class MaledictLanguage extends LanguageProvider {
             "狱火 %s（%s/%s）：额外抢夺等级",
             "Infernal %s (%s/%s): Additional looting level");
         add("tooltip.maledict.incursus_blade.spirit.eldritch",
-            "邪术 %s%%（%s/%s）：伤害按比例转化为有上限的黄心，并立即恢复灵魂护盾",
+            "邪术 %s%%（%s/%s）：将部分伤害转化为伤害吸收值（有上限），并立即恢复灵魂护盾",
             "Eldritch %s%% (%s/%s): Convert a portion of damage into absorption up to a cap, and immediately "
             + "restore Soul Ward");
         add("tooltip.maledict.incursus_blade.spirit.wicked",
