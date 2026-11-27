@@ -171,7 +171,7 @@ public final class WeepingWitherSkillController {
     }
 
     private void evaluateHalfHealth() {
-        if (!halfHealthEmpowered && wither.getHealth() <= wither.getMaxHealth() * 0.5F){
+        if (!halfHealthEmpowered && wither.getHealth() <= wither.getVitalityMaximum() * 0.5F){
             halfHealthEmpowered = true;
         }
         if (!halfHealthEmpowered || halfHealthSummonUsed || wither.isReforming() || wither.isDeadOrDying()){

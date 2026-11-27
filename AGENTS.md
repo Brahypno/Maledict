@@ -125,33 +125,27 @@ shove.
 
 Page: `docs/mechanics/boss-contact.md`.
 
-### Boss vitality (`VicissitudeBossEntity`)
+### Boss vitality (`LedgerBoss` and `LedgerHealth.Owner`)
 
-- The world `SavedData` ledger is the only authority. The base implements `CombatProtection.OwnedHealthEntity`;
-  `CombatProtection.bindOwned` runs exactly once in `onAddedToWorld`, after the record has been restored or
-  initialised, and `ownsHealthAccess` compares by identity. Read health through `CombatProtection.healthView`;
-  clients fall back to the synced `DISPLAY_VITALITY` only before ChangeLib's committed snapshot arrives.
-- Every authority change commits one full record through the private controller: resolved damage uses
-  `commitDamage`, everything else (healing, lifecycle) uses `commit`. The callback only writes the ledger and the
-  capability mirror — publishing and events stay outside it. Do not reintroduce `super.setHealth` in
-  `publishVitality`. `unprotect`, `protect`, `authorize` and the public `attack` all refuse an owned binding; the old
-  rebase and per-tick grade check are gone.
-- `setHealth` and storage damage submit requests to the bound authority. At or below the defense grade they reenter
-  the boss's `hurt` rules (immunity, adaptation, cooldowns, per-hit cap); a higher canonical stage may force damage
-  through that cap.
-- Bind an explicit damage allowance covering the largest hit segment. Every `hurt` uses the same input ceiling, with
-  or without `beginHit` — there is no unscoped-hurt exemption; resolved damage shares the request's remaining
-  allowance after mitigation and same-tick channel aggregation. Low-stage probe retries cannot reopen the same
-  request's allowance. Regression pins: the 100-health/8-limit sequence is 92 for both direct and probed 20-point
-  hits; D4 may force all 20 points through D3 to reach 80; compensation alone does not raise the stage or reopen the
-  allowance (D3 with compensation against D4 still stops at 92), while an actual escalation to D5 may legally settle
-  the remaining 12 damage and reach 80.
-- The pool is sized **once per UUID**, in `onAddedToWorld`, as `max(difficulty table, final MAX_HEALTH)`
-  (`VicissitudeVitality.initialMaximum`). The difficulty value is a floor: a spawn modifier another mod already
-  applied (L2Hostility and friends) lifts it, a reduction never undercuts it. `onAddedToWorld` is the last step of
-  joining the world — `finalizeSpawn` and `EntityJoinLevelEvent` both precede it — so the attribute is final there.
-  After capture the record is frozen: no per-tick recapture, no resize on later attribute changes, no load-time
-  recapture or refill.
+- ChangeLib's world ledger is the only health authority. The First Vicissitude and Demiurge use
+  `LedgerBoss`. The Weeping Wither keeps `WitherBoss` and holds its own private `LedgerHealth`
+  through `LedgerHealth.Owner`. The vanilla tracked health is a display mirror.
+- The ledger is bound once when a boss joins. For the First Vicissitude and Demiurge the first
+  maximum is the greater of the authored difficulty floor and the spawn-time final `MAX_HEALTH`.
+  Captured maximums and wounds survive reloads. The Weeping Wither's reformation explicitly
+  revives it at one health and declares that floor while reformation runs.
+- Phase, immunity, adaptation, part weights, loot presentation and authored animations stay in
+  Maledict. The shared base resolves and commits the net health loss once. Its same-tick maximum
+  includes independently dispatched attribute channels. Ordinary zero-health writes and direct
+  death calls cannot finalize a living protected ledger.
+- A below-grade probe settles through the owner's hit rules and single-hit allowance. An actual
+  higher stage can bypass a weaker pool's allowance. Compensation alone cannot reopen the
+  allowance. A 20-point request against the eight-point fixture still deals eight at equal grade
+  and twenty after a genuine escalation.
+- The ledger answers only inside ChangeLib's health package: `get`, `find`, `commit`, `forget` and
+  `keys` are package-private, so knowing an owner id is not permission to read or move another pool.
+  Maledict reads its own through the entity (`getVitalityMaximum`, `LedgerHealth` commit entries);
+  tests arrange world state through `HealthLedgerProbe` instead of reflecting into the ledger.
 
 Page: `docs/mechanics/boss-vitality.md`.
 

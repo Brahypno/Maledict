@@ -1,6 +1,7 @@
 package org.brahypno.maledict.common.entity.wither;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -11,6 +12,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -34,38 +36,23 @@ import org.brahypno.changelib.HealthHelper.CombatProtection;
 import org.brahypno.changelib.protection.ai.AiProtection;
 import org.brahypno.changelib.protection.ai.AiProtectionDefinition;
 import org.brahypno.changelib.protection.ai.ProtectedAiEntity;
-import org.brahypno.maledict.common.combat.BossDamage;
-import org.brahypno.maledict.common.combat.BossRecovery;
+import org.brahypno.changelib.HealthHelper.BossDamage;
+import org.brahypno.changelib.HealthHelper.BossRecovery;
+import org.brahypno.changelib.HealthHelper.LedgerHealth;
 import org.brahypno.maledict.common.entity.vicissitude.VicissitudeBossEntity;
 import org.brahypno.maledict.registry.MaledictEntities;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
+import java.util.UUID;
 
-public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity, CombatProtection.OwnedHealthEntity {
+public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity, LedgerHealth.Owner {
     public static final float SCALE = 1.2F;
     private static final DustParticleOptions SEEP_DUST = new DustParticleOptions(new Vector3f(0.25F, 0.21F, 0.29F), 0.6F);
     private static final DustParticleOptions BONE_DUST = new DustParticleOptions(new Vector3f(0.55F, 0.53F, 0.54F), 0.5F);
     private static final EntityDataAccessor<Boolean> REFORMING =
             SynchedEntityData.defineId(WeepingWitherEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final CombatProtection.HealthAccess HEALTH_ACCESS = new CombatProtection.HealthAccess() {
-        @Override
-        public float read(LivingEntity entity) {
-            return ((WeepingWitherEntity) entity).authorityHealth;
-        }
-
-        @Override
-        public void write(LivingEntity entity, float health) {
-            WeepingWitherEntity wither = (WeepingWitherEntity) entity;
-            wither.authorityHealth = wither.isReforming() ? Math.max(1.0F, health) : health;
-        }
-
-        @Override
-        public boolean hurt(LivingEntity entity, DamageSource source, float amount) {
-            return entity.hurt(source, amount);
-        }
-    };
     private final WeepingWitherCombat combat = new WeepingWitherCombat();
     private final WeepingWitherSkillController skills = new WeepingWitherSkillController(this);
     private static final TargetingConditions SIDE_HEAD_TARGETS = TargetingConditions.forCombat().range(20.0D)
@@ -82,20 +69,12 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
     private boolean returningHome;
     @Nullable
     private AiProtection.Controller aiController;
-    @Nullable
-    private CombatProtection.Controller healthController;
-    private float authorityHealth;
+    private final LedgerHealth vitality = new LedgerHealth(this);
     /**
      * Difficulty id chosen when the pool was first applied; {@code -1} means "not picked yet", so a
      * reload keeps the ladder it spawned with even if the server difficulty changed since.
      */
     private int difficultyId = -1;
-    /**
-     * Set by {@link #readAdditionalSaveData()}: a loaded entity keeps its saved health below the
-     * ceiling, while a freshly created one is still at the attribute supplier's 400 and must be
-     * filled into the ladder.
-     */
-    private boolean loadedFromSave;
     /**
      * Game time of the last resolved loss, or of the last scripted revival; feeds the out-of-combat
      * memory, where a hit with no causing entity would otherwise leave no trace.
@@ -137,56 +116,47 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
     @Override
     public void onAddedToWorld() {
         super.onAddedToWorld();
-        if (!level().isClientSide){
+        if (level() instanceof ServerLevel serverLevel){
             applyDifficultyHealth();
             if (aiController == null)
                 aiController = AiProtection.bind(this);
-            if (healthController == null){
-                authorityHealth = super.getHealth();
-                // The hurt path owns the cap, which follows the live max-health attribute.
-                healthController = CombatProtection.bindOwned(
-                        this, DamageStage.D3_STORAGE_WRITE, HEALTH_ACCESS, Float.POSITIVE_INFINITY);
+            if (!vitality.isBound()){
+                float maximum = getMaxHealth();
+                vitality.bind(serverLevel, BuiltInRegistries.ENTITY_TYPE.getKey(getType()),
+                              DamageStage.D3_STORAGE_WRITE, maximum, maximum, () -> Float.POSITIVE_INFINITY);
             }
-            // The ledger is the authority, so a legacy save can still hold a pool above the ladder.
-            if (authorityHealth > getMaxHealth())
-                commitHealth(getMaxHealth());
         }
     }
 
-    /**
-     * Applies the spawn difficulty's pool once. The attribute supplier always creates the entity at
-     * 400, so a fresh entity is filled into the ceiling before the ledger binds; a loaded one keeps
-     * its saved health unless the ceiling now sits below it.
-     */
+    /** Applies the difficulty attribute before the ledger captures a new pool. */
     private void applyDifficultyHealth() {
         if (difficultyId < 0)
             difficultyId = level().getDifficulty().getId();
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(WeepingWitherDifficulty.maxHealth(Difficulty.byId(difficultyId)));
-        if (!loadedFromSave || super.getHealth() > getMaxHealth())
-            super.setHealth(getMaxHealth());
     }
 
     @Override
-    public final boolean ownsHealthAccess(CombatProtection.HealthAccess candidate) {
-        return candidate == HEALTH_ACCESS;
-    }
+    public final boolean ownsLedgerHealth(LedgerHealth candidate) {return candidate == vitality;}
+
+    @Override
+    public float ledgerHealthFloor() {return isReforming() ? 1.0F : 0.0F;}
 
     @Override
     public float getHealth() {
-        if (level().isClientSide){
-            float health = super.getHealth();
-            return isReforming() ? Math.max(1.0F, health) : health;
-        }
-        return healthController == null ? super.getHealth() : CombatProtection.healthView(this, authorityHealth);
+        float health = super.getHealth();
+        return level().isClientSide && isReforming() ? Math.max(1.0F, health) : health;
     }
 
-    private void commitHealth(float health) {
-        if (healthController == null){
-            super.setHealth(health);
-        }else {
-            healthController.commit(() -> authorityHealth = health);
-        }
+    float getVitalityMaximum() {return vitality == null ? getMaxHealth() : vitality.maximum();}
+
+    @Override
+    public boolean isPowered() {return getHealth() <= getVitalityMaximum() * 0.5F;}
+
+    @Override
+    public void setUUID(UUID identity) {
+        super.setUUID(vitality != null && vitality.isBound() ? vitality.identity() : identity);
     }
+
 
     @Override
     public final AiProtectionDefinition aiProtectionDefinition() {
@@ -279,7 +249,7 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
 
     private void restoreReformingState() {
         if (!level().isClientSide && getHealth() <= 0.0F)
-            commitHealth(1.0F);
+            vitality.commitHealth(1.0F);
         clearDeathAnimation();
     }
 
@@ -305,6 +275,8 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
 
     @Override
     public void tick() {
+        if (!level().isClientSide && vitality.isPaused())
+            return;
         // LivingEntity.baseTick advances deathTime before aiStep. Repair before calling it,
         // on both sides, so a lingering zero-health client state cannot run the death animation.
         if (isReforming())
@@ -317,8 +289,8 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
         super.tick();
         if (!level().isClientSide){
             // Out of combat: no target, no remembered attacker, no recent damage, so 5% per tick.
-            BossRecovery.tick(this, getMaxHealth(), lastCombatTick);
-            encounterBar.setProgress(getHealth() / getMaxHealth());
+            BossRecovery.tick(this, getVitalityMaximum(), lastCombatTick);
+            encounterBar.setProgress(getHealth() / getVitalityMaximum());
         }
     }
 
@@ -527,7 +499,7 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (isReforming())
+        if (level().isClientSide || vitality.isPaused() || isReforming() || !Float.isFinite(amount) || amount <= 0.0F)
             return false;
         int previousInvulnerableTime = invulnerableTime;
         // Additional channels in this tick resolve in full, then share the largest final loss.
@@ -554,7 +526,7 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
 
     @Override
     protected void actuallyHurt(DamageSource source, float amount) {
-        if (isReforming() || isInvulnerableTo(source))
+        if (vitality.isPaused() || isReforming() || isInvulnerableTo(source))
             return;
         amount = CombatProtection.incoming(this, source, amount);
         long now = level().getGameTime();
@@ -564,18 +536,14 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
         }
         float finalAmount = BossDamage.resolve(this, source, amount,
                                                damage -> getDamageAfterMagicAbsorb(source, getDamageAfterArmorAbsorb(source, damage)));
-        if (finalAmount <= 0.0F || isReforming() || isDeadOrDying())
+        if (finalAmount <= 0.0F || vitality.isPaused() || isReforming() || isDeadOrDying())
             return;
         float cappedLoss = Math.min(finalAmount, getMaxHealth() * 0.05F);
         float additionalLoss = damageBatch.additionalLoss(cappedLoss);
         if (additionalLoss > 0.0F){
             lastCombatTick = now;
             getCombatTracker().recordDamage(source, additionalLoss);
-            float remaining = Math.max(0.0F, getHealth() - additionalLoss);
-            if (healthController == null)
-                super.setHealth(remaining);
-            else
-                healthController.commitDamage(() -> authorityHealth = remaining);
+            vitality.commitDamage(additionalLoss);
             setAbsorptionAmount(getAbsorptionAmount() - additionalLoss);
             gameEvent(GameEvent.ENTITY_DAMAGE);
         }
@@ -583,16 +551,12 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
 
     @Override
     public void heal(float amount) {
-        if (isReforming())
+        if (vitality.isPaused() || isReforming())
             return;
-        if (healthController == null){
-            super.heal(amount);
-            return;
-        }
         amount = ForgeEventFactory.onLivingHeal(this, amount);
         float health = getHealth();
         if (Float.isFinite(amount) && amount > 0.0F && health > 0.0F && !isReforming() && !isRemoved()){
-            commitHealth(Math.min(getMaxHealth(), health + amount));
+            vitality.commitHealth(Math.min(getVitalityMaximum(), health + amount));
         }
     }
 
@@ -606,7 +570,7 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
         if (!CombatProtection.allowDeath(this))
             return;
         if (!level().isClientSide && (combat.isReforming() || combat.beginReformation())){
-            commitHealth(1.0F);
+            vitality.commitHealth(1.0F);
             clearDeathAnimation();
             entityData.set(REFORMING, true);
             setDeltaMovement(Vec3.ZERO);
@@ -621,7 +585,7 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
     }
 
     private void finishReformation() {
-        commitHealth(Math.min(80.0F, getMaxHealth()));
+        vitality.commitHealth(Math.min(80.0F, getVitalityMaximum()));
         // Reviving is a fight beat, not a disengagement: restart the combat memory with it.
         lastCombatTick = level().getGameTime();
         clearDeathAnimation();
@@ -650,6 +614,7 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        vitality.saveEntityData(tag);
         tag.putInt("WitherDifficulty", difficultyId);
         tag.putBoolean("ReformationUsed", combat.reformationUsed());
         tag.putInt("ReformationTicks", combat.reformationTicks());
@@ -662,13 +627,14 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        loadedFromSave = true;
+        if (vitality.isBound())
+            super.setUUID(vitality.identity());
+        super.readAdditionalSaveData(vitality.readEntityData(tag));
         difficultyId = tag.contains("WitherDifficulty") ? Mth.clamp(tag.getInt("WitherDifficulty"), 0, 3) : -1;
         combat.restore(tag.getBoolean("ReformationUsed"), tag.getInt("ReformationTicks"), tag.getInt("ProliferationCooldown"));
         entityData.set(REFORMING, combat.isReforming());
         if (combat.isReforming()){
-            commitHealth(1.0F);
+            vitality.commitHealth(1.0F);
             clearDeathAnimation();
         }else if (combat.reformationUsed() && getHealth() > 0.0F){
             // Repair saves written by the old implementation with positive health and stale DeathTime.

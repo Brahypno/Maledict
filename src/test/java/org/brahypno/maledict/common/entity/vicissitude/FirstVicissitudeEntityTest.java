@@ -42,6 +42,8 @@ import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.brahypno.changelib.DamageHelper.DamageStage;
 import org.brahypno.changelib.HealthHelper.CombatProtection;
+import org.brahypno.changelib.HealthHelper.HealthLedgerProbe;
+import org.brahypno.changelib.mixin.HealthDataAccess;
 import org.brahypno.changelib.protection.ai.AiProtection;
 import org.brahypno.maledict.common.entity.vicissitude.rig.VicissitudeRig;
 
@@ -186,8 +188,9 @@ public final class FirstVicissitudeEntityTest {
             FirstVicissitudeBossEntity existing = MaledictEntities.FIRST_VICISSITUDE.get().create(helper.getLevel());
             existing.readAdditionalSaveData(setup);
             existing.setPos(helper.absolutePos(new BlockPos(1, 2, 1)).getCenter());
-            VicissitudeVitalityLedger.get(helper.getLevel()).commit(existing.getUUID(),
-                                                                    VicissitudeVitality.initial(1024).withCurrent(900));
+            HealthLedgerProbe.commit(HealthLedgerProbe.ledger(helper.getLevel()),
+                                     VicissitudeBossEntity.VITALITY_OWNER, existing.getUUID(), 900, 1024,
+                                     helper.getLevel().getGameTime());
             helper.assertTrue(helper.getLevel().addFreshEntity(existing) && existing.getHealth() == 900
                               && existing.getVitalityMaximum() == 1024,
                               "An existing world record must keep 900/1024; the fix must not migrate or heal it");
@@ -216,6 +219,78 @@ public final class FirstVicissitudeEntityTest {
             attacker.discard();
             helper.succeed();
         });
+    }
+
+    /**
+     * 客户端显示：同步血量与那条自定义血条都只画账本提交值。
+     *
+     * <p>外部写同步字段只改画出来的那一份，血池不动、下一次读取修回；血条进度按「提交值 / 捕获上限」算，
+     * 治疗之后满格；存档往返带回同一份血量、上限与二阶段皮肤，不会读档退回一阶段。
+     */
+    @GameTest(template = "test_empty", batch = "vicissitude_display", timeoutTicks = 20)
+    public static void displayAndBossBarFollowTheCommittedPool(GameTestHelper helper) {
+        FirstVicissitudeBossEntity boss = spawn(helper, phaseTwoTag());
+        boss.getAttribute(Attributes.ARMOR).setBaseValue(0);
+        boss.getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(0);
+        var attacker = helper.spawn(EntityType.ZOMBIE, new BlockPos(3, 2, 3));
+        attacker.setNoAi(true);
+        VicissitudeBossEvent bar = bossBar(boss);
+        var display = HealthDataAccess.changelib$healthKey();
+        float initial = boss.getHealth();
+        helper.assertTrue(boss.hurt(boss.damageSources().mobAttack(attacker), 10000),
+                          "A real body hit must land on the registered boss");
+        float wounded = boss.getHealth();
+        helper.assertTrue(wounded > 0 && wounded < initial, "The hit must debit the pool");
+        var record = HealthLedgerProbe.find(HealthLedgerProbe.ledger(helper.getLevel()),
+                                            VicissitudeBossEntity.VITALITY_OWNER, boss.getUUID());
+        helper.assertTrue(record != null && record.committed() == wounded && record.maximum() == initial,
+                          "The bar's numerator and denominator are the committed ledger record");
+        helper.assertTrue(boss.getEntityData().get(display) == wounded,
+                          "The synced health the client draws must carry the committed value: display="
+                          + boss.getEntityData().get(display) + ", committed=" + wounded);
+        helper.runAtTickTime(2, () -> {
+            helper.assertTrue(Math.abs(bar.getProgress() - wounded / initial) < 1.0E-4F,
+                              "The bar must draw the committed ratio: progress=" + bar.getProgress()
+                              + ", committed=" + wounded + ", captured=" + initial);
+            helper.assertTrue(bar.getStyle() == VicissitudeBossEvent.STYLE_PHASE_TWO,
+                              "A phase-two bar must use the phase-two skin");
+            // 改同步字段只改画出来的那一份；读一次血池就修回来。
+            VicissitudeVitalityTest.overwriteDisplay(boss, 1.0F);
+            helper.assertTrue(boss.getHealth() == wounded && boss.getEntityData().get(display) == wounded,
+                              "A stale display must be repaired from the committed pool");
+            boss.heal(initial);
+            helper.assertTrue(boss.getHealth() == initial, "Authoritative healing must reach the captured pool");
+        });
+        helper.runAtTickTime(4, () -> {
+            helper.assertTrue(bar.getProgress() == 1.0F && boss.getHealth() == initial,
+                              "The bar must follow authoritative healing: progress=" + bar.getProgress()
+                              + ", health=" + boss.getHealth());
+            // 存档往返带回同一套显示：血量、上限与皮肤。
+            CompoundTag saved = boss.saveWithoutId(new CompoundTag());
+            boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            FirstVicissitudeBossEntity loaded = MaledictEntities.FIRST_VICISSITUDE.get().create(helper.getLevel());
+            loaded.load(saved);
+            helper.assertTrue(helper.getLevel().addFreshEntity(loaded), "Saved boss must reload");
+            helper.assertTrue(loaded.getHealth() == initial && loaded.getVitalityMaximum() == initial,
+                              "A reload must keep the committed pool it was saved with: health=" + loaded.getHealth()
+                              + ", captured=" + loaded.getVitalityMaximum());
+            helper.assertTrue(bossBar(loaded).getStyle() == VicissitudeBossEvent.STYLE_PHASE_TWO,
+                              "A reloaded phase-two boss must keep the phase-two bar skin");
+            loaded.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            attacker.discard();
+            helper.succeed();
+        });
+    }
+
+    private static VicissitudeBossEvent bossBar(FirstVicissitudeBossEntity boss) {
+        try {
+            var field = FirstVicissitudeBossEntity.class.getDeclaredField("bossEvent");
+            field.setAccessible(true);
+            return (VicissitudeBossEvent) field.get(boss);
+        }
+        catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("cannot reach the boss bar", failure);
+        }
     }
 
     @GameTest(template = "test_empty")

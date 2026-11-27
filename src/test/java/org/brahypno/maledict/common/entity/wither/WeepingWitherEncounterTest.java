@@ -9,6 +9,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -426,6 +427,17 @@ public final class WeepingWitherEncounterTest {
         return target;
     }
 
+    private static ServerBossEvent encounterBar(WeepingWitherEntity wither) {
+        try {
+            var field = WeepingWitherEntity.class.getDeclaredField("encounterBar");
+            field.setAccessible(true);
+            return (ServerBossEvent) field.get(wither);
+        }
+        catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("cannot reach the wither encounter bar", failure);
+        }
+    }
+
     private static void verifyDamageLimit(GameTestHelper helper) {
         float maxHealth = WeepingWitherDifficulty.maxHealth(helper.getLevel().getDifficulty());
         float cap = maxHealth * 0.05F;
@@ -452,6 +464,10 @@ public final class WeepingWitherEncounterTest {
             float before = scaled.getHealth();
             scaled.hurt(scaled.damageSources().generic(), 80);
             helper.assertTrue(scaled.getHealth() == before - 40, "The five-percent cap uses live maximum health");
+            // 属性只喂 5% 单击上限：账本里的真实上限与已提交血量都不跟着动。
+            helper.assertTrue(scaled.getMaxHealth() == 800 && scaled.getVitalityMaximum() == maxHealth,
+                              "The attribute must only feed the per-hit cap, not the captured pool: attribute="
+                              + scaled.getMaxHealth() + ", pool=" + scaled.getVitalityMaximum());
         }
         finally {
             scaled.discard();
@@ -505,6 +521,10 @@ public final class WeepingWitherEncounterTest {
         helper.runAfterDelay(1, () -> {
             cooldown.hurt(cooldown.damageSources().generic(), 80);
             helper.assertTrue(cooldown.getHealth() == maxHealth - cap, "A later tick retains vanilla hurt immunity");
+            var bar = encounterBar(cooldown);
+            helper.assertTrue(Math.abs(bar.getProgress() - cooldown.getHealth() / cooldown.getVitalityMaximum()) < 1.0E-4F,
+                              "The wither bar must draw the committed ratio: progress=" + bar.getProgress()
+                              + ", health=" + cooldown.getHealth() + ", pool=" + cooldown.getVitalityMaximum());
         });
         helper.runAfterDelay(21, () -> {
             try {

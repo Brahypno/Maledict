@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.sammy.malum.common.capability.MalumLivingEntityDataCapability;
 import com.sammy.malum.core.handlers.SoulDataHandler;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -29,9 +30,11 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import org.brahypno.changelib.DamageHelper.DamageProbe;
 import org.brahypno.changelib.DamageHelper.DamagePolicy;
 import org.brahypno.changelib.DamageHelper.DamageStage;
+import org.brahypno.changelib.HealthHelper.HealthLedgerProbe;
 import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPriestessItem;
 import org.brahypno.maledict.common.item.curio.priestess.SoulEchoEntity;
 import org.brahypno.maledict.registry.MaledictItems;
+import org.brahypno.maledict.common.entity.wither.WeepingWitherDifficulty;
 import org.brahypno.maledict.registry.MaledictEntities;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICurio;
@@ -143,8 +146,10 @@ public final class SoulDisplacementTest {
             // Test the final life; the encounter test covers the first lethal hit's reformation.
             CompoundTag saved = wither.saveWithoutId(new CompoundTag());
             saved.putBoolean("ReformationUsed", true);
-            saved.putFloat("Health", probeFallback ? 81 : 11);
             wither.readAdditionalSaveData(saved);
+            HealthLedgerProbe.commit(HealthLedgerProbe.ledger(helper.getLevel()),
+                    BuiltInRegistries.ENTITY_TYPE.getKey(wither.getType()), wither.getUUID(), probeFallback ? 81 : 11,
+                    WeepingWitherDifficulty.maxHealth(helper.getLevel().getDifficulty()), helper.getLevel().getGameTime());
             helper.getLevel().addFreshEntity(wither);
             wither.hurt(spell(wither, caster.player), 1);
             SoulEchoEntity echo = echoes(helper, wither).get(0);

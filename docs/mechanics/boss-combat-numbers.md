@@ -12,7 +12,7 @@
 
 | Boss | 实体 id | 生命池 | 护甲 | 基础攻击 | 移速 | 跟随 / 交战范围 | 伤害等级 combatProtectionGrade | 单次命中上限公式 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 第一化身 | `maledict:first_vicissitude` (MaledictEntities.java:79) | 500 / 750 / 1000 / 1500（随 `BossDifficulty`，与世界难度无关；首次生成取与当时 `MAX_HEALTH` 最终值的较大值）(FirstVicissitudeBossEntity.java:3201-3204) | 15 (FirstVicissitudeBossEntity.java:312) | `ATTACK_DAMAGE` 基础 8.0 + 二阶段武器词条 (FirstVicissitudeBossEntity.java:310) | 属性 0.30；实飞 0.38 / 二阶段 0.52 (FirstVicissitudeBossEntity.java:313,183-184) | `FOLLOW_RANGE` 96 属性 (FirstVicissitudeBossEntity.java:315)；实际交战半径 = config `firstVicissitude.engagementRange = 96.0` (MaledictConfig.java:147) | **D4** `CONSISTENCY_WRITE` (VicissitudeBossEntity.java:159) | `真生命上限 × r × 部位权重`，r = 0.05 / 0.03 / 0.01 / 0.01 (FirstVicissitudeBossEntity.java:2416-2420) |
+| 第一化身 | `maledict:first_vicissitude` (MaledictEntities.java:79) | 500 / 750 / 1000 / 1500（随 `BossDifficulty`，与世界难度无关；首次生成取与当时 `MAX_HEALTH` 最终值的较大值）(FirstVicissitudeBossEntity.java:3201-3204) | 15 (FirstVicissitudeBossEntity.java:312) | `ATTACK_DAMAGE` 基础 8.0 + 二阶段武器词条 (FirstVicissitudeBossEntity.java:310) | 属性 0.30；实飞 0.38 / 二阶段 0.52 (FirstVicissitudeBossEntity.java:313,183-184) | `FOLLOW_RANGE` 96 属性 (FirstVicissitudeBossEntity.java:315)；实际交战半径 = config `firstVicissitude.engagementRange = 96.0` (MaledictConfig.java:147) | **D4** `CONSISTENCY_WRITE` (ChangeLib LedgerBoss：默认 D4；巨匠覆写 D5) | `真生命上限 × r × 部位权重`，r = 0.05 / 0.03 / 0.01 / 0.01 (FirstVicissitudeBossEntity.java:2416-2420) |
 | 巨匠造物主 | `maledict:demiurge_statue` (MaledictEntities.java:87) | 400 / 600 / 800（随世界难度 easy / normal / hard；首次生成取与当时 `MAX_HEALTH` 最终值的较大值）(DemiurgeDifficulty.java:14-20) | 10 (DemiurgeStatueEntity.java:127) | 冲撞 config `demiurge.chargeDamage = 7.0` (MaledictConfig.java:72) | 0.30 (DemiurgeStatueEntity.java:52,128) | `FOLLOW_RANGE` 48 (DemiurgeStatueEntity.java:128)；保持距离 12 (DemiurgeCombatGoal.java:17) | **D5** `RECOVERY_SOURCE` (DemiurgeStatueEntity.java:185) | `真生命上限 × 0.03` (DemiurgeStatueEntity.java:154) |
 | 腐枯凋灵 | `maledict:weeping_wither` (MaledictEntities.java:37) | 300 / 400 / 500（随世界难度 easy / normal / hard）(WeepingWitherDifficulty.java:11-16) | 8 (WeepingWitherEntity.java:118) | 凋灵之首直击 12；已凋零目标 12 + 目标生命上限 1% (WeepingWitherCombat.java:17-21) | 原版 0.6 × 1.1 位移加成 = 0.66 (WeepingWitherEntity.java:518) | 原版 `FOLLOW_RANGE` 40；祭坛拴绳 24 / 归位 20 (WeepingWitherEntity.java:209,312-317) | **D3** `STORAGE_WRITE` (WeepingWitherEntity.java:149) | `min(伤害, 最大生命 × 0.05)` = 15 / 20 / 25 (WeepingWitherEntity.java:541,571) |
 
@@ -25,9 +25,9 @@
 | 项 | 值 | 来源类型 | 位置 |
 | --- | --- | --- | --- |
 | 实体注册尺寸 | 1.6 × 4.375 | 常量 | MaledictEntities.java:82 |
-| `MAX_HEALTH` 基础 | 1000 | 常量 `BASE_MAX_HEALTH` | VicissitudeBossEntity.java:44,89 |
+| `MAX_HEALTH` 基础 | 1000 | 常量 `BASE_MAX_HEALTH` | VicissitudeBossEntity.java:16 |
 | 难度生命写入方式 | `MAX_HEALTH` 上一条固定 UUID 的 `ADDITION` 修饰符，delta = 难度生命 − 1000 | 运行时 | FirstVicissitudeBossEntity.java:318-329 |
-| 真生命池 | 首次生成取 `max(bossDifficulty.maxHealth(), 当时 MAX_HEALTH 最终值)`，之后由账本固定 | 运行时 | FirstVicissitudeBossEntity.java:2411-2413；VicissitudeBossEntity.java:247 |
+| 真生命池 | 首次生成取 `max(bossDifficulty.maxHealth(), 当时 MAX_HEALTH 最终值)`，之后由账本固定 | 运行时 | FirstVicissitudeBossEntity.java:2411-2413；ChangeLib LedgerBoss.initialVitalityMaximum |
 | 护甲 | 15.0 | 属性 | FirstVicissitudeBossEntity.java:312 |
 | 击退抗性 | 1.0 | 属性 | FirstVicissitudeBossEntity.java:311 |
 | `ATTACK_DAMAGE` 基础 | 8.0 | 属性 | FirstVicissitudeBossEntity.java:310 |
@@ -60,30 +60,30 @@
 | --- | --- | --- |
 | 单次命中基准上限 | `真生命上限 × r`，r 按难度 | FirstVicissitudeBossEntity.java:2415-2422 |
 | 身体（权重 1.0） | 25 / 22.5 / 10 / 15（500·5% / 750·3% / 1000·1% / 1500·1%） | 同上 |
-| 头部外壳（1.25） | 31.25 / 28.125 / 12.5 / 18.75 | VicissitudeRig.java:76；VicissitudeBossEntity.java:268-271 |
+| 头部外壳（1.25） | 31.25 / 28.125 / 12.5 / 18.75 | VicissitudeRig.java:76；VicissitudeBossEntity.java:37 |
 | 翼根（0.75） | 18.75 / 16.875 / 7.5 / 11.25 | VicissitudeRig.java:77,79 |
 | 外翼（0.5） | 12.5 / 11.25 / 5 / 7.5 | VicissitudeRig.java:78,80 |
 | 部位权重基准 | 躯干 1.0 / 头 1.25 / 翼根 0.75 / 外翼 0.5；无法定位时 BODY | VicissitudeRig.java:74-80；回退 FirstVicissitudeBossEntity.java:1965 |
-| 一次请求的允许额度 | `基准上限 × 1.25`（留给头部） | VicissitudeBossEntity.java:45,152-153 |
-| 每击上限结算顺序 | 两道门 → 部位修正（非玩家 ×0.5、适应、距离衰减）→ 单次上限 → `BossDamage.resolve`（护甲/魔法/吸收/事件）→ 最终再取 min(limit) | VicissitudeBossEntity.java:376-385,420-424 |
+| 一次请求的允许额度 | `基准上限 × 1.25`（留给头部） | VicissitudeBossEntity.java:37（×1.25 额度由 LedgerBoss 绑定） |
+| 每击上限结算顺序 | 两道门 → 部位修正（非玩家 ×0.5、适应、距离衰减）→ 单次上限 → `BossDamage.resolve`（护甲/魔法/吸收/事件）→ 最终再取 min(limit) | ChangeLib LedgerBoss.hurt / actuallyHurt |
 | 非玩家来源 | ×0.5，再进适应与距离衰减 | FirstVicissitudeBossEntity.java:1894,1910-1920 |
 | 无活体攻击者 | 距离衰减跳过（满伤） | FirstVicissitudeBossEntity.java:1972-1976 |
-| 护甲 / 魔法减免 | `getDamageAfterMagicAbsorb(getDamageAfterArmorAbsorb(dmg))`，之后 `onLivingHurt` / `onLivingDamage` 再各过一次 | VicissitudeBossEntity.java:415-416；BossDamage.java:33-45 |
-| 命中门（第二道） | ChangeLib 绑定上的时序门：一次真正扣到血的命中把窗关上 `getVitalityHitInterval()`（20）tick，窗内的命中扣不到血；点在结算处（`commitDamage` → `clampTarget`），不在 `hurt` 里 | VicissitudeBossEntity.java:156,294-296,373；ChangeLib CombatProtection（interval / `rhythmRemaining`） |
-| 原版无敌帧门 | `invulnerableTime > 0` 即拒（同 tick 批次除外） | VicissitudeBossEntity.java:359-361 |
-| 读档宽限 | 只有“沿用已有世界账本记录”的实例（`resumed`）在绑定后 `hold(getLoadGraceTicks())`（20）tick；召唤不算读档 | VicissitudeBossEntity.java:161,302-304；ChangeLib `Controller.hold` |
-| 无敌帧削减 | 攻击侧操作：附魔/技能/重击命中时直接 `CombatProtection.shortenRhythm(target, ticks)` 削掉当前剩余量（连带原版 `invulnerableTime`，否则原版门照样挡；配置的 20 tick 不变，削穿即开口）。Boss 侧另有 `shortenHitWindow` 便于子类调用 | VicissitudeBossEntity.java:314-325；ChangeLib `shortenRhythm` |
+| 护甲 / 魔法减免 | `getDamageAfterMagicAbsorb(getDamageAfterArmorAbsorb(dmg))`，之后 `onLivingHurt` / `onLivingDamage` 再各过一次 | ChangeLib LedgerBoss.actuallyHurt；ChangeLib HealthHelper.BossDamage（resolve） |
+| 命中门（第二道） | ChangeLib 绑定上的时序门：一次真正扣到血的命中把窗关上 `getVitalityHitInterval()`（20）tick，窗内的命中扣不到血；点在结算处（`commitDamage` → `clampTarget`），不在 `hurt` 里 | ChangeLib LedgerBoss.onAddedToWorld（interval）；ChangeLib CombatProtection（interval / `rhythmRemaining`） |
+| 原版无敌帧门 | `invulnerableTime > 0` 即拒（同 tick 批次除外） | ChangeLib LedgerBoss.hurt |
+| 读档宽限 | 只有“沿用已有世界账本记录”的实例（`resumed`）在绑定后 `hold(getLoadGraceTicks())`（20）tick；召唤不算读档 | ChangeLib LedgerBoss.onAddedToWorld（hold）；ChangeLib `Controller.hold` |
+| 无敌帧削减 | 攻击侧操作：附魔/技能/重击命中时直接 `CombatProtection.shortenRhythm(target, ticks)` 削掉当前剩余量（连带原版 `invulnerableTime`，否则原版门照样挡；配置的 20 tick 不变，削穿即开口）。Boss 侧另有 `shortenHitWindow` 便于子类调用 | ChangeLib LedgerBoss.shortenHitWindow；ChangeLib `shortenRhythm` |
 | 免伤阶段 · DORMANT + PHASE_ONE | 全程免伤（PHASE_ONE 时长 1800/1400/1000/750 tick；DORMANT 不计时，等首击） | FirstVicissitudeBossEntity.java:2444,987-989 |
 | 免伤阶段 · TRANSITION | 60 tick | FirstVicissitudeBossEntity.java:74,2441 |
 | 免伤阶段 · 召唤仪式 | `isRiteSummoning()` 期间 | FirstVicissitudeBossEntity.java:2439-2440 |
 | 免伤条件 · 无来源伤害 | `source.getEntity() == null` 恒免疫 | FirstVicissitudeBossEntity.java:2444 |
 | 免伤条件 · 和平难度 | DORMANT 且 PEACEFUL 时免疫 | FirstVicissitudeBossEntity.java:2436-2438 |
-| 回血 | 无技能回血；只有脱战回血（下行） | VicissitudeBossEntity.java:427-440 |
-| 复活 / 抗死 | 无 reformation；`LivingDeathEvent` 被取消时恢复到 `min(1, 上限)` | VicissitudeVitality.java:27-30；VicissitudeBossEntity.java:466 |
-| 击杀尝试 | 100 tick 窗口内第 3 次强制归零；`kill()` / `remove(KILLED)` 走同一条 | VicissitudeBossEntity.java:287-289,625-636 |
-| 同 tick 多通道合并 | 同 tick 视为一批，跳过两道门；每通道各自结算后**只扣超过本批已有最大扣血量的差额**，不相加。ChangeLib 的时序门同样把“开窗的那一 tick”当成一次命中，所以同批通道不会被它挡掉 | VicissitudeBossEntity.java:359-361,386,425-435；BossDamage.java:25-30 |
-| 脱战回血 | 无目标、且无活着的 `lastHurtByMob` 时，每 tick 回 5% 最大生命池（`HEAL_FRACTION_PER_TICK = 0.05F`） | BossRecovery.java:28,43-52；VicissitudeBossEntity.java:563-566 |
-| 脱战回血 · 战斗记忆（工作区新增） | 最近 `COMBAT_MEMORY_TICKS = 100` tick 内有过结算伤害时不算脱战，回血推迟到 100 tick 后 | BossRecovery.java:33,58-68；伤害侧打点 VicissitudeBossEntity.java:421 |
+| 回血 | 无技能回血；只有脱战回血（下行） | ChangeLib LedgerBoss.heal |
+| 复活 / 抗死 | 无 reformation；`LivingDeathEvent` 被取消时恢复到 `min(1, 上限)` | ChangeLib HealthHelper.LedgerHealth（死亡入口）；ChangeLib LedgerBoss.die |
+| 击杀尝试 | 100 tick 窗口内第 3 次强制归零；`kill()` / `remove(KILLED)` 走同一条 | ChangeLib LedgerBoss.recordKillAttempt / kill / remove |
+| 同 tick 多通道合并 | 同 tick 视为一批，跳过两道门；每通道各自结算后**只扣超过本批已有最大扣血量的差额**，不相加。ChangeLib 的时序门同样把“开窗的那一 tick”当成一次命中，所以同批通道不会被它挡掉 | ChangeLib LedgerBoss.hurt / actuallyHurt；ChangeLib HealthHelper.BossDamage（resolve） |
+| 脱战回血 | 无目标、且无活着的 `lastHurtByMob` 时，每 tick 回 5% 最大生命池（`HEAL_FRACTION_PER_TICK = 0.05F`） | ChangeLib HealthHelper.BossRecovery；ChangeLib LedgerBoss.tick（脱战回血） |
+| 脱战回血 · 战斗记忆（工作区新增） | 最近 `COMBAT_MEMORY_TICKS = 100` tick 内有过结算伤害时不算脱战，回血推迟到 100 tick 后 | ChangeLib HealthHelper.BossRecovery；伤害侧打点 ChangeLib LedgerBoss.actuallyHurt |
 | 脱战回血 · 脚本节拍例外 | TRANSITION 与召唤仪式期间不回血（`recoversOutOfCombat()` 覆盖） | FirstVicissitudeBossEntity.java:2424-2432 |
 | 脱战回血绝对值 | SIMPLE 25 / DIFFICULT 37.5 / COMPLETE 50 / EXTREME 75 每 tick | 由上两行相乘 |
 | 空场重置 | 100 tick 无活体对手 → 回 DORMANT、清名单与适应 | FirstVicissitudeBossEntity.java:89,1014-1035 |
@@ -152,16 +152,16 @@
 | --- | --- | --- |
 | 单次命中上限 | `真生命上限 × 0.03` | DemiurgeStatueEntity.java:152-155 |
 | 绝对值（easy / normal / hard） | **12 / 18 / 24** | 上 × 400/600/800 |
-| 一次请求的允许额度 | `上限 × 1.25` = 15 / 22.5 / 30 | VicissitudeBossEntity.java:45,148-150 |
-| 部位权重 | 无部位表，恒 1.0（未覆盖 `incomingHitWeight`） | VicissitudeBossEntity.java:306-308 |
-| 护甲 / 魔法减免路径 | 与第一化身同一实现：`BossDamage.resolve` → 10 甲 → 魔法吸收 → Forge 事件 | VicissitudeBossEntity.java:385-411；BossDamage.java:33-45 |
+| 一次请求的允许额度 | `上限 × 1.25` = 15 / 22.5 / 30 | VicissitudeBossEntity.java:37（×1.25 额度由 LedgerBoss 绑定） |
+| 部位权重 | 无部位表，恒 1.0（未覆盖 `incomingHitWeight`） | ChangeLib LedgerBoss.incomingHitWeight |
+| 护甲 / 魔法减免路径 | 与第一化身同一实现：`BossDamage.resolve` → 10 甲 → 魔法吸收 → Forge 事件 | ChangeLib LedgerBoss.actuallyHurt；ChangeLib HealthHelper.BossDamage（resolve） |
 | 过甲后的实际单次上限 | 约 10.1 / 16.6 / 22.1（10 甲、0 韧性下的原版公式） | 推算自 DemiurgeStatueEntity.java:150-155 |
 | 免伤阶段 · 未觉醒 | 唤醒前全程免伤（`AWAKENING_START < 0`，无固定时长，直到被打磨唤醒） | DemiurgeStatueEntity.java:158-160 |
 | 免伤阶段 · 其它 | 无转场、无复活阶段；唤醒期不免疫 | DemiurgeStatueEntity.java:158-160 |
-| 回血 | 无技能回血；只有脱战回血（下行） | VicissitudeBossEntity.java:427-440 |
-| 同 tick 多通道合并 | 继承基类：同 tick 视为一批，只扣超过本批最大值的差额 | VicissitudeBossEntity.java:336-339,400-410 |
-| 脱战回血 | 无目标、且无活着的 `lastHurtByMob` 时每 tick 回 5% 最大生命池（`HEAL_FRACTION_PER_TICK = 0.05F`） | BossRecovery.java:28,43-52；经 DemiurgeStatueEntity.java:646 → VicissitudeBossEntity.java:563-566 |
-| 脱战回血 · 战斗记忆（工作区新增） | 最近 100 tick（`COMBAT_MEMORY_TICKS`）内有结算伤害就不算脱战 | BossRecovery.java:33,58-68；打点 VicissitudeBossEntity.java:421 |
+| 回血 | 无技能回血；只有脱战回血（下行） | ChangeLib LedgerBoss.heal |
+| 同 tick 多通道合并 | 继承基类：同 tick 视为一批，只扣超过本批最大值的差额 | ChangeLib LedgerBoss.actuallyHurt |
+| 脱战回血 | 无目标、且无活着的 `lastHurtByMob` 时每 tick 回 5% 最大生命池（`HEAL_FRACTION_PER_TICK = 0.05F`） | ChangeLib HealthHelper.BossRecovery；经 DemiurgeStatueEntity.java:646 → ChangeLib LedgerBoss.tick（脱战回血） |
+| 脱战回血 · 战斗记忆（工作区新增） | 最近 100 tick（`COMBAT_MEMORY_TICKS`）内有结算伤害就不算脱战 | ChangeLib HealthHelper.BossRecovery；打点 ChangeLib LedgerBoss.actuallyHurt |
 | 脱战回血绝对值 | 20 / 30 / 40 每 tick（400 / 600 / 800 的 5%） | 由上两行相乘 |
 | 身体断尾 | ≤75% 切 4 节、≤50% 切 8 节、≤25% 切 11 节（上限 11）；治疗不回长；阈值表见「不确定项 6」 | DemiurgeStatueEntity.java:454-464 |
 | 死亡序列 | 80 tick（前 20 tick 熄光，26 tick 起落灰，80 tick 移除） | DemiurgeStatueEntity.java:68-73,916-918 |
@@ -222,13 +222,13 @@
 | 单次命中上限 | `min(伤害, 最大生命 × 0.05)` | WeepingWitherEntity.java:531,571 |
 | 绝对值 | **15 / 20 / 25**（300 / 400 / 500 × 5%） | 同上 |
 | 二次截断 | `actuallyHurt` 再取一次 `min(finalAmount, max × 0.05)` | WeepingWitherEntity.java:571-572 |
-| 护甲 / 魔法减免路径 | 走原版 `WitherBoss.hurt` → `BossDamage.resolve`（护甲 / 魔法吸收 / Forge 事件） | WeepingWitherEntity.java:567-568；BossDamage.java:33-45 |
+| 护甲 / 魔法减免路径 | 走原版 `WitherBoss.hurt` → `BossDamage.resolve`（护甲 / 魔法吸收 / Forge 事件） | WeepingWitherEntity.java:567-568；ChangeLib HealthHelper.BossDamage（resolve） |
 | ChangeLib 前置 | `CombatProtection.incoming` 在 `actuallyHurt` 里先过一遍 | WeepingWitherEntity.java:561 |
 | 无敌阶段 · 重聚 | 60 tick（`reformationTicks`），期间 `hurt` 返回 false、`heal` 直接返回、停止移动与攻击 | WeepingWitherCombat.java:7,30；WeepingWitherEntity.java:532-533,586-589,331-337 |
 | 无敌阶段 · 出生 | 原版 `makeInvulnerable()` = 220 tick，期间每 10 tick 回 10 HP，结束后强度 7 爆炸 | WeepingWitherSummoning.java:40；WeepingWitherEntity.java:372-381 |
 | 半血箭矢免疫 | 生命 ≤ 50% 后免疫所有 `AbstractArrow` 直击 | 原版 `WitherBoss.isPowered` / `hurt`，见「不确定项」 |
-| 回血 · 脱战 | 无目标、且无活着的 `lastHurtByMob` 时每 tick 回 5% 最大生命 = **15 / 20 / 25**；重构期间 `heal` 直接返回 | BossRecovery.java:28,43-52；WeepingWitherEntity.java:322,586-589 |
-| 回血 · 战斗记忆（工作区新增） | 最近 100 tick 内有结算伤害 / 复活完成时也不算脱战 | BossRecovery.java:33,58-68；WeepingWitherEntity.java:574,628 |
+| 回血 · 脱战 | 无目标、且无活着的 `lastHurtByMob` 时每 tick 回 5% 最大生命 = **15 / 20 / 25**；重构期间 `heal` 直接返回 | ChangeLib HealthHelper.BossRecovery；WeepingWitherEntity.java:322,586-589 |
+| 回血 · 战斗记忆（工作区新增） | 最近 100 tick 内有结算伤害 / 复活完成时也不算脱战 | ChangeLib HealthHelper.BossRecovery；WeepingWitherEntity.java:574,628 |
 | 回血 · 原版自然 | 每 20 tick 回 1 HP；**最终阶段关闭** | WeepingWitherEntity.java:389-390 |
 | 回血 · 增殖 | 命中“已有凋零”的有效目标回 3 HP，整只实体共用 40 tick 冷却 | WeepingWitherCombat.java:8,19-24；WeepingWitherEntity.java:601-603 |
 | 回血 · 击杀 | 凋灵之首直接击杀目标回 5 HP | WeepingWitherSkull.java:78 |
@@ -334,14 +334,14 @@
 | 非玩家伤害倍率 | 0.5 | FirstVicissitudeBossEntity.java:1894 |
 | 嘲弄阈值（e⁻²） | 0.135335 | FirstVicissitudeBossEntity.java:1900 |
 | 嘲弄冷却 | 200 tick | FirstVicissitudeBossEntity.java:1905 |
-| 命中门间隔 | 20 tick（ChangeLib 绑定时序门） | VicissitudeBossEntity.java:156,294-296 |
-| 读档宽限 | 20 tick（仅沿用已有账本记录的实例） | VicissitudeBossEntity.java:161,302-304 |
-| 击杀尝试窗口 | 100 tick | VicissitudeBossEntity.java:309-311 |
+| 命中门间隔 | 20 tick（ChangeLib 绑定时序门） | ChangeLib LedgerBoss（interval） |
+| 读档宽限 | 20 tick（仅沿用已有账本记录的实例） | ChangeLib LedgerBoss.onAddedToWorld（hold） |
+| 击杀尝试窗口 | 100 tick | ChangeLib LedgerBoss.getKillAttemptWindow |
 | 难度生命池（SIMPLE/DIFFICULT/COMPLETE/EXTREME） | 500 / 750 / 1000 / 1500 | FirstVicissitudeBossEntity.java:3201-3204 |
 | 阶段一时长（同上顺序） | 1800 / 1400 / 1000 / 750 tick | FirstVicissitudeBossEntity.java:3201-3204 |
 | 每击上限比例（SIMPLE/DIFFICULT/COMPLETE/EXTREME） | 0.05 / 0.03 / 0.01 / 0.01 | FirstVicissitudeBossEntity.java:2416-2420 |
 | 部位权重（躯干/头/翼根/外翼） | 1.0 / 1.25 / 0.75 / 0.5 | VicissitudeRig.java:74-80 |
-| 请求允许额度倍数 | 1.25 | VicissitudeBossEntity.java:45 |
+| 请求允许额度倍数 | 1.25 | VicissitudeBossEntity.java:37 |
 | 剑带内沿 / 半宽 / 容差 | 0.6 / 1.25 / 0.01 格 | VicissitudeRig.java:898,905,911 |
 | **engagementRange** | **96.0** | MaledictConfig.java:147 |
 | **damageRange** | **48.0** | MaledictConfig.java:155 |
