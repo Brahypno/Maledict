@@ -229,7 +229,8 @@ public final class MaledictClientSetup {
             ParticleEmitterHandler.registerItemParticleEmitter(
                     ESOTERICA_PARTICLES,
                     MaledictItems.ELEGY_BOW.get(), MaledictItems.BLEEDING_EYE.get(), MaledictItems.HANGMAN_FOOL.get(),
-                    MaledictItems.EIDOLON_OF_THE_HIGH_PRIESTESS.get(), MaledictItems.LIGHTFALL_CODEX.get(), MaledictItems.LIGHT_FRAGMENT.get());
+                    MaledictItems.EIDOLON_OF_THE_HIGH_PRIESTESS.get(), MaledictItems.LIGHTFALL_CODEX.get(), MaledictItems.LIGHT_FRAGMENT.get(),
+                    MaledictItems.LOVER_AXE.get());
         });
     }
 

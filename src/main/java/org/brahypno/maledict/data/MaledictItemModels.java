@@ -41,8 +41,8 @@ public final class MaledictItemModels extends ItemModelProvider {
         registerSeparateBowModel("elegy_bow");
 
         registerIncursusBladeModels();
-        loverAxeModel("lover_axe", "lover_axe");
-        loverAxeModel("meltfall_axe", "lover_axe_lavender");
+        registerAxeModel("lover_axe");
+        registerAxeModel("meltfall_axe");
         withExistingParent("baron_ceremonial_staff", mcLoc("item/handheld"))
                 .texture("layer0", modLoc("item/baron_ceremonial_staff"))
                 .transforms()
@@ -248,18 +248,17 @@ public final class MaledictItemModels extends ItemModelProvider {
              .end();
     }
 
-    private ItemModelBuilder loverAxeModel(String name, String texture) {
+    private void registerAxeModel(String name) {
         ItemModelBuilder handheld = getBuilder(name + "_handheld")
                 .parent(new ModelFile.UncheckedModelFile(
                         ResourceLocation.fromNamespaceAndPath("malum", "item/handheld_large")))
-                .texture("layer0", modLoc("item/" + texture + "_huge"));
+                .texture("layer0", modLoc("item/" + name + "_huge"));
         ItemModelBuilder inventory = withExistingParent(name + "_gui", "item/handheld")
-                .texture("layer0", modLoc("item/" + texture));
+                .texture("layer0", modLoc("item/" + name));
         ItemModelBuilder model = withExistingParent(name, "item/handheld");
         model.customLoader(SeparateTransformsModelBuilder::begin).base(handheld)
              .perspective(ItemDisplayContext.GUI, inventory)
              .perspective(ItemDisplayContext.FIXED, inventory);
-        return model;
     }
 
     private void registerSpawnEggModel(String name) {

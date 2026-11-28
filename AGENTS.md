@@ -18,6 +18,11 @@
 
 ## Development Notes
 
+- For native 16×16 weapon inventory icons, run `java tools/pixel-art-check/CheckWeaponIcon.java <reference.png>`
+  before drawing and run it on the candidate before installing the texture. Review the whole silhouette, including
+  cutouts and canvas edges. Resolve exposed interior tones and review each single-edge pixel against the design.
+  See `tools/pixel-art-check/README.md`.
+
 - Keep at most 50 GameTest cases and at most 50 JUnit cases in the repository. Replace or remove lower-value
   cases when adding coverage at the limit; do not hide extra cases with filters, disabling, or nested test runners.
 

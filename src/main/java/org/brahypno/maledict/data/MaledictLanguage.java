@@ -64,6 +64,7 @@ public final class MaledictLanguage extends LanguageProvider {
 
     private static final String LUMENFALL_BISMUTH_ENTRY = "void.maledict.lumenfall_bismuth";
     private static final String EUTECTIC_ENTRY = "void.maledict.refracted_lead_bismuth_eutectic";
+    private static final String LOVER_AXE_ENTRY = "void.maledict.lover_axe";
     private static final String AUFHEBEN_ARMOR_ENTRY = "void.maledict.aufheben_lightward";
 
     private final boolean chinese;
@@ -525,6 +526,15 @@ public final class MaledictLanguage extends LanguageProvider {
 
         addItem(MaledictItems.LOVER_AXE, "恋人之斧", "The Lover's AX");
         add("tooltip.maledict.lover_axe.flavor", "纵然是死亡也无法使我们分离", "Even death cannot part us");
+        add("malum.gui.book.entry." + LOVER_AXE_ENTRY, "恋人之斧", "The Lover's AX");
+        add("malum.gui.book.entry." + LOVER_AXE_ENTRY + ".description",
+            "纵然是死亡也无法使我们分离", "Even death cannot part us");
+        add("malum.gui.book.entry.page.headline." + LOVER_AXE_ENTRY, "恋人之斧", "The Lover's AX");
+        add("malum.gui.book.entry.page.text." + LOVER_AXE_ENTRY + ".1",
+            "以熔坠之斧为底，用折辉铅铋 共晶与精魂再行灌注。斧刃每 次有效近战命中都会削去目标 "
+            + "百分之二的最大生命值，创伤 在目标真正死亡后才会消失。",
+            "Infuse the Meltfall Axe again with Refracted Lead–Bismuth Eutectic and spirits. "
+            + "Each effective melee hit cuts the target's maximum health by 2%. The wounds fade only on true death.");
         add("tooltip.maledict.lover_axe.wound",
             "每次有效近战命中使目标最大生命值降低 2%，真正死亡后清除。",
             "Each effective melee hit reduces the target's maximum health by 2%, cleared on true death.");

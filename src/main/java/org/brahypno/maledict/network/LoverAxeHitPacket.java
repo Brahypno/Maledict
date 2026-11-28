@@ -12,18 +12,21 @@ import java.util.function.Supplier;
 /**
  * A position snapshot also presents lethal hits whose target has already left the client world.
  */
-public record LoverAxeHitPacket(int targetId, Vec3 center, float radius) {
+public record LoverAxeHitPacket(int targetId, Vec3 center, float radius, boolean loverAxe, float attackerYaw) {
     public static void encode(LoverAxeHitPacket packet, FriendlyByteBuf buffer) {
         buffer.writeVarInt(packet.targetId);
         buffer.writeDouble(packet.center.x);
         buffer.writeDouble(packet.center.y);
         buffer.writeDouble(packet.center.z);
         buffer.writeFloat(packet.radius);
+        buffer.writeBoolean(packet.loverAxe);
+        buffer.writeFloat(packet.attackerYaw);
     }
 
     public static LoverAxeHitPacket decode(FriendlyByteBuf buffer) {
         return new LoverAxeHitPacket(buffer.readVarInt(),
-                                     new Vec3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble()), buffer.readFloat());
+                                     new Vec3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble()),
+                                     buffer.readFloat(), buffer.readBoolean(), buffer.readFloat());
     }
 
     public static void handle(LoverAxeHitPacket packet, Supplier<NetworkEvent.Context> supplier) {

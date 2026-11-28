@@ -22,7 +22,7 @@ import team.lodestar.lodestone.systems.particle.world.behaviors.components.Direc
 import java.awt.*;
 
 /**
- * Shared Meltfall/Lover impact: dislocated rings, then opposing gold and violet debris.
+ * Routes axe impacts. Meltfall uses dislocated rings followed by gold and violet debris.
  */
 public final class LoverAxeHitEffects {
     private static final Color GOLD = new Color(0xFFD979);
@@ -40,6 +40,10 @@ public final class LoverAxeHitEffects {
             return;
         Entity target = level.getEntity(packet.targetId());
         Vec3 center = center(target, packet.center());
+        if (packet.loverAxe()){
+            LoverAxeCleaveEffects.spawn(minecraft, level, center, packet.radius(), packet.attackerYaw());
+            return;
+        }
         for (boolean inner : new boolean[]{false, true}) {
             spawnRing(level, target, center, packet.radius(), inner);
             spawnFragments(level, target, center, packet.radius(), inner);

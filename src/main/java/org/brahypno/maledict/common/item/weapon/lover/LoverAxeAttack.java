@@ -93,7 +93,7 @@ public final class LoverAxeAttack {
                 ForgeEventFactory.onPlayerDestroyItem(player, beforeWear, InteractionHand.MAIN_HAND);
                 player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             }
-            float loss = initialHealth - target.getHealth();
+            float loss = Math.min(20, initialHealth - target.getHealth());
             player.awardStat(Stats.DAMAGE_DEALT, Math.round(loss * 10));
             if (fireAspect > 0)
                 target.setSecondsOnFire(fireAspect * 4);

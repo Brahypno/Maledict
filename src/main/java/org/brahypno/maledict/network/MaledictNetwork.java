@@ -37,8 +37,10 @@ public final class MaledictNetwork {
      *
      * <p>10 -> 11: IncursusSlashPacket carries the charge the swing was settled at, so a light tap can
      * draw a thinner, shorter bloom without touching the radius.
+     *
+     * <p>11 -> 12: LoverAxeHitPacket carries the axe variant and the attacker's yaw for the paired cleave.
      */
-    private static final String PROTOCOL = "11";
+    private static final String PROTOCOL = "12";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -212,10 +214,11 @@ public final class MaledictNetwork {
     /**
      * One notification after the entire damage probe, including fallback and lethal hits.
      */
-    public static void sendLoverAxeHit(Player attacker, LivingEntity target) {
+    public static void sendLoverAxeHit(Player attacker, LivingEntity target, boolean loverAxe) {
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> attacker),
                      new LoverAxeHitPacket(target.getId(), target.position().add(0, target.getBbHeight() * 0.5, 0),
-                                           Mth.clamp(target.getBbWidth() * 0.5F + 0.3F, 0.5F, 1.4F)));
+                                           Mth.clamp(target.getBbWidth() * 0.5F + 0.3F, 0.5F, 1.4F),
+                                           loverAxe, attacker.getYRot()));
     }
 
     public static void sendProjectileReflection(net.minecraft.world.entity.projectile.Projectile projectile) {
