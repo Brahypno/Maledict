@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fused_consciousness": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "malum:fused_consciousness"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "maledict:genesis_of_microconsciousness_from_fused_consciousness"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_fused_consciousness",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "maledict:genesis_of_microconsciousness_from_fused_consciousness"
+    ]
+  },
+  "sends_telemetry_event": false
+}

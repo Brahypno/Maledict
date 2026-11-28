@@ -27,6 +27,7 @@ import org.brahypno.maledict.common.entity.wither.WeepingWitherSkeletonEntity;
 import org.brahypno.maledict.common.entity.wither.WeepingWitherSkull;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanTrapEntity;
 import org.brahypno.maledict.common.item.curio.priestess.SoulEchoEntity;
+import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerShotEntity;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowEntity;
 
 @Mod.EventBusSubscriber(modid = Maledict.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
@@ -147,6 +148,18 @@ public final class MaledictEntities {
                     .updateInterval(1)
                     .fireImmune()
                     .build("vicissitude_light_orb"));
+
+    /**
+     * 孳疮者射弹：Malum 硝酸弹的同构飞行物，每发随机 4–7 次穿透爆炸。
+     */
+    public static final RegistryObject<EntityType<CankerbringerShotEntity>> CANKERBRINGER_SHOT =
+            ENTITY_TYPES.register("cankerbringer_shot", () -> EntityType.Builder
+                    .<CankerbringerShotEntity>of(CankerbringerShotEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .build("cankerbringer_shot"));
 
     @SubscribeEvent
     public static void registerAttributes(EntityAttributeCreationEvent event) {

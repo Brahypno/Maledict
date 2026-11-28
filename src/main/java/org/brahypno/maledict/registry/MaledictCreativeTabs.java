@@ -34,6 +34,8 @@ public final class MaledictCreativeTabs {
                                output.accept(MaledictItems.AUFHEBEN_LIGHTWARD_BOOTS.get());
                                output.accept(MaledictItems.REMEMBRANCE_BOW.get());
                                output.accept(MaledictItems.ELEGY_BOW.get());
+                               output.accept(MaledictItems.CANKERBRINGER.get());
+                               output.accept(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get());
                                output.accept(MaledictItems.MNEMONIC_OBELISK.get());
                                output.accept(MaledictItems.SOULWOOD_OBELISK.get());
                                output.accept(MaledictItems.TAINTED_MALIGNANT_LEAD_ORE.get());

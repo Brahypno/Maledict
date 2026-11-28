@@ -109,6 +109,15 @@ public final class MaledictRecipes extends RecipeProvider {
                 .addSpirit(SpiritTypeRegistry.AERIAL_SPIRIT, 16)
                 .build(recipes, ResourceLocation.fromNamespaceAndPath(
                         Maledict.MODID, "spirit_infusion/baron_ceremonial_staff"));
+        new SpiritInfusionRecipeBuilder(ItemRegistry.CATALYST_LOBBER.get(), 1, MaledictItems.CANKERBRINGER.get(), 1)
+                .addExtraItem(ItemRegistry.LIVING_FLESH.get(), 6)
+                .addExtraItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get(), 4)
+                .addExtraItem(ItemRegistry.WARPING_ENGINE.get(), 1)
+                .addSpirit(SpiritTypeRegistry.AQUEOUS_SPIRIT, 64)
+                .addSpirit(SpiritTypeRegistry.ELDRITCH_SPIRIT, 64)
+                .addSpirit(SpiritTypeRegistry.INFERNAL_SPIRIT, 32)
+                .build(recipes, ResourceLocation.fromNamespaceAndPath(
+                        Maledict.MODID, "spirit_infusion/canker_bringer"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ItemRegistry.MALIGNANT_LEAD.get())
                               .requires(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get(), 9)
@@ -138,6 +147,23 @@ public final class MaledictRecipes extends RecipeProvider {
                               .unlockedBy("has_lumenfall_bismuth_block", has(MaledictItems.LUMENFALL_BISMUTH_BLOCK.get()))
                               .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID,
                                                                                    "lumenfall_bismuth_ingot_from_block"));
+
+        // 融合意识与最小意识的肇始互为九合一、一分九。
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ItemRegistry.FUSED_CONSCIOUSNESS.get())
+                              .requires(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get(), 9)
+                              .unlockedBy("has_genesis_of_microconsciousness",
+                                          has(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get()))
+                              .save(recipes, ResourceLocation.fromNamespaceAndPath(
+                                      Maledict.MODID,
+                                      "fused_consciousness_from_genesis_of_microconsciousness"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC,
+                                         MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get(), 9)
+                              .requires(ItemRegistry.FUSED_CONSCIOUSNESS.get())
+                              .unlockedBy("has_fused_consciousness",
+                                          has(ItemRegistry.FUSED_CONSCIOUSNESS.get()))
+                              .save(recipes, ResourceLocation.fromNamespaceAndPath(
+                                      Maledict.MODID,
+                                      "genesis_of_microconsciousness_from_fused_consciousness"));
 
         new SpiritInfusionRecipeBuilder(Items.AMETHYST_SHARD, 4,
                                         MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get(), 1)

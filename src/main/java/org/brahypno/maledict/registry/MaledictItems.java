@@ -26,6 +26,7 @@ import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPrieste
 import org.brahypno.maledict.common.item.curio.rune.*;
 import org.brahypno.maledict.common.item.equipment.lightward.LightwardArmorItem;
 import org.brahypno.maledict.common.item.weapon.baron.BaronStaffItem;
+import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
 import org.brahypno.maledict.common.item.weapon.incursus.MaledictItemTiers;
 import org.brahypno.maledict.common.item.weapon.lover.LoverAxeItem;
@@ -210,6 +211,18 @@ public final class MaledictItems {
             new RemembranceBowItem(new Item.Properties().durability(384).rarity(Rarity.RARE), false));
     public static final RegistryObject<Item> ELEGY_BOW = ITEMS.register("elegy_bow", () ->
             new RemembranceBowItem(new Item.Properties().durability(1111).rarity(Rarity.RARE), true));
+
+    /**
+     * 孳疮者：Catalyst Lobber 同构的发射工具，弹药是融合意识。
+     */
+    public static final RegistryObject<Item> CANKERBRINGER = ITEMS.register("cankerbringer", () ->
+            new CankerbringerItem(new Item.Properties().durability(500)));
+
+    /**
+     * 融合意识的九分之一；两者互为无序合成。
+     */
+    public static final RegistryObject<Item> GENESIS_OF_MICROCONSCIOUSNESS =
+            ITEMS.register("genesis_of_microconsciousness", () -> new Item(new Item.Properties()));
 
     /**
      * Curio amulet (charm slot) that renders a skull mask over the wearer's face.

@@ -60,6 +60,19 @@ public final class MaledictSounds {
     public static final RegistryObject<SoundEvent> INCURSUS_BLADE_CRIT =
             register("item.incursus_blade.crit");
 
+    /** 孳疮者：开锁。 */
+    public static final RegistryObject<SoundEvent> CANKERBRINGER_UNLOCK =
+            register("item.cankerbringer.unlock");
+    /** 孳疮者：装填。 */
+    public static final RegistryObject<SoundEvent> CANKERBRINGER_PRIME =
+            register("item.cankerbringer.prime");
+    /** 孳疮者：发射。 */
+    public static final RegistryObject<SoundEvent> CANKERBRINGER_FIRE =
+            register("item.cankerbringer.fire");
+    /** 孳疮者：上锁。 */
+    public static final RegistryObject<SoundEvent> CANKERBRINGER_LOCK =
+            register("item.cankerbringer.lock");
+
     private static RegistryObject<SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(
                 ResourceLocation.fromNamespaceAndPath(Maledict.MODID, name)));

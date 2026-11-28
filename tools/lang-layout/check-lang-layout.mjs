@@ -10,7 +10,7 @@
 //     overflow over the book frame / outside the page.
 //
 // Page geometry (EntryScreen): page texture is 142x172 at (guiLeft + 9 | 161, guiTop + 8).
-// Body text offsets: TextPage y0=5, HeadlineTextPage y0=25, HeadlineTextItemPage y0=75,
+// Body text offsets: TextPage y0=5, HeadlineTextPage y0=25, HeadlineTextItemPage and WeepingWellTextPage y0=75,
 // SpiritRiteTextPage y0=78; wrapping width 130 for all of them.
 // A glyph drawn at y occupies [y, y + 9), so the last line must satisfy y0 + 10i + 9 <= PAGE_BOTTOM.
 //
@@ -156,6 +156,10 @@ const PAGES = {
   "malum.gui.book.entry.page.text.void.maledict.lumenfall_bismuth.1": "headlineItem",
   "malum.gui.book.entry.page.text.void.maledict.lumenfall_bismuth.2": "text",
   "malum.gui.book.entry.page.text.void.maledict.lumenfall_bismuth.3": "text",
+  "malum.gui.book.entry.page.text.void.maledict.lumenfall_bismuth_study.1": "headlineItem",
+  "malum.gui.book.entry.page.text.void.maledict.lumenfall_bismuth_study.2": "text",
+  "malum.gui.book.entry.page.text.void.maledict.cankerbringer.1": "headlineItem",
+  "malum.gui.book.entry.page.text.void.maledict.cankerbringer.2": "text",
   "malum.gui.book.entry.page.text.void.maledict.refracted_lead_bismuth_eutectic.1": "headline",
   "malum.gui.book.entry.page.text.void.maledict.refracted_lead_bismuth_eutectic.2": "text",
   "malum.gui.book.entry.page.text.void.maledict.refracted_lead_bismuth_eutectic.3": "text",

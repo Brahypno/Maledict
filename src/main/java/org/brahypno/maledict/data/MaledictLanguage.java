@@ -63,6 +63,8 @@ public final class MaledictLanguage extends LanguageProvider {
     private static final String SOULBINDING_RELEASE_PAGE = "maledict_soulbinding_rite";
 
     private static final String LUMENFALL_BISMUTH_ENTRY = "void.maledict.lumenfall_bismuth";
+    private static final String LUMENFALL_BISMUTH_STUDY_ENTRY = "void.maledict.lumenfall_bismuth_study";
+    private static final String CANKERBRINGER_ENTRY = "void.maledict.cankerbringer";
     private static final String EUTECTIC_ENTRY = "void.maledict.refracted_lead_bismuth_eutectic";
     private static final String LOVER_AXE_ENTRY = "void.maledict.lover_axe";
     private static final String AUFHEBEN_ARMOR_ENTRY = "void.maledict.aufheben_lightward";
@@ -103,6 +105,35 @@ public final class MaledictLanguage extends LanguageProvider {
         addMaidBondTranslations();
         addLightfallCodexTranslations();
         addLumenfallMaterialsTranslations();
+        addCankerbringerTranslations();
+    }
+
+    private void addCankerbringerTranslations() {
+        addItem(MaledictItems.CANKERBRINGER, "孳疮者", "Cankerbringer");
+        addItem(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS,
+                "微观意识的肇始",
+                "Genesis of Microconsciousness");
+        add("tooltip.maledict.cankerbringer",
+            "血肉是混沌愚盲之物",
+            "Flesh is chaos, blind and witless.");
+        add("malum.gui.book.entry." + CANKERBRINGER_ENTRY, "孳疮者", "Cankerbringer");
+        add("malum.gui.book.entry." + CANKERBRINGER_ENTRY + ".description",
+            "嬗变与腐枯的侵蚀", "The Erosion of Transmutation and Blight");
+        add("malum.gui.book.entry.page.headline." + CANKERBRINGER_ENTRY, "孳疮者", "Cankerbringer");
+        add("malum.gui.book.entry.page.text." + CANKERBRINGER_ENTRY + ".1",
+            "我试着让血肉与沉辉铋相合， 看看这两种材料能生出什么。 "
+            + "所得之物能够唤醒融合意识里 的「意识」，使它开始侵蚀现 "
+            + "实。",
+            "I brought flesh and Lumenfall Bismuth together to see what might come of them. What I made could "
+            + "awaken the mind within Fused Consciousness and let it erode reality.");
+        add("malum.gui.book.entry.page.text." + CANKERBRINGER_ENTRY + ".2",
+            "那侵蚀骤然扩散，乍看如同爆 炸。意识侵入现实时，两者之 间也显出了强烈的排斥。\n"
+            + "于是，我借此改造了促焰投具 ，让它能释放仍足以引发这般 "
+            + "侵蚀的最小单位。我把它称作 「最小意识的肇始」。",
+            "The erosion spreads so abruptly that it looks like an explosion. As the mind presses into reality, "
+            + "the two repel each other.\n"
+            + "With this in mind, I altered the Catalyst Lobber to release the smallest unit still capable of "
+            + "causing this erosion. I call it the Genesis of Microconsciousness.");
     }
 
     private void addBlightedRealmTranslations() {
@@ -697,6 +728,11 @@ public final class MaledictLanguage extends LanguageProvider {
         add("sounds.maledict.item.incursus_blade.slash", "神侵恶刃：侵蚀", "Incursus Blade: Erosion");
         add("sounds.maledict.item.incursus_blade.crit", "神侵恶刃：狂喜咆哮", "Incursus Blade: Ecstatic Roar");
 
+        add("sounds.maledict.item.cankerbringer.unlock", "孳疮者：解扣", "Cankerbringer: Unlatched");
+        add("sounds.maledict.item.cankerbringer.prime", "孳疮者：装药", "Cankerbringer: Charged");
+        add("sounds.maledict.item.cankerbringer.fire", "孳疮者：开火", "Cankerbringer: Fired");
+        add("sounds.maledict.item.cankerbringer.lock", "孳疮者：合扣", "Cankerbringer: Latched");
+
         add("tooltip.maledict.incursus_blade.description",
             "吞噬精魂成长，向周身挥出锋刃的凶邪镰刀。",
             "A sinister scythe that grows by devouring spirits and sweeps its blade around the wielder.");
@@ -1225,6 +1261,22 @@ public final class MaledictLanguage extends LanguageProvider {
             "Violet, cyan, and gold pass across crystalline facets, as though some remnant of a foreign light "
             + "still refuses to vanish. These crystals cannot save the realm. They are proof, however, that "
             + "light once reached it. I call them Lumenfall Bismuth.");
+
+        add("malum.gui.book.entry." + LUMENFALL_BISMUTH_STUDY_ENTRY,
+            "材料研究：沉辉铋", "Material Study: Lumenfall Bismuth");
+        add("malum.gui.book.entry." + LUMENFALL_BISMUTH_STUDY_ENTRY + ".description",
+            "亲和的金属", "A Metal of Affinity");
+        add("malum.gui.book.entry.page.headline." + LUMENFALL_BISMUTH_STUDY_ENTRY,
+            "材料研究：沉辉铋", "Lumenfall Bismuth Study");
+        add("malum.gui.book.entry.page.text." + LUMENFALL_BISMUTH_STUDY_ENTRY + ".1",
+            "我试着将沉辉铋与性质迥异的 材料相合，发现它似乎总能有 "
+            + "所回应。我将这种奇特的性质 称为全亲和。",
+            "I tried joining Lumenfall Bismuth with materials of very different natures. It seemed to answer "
+            + "each of them. I call this strange property universal affinity.");
+        add("malum.gui.book.entry.page.text." + LUMENFALL_BISMUTH_STUDY_ENTRY + ".2",
+            "或许光本可分作七色，由光凝 成的金属，也就有了比寻常金 属更多的可能。",
+            "Perhaps a metal condensed from "
+            + "light holds more possibilities than ordinary metals because light can be parted into seven colors.");
 
         addItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC, "折辉铅铋共晶", "Refracted Lead–Bismuth Eutectic");
         add("malum.gui.book.entry." + EUTECTIC_ENTRY, "折辉铅铋共晶", "Refracted Lead–Bismuth Eutectic");

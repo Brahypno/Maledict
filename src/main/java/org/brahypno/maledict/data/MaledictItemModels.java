@@ -15,6 +15,7 @@ import net.minecraftforge.common.data.ExistingFileHelper;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.curio.enlightenment.AgeOfEnlightenmentItem;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
+import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowType;
 import org.brahypno.maledict.registry.MaledictItems;
@@ -61,6 +62,7 @@ public final class MaledictItemModels extends ItemModelProvider {
         basicItem(MaledictItems.AUFHEBEN_LIGHTWARD_CHESTPLATE.get());
         basicItem(MaledictItems.AUFHEBEN_LIGHTWARD_LEGGINGS.get());
         basicItem(MaledictItems.AUFHEBEN_LIGHTWARD_BOOTS.get());
+        registerCankerbringerModels();
 
         registerAgeOfEnlightenmentModel();
         basicItem(MaledictItems.EMPEROR_IN_THE_EGGSHELL.get());
@@ -85,6 +87,7 @@ public final class MaledictItemModels extends ItemModelProvider {
         basicItem(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get());
         basicItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get());
         basicItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
+        basicItem(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get());
 
         withExistingParent("raven_feather", mcLoc("item/generated"))
                 .texture("layer0", modLoc("entity/raven_feather"));
@@ -201,6 +204,38 @@ public final class MaledictItemModels extends ItemModelProvider {
                     }
                 })
                 .emissive(15, 15, 1);
+    }
+
+    /**
+     * 孳疮者：三段式状态机三张图。谓词 {@code maledict:cankerbringer_state} 由
+     * {@code MaledictItemProperties} 读物品 NBT，模型侧只在 1（开锁）与 2（已装填）挂 override，
+     * 0 与无 NBT 都落回收合图；父模型用 {@code item/handheld}，和 Malum 那件同类工具一致。
+     */
+    private void registerCankerbringerModels() {
+        ItemModelBuilder unlocked = withExistingParent("cankerbringer_unlocked", mcLoc("item/handheld"))
+                .texture("layer0", modLoc("item/cankerbringer_unlocked"));
+        ItemModelBuilder loaded = withExistingParent("cankerbringer_loaded", mcLoc("item/handheld"))
+                .texture("layer0", modLoc("item/cankerbringer_loaded"));
+        ItemModelBuilder fox = getBuilder("cankerbringer_fox")
+                .parent(new ModelFile.UncheckedModelFile(mcLoc("builtin/entity")))
+                .texture("particle", modLoc("item/cankerbringer"))
+                .transforms()
+                .transform(ItemDisplayContext.GUI).rotation(15, 132, 0).scale(1.42F).end()
+                .transform(ItemDisplayContext.FIXED).rotation(0, 110, 0).scale(0.74F).end()
+                .transform(ItemDisplayContext.GROUND).translation(0, 2, 0).scale(0.36F).end()
+                .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
+                    .rotation(-CankerbringerItem.LAUNCH_PITCH_OFFSET, 0, 0)
+                    .translation(-2.8F, 4.4F, -1.5F).scale(0.50F).end()
+                // Undo the third-person hand layer's quarter turn to point downrange in both hands.
+                .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                    .rotation(90.0F - CankerbringerItem.LAUNCH_PITCH_OFFSET, 0, 0)
+                    .translation(0.8F, 2, 0.75F).scale(0.64F).end()
+                .end();
+        withExistingParent("cankerbringer", mcLoc("item/handheld"))
+                .texture("layer0", modLoc("item/cankerbringer"))
+                .override().predicate(CankerbringerItem.STATE_PROPERTY, 1.0F).model(unlocked).end()
+                .override().predicate(CankerbringerItem.STATE_PROPERTY, 2.0F).model(loaded).end()
+                .override().predicate(CankerbringerItem.FOX_PROPERTY, 1.0F).model(fox).end();
     }
 
     private void registerHangmanFoolModels() {

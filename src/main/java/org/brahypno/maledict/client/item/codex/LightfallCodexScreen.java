@@ -10,16 +10,21 @@ import com.sammy.malum.client.screen.codex.objects.progression.ScreenOpenerObjec
 import com.sammy.malum.client.screen.codex.pages.CyclingPage;
 import com.sammy.malum.client.screen.codex.pages.recipe.SpiritInfusionPage;
 import com.sammy.malum.client.screen.codex.pages.recipe.SpiritRiteRecipePage;
+import com.sammy.malum.client.screen.codex.pages.recipe.vanilla.CraftingPage;
 import com.sammy.malum.client.screen.codex.pages.recipe.vanilla.SmeltingPage;
 import com.sammy.malum.client.screen.codex.pages.text.HeadlineTextItemPage;
 import com.sammy.malum.client.screen.codex.pages.text.HeadlineTextPage;
 import com.sammy.malum.client.screen.codex.pages.text.SpiritRiteTextPage;
 import com.sammy.malum.client.screen.codex.pages.text.TextPage;
+import com.sammy.malum.client.screen.codex.pages.text.WeepingWellTextPage;
 import com.sammy.malum.client.screen.codex.screens.AbstractProgressionCodexScreen;
 import com.sammy.malum.registry.common.SoundRegistry;
+import com.sammy.malum.registry.common.item.ItemRegistry;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.ritual.soulbinding.SoulbindingRite;
+import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictItems;
 
 import java.util.ArrayList;
@@ -36,6 +41,8 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
 
     private static final String WEEPING_WITHER = "void.maledict.weeping_wither";
     private static final String LUMENFALL_BISMUTH_ENTRY = "void.maledict.lumenfall_bismuth";
+    private static final String LUMENFALL_BISMUTH_STUDY_ENTRY = "void.maledict.lumenfall_bismuth_study";
+    private static final String CANKERBRINGER_ENTRY = "void.maledict.cankerbringer";
     private static final String EUTECTIC_ENTRY = "void.maledict.refracted_lead_bismuth_eutectic";
     private static final String LOVER_AXE_ENTRY = "void.maledict.lover_axe";
     private static final String AUFHEBEN_ARMOR_ENTRY = "void.maledict.aufheben_lightward";
@@ -122,6 +129,8 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         entries.add(buildWeepingWither());
         entries.add(buildSoulbindingRite());
         entries.add(buildLumenfallBismuth());
+        entries.add(buildLumenfallBismuthStudy());
+        entries.add(buildCankerbringer());
         entries.add(buildEutectic());
         entries.add(buildLoverAxe());
         entries.add(buildAufhebenArmor());
@@ -181,6 +190,35 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         builder.addPage(new SmeltingPage(
                 MaledictItems.LUMENFALL_BISMUTH_ORE.get(),
                 MaledictItems.LUMENFALL_BISMUTH_INGOT.get()));
+        return builder.build();
+    }
+
+    private PlacedBookEntry buildLumenfallBismuthStudy() {
+        PlacedBookEntryBuilder builder = BookEntry.build(LUMENFALL_BISMUTH_STUDY_ENTRY, 3, 4);
+        builder.configureWidget(widget -> widget
+                .setIcon(() -> MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get().asItem())
+                .setStyle(BookWidgetStyle.SOULWOOD));
+        builder.addPage(new WeepingWellTextPage(
+                LUMENFALL_BISMUTH_STUDY_ENTRY, LUMENFALL_BISMUTH_STUDY_ENTRY + ".1",
+                MaledictItems.LUMENFALL_BISMUTH_INGOT.get()));
+        builder.addPage(new TextPage(LUMENFALL_BISMUTH_STUDY_ENTRY + ".2"));
+        builder.addPage(CraftingPage.fullPage(
+                MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get().asItem(), MaledictItems.LUMENFALL_BISMUTH_INGOT.get()));
+        return builder.build();
+    }
+
+    private PlacedBookEntry buildCankerbringer() {
+        PlacedBookEntryBuilder builder = BookEntry.build(CANKERBRINGER_ENTRY, 4, 6);
+        builder.configureWidget(widget -> widget
+                .setIcon(MaledictItems.CANKERBRINGER)
+                .setStyle(BookWidgetStyle.SOULWOOD));
+        builder.addPage(new WeepingWellTextPage(
+                CANKERBRINGER_ENTRY, CANKERBRINGER_ENTRY + ".1", MaledictItems.CANKERBRINGER.get()));
+        builder.addPage(new TextPage(CANKERBRINGER_ENTRY + ".2"));
+        builder.addPage(SpiritInfusionPage.fromOutput(MaledictItems.CANKERBRINGER.get()));
+        builder.addPage(new CraftingPage(
+                new ItemStack(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get(), 9),
+                ItemRegistry.FUSED_CONSCIOUSNESS.get()));
         return builder.build();
     }
 

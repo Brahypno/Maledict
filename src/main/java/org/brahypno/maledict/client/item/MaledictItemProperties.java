@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -19,6 +20,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.curio.enlightenment.AgeOfEnlightenmentItem;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
+import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeBlink;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
 import org.brahypno.maledict.common.item.weapon.remembrance.RemembranceBowItem;
@@ -34,6 +36,7 @@ public final class MaledictItemProperties {
             registerBowProperties(MaledictItems.ELEGY_BOW.get());
             registerEnlightenedProperty(MaledictItems.AGE_OF_ENLIGHTENMENT.get());
             registerBlinkProperty(MaledictItems.INCURSUS_BLADE.get());
+            registerCankerbringerStateProperty(MaledictItems.CANKERBRINGER.get());
             ItemProperties.register(MaledictItems.HANGMAN_FOOL.get(), HangmanFoolItem.STAGE_PROPERTY,
                                     (stack, level, entity, seed) -> Math.min(2, HangmanFoolItem.stage(stack)) / 2.0F);
         });
@@ -90,6 +93,20 @@ public final class MaledictItemProperties {
     private static long blinkClock() {
         ClientLevel level = Minecraft.getInstance().level;
         return level != null ? level.getGameTime() : Util.getMillis() / 50L;
+    }
+
+    /**
+     * 孳疮者的三段图：谓词值就是物品 NBT 里的状态，没有 NBT 时给 {@code -1}，落到收合图。
+     * 状态取值见 {@link CankerbringerItem#STATE}：0 收合、1 开锁、2 已装填。
+     */
+    private static void registerCankerbringerStateProperty(Item item) {
+        ItemProperties.register(item, CankerbringerItem.STATE_PROPERTY,
+                                (stack, level, entity, seed) -> {
+                                    CompoundTag tag = stack.getTag();
+                                    return tag == null ? -1.0F : tag.getInt(CankerbringerItem.STATE);
+                                });
+        ItemProperties.register(item, CankerbringerItem.FOX_PROPERTY,
+                                (stack, level, entity, seed) -> CankerbringerItem.isFoxPounce(stack) ? 1.0F : 0.0F);
     }
 
     private static void registerBowProperties(Item item) {

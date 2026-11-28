@@ -42,6 +42,7 @@ import org.brahypno.maledict.client.item.curio.hangman.HangmanTrapRenderer;
 import org.brahypno.maledict.client.item.curio.priestess.SoulEchoRenderer;
 import org.brahypno.maledict.client.item.equipment.lightward.LightwardArmorClientExtensions;
 import org.brahypno.maledict.client.item.equipment.lightward.LightwardArmorModel;
+import org.brahypno.maledict.client.item.weapon.cankerbringer.CankerbringerShotRenderer;
 import org.brahypno.maledict.client.item.weapon.incursus.rift.IncursusRiftReloadListener;
 import org.brahypno.maledict.client.item.weapon.remembrance.SpiritArrowRenderer;
 import org.brahypno.maledict.client.item.weapon.scythe.DiplopiaScytheBoomerangRenderer;
@@ -104,6 +105,8 @@ public final class MaledictClientSetup {
         event.registerEntityRenderer(MaledictEntities.VICISSITUDE_LIGHT_ORB.get(), VicissitudeLightOrbRenderer::new);
         event.registerEntityRenderer(MaledictEntities.VICISSITUDE_SPIRIT_BOLT.get(), VicissitudeSpiritBoltRenderer::new);
         event.registerEntityRenderer(MaledictEntities.VICISSITUDE_SCYTHE.get(), VicissitudeScytheRenderer::new);
+        event.registerEntityRenderer(MaledictEntities.CANKERBRINGER_SHOT.get(),
+                                     CankerbringerShotRenderer::new);
     }
 
     /**
