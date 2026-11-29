@@ -34,6 +34,13 @@ public record TooltipFrameLayout(int x, int y, int width, int height) {
                 y + outset.top() + overlap - decorationHeight, decorationWidth, decorationHeight);
     }
 
+    public TooltipFrameLayout bottomDecoration(Insets outset, int decorationWidth, int decorationHeight,
+                                                int overlap) {
+        int backgroundWidth = width - outset.left() - outset.right();
+        return new TooltipFrameLayout(x + outset.left() + (backgroundWidth - decorationWidth) / 2,
+                y + height - outset.bottom() - overlap, decorationWidth, decorationHeight);
+    }
+
     /** Matches GuiGraphics, including its single-component height adjustment. */
     public static Size measure(List<Size> components) {
         int width = 0;
@@ -52,6 +59,11 @@ public record TooltipFrameLayout(int x, int y, int width, int height) {
 
     public List<Slice> slices(int textureWidth, int textureHeight, Insets border,
                               boolean drawCenter, boolean tileEdges) {
+        return slices(textureWidth, textureHeight, border, drawCenter, tileEdges, tileEdges);
+    }
+
+    public List<Slice> slices(int textureWidth, int textureHeight, Insets border,
+                              boolean drawCenter, boolean tileHorizontal, boolean tileVertical) {
         int left = fitLeadingBorder(width, border.left(), border.right());
         int right = Math.min(border.right(), width - left);
         int top = fitLeadingBorder(height, border.top(), border.bottom());
@@ -69,8 +81,8 @@ public record TooltipFrameLayout(int x, int y, int width, int height) {
                 int sourceWidth = us[column + 1] - us[column];
                 int sourceHeight = vs[row + 1] - vs[row];
                 if (w > 0 && h > 0 && sourceWidth > 0 && sourceHeight > 0) {
-                    boolean horizontalTile = tileEdges && column == 1 && row != 1;
-                    boolean verticalTile = tileEdges && row == 1 && column != 1;
+                    boolean horizontalTile = tileHorizontal && column == 1 && row != 1;
+                    boolean verticalTile = tileVertical && row == 1 && column != 1;
                     int tileWidth = horizontalTile ? sourceWidth : w;
                     int tileHeight = verticalTile ? sourceHeight : h;
                     for (int offsetY = 0; offsetY < h; offsetY += tileHeight) {

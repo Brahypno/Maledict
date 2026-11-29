@@ -56,6 +56,7 @@ PNG 路径位于 `src/main/resources/assets/<namespace>/textures/...`，可以�
 透明像素可用于翅膀、尖角、花纹等非矩形轮廓。
 默认 `EdgeMode.STRETCH` 拉伸边缘；构造组合时最后传入 `TooltipBackground.EdgeMode.TILE`，
 则边缘按原始长度平铺，末块裁切，四角保持尺寸、中心仍拉伸。
+`EdgeMode.TILE_HORIZONTAL` 只平铺上下边，左右边各用一整段贴图纵向拉伸，适用于逐光扬弃这类从底部向上变化的边框。
 启蒙之年切片为左／右 36，上 88、下 28；采用拉伸，完整长羽翼保留在固定的上角，
 中段切片只含直线框边，羽翼不随长 tooltip 拉长。短 tooltip 按比例压缩上下角，
 并同步收缩上下外扩，保持内框和中央羽饰与黑底贴合。
@@ -64,6 +65,8 @@ PNG 路径位于 `src/main/resources/assets/<namespace>/textures/...`，可以�
 `new TopDecoration(texture, textureWidth, textureHeight, width, height, overlap)`。
 这是独立贴图，按固定 `width` / `height` 绘制于原版黑底的顶部中央；`overlap` 是基座进入黑底的像素数。
 顶部装饰不随 tooltip 宽度拉伸、不会平铺，可用于居中徽记、羽翼或宝石。
+组合也可在 `TopDecoration` 参数后传入 `TooltipBackground.BottomDecoration`。
+它按同样的参数指定尺寸和重叠量，固定居中于底边；女祭司之灵相用它绘制下方的花饰与水晶坠。
 
 - `DECORATE`：只画周围八块，保留原版底色和边框。中心块不绘制。
 - `REPLACE`：画完整九块，将原版底色和边框变为透明。文字和图片组件仍由原版绘制。
