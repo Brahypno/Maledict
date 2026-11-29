@@ -16,6 +16,10 @@ class SacrificeScheduleTest {
         }
         assertEquals(1080.0F, pulses * SacrificeSchedule.DAMAGE);
         assertEquals(pulses, SacrificeSchedule.targetPulses(initial, 0));
+        assertEquals(1080.0F, SacrificeSchedule.remainingDamage(0));
+        assertEquals(1074.0F, SacrificeSchedule.remainingDamage(1));
+        assertEquals(6.0F, SacrificeSchedule.remainingDamage(179));
+        assertEquals(0.0F, SacrificeSchedule.remainingDamage(180));
     }
 
 }

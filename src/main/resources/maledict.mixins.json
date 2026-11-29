@@ -16,7 +16,9 @@
   ],
   "client": [
     "GameRendererMixin",
-    "MinecraftOutlineMixin"
+    "MinecraftOutlineMixin",
+    "ItemRendererVoidGlintMixin",
+    "LevelRendererVoidGlintMixin"
   ],
   "injectors": {
     "defaultRequire": 1

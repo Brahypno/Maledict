@@ -6,11 +6,14 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Block;
 import org.brahypno.maledict.Maledict;
 
 /** Shared tag keys; generated JSON lives under {@code data/maledict/tags/items}. */
 public final class MaledictTags {
+    public static final TagKey<Enchantment> VOID_GLINT = TagKey.create(
+            Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "void_glint"));
     /** Confiscation-immune curios; the generated tag is empty on purpose, modpacks extend it via a data pack. */
 
     public static final TagKey<Item> VICISSITUDE_CONFISCATION_IMMUNE = ItemTags.create(

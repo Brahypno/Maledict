@@ -1,0 +1,39 @@
+{
+  "type": "malum:spirit_infusion",
+  "extraInputs": [
+    {
+      "count": 6,
+      "item": "malum:living_flesh"
+    },
+    {
+      "count": 4,
+      "item": "maledict:lumenfall_bismuth_ingot"
+    },
+    {
+      "count": 1,
+      "item": "malum:warping_engine"
+    }
+  ],
+  "input": {
+    "count": 1,
+    "item": "malum:catalyst_lobber"
+  },
+  "result": {
+    "count": 1,
+    "id": "maledict:cankerbringer"
+  },
+  "spirits": [
+    {
+      "type": "malum:aqueous",
+      "count": 64
+    },
+    {
+      "type": "malum:eldritch",
+      "count": 64
+    },
+    {
+      "type": "malum:infernal",
+      "count": 32
+    }
+  ]
+}

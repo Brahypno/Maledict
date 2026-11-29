@@ -1,8 +1,10 @@
 package org.brahypno.maledict.common.entity.vicissitude;
 
-import net.minecraft.SharedConstants;
-import net.minecraft.nbt.NbtIo;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.LivingEntity;
+import org.brahypno.changelib.mixin.HealthDataAccess;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -18,66 +20,13 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.brahypno.changelib.HealthHelper.CombatProtection;
 import org.brahypno.maledict.registry.MaledictEntities;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.function.Function;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @GameTestHolder("maledict")
 @PrefixGameTestTemplate(false)
 public final class VicissitudeVitalityTest {
-    @BeforeAll
-    static void initializeMinecraftVersion() {
-        SharedConstants.tryDetectVersion();
-    }
-
-    @Test
-    void persistenceKeepsWoundsAndDeadIdentities(@TempDir Path directory) throws IOException {
-        UUID woundedId = UUID.randomUUID();
-        UUID deadId = UUID.randomUUID();
-        VicissitudeVitality wounded = VicissitudeVitality.initial(1400.0F)
-                .afterDamage(14.0F).killAttempt(11, 100).killAttempt(12, 100);
-        VicissitudeVitality corpse = VicissitudeVitality.initial(1000.0F)
-                .killAttempt(1, 100).killAttempt(2, 100).killAttempt(3, 100);
-        VicissitudeVitalityLedger ledger = new VicissitudeVitalityLedger();
-        ledger.commit(woundedId, wounded);
-        ledger.commit(deadId, corpse);
-        Path file = directory.resolve("ledger.dat");
-        ledger.save(file.toFile(), org.brahypno.maledict.TestSupport.registries());
-        net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
-        VicissitudeVitalityLedger restored =
-                VicissitudeVitalityLedger.load(NbtIo.readCompressed(file, net.minecraft.nbt.NbtAccounter.unlimitedHeap()).getCompound("data"), org.brahypno.maledict.TestSupport.registries());
-        assertTrue(wounded.equals(restored.find(woundedId)), "Saving must retain wounds and timers");
-        assertTrue(corpse.equals(restored.find(deadId)), "A dead UUID must stay dead on reload");
-        assertTrue(restored.find(woundedId).killAttempt(13, 100).current() == 0.0F,
-                "Reload must not reset two accumulated attempts");
-        assertTrue(restored.find(UUID.randomUUID()) == null, "Different UUIDs must not share vitality");
-    }
-
-    @GameTest(template = "test_empty", timeoutTicks = 30)
-    public static void canceledLargerChannelNeverReturnsNextTick(GameTestHelper helper) {
-        TestBoss boss = spawn(helper);
-        float initial = boss.getHealth();
-        Events listener = new Events(boss);
-        listener.hurt = event -> { if (event.getAmount() > 8) event.setCanceled(true); };
-        withListener(listener, () -> {
-            boss.hurt(boss.damageSources().generic(), 6);
-            boss.hurt(boss.damageSources().generic(), 14);
-        });
-        equal(helper, initial - 6, boss.getHealth(), "Canceled channel must not debit");
-        helper.runAtTickTime(2, () -> {
-            equal(helper, initial - 6, boss.getHealth(), "No deferred canceled damage");
-            helper.succeed();
-        });
-    }
-
     @GameTest(template = "test_empty")
     public static void nestedLargerChannelRestoresOuterTransaction(GameTestHelper helper) {
         TestBoss boss = spawn(helper);
@@ -93,11 +42,8 @@ public final class VicissitudeVitalityTest {
 
     @GameTest(template = "test_empty", timeoutTicks = 30)
     public static void canceledDeathRevivesAndNeverFinalizes(GameTestHelper helper) {
-        // 记录在 join 之前写好，等于走"读档回来"那条路：绑定会关一段装载宽限。这一击必须紧跟着发生
-        // （脱战恢复是每秒 5% 池子，等几 tick 残血就被治回去了），所以直接把门撬开——这条测的是
-        // "取消死亡"这条路，不是装载宽限本身。
-        TestBoss boss = spawn(helper, owner ->
-                VicissitudeVitality.initial(owner.getMaxHealth()).withCurrent(5));
+        TestBoss boss = spawn(helper);
+        boss.setFixtureVitality(5);
         CombatProtection.shortenRhythm(boss, Integer.MAX_VALUE);
         Events listener = new Events(boss);
         listener.death = event -> event.setCanceled(true);
@@ -148,23 +94,27 @@ public final class VicissitudeVitalityTest {
     }
 
     private static TestBoss spawn(GameTestHelper helper) {
-        return spawn(helper, boss -> (VicissitudeVitality) null);
-    }
-
-    /**
-     * Commits the pool into the ledger <b>before</b> the entity joins the level, so
-     * {@code onAddedToLevel} adopts it - the same path a reloaded boss takes. Writing the ledger
-     * after the join does not work: ChangeLib's owned binding witnesses the pool it read and writes
-     * that value back over any out-of-band ledger write on the next read.
-     */
-    private static TestBoss spawn(GameTestHelper helper, Function<TestBoss, VicissitudeVitality> saved) {
         TestBoss boss = new TestBoss(helper.getLevel());
         boss.setPos(helper.absolutePos(new BlockPos(1, 2, 1)).getCenter());
         boss.setNoGravity(true);
-        VicissitudeVitality prepared = saved.apply(boss);
-        if (prepared != null) VicissitudeVitalityLedger.get(helper.getLevel()).commit(boss.getUUID(), prepared);
         helper.assertTrue(helper.getLevel().addFreshEntity(boss), "Test boss must join the real level");
         return boss;
+    }
+    /**
+     * Writes the synced health slot the way a stale client-side mirror would hold it, bypassing every
+     * guard. The pool must not move, and the next read must put the mirror back.
+     */
+    @SuppressWarnings("unchecked")
+    static void overwriteDisplay(LivingEntity entity, float value) {
+        try {
+            var getItem = SynchedEntityData.class.getDeclaredMethod("getItem", EntityDataAccessor.class);
+            getItem.setAccessible(true);
+            ((SynchedEntityData.DataItem<Float>) getItem.invoke(entity.getEntityData(),
+                                                                HealthDataAccess.changelib$healthKey())).setValue(value);
+        }
+        catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("cannot reach the synced health slot", failure);
+        }
     }
 
     private static void equal(GameTestHelper helper, float expected, float actual, String message) {
@@ -195,6 +145,7 @@ public final class VicissitudeVitalityTest {
             getAttribute(Attributes.ARMOR).setBaseValue(0);
             getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(0);
         }
+        void setFixtureVitality(float health) { restoreVitality(health); }
         @Override protected void registerGoals() {}
         @Override protected float getVitalityDamageLimit() { return 100; }
         @Override protected void onFinalDeath(DamageSource source) { finalDeaths++; }

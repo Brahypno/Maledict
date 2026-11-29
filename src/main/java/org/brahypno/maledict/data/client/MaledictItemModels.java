@@ -51,6 +51,15 @@ public final class MaledictItemModels extends ItemModelProvider {
         registerLightFragmentModel();
         basicItem(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get());
         basicItem(MaledictItems.LIGHTFALL_CODEX.get());
+        basicItem(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get());
+        var loaded = withExistingParent("cankerbringer_loaded", mcLoc("item/generated"))
+                .texture("layer0", modLoc("item/cankerbringer_loaded"));
+        var unlocked = withExistingParent("cankerbringer_unlocked", mcLoc("item/generated"))
+                .texture("layer0", modLoc("item/cankerbringer_unlocked"));
+        var cankerbringer = basicItem(MaledictItems.CANKERBRINGER.get());
+        var state = org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem.STATE_PROPERTY;
+        cankerbringer.override().predicate(state, 0.5F).model(unlocked).end();
+        cankerbringer.override().predicate(state, 1.0F).model(loaded).end();
         basicItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get());
         basicItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
 

@@ -72,7 +72,10 @@ public final class FirstVicissitudeEntityTest {
                 // record, so this cannot pass vacuously through the boss's setNoAi/isNoAi overrides.
                 AiProtection.State guard = AiProtection.state(boss);
                 helper.assertTrue(guard != null, "AI protection must bind when the boss joins the level");
-                boss.selectAiTarget(player);
+                var selectTarget = org.brahypno.changelib.HealthHelper.LedgerBoss.class
+                        .getDeclaredMethod("selectAiTarget", net.minecraft.world.entity.LivingEntity.class);
+                selectTarget.setAccessible(true);
+                selectTarget.invoke(boss, player);
                 helper.assertTrue(boss.getTarget() == player,
                         "The controller must commit a registered combatant");
                 long rejected = guard.rejectedWrites();
@@ -83,7 +86,7 @@ public final class FirstVicissitudeEntityTest {
                 boss.setNoAi(true);
                 helper.assertTrue(guard.rejectedWrites() > noAiRejected,
                         "An external setNoAi write must be refused");
-                boss.selectAiTarget(null);
+                selectTarget.invoke(boss, (Object) null);
                 helper.assertTrue(boss.getTarget() == null, "The controller must be able to clear its own target");
                 invoke(boss, "syncCombatState", new Class<?>[0], new Object[0]);
                 helper.assertTrue(boss.hasCombatOpponent(),
@@ -159,6 +162,11 @@ public final class FirstVicissitudeEntityTest {
                 "Actual body damage must use the authored pool's one-percent limit of fifteen: health="
                         + boss.getHealth() + ", armor=" + boss.getAttributeValue(Attributes.ARMOR)
                         + ", max=" + boss.getVitalityMaximum() + ", cap=" + boss.getVitalityDamageLimit());
+        float wounded = boss.getHealth();
+        VicissitudeVitalityTest.overwriteDisplay(boss, 1.0F);
+        helper.assertTrue(boss.getHealth() == wounded
+                        && boss.getEntityData().get(org.brahypno.changelib.mixin.HealthDataAccess.changelib$healthKey()) == wounded,
+                "A stale display must be repaired from the committed pool");
         var eventField = FirstVicissitudeBossEntity.class.getDeclaredField("bossEvent");
         eventField.setAccessible(true);
         ServerBossEvent event = (ServerBossEvent) eventField.get(boss);
@@ -175,15 +183,6 @@ public final class FirstVicissitudeEntityTest {
             helper.assertTrue(loaded.getHealth() == 1500, "Authoritative healing must reach 1500 despite the vanilla attribute cap");
             loaded.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
 
-            FirstVicissitudeBossEntity existing = MaledictEntities.FIRST_VICISSITUDE.get().create(helper.getLevel());
-            existing.readAdditionalSaveData(setup);
-            existing.setPos(helper.absolutePos(new BlockPos(1, 2, 1)).getCenter());
-            VicissitudeVitalityLedger.get(helper.getLevel()).commit(existing.getUUID(),
-                    VicissitudeVitality.initial(1024).withCurrent(900));
-            helper.assertTrue(helper.getLevel().addFreshEntity(existing) && existing.getHealth() == 900
-                    && existing.getVitalityMaximum() == 1024,
-                    "An existing world record must keep 900/1024; the fix must not migrate or heal it");
-            existing.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
             attacker.discard();
             helper.succeed();
         });

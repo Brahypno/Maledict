@@ -116,6 +116,13 @@ public final class MaledictCodexEntries {
     // EntryObjectHandler 按 top - y * 40 排布，下方十格必须减去 10。
     private static final int BLEEDING_EYE_X = SACRIFICE_RITE_X;
     private static final int BLEEDING_EYE_Y = SACRIFICE_RITE_Y - 10;
+    /**
+     * 「坠落的资格」：流血之眼正下方第十格 (0,-30)，同样占 x=0 那条竖列。
+     * 图标借 {@code buildLightfallLink()} 那张哭泣之井按钮，正文只有四段、没有标题页。
+     */
+    private static final String RIGHT_TO_FALL_ENTRY = "void.maledict.right_to_fall";
+    private static final int RIGHT_TO_FALL_X = BLEEDING_EYE_X;
+    private static final int RIGHT_TO_FALL_Y = BLEEDING_EYE_Y - 10;
 
     @SubscribeEvent
     public static void setupEntries(SetupMalumCodexEntriesEvent event) {
@@ -133,6 +140,7 @@ public final class MaledictCodexEntries {
         addVicissitudeRiteEntry();
         addSacrificeRiteEntry();
         addBleedingEyeEntry();
+        addRightToFallEntry();
         addVoidRuneworkingEntry();
         addUmbralExperimentEntry();
     }
@@ -330,6 +338,19 @@ public final class MaledictCodexEntries {
         builder.addPage(SpiritInfusionPage.fromId(ResourceLocation.fromNamespaceAndPath(
                 Maledict.MODID, "eidolon_of_the_high_priestess")));
 
+        entries.add(builder.build());
+    }
+
+    private void addRightToFallEntry() {
+        if (containsEntry(entries, RIGHT_TO_FALL_ENTRY))
+            return;
+        PlacedBookEntryBuilder builder = BookEntry.create(RIGHT_TO_FALL_ENTRY, RIGHT_TO_FALL_X, RIGHT_TO_FALL_Y);
+        var icon = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "textures/gui/book/icons/void_depot_button.png");
+        builder.setWidgetSupplier((entry, x, y) -> new IconObject(entry, x, y, icon));
+        builder.configureWidget(widget -> widget.setDesign(
+                WidgetDesignType.GRAND.createDesign(WidgetDesignType.FrameType.SOULWOOD, WidgetDesignType.FillingType.DARK)));
+        builder.addPage(new TextPage(RIGHT_TO_FALL_ENTRY + ".1"));
+        builder.afterUmbralCrystal();
         entries.add(builder.build());
     }
 

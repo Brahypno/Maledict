@@ -32,11 +32,9 @@ import net.minecraft.world.item.Tier;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import org.brahypno.changelib.DamageHelper.DamagePolicy;
 import org.brahypno.changelib.DamageHelper.DamageProbe;
 import org.brahypno.changelib.DamageHelper.DamageProbeResult;
 import org.brahypno.changelib.DamageHelper.DamageStage;
-import org.brahypno.changelib.HealthHelper.CombatProtection;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.config.MaledictConfig;
 import org.brahypno.maledict.network.MaledictNetwork;
@@ -326,20 +324,11 @@ public final class IncursusBladeItem extends MagicScytheItem {
          */
         FINAL;
 
-        /** 抬一档；已经在顶就还是顶。无忧符文抬的就是这一档。 */
-        public DamageTier raised() {
-            return switch (this) {
-                case LIGHT -> FINAL;
-                case FINAL -> FINAL;
-            };
-        }
-
         /**
-         * 本档在普通目标上的 ChangeLib 探针上限与穿透。
+         * 本档的 ChangeLib 探针等级与穿透；所有目标一视同仁，刀没有「自有血池」特例。
          *
          * <p>LIGHT 走 medium 梯级但拿到真实掉血就收手（D3、尊重防御），FINAL 才是 final 梯级
-         * （D4、忽略声明）。自有血池另看 {@link #internalAttackGrade}。碧水属性请求也按这张表
-         * 起步，再由 {@code IncursusBladeEffects#applyFreezeAttributePolicy} 抬到本档。
+         * （D4、忽略声明）。冻结属性请求也按这张表起步，再由无忧符文的事件监听抬一级。
          */
         public DamageStage probeStage() {
             return this == FINAL ? DamageStage.D4_CONSISTENCY_WRITE : DamageStage.D3_STORAGE_WRITE;
@@ -350,91 +339,48 @@ public final class IncursusBladeItem extends MagicScytheItem {
                                  : DamageProbeResult.Penetration.RESPECT;
         }
 
-        /** 按本档打一记。 */
+        /**
+         * 按本档打一记。
+         */
         public DamageProbeResult deal(Entity target, DamageSource source, float damage) {
             return deal(target, source, damage, false);
         }
 
         /**
-         * 按本档打一记。{@code compensateDamage} 是「武器攻击更加真实」：轻档拿到真实掉血就收手，
-         * 打开之后会为凑够数值继续往下找路；终档同样按这个开关决定要不要补。
+         * 以本档的常规探针结算。
          */
-        public DamageProbeResult deal(
-                Entity target, DamageSource source, float damage, boolean compensateDamage) {
+        public DamageProbeResult deal(Entity target, DamageSource source, float damage, boolean compensateDamage) {
             return switch (this) {
                 case FINAL -> DamageProbe.finalDamageMethod(target, source, damage, compensateDamage);
                 case LIGHT -> DamageProbe.lighterDamageMethod(target, source, damage, compensateDamage);
             };
         }
-
-        /**
-         * 带上本档的内部等级发一次伤害请求。
-         *
-         * <p>这里只做一件事：把「这一档允许的最高 ChangeLib 等级」放进请求里
-         * （{@code DamagePolicy.through(...)}，LIGHT = D3、FINAL = D5，见 {@link #internalAttackGrade}）。
-         * **升级、写血、怎么结算全是 ChangeLib 的事**——本模组不在这里判断目标该不该挨打，
-         * 也不在这里替它做免疫/防御的前置筛选，那会把「武器的伤害请求」变成「武器的伤害结算」。
-         *
-         * <p>只对 Maledict 命名空间的自有血池带上这个等级；普通目标、别人家的自有血池照常用本档的
-         * 常规探针。等级只有真的穿透目标当前的 {@code CombatProtection.defenseGrade} 时才有意义，
-         * 否则请求按本档常规走。
-         */
-        public DamageProbeResult deal(
-                Entity target, DamageSource source, float damage, boolean compensateDamage,
-                DamageStage internalGrade) {
-            if (target instanceof LivingEntity living && living instanceof CombatProtection.OwnedHealthEntity
-                && isMaledictEntity(target)){
-                DamageStage defense = CombatProtection.defenseGrade(living);
-                if (defense != null && internalGrade.penetrates(defense)){
-                    return DamageProbe.damage(target, source, damage, DamagePolicy.through(internalGrade));
-                }
-            }
-            return deal(target, source, damage, compensateDamage);
-        }
-    }
-
-    /** 只接管本模组自己的自有血池；别人家的自有血池仍走常规探针。 */
-    private static boolean isMaledictEntity(Entity entity) {
-        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
-        return id != null && id.getNamespace().equals(Maledict.MODID);
-    }
-
-    /** 神侵恶刃各成长档的内部等级配置。 */
-    private static DamageStage internalAttackGrade(DamageTier tier) {
-        return switch (tier) {
-            case LIGHT -> DamageStage.D3_STORAGE_WRITE;
-            case FINAL -> DamageStage.D5_RECOVERY_SOURCE;
-        };
     }
 
     /**
-     * 这一记的刀档：只看刀自己喂了多少精魂。
-     *
-     * <p>无忧符文的抬档<b>不在这里</b>：它统一挂在
-     * {@link org.brahypno.maledict.common.item.curio.rune.BlissRuneEvents#onDamageRequest} 上，
-     * 对佩戴者的每一记探针与冻结属性请求一起生效 —— 与 1.20.1 同一条规则，不按武器各写一遍。
+     * 刀自己的精魂档。无忧符文不在这里判断 —— 它的抬档统一挂在
+     * {@code DamageRequestEvent} 上，所以这把刀不需要认识符文。
      */
     public static DamageTier damageTier(ItemStack stack) {
         return hasAllStatsAtLeast(stack, FINAL_DAMAGE_LEVEL) ? DamageTier.FINAL : DamageTier.LIGHT;
     }
 
-    /** 按当前档位打一记，需要知道走了哪一档的调用方用这个。 */
+    /**
+     * 按当前档位打一记，需要知道走了哪一档的调用方用这个。
+     */
     public static DamageProbeResult dealTieredDamage(ItemStack stack, Entity target, DamageSource source, float damage) {
         return dealTieredDamage(stack, target, source, damage, false);
     }
 
-    /**
-     * 按当前档位打一记，{@code compensateDamage} 见 {@link DamageTier#deal(Entity, DamageSource, float, boolean)}。
-     */
     public static DamageProbeResult dealTieredDamage(
-            ItemStack stack, Entity target, DamageSource source, float damage, boolean compensateDamage) {
-        DamageTier tier = damageTier(stack);
-        return tier.deal(target, source, damage, compensateDamage, internalAttackGrade(tier));
+            ItemStack stack, Entity target, DamageSource source,
+            float damage, boolean compensateDamage) {
+        return damageTier(stack).deal(target, source, damage, compensateDamage);
     }
 
     /**
      * 投掷返程（回旋）与飞升横扫也按刀自己的精魂档结算：喂满精魂的刀，技能一起进终档。
-     * 无忧符文的抬档仍由 {@code BlissRuneEvents#onDamageRequest} 统一处理。
+     * 无忧符文的抬档仍由探针事件统一处理。
      */
     static DamageProbeResult dealSkillDamage(
             ItemStack stack, Entity target, DamageSource source, float damage) {

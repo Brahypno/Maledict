@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -19,6 +20,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.curio.enlightenment.AgeOfEnlightenmentItem;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
+import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeBlink;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
 import org.brahypno.maledict.common.item.weapon.remembrance.RemembranceBowItem;
@@ -30,6 +32,8 @@ public final class MaledictItemProperties {
     @SubscribeEvent
     public static void registerItemProperties(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            ItemProperties.register(MaledictItems.CANKERBRINGER.get(), CankerbringerItem.STATE_PROPERTY,
+                                    (stack, level, entity, seed) -> CankerbringerItem.modelState(stack) * 0.5F);
             registerBowProperties(MaledictItems.REMEMBRANCE_BOW.get());
             registerBowProperties(MaledictItems.ELEGY_BOW.get());
             registerEnlightenedProperty(MaledictItems.AGE_OF_ENLIGHTENMENT.get());

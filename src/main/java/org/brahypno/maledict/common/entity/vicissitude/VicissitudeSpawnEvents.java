@@ -31,7 +31,7 @@ public final class VicissitudeSpawnEvents {
             && event.getLevel() instanceof ServerLevel level
             && level.getDifficulty() == Difficulty.PEACEFUL
             && !event.loadedFromDisk()
-            && VicissitudeVitalityLedger.get(level).find(boss.getUUID()) == null){
+            && !boss.hasSavedVitality(level)){
             event.setCanceled(true);
         }
     }

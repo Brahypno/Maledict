@@ -24,6 +24,8 @@ public final class MaledictLanguage extends LanguageProvider {
         addBaronStaffTranslations();
         addInvertedReliquaryTranslations();
         addLightfallCodexTranslations();
+        addCankerbringerTranslations();
+        addRightToFallTranslations();
         addMaidBondTranslations();
         addOwnDamageDeathMessages();
         if ("zh_cn".equals(locale)){
@@ -1284,4 +1286,76 @@ public final class MaledictLanguage extends LanguageProvider {
     private static final String GREATER_RITE_ID = "greater_vicissitude_rite";
     private static final String ELDRITCH_RITE_ID = "eldritch_vicissitude_rite";
     private static final String GREATER_ELDRITCH_RITE_ID = "greater_eldritch_vicissitude_rite";
+
+    private void add(String key, String chinese, String english) {
+        add(key, "zh_cn".equals(locale) ? chinese : english);
+    }
+
+    private void addItem(java.util.function.Supplier<? extends net.minecraft.world.item.Item> item,
+                         String chinese, String english) {
+        addItem(item, "zh_cn".equals(locale) ? chinese : english);
+    }
+
+    private void addCankerbringerTranslations() {
+        add("malum.gui.book.entry.void.maledict.lumenfall_bismuth_study",
+            "材料研究：沉辉铋", "Material Study: Lumenfall Bismuth");
+        add("malum.gui.book.entry.void.maledict.lumenfall_bismuth_study.description",
+            "亲和的金属", "A Metal of Affinity");
+        add("malum.gui.book.entry.page.headline.void.maledict.lumenfall_bismuth_study",
+            "材料研究：沉辉铋", "Lumenfall Bismuth Study");
+        add("malum.gui.book.entry.page.text.void.maledict.lumenfall_bismuth_study.1",
+            "我试着将沉辉铋与性质迥异的 材料相合，发现它似乎总能有 "
+            + "所回应。我将这种奇特的性质 称为全亲和。",
+            "I tried joining Lumenfall Bismuth with materials of very different natures. It seemed to answer "
+            + "each of them. I call this strange property universal affinity.");
+        add("malum.gui.book.entry.page.text.void.maledict.lumenfall_bismuth_study.2",
+            "或许光本可分作七色，由光凝 成的金属，也就有了比寻常金 属更多的可能。",
+            "Perhaps a metal condensed from "
+            + "light holds more possibilities than ordinary metals because light can be parted into seven colors.");
+
+
+        addItem(MaledictItems.CANKERBRINGER, "孳疮者", "Cankerbringer");
+        addItem(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS,
+                "最小意识的肇始",
+                "Genesis of Microconsciousness");
+        add("tooltip.maledict.cankerbringer",
+            "血肉是混沌愚盲之物",
+            "Flesh is chaos, blind and witless.");
+        add("malum.gui.book.entry.void.maledict.cankerbringer", "孳疮者", "Cankerbringer");
+        add("malum.gui.book.entry.void.maledict.cankerbringer.description",
+            "嬗变与腐枯的侵蚀", "The Erosion of Transmutation and Blight");
+        add("malum.gui.book.entry.page.headline.void.maledict.cankerbringer", "孳疮者", "Cankerbringer");
+        add("malum.gui.book.entry.page.text.void.maledict.cankerbringer.1",
+            "我试着让血肉与沉辉铋相合， 看看这两种材料能生出什么。 "
+            + "所得之物能够唤醒融合意识里 的「意识」，使它开始侵蚀现 "
+            + "实。",
+            "I brought flesh and Lumenfall Bismuth together to see what might come of them. What I made could "
+            + "awaken the mind within Fused Consciousness and let it erode reality.");
+        add("malum.gui.book.entry.page.text.void.maledict.cankerbringer.2",
+            "那侵蚀骤然扩散，乍看如同爆 炸。意识侵入现实时，两者之 间也显出了强烈的排斥。\n"
+            + "于是，我借此改造了促焰投具 ，让它能释放仍足以引发这般 "
+            + "侵蚀的最小单位。我把它称作 「最小意识的肇始」。",
+            "The erosion spreads so abruptly that it looks like an explosion. As the mind presses into reality, "
+            + "the two repel each other.\n"
+            + "With this in mind, I altered the Catalyst Lobber to release the smallest unit still capable of "
+            + "causing this erosion. I call it the Genesis of Microconsciousness.");
+    }
+
+    private void addRightToFallTranslations() {
+        add("malum.gui.book.entry.void.maledict.right_to_fall", "坠落的资格", "The Right to Fall");
+        add("malum.gui.book.entry.void.maledict.right_to_fall.description",
+            "唯有鲜血得以见证",
+            "Only Blood May Bear Witness");
+        add("malum.gui.book.entry.page.text.void.maledict.right_to_fall.1",
+            "并非所有坠入哭泣之井的人， 都有资格抵达它的彼岸。 \n"
+            + "那些仅凭凡俗之眼窥探深渊的 人，终究只会遭到拒绝。 \n"
+            + "或许，唯有抛却凡造的肉眼， 以鲜血铸就新的视界，才能看 见井底真正的道路。 \n"
+            + "届时，便不必再畏惧坠落。",
+            "Not all who descend into the Weeping Well are worthy of reaching the realm beyond.\n"
+            + "Those who gaze into the abyss with naught but mortal eyes shall find themselves rejected.\n"
+            + "Perhaps only by forsaking the eyes of flesh and forging a new vision in blood can one behold "
+            + "the true path at the bottom of the well.\n"
+            + "Only then shall there be no reason to fear the fall.");
+    }
+
 }

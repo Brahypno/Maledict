@@ -18,6 +18,7 @@ import org.brahypno.maledict.common.entity.vicissitude.FirstVicissitudeBossEntit
 import org.brahypno.maledict.common.entity.raven.RavenEntity;
 import org.brahypno.maledict.common.entity.raven.RavenFeatherEntity;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowEntity;
+import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerShotEntity;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanTrapEntity;
 import org.brahypno.maledict.common.item.curio.priestess.SoulEchoEntity;
 import org.brahypno.maledict.common.entity.vicissitude.VicissitudeLightOrbEntity;
@@ -157,6 +158,11 @@ public final class MaledictEntities {
                     .clientTrackingRange(8)
                     .fireImmune()
                     .build("weeping_wither_skeleton"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<CankerbringerShotEntity>> CANKERBRINGER_SHOT =
+            ENTITY_TYPES.register("cankerbringer_shot", () -> EntityType.Builder
+                    .<CankerbringerShotEntity>of(CankerbringerShotEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(10).updateInterval(1).fireImmune().build("cankerbringer_shot"));
 
     @SubscribeEvent
     public static void registerAttributes(EntityAttributeCreationEvent event) {

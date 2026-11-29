@@ -30,6 +30,8 @@ public final class SacrificeEffect extends MobEffect {
 
     private static final String PROGRESS_KEY = "maledict:sacrifice_damage";
 
+    private static final String SETTLED_KEY = "maledict:sacrifice_settled";
+
     public SacrificeEffect() {
         super(MobEffectCategory.NEUTRAL, COLOR);
     }
@@ -42,7 +44,7 @@ public final class SacrificeEffect extends MobEffect {
 
     @Override
     public boolean applyEffectTick(LivingEntity wearer, int amplifier) {
-        if (wearer.level().isClientSide){
+        if (wearer.level().isClientSide || wearer.getPersistentData().getBoolean(SETTLED_KEY)){
             return true;
         }
 
@@ -71,6 +73,7 @@ public final class SacrificeEffect extends MobEffect {
 
     /** 仪式重新施加时，出手进度与凭据一同重新开始；读取实际加上的效果时长。 */
     public static void start(LivingEntity wearer, int duration) {
+        wearer.getPersistentData().remove(SETTLED_KEY);
         CompoundTag progress = new CompoundTag();
         progress.putInt("initialDuration", duration);
         progress.putLong("nextPulse", wearer.level().getGameTime());
@@ -90,15 +93,34 @@ public final class SacrificeEffect extends MobEffect {
         wearer.getPersistentData().remove(PROGRESS_KEY);
     }
 
+    public static void settleRemaining(LivingEntity wearer) {
+        CompoundTag saved = wearer.getPersistentData();
+        if (saved.getBoolean(SETTLED_KEY))
+            return;
+        int completed = saved.getCompound(PROGRESS_KEY).getInt("pulses");
+        saved.putBoolean(SETTLED_KEY, true);
+        float remaining = SacrificeSchedule.remainingDamage(completed);
+        if (remaining > 0.0F && wearer.isAlive())
+            strike(wearer, remaining);
+        wearer.removeEffect(MaledictMobEffects.SACRIFICE);
+        clear(wearer);
+    }
+
     private static void settle(LivingEntity wearer, CompoundTag progress, int target) {
         for (int pulse = progress.getInt("pulses"); pulse < target && wearer.isAlive(); pulse++) {
             progress.putInt("pulses", pulse + 1);
-            DamageSource source = DamageTypeHelper.create(wearer.level(), MalumDamageTypes.VOODOO);
-            // 加速倒计时可能在一 tick 越过多个节点，每次仍固定 6 点。
-            int invulnerableTime = wearer.invulnerableTime;
-            wearer.invulnerableTime = 0;
-            wearer.hurt(source, SacrificeSchedule.DAMAGE);
-            wearer.invulnerableTime = Math.max(invulnerableTime, wearer.invulnerableTime);
+            strike(wearer, SacrificeSchedule.DAMAGE);
+        }
+    }
+
+    private static void strike(LivingEntity wearer, float amount) {
+        DamageSource source = DamageTypeHelper.create(wearer.level(), MalumDamageTypes.VOODOO);
+        int previousCooldown = wearer.invulnerableTime;
+        wearer.invulnerableTime = 0;
+        try {
+            wearer.hurt(source, amount);
+        } finally {
+            wearer.invulnerableTime = Math.max(previousCooldown, wearer.invulnerableTime);
         }
     }
 }

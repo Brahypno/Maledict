@@ -46,6 +46,14 @@ public final class SacrificeSchedule {
         return (int) Math.min(PULSE_COUNT, elapsed * PULSE_COUNT / initialDuration + 1);
     }
 
+    public static int remainingPulses(int completed) {
+        return PULSE_COUNT - Math.clamp(completed, 0, PULSE_COUNT);
+    }
+
+    public static float remainingDamage(int completed) {
+        return remainingPulses(completed) * DAMAGE;
+    }
+
     private SacrificeSchedule() {
     }
 }

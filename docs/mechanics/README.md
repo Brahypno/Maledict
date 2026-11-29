@@ -9,6 +9,11 @@ AI 保护、启蒙时代、奥术通道、附魔增幅等）记在仓库根的 `
 | [incursus-swing-range.md](incursus-swing-range.md) | 神侵恶刃的近战范围：一个半径管命中与腰环，极端数值怎么收 |
 | [incursus-swing-rate.md](incursus-swing-rate.md) | 神侵恶刃的出手频率：一次按下＝一刀，出伤层为什么不设频率闸 |
 | [lightward-transfer.md](lightward-transfer.md) | 扬弃逐光 5 级：恶刃打中认主的生物时，主人也吃同额的一刀 |
+| [boss-vitality.md](boss-vitality.md) | Boss 血量账本、加载宽限与死亡结算 |
+| [boss-combat-numbers.md](boss-combat-numbers.md) | Boss 战斗数值和同 tick 结算 |
+| [incursus-blade-channels.md](incursus-blade-channels.md) | 恶刃的主伤害、奥术和冻结通道 |
+| [emperor-in-the-eggshell.md](emperor-in-the-eggshell.md) | 蛋壳护盾的结算反馈与表现 |
+| [wisdom-sacrifice.md](wisdom-sacrifice.md) | 渡鸦取眼和献祭结清 |
 | [transcend-omen.md](transcend-omen.md) | 超越预兆：恶念抵消、饱和后的反向增幅与防御扣除 |
 
 约定：本目录的数字与代码不一致时**以代码为准并改本页**；改机制时同一次提交内更新对应页面。

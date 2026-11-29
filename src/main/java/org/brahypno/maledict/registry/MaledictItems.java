@@ -348,6 +348,11 @@ public final class MaledictItems {
      * <p>1.20.1 的 {@code LightfallCodexItem} 原样搬语义，只是开屏那一趟改由
      * {@code MaledictNetwork#openLightfallCodex} 发出 1.21 的自定义报文。
      */
+    public static final DeferredHolder<Item, Item> CANKERBRINGER = ITEMS.register("cankerbringer", () ->
+            new org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem(new Item.Properties().durability(500)));
+    public static final DeferredHolder<Item, Item> GENESIS_OF_MICROCONSCIOUSNESS =
+            ITEMS.register("genesis_of_microconsciousness", () -> new Item(new Item.Properties()));
+
     public static final DeferredHolder<Item, Item> LIGHTFALL_CODEX =
             ITEMS.register("lightfall_codex", org.brahypno.maledict.common.item.codex.LightfallCodexItem::new);
 

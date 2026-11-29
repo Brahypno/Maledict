@@ -181,31 +181,27 @@ write `false` and `isNoAi()` to always return `false`, so "AI was not disabled" 
 `AiProtection.state(mob).rejectedWrites()` around the write instead (see
 `FirstVicissitudeEntityTest#bystandersStaySafeAndCreativePlayersLoseAggroInBothPhases`).
 
-### Hit rhythm belongs to ChangeLib's binding, and a resumed pool holds a load grace (`VicissitudeBossEntity`)
+### Boss vitality and hit rhythm
 
-The second gate after vanilla `invulnerableTime` is **not** state of ours. `CombatProtection.bindOwned` creates a
-`Rhythm` inside the binding, and `Controller#interval(getVitalityHitInterval())` configures it as a *refusing* window
-(`linear = false`: a hit inside it takes no health at all). The window is stamped where the loss lands, so the landed
-loss must be committed through `Controller#commitDamage` (`VicissitudeBossEntity#applyAuthorityDamage`) — a plain
-`Controller#commit` would move the health and leave the rhythm unstamped. `hurt` asks the gate read-only with
-`CombatProtection.rhythmRemaining(this) > 0`, never a field of its own: `VicissitudeVitality` carries no `gateOpensAt`,
-the vitality ledger does not save one, and old saves' `GateOpensAt` key is ignored on load. Rhythm is lived state; a
-reload starts a fresh gate instead of restoring a cadence nobody could observe.
+The First Vicissitude and Demiurge inherit ChangeLib's `LedgerBoss`. The Weeping Wither owns a private
+`LedgerHealth` and keeps its vanilla superclass. All three settle health against ChangeLib's world data.
+Their tracked health is a display mirror. An existing ChangeLib record supplies the captured maximum;
+a new Vicissitude pool captures the greater of the difficulty floor and the spawn-time attribute.
 
-That fresh gate is the **load grace**: `onAddedToLevel` marks `resumed` when the ledger already had this UUID, and
-`bindVitalityProtection` then calls `Controller#hold(getLoadGraceTicks())` (20). `hold` stamps the window one tick
-behind "now", so the first hit of that moment is refused rather than free (a summon is not a resume — its rite carries
-its own immunity). Two consequences that cost a round:
+The boss base applies the hit window at the health commit. It keeps the largest resolved loss from the
+same tick, including attribute channels. Rejoining a saved pool holds the configured load grace.
+The Weeping Wither declares a floor of one health during reformation and commits scripted revival through
+its ledger. The prior Maledict-only ledger and attachment are not imported by this version.
 
-- **Never test the grace by sleeping it out.** Out-of-combat recovery refills `BossRecovery.HEAL_FRACTION_PER_TICK`
-  (5% of the pool) *per tick*, so a 5-health pool on a 1000-pool boss is full again in two ticks and a test that waits
-  20 ticks is testing a healthy boss. Open the gate explicitly instead:
-  `CombatProtection.shortenRhythm(boss, Integer.MAX_VALUE)` (see `VicissitudeVitalityTest`).
-- A refusing window means the *write* is clamped too (`clampTarget` multiplies the loss by the window's fraction), so
-  a mechanic that must punch through the rhythm without reconfiguring it (a skill, an enchantment, a heavy strike)
-  calls `Controller#shorten` / `CombatProtection.shortenRhythm`, which cuts the running window and leaves the configured
-  length alone.
+Pages: `docs/mechanics/boss-vitality.md` and `docs/mechanics/boss-combat-numbers.md`.
 
+### Raven eye peck
+
+`RavenEyePeck` owns the adult, offering, trust and attackability checks for the chase. An eligible
+peck awards the sacrifice advancement first, settles the remaining voodoo pulses as one hit and retires
+the offering. The settled flag keeps a cancelled effect removal from starting a second schedule.
+
+Page: `docs/mechanics/wisdom-sacrifice.md`.
 ### Age of Enlightenment is a melee multiplier, not a forced crit (`AgeOfEnlightenmentEvents#onMeleeHurt`)
 
 It used to force a vanilla critical hit (`CriticalHitEvent`, `ALLOW` plus a 1.5× modifier). It is now a plain melee
@@ -327,16 +323,10 @@ Consequences that must not be undone:
   (`DamageTier#probeStage` / `#probeStrength`, LIGHT = D3/RESPECT, FINAL = D4/IGNORE_DECLARATION). A thrown scythe
   still gets the right tier because `IncursusScytheBoomerangEntity` puts the blade back in the main hand before it
   probes, and answers `AttackItemProvider#getAttackItem` so `itemBacked()` reads the thrown stack.
-- **Owned health pools: the tier only sets the request's ceiling; ChangeLib settles it.** `DamageTier#deal(…,
-  internalGrade)` attaches `DamagePolicy.through(D3|D5)` (LIGHT = D3, FINAL = D5) to a Maledict
-  `OwnedHealthEntity` (namespace-checked; other mods' owned pools keep the normal probe) when that grade penetrates
-  `CombatProtection.defenseGrade`. That is the whole contract: **escalation, health writes and settlement belong to
-  ChangeLib**, so do not pre-check immunity, defence or "should this land" here — a weapon that settles its own damage
-  is the bug this rule exists to prevent. Two measured consequences worth knowing: a plain medium probe already
-  reaches a D4 owned pool (so the grade is an escalation path, not a pass/fail switch), and a D5 ceiling *can* write
-  through an entity's own `isDamageImmune` (a First Vicissitude in phase one took 5). That second one is ChangeLib's
-  layer, not this repo's — 1.20.1 behaves identically — so fix it there rather than gating the blade.
-- **The lover axe is deliberately outside that table**: it always probes at medium (`mediumDamageMethod`, no grade),
+- **Probe grades.** LIGHT uses D3 / RESPECT, FINAL uses D4 / IGNORE_DECLARATION. The blade uses the same
+  request policy for every target. ChangeLib applies the owner's guard, resolved loss and escalation.
+  The final swing may revisit a depleted external pool only when ChangeLib reports that a native finishing
+  hit is still appropriate.- **The lover axe is deliberately outside that table**: it always probes at medium (`mediumDamageMethod`, no grade),
   exactly as 1.20.1 did.
 
 ### Malum's `mostRecentScreen` will hand the Esoterica book our pages (`LightfallCodex`)

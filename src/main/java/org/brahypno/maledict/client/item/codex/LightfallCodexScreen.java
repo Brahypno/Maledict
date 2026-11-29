@@ -13,10 +13,12 @@ import com.sammy.malum.client.screen.codex.pages.CyclingPage;
 import com.sammy.malum.client.screen.codex.pages.recipe.SpiritInfusionPage;
 import com.sammy.malum.client.screen.codex.pages.recipe.SpiritRiteRecipePage;
 import com.sammy.malum.client.screen.codex.pages.recipe.vanilla.SmeltingPage;
+import com.sammy.malum.client.screen.codex.pages.recipe.vanilla.CraftingPage;
 import com.sammy.malum.client.screen.codex.pages.text.HeadlineTextItemPage;
 import com.sammy.malum.client.screen.codex.pages.text.HeadlineTextPage;
 import com.sammy.malum.client.screen.codex.pages.text.SpiritRiteTextPage;
 import com.sammy.malum.client.screen.codex.pages.text.TextPage;
+import com.sammy.malum.client.screen.codex.pages.text.WeepingWellTextPage;
 import com.sammy.malum.client.screen.codex.screens.progression.AbstractProgressionCodexScreen;
 import com.sammy.malum.client.screen.codex.screens.progression.ArcanaProgressionScreen;
 import com.sammy.malum.client.screen.codex.screens.progression.ProgressionScreenHolder;
@@ -122,6 +124,8 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         entries.add(buildAufhebenArmor());
         entries.add(buildLumenfallBismuth());
         entries.add(buildEutectic());
+        entries.add(buildLumenfallBismuthStudy());
+        entries.add(buildCankerbringer());
         entries.add(buildBack(SOUL_BACK, 0, 1, SOUL_ICON,
                               WidgetDesignType.GRAND.createDesign(
                                       WidgetDesignType.FrameType.SOULWOOD, WidgetDesignType.FillingType.DARK),
@@ -207,6 +211,30 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         builder.addPage(new SmeltingPage(
                 MaledictItems.LUMENFALL_BISMUTH_ORE.get(),
                 MaledictItems.LUMENFALL_BISMUTH_INGOT.get()));
+        return builder.build();
+    }
+
+    private PlacedBookEntry buildLumenfallBismuthStudy() {
+        String key = "void.maledict.lumenfall_bismuth_study";
+        PlacedBookEntryBuilder builder = BookEntry.create(key, 3, 4);
+        builder.configureWidget(soulwood().andThen(widget -> widget.setIcon(MaledictItems.LUMENFALL_BISMUTH_BLOCK)));
+        builder.addPage(new WeepingWellTextPage(key, key + ".1", MaledictItems.LUMENFALL_BISMUTH_INGOT.get()));
+        builder.addPage(new TextPage(key + ".2"));
+        builder.addPage(CraftingPage.fullPage(MaledictItems.LUMENFALL_BISMUTH_BLOCK.get(),
+                                              MaledictItems.LUMENFALL_BISMUTH_INGOT.get()));
+        return builder.build();
+    }
+
+    private PlacedBookEntry buildCankerbringer() {
+        String key = "void.maledict.cankerbringer";
+        PlacedBookEntryBuilder builder = BookEntry.create(key, 4, 6);
+        builder.configureWidget(soulwood().andThen(widget -> widget.setIcon(MaledictItems.CANKERBRINGER)));
+        builder.addPage(new WeepingWellTextPage(key, key + ".1", MaledictItems.CANKERBRINGER.get()));
+        builder.addPage(new TextPage(key + ".2"));
+        builder.addPage(SpiritInfusionPage.fromOutput(MaledictItems.CANKERBRINGER.get()));
+        builder.addPage(new CraftingPage(
+                new net.minecraft.world.item.ItemStack(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get(), 9),
+                new net.minecraft.world.item.ItemStack(com.sammy.malum.registry.common.item.MalumItems.FUSED_CONSCIOUSNESS.get())));
         return builder.build();
     }
 

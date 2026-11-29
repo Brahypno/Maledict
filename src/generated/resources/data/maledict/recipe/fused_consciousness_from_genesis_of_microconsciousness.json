@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "maledict:genesis_of_microconsciousness"
+    },
+    {
+      "item": "maledict:genesis_of_microconsciousness"
+    },
+    {
+      "item": "maledict:genesis_of_microconsciousness"
+    },
+    {
+      "item": "maledict:genesis_of_microconsciousness"
+    },
+    {
+      "item": "maledict:genesis_of_microconsciousness"
+    },
+    {
+      "item": "maledict:genesis_of_microconsciousness"
+    },
+    {
+      "item": "maledict:genesis_of_microconsciousness"
+    },
+    {
+      "item": "maledict:genesis_of_microconsciousness"
+    },
+    {
+      "item": "maledict:genesis_of_microconsciousness"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "malum:fused_consciousness"
+  }
+}

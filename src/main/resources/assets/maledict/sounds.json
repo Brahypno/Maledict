@@ -84,5 +84,37 @@
         "name": "maledict:item/incursus_blade/crit"
       }
     ]
+  },
+  "item.cankerbringer.unlock": {
+    "subtitle": "sounds.maledict.item.cankerbringer.unlock",
+    "sounds": [
+      {
+        "name": "maledict:item/cankerbringer/unlock"
+      }
+    ]
+  },
+  "item.cankerbringer.prime": {
+    "subtitle": "sounds.maledict.item.cankerbringer.prime",
+    "sounds": [
+      {
+        "name": "maledict:item/cankerbringer/prime"
+      }
+    ]
+  },
+  "item.cankerbringer.fire": {
+    "subtitle": "sounds.maledict.item.cankerbringer.fire",
+    "sounds": [
+      {
+        "name": "maledict:item/cankerbringer/fire"
+      }
+    ]
+  },
+  "item.cankerbringer.lock": {
+    "subtitle": "sounds.maledict.item.cankerbringer.lock",
+    "sounds": [
+      {
+        "name": "maledict:item/cankerbringer/lock"
+      }
+    ]
   }
 }

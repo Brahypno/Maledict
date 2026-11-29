@@ -83,6 +83,8 @@ public final class MaledictClientSetup {
         event.registerEntityRenderer(MaledictEntities.VICISSITUDE_LIGHT_ORB.get(), VicissitudeLightOrbRenderer::new);
         event.registerEntityRenderer(MaledictEntities.VICISSITUDE_SPIRIT_BOLT.get(), VicissitudeSpiritBoltRenderer::new);
         event.registerEntityRenderer(MaledictEntities.VICISSITUDE_SCYTHE.get(), VicissitudeScytheRenderer::new);
+        event.registerEntityRenderer(MaledictEntities.CANKERBRINGER_SHOT.get(),
+                org.brahypno.maledict.client.item.weapon.cankerbringer.CankerbringerShotRenderer::new);
         event.registerEntityRenderer(MaledictEntities.DEMIURGE_STATUE.get(),
                                      org.brahypno.maledict.client.entity.demiurge.DemiurgeStatueRenderer::new);
         event.registerEntityRenderer(MaledictEntities.DEMIURGE_PILLAR.get(),
@@ -185,6 +187,14 @@ public final class MaledictClientSetup {
     }
 
     /**
+     * 蛋壳皇帝的受击反馈：投递由 ChangeLib 负责，这里只在客户端注册一次表现入口。
+     */
+    @SubscribeEvent
+    public static void registerHitFeedback(FMLClientSetupEvent event) {
+        event.enqueueWork(org.brahypno.maledict.client.item.curio.eggshell.EggshellWardClient::register);
+    }
+
+    /**
      * Curios 在 AddLayers 时冻结渲染器表，必须在客户端初始化阶段完成绑定。
      */
     @SubscribeEvent
@@ -207,6 +217,8 @@ public final class MaledictClientSetup {
      */
     @SubscribeEvent
     public static void registerGuiOverlays(RegisterGuiLayersEvent event) {
+        event.registerBelow(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "eggshell_ward"),
+                org.brahypno.maledict.client.item.curio.eggshell.EggshellWardOverlay::render);
         event.registerAbove(VanillaGuiLayers.PLAYER_HEALTH, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "delayed_vitals_heal"),
                             DelayedVitalsOverlay.PENDING_HEAL);
         event.registerAbove(VanillaGuiLayers.PLAYER_HEALTH, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "delayed_vitals_damage"),

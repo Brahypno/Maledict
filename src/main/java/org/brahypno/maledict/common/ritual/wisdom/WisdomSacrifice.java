@@ -153,6 +153,19 @@ public final class WisdomSacrifice {
         return advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone();
     }
 
+    public static boolean isOffered(ServerPlayer player) {
+        return player.getPersistentData().contains(OFFERED_KEY);
+    }
+
+    /** 发奖后结清剩余献祭，避免玩家先死亡而丢失奖励。 */
+    public static void settleByRaven(ServerPlayer player) {
+        if (!isOffered(player))
+            return;
+        award(player);
+        SacrificeEffect.settleRemaining(player);
+        clearOffering(player);
+    }
+
     /** 发成就；栏位由获得成就的事件发放。 */
     private static void award(ServerPlayer player) {
         if (hasEarned(player)) {

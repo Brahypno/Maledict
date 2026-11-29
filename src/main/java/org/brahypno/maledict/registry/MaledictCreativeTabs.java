@@ -26,6 +26,8 @@ public final class MaledictCreativeTabs {
                                output.accept(MaledictItems.MELTFALL_AXE.get());
                                output.accept(MaledictItems.REMEMBRANCE_BOW.get());
                                output.accept(MaledictItems.ELEGY_BOW.get());
+                               output.accept(MaledictItems.CANKERBRINGER.get());
+                               output.accept(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get());
                                if (ModList.get().isLoaded(MaledictMaidIntegration.MAID_MOD_ID)){
                                    output.accept(MaledictItems.YEARNING_SWORD.get());
                                    output.accept(MaledictItems.FORSAKEN_VOW.get());

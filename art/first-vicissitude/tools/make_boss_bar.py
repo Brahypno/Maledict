@@ -1,8 +1,8 @@
-"""Package pixel-refined artwork at 2 texels per GUI pixel, without enlarging the HUD.
+"""Package the boss bar at the original HUD texture sizes.
 
 Masters live in art/first-vicissitude/boss-bar, never in src/generated.
-The base retains two 182x5 rows in a 256x16 canvas. The decorative frame is
-512x64, drawn into 256x32 GUI pixels by VicissitudeBossBarOverlay.java.
+The base uses two 182x5 strips at 1:1. The 512x64 decorative frame is drawn
+into 256x32 GUI pixels by VicissitudeBossBarOverlay.java.
 """
 from pathlib import Path
 import json
@@ -14,12 +14,12 @@ OUT_DIR = ROOT / "src/main/resources/assets/maledict/textures/gui/boss_bar"
 REVIEW = ROOT / "build/first-vicissitude-review/boss-bar"
 
 SCALE = 2
-PREVIEW_SCALE = 4
+PREVIEW_SCALE = 2
 BAR_WIDTH, BAR_HEIGHT = 182, 5
 BASE_TEX = (256, 16)
 GUI_FRAME_SIZE = (256, 32)
-FRAME_SIZE = (512, 64)
-ART_SIZE, ART_ORIGIN = (384, 60), (64, 2)
+FRAME_SIZE = (256 * SCALE, 32 * SCALE)
+ART_SIZE, ART_ORIGIN = (192 * SCALE, 30 * SCALE), (32 * SCALE, SCALE)
 # Retain headroom after removing the halo, rather than enlarging the silhouette.
 MASTER_TOP = 158
 FRAME_OFFSET, BAR_OFFSET = (-37, 0), (0, 19)
@@ -28,7 +28,7 @@ INCREMENT = GUI_FRAME_SIZE[1] + 11
 
 
 def make_frame(phase):
-    master = Image.open(SOURCE / f"{phase}-master.png").convert("RGBA")
+    master = Image.open(SOURCE / f"{phase}-contrast.png").convert("RGBA")
     alpha = master.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
     box = alpha.getbbox()
     box = (box[0], MASTER_TOP, box[2], box[3])
@@ -47,19 +47,21 @@ def make_frame(phase):
 def make_base():
     image = Image.new("RGBA", BASE_TEX)
     draw = ImageDraw.Draw(image)
-    empty = ((33, 15, 46), (44, 24, 63), (56, 33, 82),
-             (44, 24, 63), (20, 8, 32))
-    filled = ((88, 51, 126), (230, 191, 241), (189, 103, 219),
-              (129, 43, 171), (56, 33, 82))
+    # The upper three GUI rows show through the rails across most of each opening.
+    # Give each visible row a job: recessed top edge, core, and darker lower face.
+    empty = ("#180f28", "#34224a", "#2a1b3e", "#20132e", "#130c20")
+    filled = ("#4e2c76", "#bf86de", "#9358c0", "#5e3388", "#35204e")
     for offset, colors in ((0, empty), (BAR_HEIGHT, filled)):
-        for row, color in enumerate(colors):
-            draw.line((0, offset + row, BAR_WIDTH-1, offset + row), fill=color)
+        for row, color in enumerate(colors, offset):
+            draw.line((0, row, BAR_WIDTH - 1, row), fill=color)
+
+    # Short facets break up the illuminated fill without interrupting the bevel.
+    for start, end in ((19, 42), (53, 69), (113, 129), (140, 163)):
+        draw.line((start, BAR_HEIGHT + 1, end, BAR_HEIGHT + 1), fill="#d7a5ee")
     return image
 
 
 def composite(base, frame, fraction, phase_two):
-    # Compare both resolutions at the same physical GUI scale. Never shrink the
-    # 4x baseline to the new 2x texture before comparing it.
     size = tuple(v*PREVIEW_SCALE for v in GUI_FRAME_SIZE)
     image = Image.new("RGBA", size)
     if phase_two:
@@ -69,7 +71,7 @@ def composite(base, frame, fraction, phase_two):
                                            Image.Resampling.NEAREST), position)
         filled = int(BAR_WIDTH * fraction)
         if filled:
-            fill = base.crop((0, BAR_HEIGHT, filled, BAR_HEIGHT*2))
+            fill = base.crop((0, BAR_HEIGHT, filled, BAR_HEIGHT * 2))
             image.alpha_composite(fill.resize((filled*PREVIEW_SCALE, BAR_HEIGHT*PREVIEW_SCALE),
                                               Image.Resampling.NEAREST), position)
     image.alpha_composite(frame.resize(size, Image.Resampling.NEAREST))
@@ -119,20 +121,22 @@ def make_previews(base, frames):
                         composite(base, frames[phase], .55, stage == 1)))
     save_sheet((320, 120), labels, sprites, REVIEW / "stacked-layout.png", (38, 35, 44))
 
-    before = REVIEW / "highres-before"
+    before = REVIEW / "before-contrast"
     if (before / "first_vicissitude_bar_phase_one_frame.png").exists():
         labels, sprites = [], []
-        for col, label in enumerate(("BEFORE | 768x120 ART", "AFTER | 384x60 ART")):
+        for col, label in enumerate(("BEFORE | 512x64 FRAME", "AFTER | 512x64 FRAME")):
             labels.append(((16+col*288, 8), label))
             for stage, phase in enumerate(("phase-one", "phase-two")):
                 frame = frames[phase]
+                bar = base
                 if col == 0:
-                    suffix = phase.replace("-", "_")
-                    frame = Image.open(before / f"first_vicissitude_bar_{suffix}_frame.png").convert("RGBA")
+                    name = f"first_vicissitude_bar_{phase.replace('-', '_')}"
+                    frame = Image.open(before / f"{name}_frame.png").convert("RGBA")
+                    bar = Image.open(before / f"{name}.png").convert("RGBA")
                 y = 29+stage*62
                 labels.append(((16+col*288, y), f"PHASE {stage+1}"))
-                sprites.append(((16+col*288, y+12), composite(base, frame, .50, stage == 1)))
-        labels.append(((16, 161), "OFFLINE / SAME GUI SIZE / 4X GUI SCALE"))
+                sprites.append(((16+col*288, y+12), composite(bar, frame, .72, stage == 1)))
+        labels.append(((16, 161), "OFFLINE / SAME GUI SIZE / 2X GUI SCALE"))
         save_sheet((576, 182), labels, sprites, REVIEW / "comparison.png")
 
 
@@ -146,7 +150,6 @@ def main():
         frames[phase] = frame
         base.save(OUT_DIR / f"first_vicissitude_bar_{suffix}.png")
         frame.save(OUT_DIR / f"first_vicissitude_bar_{suffix}_frame.png")
-        frame.resize((1024, 128), Image.Resampling.NEAREST).save(REVIEW / f"{phase}-frame-4x.png")
         assert frame.size == FRAME_SIZE
         assert set(frame.getchannel("A").get_flattened_data()) == {0, 255}
     make_previews(base, frames)

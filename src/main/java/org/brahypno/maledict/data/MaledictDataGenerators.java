@@ -83,6 +83,8 @@ public final class MaledictDataGenerators {
                 output, event.getLookupProvider(), blockTags.contentsGetter(), existingFiles));
         generator.addProvider(event.includeServer(), new MaledictEntityTypeTags(
                 output, event.getLookupProvider(), existingFiles));
+        generator.addProvider(event.includeServer(), new MaledictEnchantmentTags(
+                output, event.getLookupProvider(), existingFiles));
     }
 
     private MaledictDataGenerators() {

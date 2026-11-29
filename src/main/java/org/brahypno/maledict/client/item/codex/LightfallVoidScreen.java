@@ -105,7 +105,7 @@ public final class LightfallVoidScreen extends AbstractProgressionCodexScreen {
         builder.setWidgetSupplier((entry, x, y) -> new MaledictScreenOpener(
                 entry, x, y, LightfallCodexScreen.SCREEN, WEEPING_WELL_ICON, null));
         // 波纹图标用加算混合，底下必须垫一层深色才留得住颜色。
-        builder.configureWidget(widget -> widget.setDesign(WidgetDesignType.GILDED.createDesign(
+        builder.configureWidget(widget -> widget.setDesign(WidgetDesignType.GRAND.createDesign(
                 WidgetDesignType.FrameType.SOULWOOD, WidgetDesignType.FillingType.DARK)));
         return builder.build();
     }

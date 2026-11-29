@@ -93,7 +93,7 @@ public final class LightfallArcanaScreen extends AbstractProgressionCodexScreen 
                 entry, x, y, LightfallVoidScreen.SCREEN, VOID_ICON,
                 () -> VoidRevelationHandler.seeTheRevelation(VoidRevelationHandler.RevelationType.VOID_READER)));
         builder.configureWidget(widget -> widget.setDesign(WidgetDesignType.GRAND.createDesign(
-                WidgetDesignType.FrameType.RUNEWOOD, WidgetDesignType.FillingType.DARK)));
+                WidgetDesignType.FrameType.SOULWOOD, WidgetDesignType.FillingType.DARK)));
         return builder.build();
     }
 
@@ -103,7 +103,7 @@ public final class LightfallArcanaScreen extends AbstractProgressionCodexScreen 
                 entry, x, y, LightfallCodexScreen.SCREEN, WEEPING_WELL_ICON, null));
         // 波纹图标用加算混合，底下必须垫一层深色才留得住颜色。
         builder.configureWidget(widget -> widget.setDesign(WidgetDesignType.GRAND.createDesign(
-                WidgetDesignType.FrameType.RUNEWOOD, WidgetDesignType.FillingType.DARK)));
+                WidgetDesignType.FrameType.SOULWOOD, WidgetDesignType.FillingType.DARK)));
         return builder.build();
     }
 }

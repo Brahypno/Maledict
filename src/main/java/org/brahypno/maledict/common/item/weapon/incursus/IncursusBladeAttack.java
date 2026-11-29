@@ -19,6 +19,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 import org.brahypno.changelib.DamageHelper.LivingTargetHelper;
+import org.brahypno.changelib.DamageHelper.method.EncodedHealthPool;
+import org.brahypno.changelib.DamageHelper.pipeline.PostHealthZeroFinalizer;
 import org.brahypno.maledict.common.item.equipment.lightward.LightwardSet;
 import org.brahypno.maledict.network.MaledictNetwork;
 import org.brahypno.maledict.registry.MaledictSounds;
@@ -62,6 +64,7 @@ public final class IncursusBladeAttack {
         }
         player.getPersistentData().putLong(LAST_ATTACK_TICK, gameTime);
 
+        boolean finalTier = IncursusBladeItem.damageTier(weapon) == IncursusBladeItem.DamageTier.FINAL;
         int sweepingLevel = org.brahypno.maledict.registry.MaledictEnchantments.level(weapon, Enchantments.SWEEPING_EDGE);
         // 这一次挥砍唯一的范围：球心在腰高、半径按 entity_reach 推并封顶 6 格。
         // 判定与搜索箱都读它，见 IncursusSwingReach。
@@ -71,7 +74,7 @@ public final class IncursusBladeAttack {
         List<Entity> targets = player.level().getEntities(
                 player,
                 IncursusSwingReach.searchBox(swingCenter, reach),
-                target -> isValidTarget(player, target, swingCenter, reach));
+                target -> isValidTarget(player, target, swingCenter, reach, finalTier));
         targets.sort(Comparator.comparingDouble(player::distanceToSqr));
         // 多部位 Boss 会把本体与每个动画部件都暴露成独立实体。一次挥砍仍然只对活体根结算一次主伤害，
         // 否则每个部件各开一次探测、霜冻与奥术的属性请求也会按部件数各派发一轮。
@@ -88,10 +91,13 @@ public final class IncursusBladeAttack {
         boolean attacked = false;
         boolean critical = false;
         for (Entity target : targets) {
+            boolean finishing = !target.isAlive();
+            if (finishing && (!finalTier || !canFinishDepletedTarget(target))) continue;
             Swing swing = calculateDamage(player, weapon, target, channels.attack(), attackStrength, sweepingLevel);
             float damage = swing.damage();
             if (damage > 0.0f){
                 boolean reachedHurtEvent = applyScytheMeleeDamage(player, weapon, target, damage, weaponTruth);
+                if (finishing) continue;
                 if (target instanceof LivingEntity livingTarget){
                     weapon.hurtEnemy(livingTarget, player);
                     IncursusBladeEffects.applySacredEffect(player, livingTarget, weapon);
@@ -297,14 +303,23 @@ public final class IncursusBladeAttack {
      * 与碰撞箱最近点比距离，而不是拿脚底点凑数。高个 Boss、站在台阶上的怪因此不会再漏判。
      */
     private static boolean isValidTarget(
-            ServerPlayer player, Entity target, Vec3 swingCenter, double reach) {
-        if (target == player || !target.isAlive() || !target.isAttackable() || target.skipAttackInteraction(player) || !player.hasLineOfSight(target)){
+            ServerPlayer player, Entity target, Vec3 swingCenter, double reach, boolean finalTier) {
+        if (target == player || (!target.isAlive() && !(finalTier && canFinishDepletedTarget(target))) || !target.isAttackable() || target.skipAttackInteraction(player) || !player.hasLineOfSight(target)){
             return false;
         }
         if (target instanceof Player otherPlayer && !player.canHarmPlayer(otherPlayer)){
             return false;
         }
         return IncursusSwingReach.touches(target.getBoundingBox(), swingCenter, reach);
+    }
+
+    private static boolean canFinishDepletedTarget(Entity target) {
+        LivingEntity living = LivingTargetHelper.getLivingTarget(target);
+        if (living == null || !PostHealthZeroFinalizer.readyForNativeFinishingHit(living)){
+            return false;
+        }
+        var pool = EncodedHealthPool.find(living);
+        return pool != null && pool.health(living) == 0;
     }
 
     private IncursusBladeAttack() {

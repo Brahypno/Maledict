@@ -77,6 +77,19 @@ public final class MaledictSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> DEMIURGE_AWAKENING_ROAR =
             register("entity.demiurge.awakening_roar");
 
+    /** 孳疮者：开锁。 */
+    public static final DeferredHolder<SoundEvent, SoundEvent> CANKERBRINGER_UNLOCK =
+            register("item.cankerbringer.unlock");
+    /** 孳疮者：装填。 */
+    public static final DeferredHolder<SoundEvent, SoundEvent> CANKERBRINGER_PRIME =
+            register("item.cankerbringer.prime");
+    /** 孳疮者：发射。 */
+    public static final DeferredHolder<SoundEvent, SoundEvent> CANKERBRINGER_FIRE =
+            register("item.cankerbringer.fire");
+    /** 孳疮者：上锁。 */
+    public static final DeferredHolder<SoundEvent, SoundEvent> CANKERBRINGER_LOCK =
+            register("item.cankerbringer.lock");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(
                 ResourceLocation.fromNamespaceAndPath(Maledict.MODID, name)));

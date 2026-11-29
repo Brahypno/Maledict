@@ -36,6 +36,33 @@ public final class MaledictRecipes extends RecipeProvider {
 
     @Override
     protected void buildRecipes(RecipeOutput recipes) {
+        new SpiritInfusionRecipeBuilder(MalumItems.CATALYST_LOBBER.get(), 1, MaledictItems.CANKERBRINGER.get(), 1)
+                .addExtraItem(MalumItems.LIVING_FLESH.get(), 6)
+                .addExtraItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get(), 4)
+                .addExtraItem(MalumItems.WARPING_ENGINE.get(), 1)
+                .addSpirit(MalumSpiritTypes.AQUEOUS_SPIRIT, 64)
+                .addSpirit(MalumSpiritTypes.ELDRITCH_SPIRIT, 64)
+                .addSpirit(MalumSpiritTypes.INFERNAL_SPIRIT, 32)
+                .save(recipes, ResourceLocation.fromNamespaceAndPath(
+                        Maledict.MODID, "canker_bringer"));
+
+        // 融合意识与最小意识的肇始互为九合一、一分九。
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, MalumItems.FUSED_CONSCIOUSNESS.get())
+                              .requires(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get(), 9)
+                              .unlockedBy("has_genesis_of_microconsciousness",
+                                          has(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get()))
+                              .save(recipes, ResourceLocation.fromNamespaceAndPath(
+                                      Maledict.MODID,
+                                      "fused_consciousness_from_genesis_of_microconsciousness"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC,
+                                         MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get(), 9)
+                              .requires(MalumItems.FUSED_CONSCIOUSNESS.get())
+                              .unlockedBy("has_fused_consciousness",
+                                          has(MalumItems.FUSED_CONSCIOUSNESS.get()))
+                              .save(recipes, ResourceLocation.fromNamespaceAndPath(
+                                      Maledict.MODID,
+                                      "genesis_of_microconsciousness_from_fused_consciousness"));
+
         InvocationRecipes.build(recipes);
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.STICK, 2)
                 .requires(MaledictItems.FALLEN_SOULWOOD_BRANCHES.get())
