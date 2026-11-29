@@ -115,7 +115,7 @@ public final class IncursusBladeItem extends MagicScytheItem {
                         getStat(stack, POWDER_SNOW_DAMAGE), AttributeModifier.Operation.ADD_VALUE), slot)
                 .add(Attributes.MAX_ABSORPTION, new AttributeModifier(
                         ABSORPTION_CAPACITY_MODIFIER_ID,
-                        1000.0D, AttributeModifier.Operation.ADD_VALUE), slot)
+                        getStat(stack, ELDRITCH_ABSORPTION), AttributeModifier.Operation.ADD_VALUE), slot)
                 .build();
     }
 

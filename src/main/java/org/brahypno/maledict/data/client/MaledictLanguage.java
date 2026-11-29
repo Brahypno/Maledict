@@ -336,7 +336,7 @@ public final class MaledictLanguage extends LanguageProvider {
             add("tooltip.maledict.incursus_blade.spirit.aerial", "澄空 %s%%（%s/%s）：净化随机负面并获得随机正面效果");
             add("tooltip.maledict.incursus_blade.spirit.sacred", "神圣 %s%%（%s/%s）：缩短敌方正面效果，延长或施加负面效果");
             add("tooltip.maledict.incursus_blade.spirit.infernal", "狱火 %s（%s/%s）：额外抢夺等级");
-            add("tooltip.maledict.incursus_blade.spirit.eldritch", "邪术 %s%%（%s/%s）：伤害按比例转化为有上限的黄心，并立即恢复灵魂护盾");
+            add("tooltip.maledict.incursus_blade.spirit.eldritch", "邪术 %s%%（%s/%s）：将部分伤害转化为伤害吸收值（有上限），并立即恢复灵魂护盾");
             add("tooltip.maledict.incursus_blade.spirit.wicked", "邪恶 %s%%（%s/%s）：暴击伤害");
             add("malum.gui.book.entry.void.maledict.incursus_blade", "神侵恶刃");
             add("malum.gui.book.entry.void.maledict.incursus_blade.description", "永无止境的饥渴");
