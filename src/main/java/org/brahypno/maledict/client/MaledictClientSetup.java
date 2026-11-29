@@ -4,6 +4,8 @@ import com.sammy.malum.common.item.IVoidItem;
 import com.sammy.malum.registry.common.entity.EntityRegistry;
 import com.sammy.malum.visual_effects.ScreenParticleEffects;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.SpectralArrowRenderer;
+import net.minecraft.client.renderer.entity.TippableArrowRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -95,6 +97,8 @@ public final class MaledictClientSetup {
         event.registerEntityRenderer(MaledictEntities.SOUL_ECHO.get(), SoulEchoRenderer::new);
         event.registerEntityRenderer(MaledictEntities.HANGMAN_TRAP.get(), HangmanTrapRenderer::new);
         event.registerEntityRenderer(MaledictEntities.SPIRIT_ARROW.get(), SpiritArrowRenderer::new);
+        event.registerEntityRenderer(MaledictEntities.PROBE_ARROW.get(), TippableArrowRenderer::new);
+        event.registerEntityRenderer(MaledictEntities.PROBE_SPECTRAL_ARROW.get(), SpectralArrowRenderer::new);
         event.registerEntityRenderer(MaledictEntities.RAVEN.get(), RavenRenderer::new);
         event.registerEntityRenderer(MaledictEntities.RAVEN_FEATHER.get(), RavenFeatherRenderer::new);
         event.registerEntityRenderer(MaledictEntities.FIRST_VICISSITUDE.get(), FirstVicissitudeBossRenderer::new);

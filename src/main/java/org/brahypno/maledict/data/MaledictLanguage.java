@@ -598,6 +598,8 @@ public final class MaledictLanguage extends LanguageProvider {
     }
 
     private void addBowsTranslations() {
+        add("entity.maledict.probe_arrow", "箭", "Arrow");
+        add("entity.maledict.probe_spectral_arrow", "光灵箭", "Spectral Arrow");
         addItem(MaledictItems.REMEMBRANCE_BOW, "思念弓", "Remembrance Bow");
         add("malum.gui.book.entry.maledict.remembrance_bow", "思念弓", "Remembrance Bow");
         add("malum.gui.book.entry.maledict.remembrance_bow.description", "穿越阻隔的思念", "Longing Beyond Barriers");
@@ -606,9 +608,11 @@ public final class MaledictLanguage extends LanguageProvider {
             "若能汇集末影人的魔法并以星 灵织物承载，就能使灵魂木产 生奇妙的性质。",
             "Gathering the magic of endermen into Astral Weave can give Soulwood wondrous properties.");
         add("malum.gui.book.entry.page.text.maledict.remembrance_bow.2",
-            "拉动这种材质的弓只需要一般 弓一半的时间，射出的箭矢不 仅更快，还可以有限度的穿过 方块。",
+            "拉动这种材质的弓只需要一般 弓一半的时间，射出的箭矢不 仅更快，还可以有限度的穿过 "
+            + "方块。逆转末影人魔法的效果 则足以让其击中末影人自身。",
             "A bow made from this wood takes half as long to draw as an ordinary bow. Its arrows fly faster "
-            + "and can pass through blocks to a limited depth.");
+            + "and can pass through blocks to a limited depth. Reversing the effect of enderman magic even lets "
+            + "these arrows strike endermen themselves.");
 
         addItem(MaledictItems.ELEGY_BOW, "哀歌弓", "Elegy Bow");
         add("malum.gui.book.entry." + ELEGY_BOW_ENTRY, "哀歌弓", "Elegy Bow");

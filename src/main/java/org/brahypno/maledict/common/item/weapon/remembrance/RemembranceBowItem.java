@@ -4,9 +4,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.SpectralArrow;
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
@@ -15,6 +19,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import org.brahypno.maledict.registry.MaledictEnchantments;
+import org.brahypno.maledict.registry.MaledictEntities;
 
 public final class RemembranceBowItem extends BowItem {
     private static final float DRAW_SPEED_MULTIPLIER = 2.0F;
@@ -28,6 +33,28 @@ public final class RemembranceBowItem extends BowItem {
     public RemembranceBowItem(Properties properties, boolean autoReleaseAtFullCharge) {
         super(properties);
         this.autoReleaseAtFullCharge = autoReleaseAtFullCharge;
+    }
+
+    @Override
+    public AbstractArrow customArrow(AbstractArrow arrow) {
+        AbstractArrow replacement;
+        if (arrow.getClass() == Arrow.class && arrow.getType() == EntityType.ARROW) {
+            replacement = new ProbeArrowEntity(MaledictEntities.PROBE_ARROW.get(), arrow.level());
+        } else if (arrow.getClass() == SpectralArrow.class && arrow.getType() == EntityType.SPECTRAL_ARROW) {
+            replacement = new ProbeSpectralArrowEntity(MaledictEntities.PROBE_SPECTRAL_ARROW.get(), arrow.level());
+        } else {
+            return arrow;
+        }
+
+        replacement.restoreFrom(arrow);
+        Entity owner = arrow.getOwner();
+        if (owner != null) {
+            replacement.setOwner(owner);
+            replacement.pickup = arrow.pickup;
+        }
+        replacement.setKnockback(arrow.getKnockback());
+        replacement.setNoPhysics(arrow.isNoPhysics());
+        return replacement;
     }
 
     public float getDrawSpeedMultiplier(ItemStack stack) {
