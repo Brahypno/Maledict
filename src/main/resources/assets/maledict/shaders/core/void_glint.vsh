@@ -10,7 +10,6 @@ in ivec2 UV2;
 
 uniform mat4 ModelViewMat;
 uniform mat4 ProjMat;
-uniform mat3 IViewRotMat;
 uniform int FogShape;
 
 out vec2 atlasUV;
@@ -22,6 +21,6 @@ void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
     atlasUV = UV0;
     vertexColor = Color;
-    vertexDistance = fog_distance(ModelViewMat, IViewRotMat * Position, FogShape);
+    vertexDistance = fog_distance(Position, FogShape);
     spriteBounds = vec4(UV1, UV2) / 32767.0;
 }
