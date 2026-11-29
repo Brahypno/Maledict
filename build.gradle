@@ -252,6 +252,8 @@ dependencies {
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    // ChangeLib already bundles MixinExtras for Forge at runtime.
+    compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.5.0'))
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.3'
 

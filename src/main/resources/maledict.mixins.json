@@ -18,7 +18,10 @@
   ],
   "client": [
     "GameRendererMixin",
+    "ItemRendererVoidGlintMixin",
+    "LevelRendererVoidGlintMixin",
     "MinecraftOutlineMixin",
+    "RenderBuffersVoidGlintMixin",
     "HiddenTagRegistryMixin"
   ],
   "injectors": {

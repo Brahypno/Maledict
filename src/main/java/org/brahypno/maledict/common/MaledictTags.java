@@ -7,11 +7,17 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Block;
 import org.brahypno.maledict.Maledict;
 
-/** Shared tag keys; generated JSON lives under {@code data/maledict/tags/items} and {@code .../blocks}. */
+/** Shared tag keys for Maledict's generated data. */
 public final class MaledictTags {
+    /** Enchantments that give the stack a Void Glint. Data packs populate this tag. */
+    public static final TagKey<Enchantment> VOID_GLINT = TagKey.create(
+            Registries.ENCHANTMENT,
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "void_glint"));
+
     /** Ores this mod generates in the Blighted Realm; modpacks may extend either side. */
     public static final TagKey<Block> BLIGHTED_REALM_ORES = BlockTags.create(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_realm_ores"));
