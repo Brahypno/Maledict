@@ -9,7 +9,6 @@ import net.minecraft.world.InteractionHand;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.GatherSkippedAttributeTooltipsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -28,13 +27,6 @@ public final class IncursusBladeClientEvents {
      * 按下锁：一次按下只放一刀。清空时机是攻击键抬起，见 {@link #onClientTick}。
      */
     private static boolean attackLatched;
-
-    @SubscribeEvent
-    public static void hideAbsorptionCapacityTooltip(GatherSkippedAttributeTooltipsEvent event) {
-        if (event.getStack().getItem() instanceof IncursusBladeItem) {
-            event.skipId(IncursusBladeItem.ABSORPTION_CAPACITY_MODIFIER_ID);
-        }
-    }
 
     @SubscribeEvent
     public static void onInteractionKey(InputEvent.InteractionKeyMappingTriggered event) {

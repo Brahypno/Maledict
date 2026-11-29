@@ -62,9 +62,6 @@ public final class IncursusBladeItem extends MagicScytheItem {
     public static final String INFERNAL_POWER = "infernal_power";
     public static final String ELDRITCH_ABSORPTION = "eldritch_absorption";
     public static final String WICKED_CRITICAL_DAMAGE = "wicked_critical_damage";
-    public static final ResourceLocation ABSORPTION_CAPACITY_MODIFIER_ID =
-            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "incursus_blade/absorption_capacity");
-
     /** 主手碧水修饰符的稳定 id；刀上的成长值只是这个修饰符的来源（1.20.1 用的是 UUID）。 */
     public static final ResourceLocation POWDER_SNOW_DAMAGE_MODIFIER_ID =
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "incursus_blade/powder_snow_damage");
@@ -111,9 +108,6 @@ public final class IncursusBladeItem extends MagicScytheItem {
                 // 由 ChangeLib 的属性派发器在每次探针命中后按它派发（见 MaledictAttributes）。
                 .add(MaledictAttributes.POWDER_SNOW_DAMAGE, new AttributeModifier(POWDER_SNOW_DAMAGE_MODIFIER_ID,
                         getStat(stack, POWDER_SNOW_DAMAGE), AttributeModifier.Operation.ADD_VALUE), slot)
-                .add(Attributes.MAX_ABSORPTION, new AttributeModifier(
-                        ABSORPTION_CAPACITY_MODIFIER_ID,
-                        getStat(stack, ELDRITCH_ABSORPTION), AttributeModifier.Operation.ADD_VALUE), slot)
                 .build();
     }
 
@@ -249,16 +243,11 @@ public final class IncursusBladeItem extends MagicScytheItem {
             ItemStack stack,
             float damage) {
         double absorptionPercent = getStat(stack, ELDRITCH_ABSORPTION);
-        if (absorptionPercent <= 0.0 || damage <= 0.0f){
+        if (!Double.isFinite(absorptionPercent) || absorptionPercent <= 0.0
+                || !Float.isFinite(damage) || damage <= 0.0f){
             return;
         }
-        float absorptionCap = (float) absorptionPercent;
-        float gainedAbsorption = damage * (float) (absorptionPercent / 100.0);
-        float currentAbsorption = attacker.getAbsorptionAmount();
-        float newAbsorption = Math.min(absorptionCap, currentAbsorption + gainedAbsorption);
-        if (newAbsorption > currentAbsorption){
-            attacker.setAbsorptionAmount(newAbsorption);
-        }
+        IncursusEldritchAbsorption.grant(attacker, damage, absorptionPercent);
         if (attacker instanceof Player player){
             player.getData(MalumAttachmentTypes.SOUL_WARD).addCooldown(player, 1.0F);
         }
