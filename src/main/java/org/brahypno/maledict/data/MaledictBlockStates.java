@@ -2,6 +2,7 @@ package org.brahypno.maledict.data;
 
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.client.model.generators.BlockModelBuilder;
 import net.minecraftforge.client.model.generators.BlockStateProvider;
@@ -76,6 +77,15 @@ public final class MaledictBlockStates extends BlockStateProvider {
         piece(roots, 3, 0, 2, 6, 2, 14, "wood");
         piece(roots, 10, 0, 5, 12, 4, 13, "wood");
         cover(MaledictBlocks.EXPOSED_SOULWOOD_ROOTS.get(), roots);
+
+        var rootSide = mcLoc("block/mangrove_roots_side_maledict_soulwood");
+        var rootTop = mcLoc("block/mangrove_roots_top_maledict_soulwood");
+        // The block atlas creates these sprites by applying the Soulwood palette to the vanilla root textures.
+        models().existingFileHelper.trackGenerated(rootSide, PackType.CLIENT_RESOURCES, ".png", "textures");
+        models().existingFileHelper.trackGenerated(rootTop, PackType.CLIENT_RESOURCES, ".png", "textures");
+        simpleBlockWithItem(MaledictBlocks.SOULWOOD_STILT_ROOTS.get(), models()
+                .withExistingParent("soulwood_stilt_roots", mcLoc("block/mangrove_roots"))
+                .texture("side", rootSide).texture("top", rootTop).renderType("cutout_mipped"));
 
         var branches = woodCover("fallen_soulwood_branches");
         piece(branches, 2, 0, 5, 14, 2, 7, "wood");

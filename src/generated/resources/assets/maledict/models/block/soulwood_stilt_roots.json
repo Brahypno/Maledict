@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/mangrove_roots",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "side": "minecraft:block/mangrove_roots_side_maledict_soulwood",
+    "top": "minecraft:block/mangrove_roots_top_maledict_soulwood"
+  }
+}

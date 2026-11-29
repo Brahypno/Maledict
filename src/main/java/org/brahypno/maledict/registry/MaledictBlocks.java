@@ -5,6 +5,7 @@ import com.sammy.malum.registry.common.block.MalumBlockProperties;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CryingObsidianBlock;
+import net.minecraft.world.level.block.MangroveRootsBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -44,6 +45,8 @@ public final class MaledictBlocks {
                                                                                                BlockBehaviour.Properties.copy(Blocks.HANGING_ROOTS)
                                                                                                                         .noCollission().sound(SoundType.ROOTS),
                                                                                                4));
+    public static final RegistryObject<Block> SOULWOOD_STILT_ROOTS = BLOCKS.register("soulwood_stilt_roots", () ->
+            new MangroveRootsBlock(BlockBehaviour.Properties.copy(Blocks.MANGROVE_ROOTS)));
     public static final RegistryObject<Block> FALLEN_SOULWOOD_BRANCHES = BLOCKS.register("fallen_soulwood_branches",
                                                                                          () -> new RealmGroundcoverBlock(
                                                                                                  BlockBehaviour.Properties.copy(Blocks.HANGING_ROOTS)

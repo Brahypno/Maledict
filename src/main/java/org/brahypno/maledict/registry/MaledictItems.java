@@ -85,6 +85,9 @@ public final class MaledictItems {
     public static final RegistryObject<Item> EXPOSED_SOULWOOD_ROOTS = ITEMS.register("exposed_soulwood_roots",
                                                                                      () -> new BlockItem(MaledictBlocks.EXPOSED_SOULWOOD_ROOTS.get(),
                                                                                                          new Item.Properties()));
+    public static final RegistryObject<Item> SOULWOOD_STILT_ROOTS = ITEMS.register("soulwood_stilt_roots", () ->
+            new BlockItem(MaledictBlocks.SOULWOOD_STILT_ROOTS.get(), new Item.Properties()));
+
     public static final RegistryObject<Item> FALLEN_SOULWOOD_BRANCHES = ITEMS.register("fallen_soulwood_branches",
                                                                                        () -> new BlockItem(MaledictBlocks.FALLEN_SOULWOOD_BRANCHES.get(),
                                                                                                            new Item.Properties()) {

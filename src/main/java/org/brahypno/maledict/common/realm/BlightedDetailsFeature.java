@@ -26,18 +26,18 @@ public final class BlightedDetailsFeature extends Feature<NoneFeatureConfigurati
             var pos = RealmFeatureGround.surface(level, context.origin().getX() + random.nextInt(9) - 4,
                     context.origin().getZ() + random.nextInt(9) - 4);
             if (!RealmFeatureGround.dryGround(level, pos)) continue;
-            boolean wooded = nearWood(level, pos);
             boolean shore = RealmFeatureGround.waterNearby(level, pos);
+            boolean swamp = BlightedRealm.isSwamp(level.getBiome(pos));
             if (shore && random.nextInt(3) == 0) {
                 level.setBlock(pos.below(), (random.nextBoolean() ? Blocks.MUD : Blocks.GRAVEL).defaultBlockState(), 2);
                 placed = true;
             }
             Block detail;
-            if (wooded) {
+            if (nearWood(level, pos)) {
                 detail = switch (random.nextInt(8)) {
                     case 0, 1 -> MaledictBlocks.EXPOSED_SOULWOOD_ROOTS.get();
                     case 2 -> MaledictBlocks.FALLEN_SOULWOOD_BRANCHES.get();
-                    case 3 -> MaledictBlocks.WITHERLIGHT_MUSHROOM.get();
+                    case 3 -> swamp ? MaledictBlocks.WITHERED_LEAF_LITTER.get() : MaledictBlocks.WITHERLIGHT_MUSHROOM.get();
                     default -> MaledictBlocks.WITHERED_LEAF_LITTER.get();
                 };
             } else if (shore) {
@@ -59,7 +59,8 @@ public final class BlightedDetailsFeature extends Feature<NoneFeatureConfigurati
     private static boolean nearWood(WorldGenLevel level, BlockPos pos) {
         for (BlockPos sample : BlockPos.betweenClosed(pos.offset(-3, 0, -3), pos.offset(3, 3, 3))) {
             var state = level.getBlockState(sample);
-            if (state.is(BlockTags.LOGS) || state.is(BlockRegistry.SOULWOOD_LEAVES.get())) return true;
+            if (state.is(BlockTags.LOGS) || state.is(BlockRegistry.SOULWOOD_LEAVES.get())
+                    || state.is(MaledictBlocks.SOULWOOD_STILT_ROOTS.get())) return true;
         }
         return false;
     }

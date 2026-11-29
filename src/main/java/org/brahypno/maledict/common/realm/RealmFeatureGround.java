@@ -37,8 +37,12 @@ final class RealmFeatureGround {
     }
 
     static boolean waterNearby(WorldGenLevel level, BlockPos pos) {
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
+        return waterNearby(level, pos, 2);
+    }
+
+    static boolean waterNearby(WorldGenLevel level, BlockPos pos, int radius) {
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
                 if (level.getFluidState(pos.offset(dx, 0, dz)).is(FluidTags.WATER)
                         || level.getFluidState(pos.offset(dx, -1, dz)).is(FluidTags.WATER)) return true;
             }

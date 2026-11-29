@@ -2,8 +2,11 @@ package org.brahypno.maledict.common.realm;
 
 import com.sammy.malum.registry.common.block.BlockRegistry;
 import com.sammy.malum.registry.common.item.ItemRegistry;
+import com.sammy.malum.registry.common.worldgen.ConfiguredFeatureRegistry;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
@@ -16,6 +19,7 @@ import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.player.PlayerSetSpawnEvent;
+import net.minecraftforge.event.level.SaplingGrowTreeEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -48,6 +52,26 @@ public final class BlightedRealmEvents {
         if ((ground.is(BlockRegistry.BLIGHTED_EARTH.get()) || ground.is(BlockRegistry.BLIGHTED_SOIL.get()))
                 && event.getLevel().getRawBrightness(event.getPos(), 0) > 8) {
             event.setResult(Event.Result.ALLOW);
+        }
+    }
+
+    @SubscribeEvent
+    public static void growSwampSoulwood(SaplingGrowTreeEvent event) {
+        var level = event.getLevel();
+        var pos = event.getPos();
+        if (event.getFeature() == null || !event.getFeature().is(ConfiguredFeatureRegistry.CONFIGURED_SOULWOOD_TREE)
+                || !level.getBlockState(pos).is(BlockRegistry.SOULWOOD_GROWTH.get())
+                || level.getFluidState(pos.above(BlightedRealm.SHALLOW_WATER_DEPTH)).is(FluidTags.WATER)) return;
+
+        // Malum's sapling displaces its own water block. Read the surrounding water at the same height.
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            var adjacent = pos.relative(direction);
+            var fluid = level.getFluidState(adjacent);
+            if (fluid.is(FluidTags.WATER) && fluid.isSource()
+                    && !level.getFluidState(adjacent.above(BlightedRealm.SHALLOW_WATER_DEPTH)).is(FluidTags.WATER)) {
+                event.setFeature(BlightedRealm.SWAMP_SOULWOOD);
+                return;
+            }
         }
     }
 

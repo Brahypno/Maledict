@@ -80,6 +80,7 @@ public final class MaledictLanguage extends LanguageProvider {
     @Override
     protected void addTranslations() {
         add("itemGroup.maledict", "咒邪", "Maledict");
+        add("itemGroup.maledict.lightfall_remains", "咒邪 | 坠光孑遗", "Maledict | Lightfall Remnants");
 
         addBlightedRealmTranslations();
         addWeepingWitherTranslations();
@@ -138,9 +139,12 @@ public final class MaledictLanguage extends LanguageProvider {
 
     private void addBlightedRealmTranslations() {
         add("dimension.maledict.blighted_realm", "腐枯界", "The Blighted Realm");
+        add("biome.maledict.blighted_swamp", "腐枯沼泽", "Blighted Swamp");
+        add("biome.maledict.blighted_mangrove_swamp", "腐枯红树林沼泽", "Blighted Mangrove Swamp");
         add("biome.maledict.blighted_wastes", "腐枯荒原", "Blighted Wastes");
         addBlock(MaledictBlocks.WITHERED_LEAF_LITTER, "败叶层", "Withered Leaf Litter");
         addBlock(MaledictBlocks.EXPOSED_SOULWOOD_ROOTS, "灵魂木露根", "Exposed Soulwood Roots");
+        addBlock(MaledictBlocks.SOULWOOD_STILT_ROOTS, "灵魂木撑根", "Soulwood Stilt Roots");
         addBlock(MaledictBlocks.FALLEN_SOULWOOD_BRANCHES, "灵魂木折枝", "Fallen Soulwood Branches");
         addBlock(MaledictBlocks.WITHERLIGHT_LAMP, "枯枝蕈灯", "Witherlight Branch Lamp");
         addBlock(MaledictBlocks.WITHERLIGHT_MUSHROOM, "枯灯蕈", "Witherlight Mushroom");

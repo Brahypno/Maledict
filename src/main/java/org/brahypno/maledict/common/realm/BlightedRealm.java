@@ -1,5 +1,6 @@
 package org.brahypno.maledict.common.realm;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -8,6 +9,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import org.brahypno.maledict.Maledict;
 
 public final class BlightedRealm {
@@ -18,10 +20,21 @@ public final class BlightedRealm {
     public static final ResourceKey<NoiseGeneratorSettings> NOISE = ResourceKey.create(Registries.NOISE_SETTINGS, ID);
     public static final ResourceKey<Biome> WASTES = ResourceKey.create(Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_wastes"));
+    public static final ResourceKey<Biome> SWAMP = ResourceKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_swamp"));
+    public static final ResourceKey<Biome> MANGROVE_SWAMP = ResourceKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_mangrove_swamp"));
+    public static final ResourceKey<ConfiguredFeature<?, ?>> SWAMP_SOULWOOD = ResourceKey.create(Registries.CONFIGURED_FEATURE,
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "swamp_soulwood"));
+    public static final int SHALLOW_WATER_DEPTH = 2;
     public static final double COORDINATE_SCALE = 16.0D;
 
     public static boolean is(Level level) {
         return level.dimension().equals(LEVEL);
+    }
+
+    public static boolean isSwamp(Holder<Biome> biome) {
+        return biome.is(SWAMP) || biome.is(MANGROVE_SWAMP);
     }
 
     private BlightedRealm() {
