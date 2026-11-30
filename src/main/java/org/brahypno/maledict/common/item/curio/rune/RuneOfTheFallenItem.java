@@ -1,5 +1,6 @@
 package org.brahypno.maledict.common.item.curio.rune;
 
+import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
 import com.sammy.malum.common.item.curiosities.curios.runes.AbstractRuneCurioItem;
 import com.sammy.malum.core.systems.spirit.MalumSpiritType;
 import net.minecraft.network.chat.Component;
@@ -18,7 +19,7 @@ import java.util.function.Consumer;
  */
 public final class RuneOfTheFallenItem extends AbstractRuneCurioItem {
 
-    private static final String EFFECT_SUFFIX = "maledict.fallen";
+    private static final String EFFECT_SUFFIX = CurioEffectKeys.FALLEN;
 
     public RuneOfTheFallenItem(Item.Properties properties, MalumSpiritType spiritType) {
         super(properties, spiritType);

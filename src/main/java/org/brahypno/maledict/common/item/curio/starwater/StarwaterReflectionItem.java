@@ -1,0 +1,44 @@
+package org.brahypno.maledict.common.item.curio.starwater;
+
+import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
+import com.sammy.malum.common.item.curiosities.curios.MalumCurioItem;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.registry.MaledictItems;
+import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.SlotContext;
+
+import java.util.function.Consumer;
+
+public final class StarwaterReflectionItem extends MalumCurioItem {
+    public static final String SLOT = "hands";
+    public static final ResourceLocation NEXT_TRACKS_PROPERTY =
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "next_tracks");
+
+    public StarwaterReflectionItem() {
+        super(new Item.Properties().stacksTo(1).rarity(Rarity.RARE), MalumTrinketType.VOID);
+    }
+
+    static boolean isEquipped(Player player) {
+        return CuriosApi.getCuriosInventory(player)
+                .map(inventory -> inventory.findCurios(MaledictItems.STARWATER_REFLECTION.get()).stream()
+                        .anyMatch(slot -> SLOT.equals(slot.slotContext().identifier())))
+                .orElse(false);
+    }
+
+    @Override
+    public boolean canEquip(SlotContext context, ItemStack stack) {
+        return SLOT.equals(context.identifier()) && super.canEquip(context, stack);
+    }
+
+    @Override
+    public void addExtraTooltipLines(Consumer<Component> tooltip) {
+        tooltip.accept(negativeEffect(CurioEffectKeys.STARWATER_REFLECTION_DEFLECTION));
+        tooltip.accept(positiveEffect(CurioEffectKeys.STARWATER_REFLECTION_TRACKING));
+    }
+}

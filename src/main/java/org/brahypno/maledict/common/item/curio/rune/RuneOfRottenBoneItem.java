@@ -1,5 +1,6 @@
 package org.brahypno.maledict.common.item.curio.rune;
 
+import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
 import com.sammy.malum.common.item.curiosities.curios.runes.AbstractRuneCurioItem;
 import com.sammy.malum.core.systems.spirit.MalumSpiritType;
 import net.minecraft.network.chat.Component;
@@ -15,7 +16,7 @@ import java.util.function.Consumer;
  */
 public final class RuneOfRottenBoneItem extends AbstractRuneCurioItem {
 
-    private static final String EFFECT_SUFFIX = "maledict.rotten_bone";
+    private static final String EFFECT_SUFFIX = CurioEffectKeys.ROTTEN_BONE;
 
     public RuneOfRottenBoneItem(Item.Properties properties, MalumSpiritType spiritType) {
         super(properties, spiritType);

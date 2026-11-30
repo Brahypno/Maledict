@@ -1,5 +1,6 @@
 package org.brahypno.maledict.registry;
 
+import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
 import com.sammy.malum.registry.common.SpiritTypeRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -24,6 +25,7 @@ import org.brahypno.maledict.common.item.curio.enlightenment.AgeOfEnlightenmentI
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
 import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPriestessItem;
 import org.brahypno.maledict.common.item.curio.rune.*;
+import org.brahypno.maledict.common.item.curio.starwater.StarwaterReflectionItem;
 import org.brahypno.maledict.common.item.equipment.lightward.LightwardArmorItem;
 import org.brahypno.maledict.common.item.weapon.baron.BaronStaffItem;
 import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem;
@@ -237,6 +239,8 @@ public final class MaledictItems {
     public static final RegistryObject<Item> EMPEROR_IN_THE_EGGSHELL = ITEMS.register(
             "emperor_in_the_eggshell", EmperorInTheEggshellItem::new);
     public static final RegistryObject<Item> HANGMAN_FOOL = ITEMS.register("hangman_fool", HangmanFoolItem::new);
+    public static final RegistryObject<Item> STARWATER_REFLECTION =
+            ITEMS.register("starwater_reflection", StarwaterReflectionItem::new);
     public static final RegistryObject<Item> EIDOLON_OF_THE_HIGH_PRIESTESS =
             ITEMS.register("eidolon_of_the_high_priestess", EidolonOfTheHighPriestessItem::new);
     public static final RegistryObject<Item> LIGHTFALL_CODEX =
@@ -270,7 +274,7 @@ public final class MaledictItems {
                                                                                 () -> new PulseRuneItem(new Item.Properties().stacksTo(1),
                                                                                                         SpiritTypeRegistry.SACRED_SPIRIT,
                                                                                                         MaledictMobEffects.BLESSING_OF_LIFE,
-                                                                                                        "maledict.blessing_of_life"));
+                                                                                                        CurioEffectKeys.BLESSING_OF_LIFE));
 
     /**
      * Curio rune (rune slot): level I pulse that grinds nearby hostiles down but never kills them.
@@ -278,7 +282,7 @@ public final class MaledictItems {
     public static final RegistryObject<Item> RUNE_OF_DECAY = ITEMS.register("rune_of_decay",
                                                                             () -> new PulseRuneItem(new Item.Properties().stacksTo(1),
                                                                                                     SpiritTypeRegistry.WICKED_SPIRIT,
-                                                                                                    MaledictMobEffects.DECAY, "maledict.decay"));
+                                                                                                    MaledictMobEffects.DECAY, CurioEffectKeys.DECAY));
 
     /**
      * Curio rune (rune slot) buffing the wearer's own companions; it hands the effects out itself
@@ -287,7 +291,7 @@ public final class MaledictItems {
     public static final RegistryObject<Item> RUNE_OF_THE_PACK = ITEMS.register("rune_of_the_pack",
                                                                                () -> new PackRuneItem(new Item.Properties().stacksTo(1),
                                                                                                       SpiritTypeRegistry.WICKED_SPIRIT,
-                                                                                                      "maledict.pack_boon"));
+                                                                                                      CurioEffectKeys.PACK_BOON));
 
     /**
      * Curio rune (rune slot) raising every share of experience the wearer earns by a quarter.
@@ -295,7 +299,7 @@ public final class MaledictItems {
     public static final RegistryObject<Item> RUNE_OF_RIPENING = ITEMS.register("rune_of_ripening",
                                                                                () -> new PulseRuneItem(new Item.Properties().stacksTo(1),
                                                                                                        SpiritTypeRegistry.SACRED_SPIRIT,
-                                                                                                       MaledictMobEffects.RIPENING, "maledict.ripening"));
+                                                                                                       MaledictMobEffects.RIPENING, CurioEffectKeys.RIPENING));
 
     /**
      * Curio rune (rune slot) carrying an attribute modifier instead of a mob effect, see

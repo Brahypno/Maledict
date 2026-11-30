@@ -5,6 +5,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 public final class MaledictConfig {
     public static final ForgeConfigSpec COMMON_SPEC;
     public static final ForgeConfigSpec CLIENT_SPEC;
+    public static final StarwaterTrackingConfig STARWATER_REFLECTION;
     public static final ForgeConfigSpec.DoubleValue SCREENSHAKE_INTENSITY;
     public static final ForgeConfigSpec.BooleanValue VICISSITUDE_BOSS_MUSIC;
     public static final ForgeConfigSpec.DoubleValue VICISSITUDE_BOSS_MUSIC_VOLUME;
@@ -100,6 +101,7 @@ public final class MaledictConfig {
         HANGMAN_TRAP_RADIUS = builder.comment("Contact distance in blocks around the impact point.")
                                      .defineInRange("trapRadius", 1.0D, 0.1D, 16.0D);
         builder.pop();
+        STARWATER_REFLECTION = new StarwaterTrackingConfig(builder);
         builder.push("incursusBlade");
         AERIAL_POTION_EFFECTS_ONLY = builder
                 .comment("When true, Aerial Spirit can only grant beneficial effects used by registered potions.")

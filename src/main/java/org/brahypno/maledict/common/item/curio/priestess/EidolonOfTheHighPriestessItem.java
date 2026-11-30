@@ -1,5 +1,6 @@
 package org.brahypno.maledict.common.item.curio.priestess;
 
+import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
 import com.google.common.collect.Multimap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,7 +20,7 @@ import java.util.List;
 public final class EidolonOfTheHighPriestessItem extends AbstractVisionCurioItem {
     public static final String STAGES_TAG = "HighPriestessStages";
     public static final int MAX_STAGE = 4;
-    private static final String WOUND_EFFECT = "maledict.high_priestess.wound_yet_to_come";
+    private static final String WOUND_EFFECT = CurioEffectKeys.HIGH_PRIESTESS_WOUND_YET_TO_COME;
 
     public EidolonOfTheHighPriestessItem() {
         super(STAGES_TAG, MAX_STAGE);
@@ -61,13 +62,13 @@ public final class EidolonOfTheHighPriestessItem extends AbstractVisionCurioItem
     public List<Component> getAttributesTooltip(List<Component> tooltip, ItemStack stack) {
         List<Component> lines = super.getAttributesTooltip(tooltip, stack);
         if (stage(stack) >= 1){
-            lines.add(positiveEffect("maledict.high_priestess.life_manifestation"));
+            lines.add(positiveEffect(CurioEffectKeys.HIGH_PRIESTESS_LIFE_MANIFESTATION));
         }
         if (stage(stack) >= 2){
             lines.add(positiveEffect(WOUND_EFFECT));
         }
         if (stage(stack) >= 3){
-            lines.add(positiveEffect("maledict.high_priestess.soul_displacement"));
+            lines.add(positiveEffect(CurioEffectKeys.HIGH_PRIESTESS_SOUL_DISPLACEMENT));
         }
         return lines;
     }

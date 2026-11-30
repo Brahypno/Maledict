@@ -1,5 +1,6 @@
 package org.brahypno.maledict.common.item.curio.hangman;
 
+import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
 import com.google.common.collect.Multimap;
 import com.sammy.malum.compability.irons_spellbooks.IronsSpellsCompat;
 import net.minecraft.ChatFormatting;
@@ -26,7 +27,6 @@ import java.util.List;
  * One vision curio, with cumulative per-stack stage markers. Stage four reserves no ability.
  */
 public final class HangmanFoolItem extends AbstractVisionCurioItem {
-    private static final String EFFECT_PREFIX = "maledict.hangman_fool.";
     private static final String FLAVOR_TEXT_PREFIX = "tooltip.maledict.hangman_fool.flavor.";
     public static final String STAGES_TAG = "HangmanFoolStages";
     public static final int MAX_STAGE = 4;
@@ -90,13 +90,13 @@ public final class HangmanFoolItem extends AbstractVisionCurioItem {
     public List<Component> getAttributesTooltip(List<Component> tooltip, ItemStack stack) {
         List<Component> lines = super.getAttributesTooltip(tooltip, stack);
         int stage = stage(stack);
-        lines.add(positiveEffect(EFFECT_PREFIX + "trap"));
+        lines.add(positiveEffect(CurioEffectKeys.HANGMAN_FOOL_TRAP));
         if (stage >= 2){
-            lines.add(positiveEffect(EFFECT_PREFIX + "reflect"));
-            lines.add(negativeEffect(EFFECT_PREFIX + "restrictions"));
+            lines.add(positiveEffect(CurioEffectKeys.HANGMAN_FOOL_REFLECT));
+            lines.add(negativeEffect(CurioEffectKeys.HANGMAN_FOOL_RESTRICTIONS));
         }
         if (stage >= 3){
-            lines.add(positiveEffect(EFFECT_PREFIX + "relay"));
+            lines.add(positiveEffect(CurioEffectKeys.HANGMAN_FOOL_RELAY));
         }
         if (FMLEnvironment.dist == Dist.CLIENT && Screen.hasShiftDown()){
             Component flavor = Component.translatable(FLAVOR_TEXT_PREFIX + stage).withStyle(ChatFormatting.DARK_PURPLE);

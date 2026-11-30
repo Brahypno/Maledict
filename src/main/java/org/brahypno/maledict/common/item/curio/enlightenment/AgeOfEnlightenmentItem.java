@@ -1,5 +1,6 @@
 package org.brahypno.maledict.common.item.curio.enlightenment;
 
+import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
 import com.google.common.collect.Multimap;
 import com.sammy.malum.common.item.IVoidItem;
 import com.sammy.malum.common.item.curiosities.curios.MalumCurioItem;
@@ -43,10 +44,6 @@ public final class AgeOfEnlightenmentItem extends MalumCurioItem implements IVoi
     private static final UUID SLOT_MODIFIER_ID =
             UUID.nameUUIDFromBytes("maledict:age_of_enlightenment/curio_slot".getBytes(StandardCharsets.UTF_8));
 
-    /**
-     * 只是后缀：Malum 的 {@link #positiveEffect} 会自己拼上 {@code malum.gui.curio.effect.}。
-     */
-    private static final String EFFECT_PREFIX = "maledict.age_of_enlightenment.";
     private static final String HOLD_SHIFT = "tooltip.maledict.age_of_enlightenment.hold_shift";
     private static final String SHIFT_LINE = "tooltip.maledict.age_of_enlightenment.shift";
     private static final String ENLIGHTENED_SHIFT_LINE = "tooltip.maledict.age_of_enlightenment.shift.enlightened";
@@ -75,9 +72,9 @@ public final class AgeOfEnlightenmentItem extends MalumCurioItem implements IVoi
     @Override
     @OnlyIn(Dist.CLIENT)
     public void addExtraTooltipLines(Consumer<Component> tooltip) {
-        tooltip.accept(positiveEffect(EFFECT_PREFIX + "cooldown"));
-        tooltip.accept(positiveEffect(EFFECT_PREFIX + "spirit_void"));
-        tooltip.accept(positiveEffect(EFFECT_PREFIX + "enlightenment"));
+        tooltip.accept(positiveEffect(CurioEffectKeys.AGE_OF_ENLIGHTENMENT_COOLDOWN));
+        tooltip.accept(positiveEffect(CurioEffectKeys.AGE_OF_ENLIGHTENMENT_SPIRIT_VOID));
+        tooltip.accept(positiveEffect(CurioEffectKeys.AGE_OF_ENLIGHTENMENT_ENLIGHTENMENT));
 
         if (!Screen.hasShiftDown()){
             tooltip.accept(Component.translatable(HOLD_SHIFT).withStyle(ChatFormatting.DARK_GRAY));

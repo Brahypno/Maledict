@@ -1,5 +1,6 @@
 package org.brahypno.maledict.common.item.curio.rune;
 
+import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
 import com.sammy.malum.common.item.curiosities.curios.runes.AbstractRuneCurioItem;
 import com.sammy.malum.core.systems.spirit.MalumSpiritType;
 import net.minecraft.network.chat.Component;
@@ -24,12 +25,12 @@ public final class RuneOfBlissItem extends AbstractRuneCurioItem {
     /**
      * tooltip 第一行：按血量比例差增伤。
      */
-    private static final String DAMAGE_EFFECT = "maledict.bliss.damage";
+    private static final String DAMAGE_EFFECT = CurioEffectKeys.BLISS_DAMAGE;
 
     /**
      * tooltip 第二行：强制命中。
      */
-    private static final String FORCED_HIT_EFFECT = "maledict.bliss.forced_hit";
+    private static final String FORCED_HIT_EFFECT = CurioEffectKeys.BLISS_FORCED_HIT;
 
     public RuneOfBlissItem(Item.Properties properties, MalumSpiritType spiritType) {
         super(properties, spiritType);

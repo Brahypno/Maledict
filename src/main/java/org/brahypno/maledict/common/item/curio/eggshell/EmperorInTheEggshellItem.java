@@ -1,5 +1,6 @@
 package org.brahypno.maledict.common.item.curio.eggshell;
 
+import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
 import com.google.common.collect.Multimap;
 import com.sammy.malum.common.item.curiosities.curios.MalumCurioItem;
 import net.minecraft.network.chat.Component;
@@ -41,8 +42,8 @@ import java.util.function.Consumer;
  * 层不跨实例：装备/卸下由 Curios 的 tick 差异检测触发，重生的新实例在 clone 后重新触发 onEquip。
  */
 public final class EmperorInTheEggshellItem extends MalumCurioItem {
-    private static final String EFFECT = "maledict.emperor_in_the_eggshell.window";
-    private static final String GUARD_EFFECT = "maledict.emperor_in_the_eggshell.guard";
+    private static final String EFFECT = CurioEffectKeys.EMPEROR_IN_THE_EGGSHELL_WINDOW;
+    private static final String GUARD_EFFECT = CurioEffectKeys.EMPEROR_IN_THE_EGGSHELL_GUARD;
     /**
      * 这层的固定 key：重复装备会替换旧层而不是叠出第二层，卸下时按它找回同一层。
      */

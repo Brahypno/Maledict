@@ -1,5 +1,6 @@
 package org.brahypno.maledict.data;
 
+import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -389,13 +390,13 @@ public final class MaledictLanguage extends LanguageProvider {
             "O dark age that lets barbarism burn civilization: each level reduces magic resistance, Soul Ward "
             + "capacity and Soul Ward integrity by 20%.");
 
-        add("malum.gui.curio.effect.maledict.age_of_enlightenment.cooldown",
+        addCurioEffect(CurioEffectKeys.AGE_OF_ENLIGHTENMENT_COOLDOWN,
             "佩戴时冷却速度加倍",
             "Cooldowns recover twice as fast while worn");
-        add("malum.gui.curio.effect.maledict.age_of_enlightenment.spirit_void",
+        addCurioEffect(CurioEffectKeys.AGE_OF_ENLIGHTENMENT_SPIRIT_VOID,
             "攻击半生命值目标时触发收获精魂时的效果",
             "Attacking targets at half health triggers spirit-harvesting effects");
-        add("malum.gui.curio.effect.maledict.age_of_enlightenment.enlightenment",
+        addCurioEffect(CurioEffectKeys.AGE_OF_ENLIGHTENMENT_ENLIGHTENMENT,
             "击杀敌人时获得启蒙之年，已有则延长时间",
             "Slaying an enemy grants Age of Enlightenment, or extends its duration if already active");
         add("tooltip.maledict.age_of_enlightenment.hold_shift",
@@ -411,10 +412,15 @@ public final class MaledictLanguage extends LanguageProvider {
 
     private void addEmperorInTheEggshellTranslations() {
         addItem(MaledictItems.EMPEROR_IN_THE_EGGSHELL, "蛋壳中的皇帝", "The Emperor within the Eggshell");
-        add("malum.gui.curio.effect.maledict.emperor_in_the_eggshell.window",
+        addItem(MaledictItems.STARWATER_REFLECTION, "镜水映星", "Starwater Reflection");
+        addCurioEffect(CurioEffectKeys.STARWATER_REFLECTION_DEFLECTION,
+            "佩戴时，第一枚弹射物的发射方向随机偏移。", "While worn, your first projectile veers off course at launch.");
+        addCurioEffect(CurioEffectKeys.STARWATER_REFLECTION_TRACKING,
+            "第二枚弹射物追踪前方的敌对生物，随后循环。", "Your second projectile homes in on hostile mobs ahead, then the cycle repeats.");
+        addCurioEffect(CurioEffectKeys.EMPEROR_IN_THE_EGGSHELL_WINDOW,
             "受击后获得 %s tick 的特殊无敌帧",
             "Gain %s ticks special invulnerability after hit");
-        add("malum.gui.curio.effect.maledict.emperor_in_the_eggshell.guard",
+        addCurioEffect(CurioEffectKeys.EMPEROR_IN_THE_EGGSHELL_GUARD,
             "受到的伤害不会超过最大生命的 %s%%",
             "Max damage taken would not be less than %s%% of Max health");
     }
@@ -446,17 +452,17 @@ public final class MaledictLanguage extends LanguageProvider {
         add("tooltip.maledict.hangman_fool.flavor.3", "", "");
         add("tooltip.maledict.hangman_fool.flavor.4", "", "");
         add("entity.maledict.hangman_trap", "倒吊人的陷阱法阵", "Hangman's Trap Circle");
-        add("malum.gui.curio.effect.maledict.hangman_fool.trap",
+        addCurioEffect(CurioEffectKeys.HANGMAN_FOOL_TRAP,
             "弹射物落到方块上留下陷阱法阵，接触生物时触发原有命中效果",
             "Projectiles leave a trap on blocks, triggering their original hit effects on contact");
-        add("malum.gui.curio.effect.maledict.hangman_fool.reflect",
+        addCurioEffect(CurioEffectKeys.HANGMAN_FOOL_REFLECT,
             "有概率反弹弹射物，生命越低概率越高",
             "Chance to reflect projectiles increases as health falls");
-        add("malum.gui.curio.effect.maledict.hangman_fool.relay",
+        addCurioEffect(CurioEffectKeys.HANGMAN_FOOL_RELAY,
             "弹射物从自身16格内的法阵按近到远轮流射出，瞄准视线64格内的首个实体或方块，不消耗法阵",
             "Shots cycle through your circles within 16 blocks, nearest first, aiming at the first entity or "
             + "block within 64 blocks of your gaze without consuming circles");
-        add("malum.gui.curio.effect.maledict.hangman_fool.restrictions",
+        addCurioEffect(CurioEffectKeys.HANGMAN_FOOL_RESTRICTIONS,
             "无法举盾或触发不死图腾",
             "Cannot raise shields or activate totems of undying");
         add("malum.gui.book.entry.page.headline." + HANGMAN_FOOL_PAGE, "倒吊人的愚见", "Hangman`s fool");
@@ -471,15 +477,15 @@ public final class MaledictLanguage extends LanguageProvider {
 
         addItem(MaledictItems.EIDOLON_OF_THE_HIGH_PRIESTESS, "女祭司之灵相", "Eidolon of the High Priestess");
         add("entity.maledict.soul_echo", "灵魂残影", "Soul Echo");
-        add("malum.gui.curio.effect.maledict.high_priestess.life_manifestation",
+        addCurioEffect(CurioEffectKeys.HIGH_PRIESTESS_LIFE_MANIFESTATION,
             "生命显影：看见16格内生物的轮廓，包括隔墙与隐身的生物，仅自己可见。",
             "Life Manifestation: only you see the outlines of living creatures within 16 blocks, even through "
             + "walls or invisibility.");
-        add("malum.gui.curio.effect.maledict.high_priestess.soul_displacement",
+        addCurioEffect(CurioEffectKeys.HIGH_PRIESTESS_SOUL_DISPLACEMENT,
             "灵魂离位：法术命中使目标在原地留下3秒残影。法术击中残影会伤及本体，但不会刷新残影。",
             "Soul Displacement: spell hits leave a 3-second echo where the target stood. Spells hitting the "
             + "echo damage its body without refreshing the echo.");
-        add("malum.gui.curio.effect.maledict.high_priestess.wound_yet_to_come",
+        addCurioEffect(CurioEffectKeys.HIGH_PRIESTESS_WOUND_YET_TO_COME,
             "未至之伤：伤害与治疗缓慢结算。造成伤害时获得等量治疗，先抵消待结算伤害，余量再缓慢回复生命。",
             "The Wound Yet to Come: damage and healing settle gradually. Damage dealt grants equal healing, "
             + "first canceling pending damage, then gradually restoring health with any remainder.");
@@ -886,7 +892,7 @@ public final class MaledictLanguage extends LanguageProvider {
             "生灵的祝祷随饱足流入血脉：自然回复生命时额外回复一份。",
             "The prayers of the living flow through your veins with nourishment: natural health regeneration "
             + "restores an additional share.");
-        add("malum.gui.curio.effect.maledict.blessing_of_life",
+        addCurioEffect(CurioEffectKeys.BLESSING_OF_LIFE,
             "自然回复生命时额外回复等量的一份。",
             "Natural health regeneration restores an additional equal amount.");
         add("malum.gui.book.entry." + RUNE_OF_SATIATION_ENTRY, "饱食符文", "Rune of Satiation");
@@ -906,7 +912,7 @@ public final class MaledictLanguage extends LanguageProvider {
         add("effect.maledict.decay.description",
             "佩戴者身边的敌对之物每两秒被磨去半颗心，永不致命。",
             "Hostile creatures near the wearer lose half a heart every two seconds. This damage is never fatal.");
-        add("malum.gui.curio.effect.maledict.decay",
+        addCurioEffect(CurioEffectKeys.DECAY,
             "身边敌对之物每两秒被磨去半颗心，永不致命。",
             "Nearby hostile creatures lose half a heart every two seconds. This damage is never fatal.");
         add("malum.gui.book.entry." + RUNE_OF_DECAY_ENTRY, "衰朽符文", "Rune of Decay");
@@ -918,7 +924,7 @@ public final class MaledictLanguage extends LanguageProvider {
             + "the flesh of hostile creatures near the wearer, but cannot kill them.");
 
         addItem(MaledictItems.RUNE_OF_THE_PACK, "兽群符文", "Rune of the Pack");
-        add("malum.gui.curio.effect.maledict.pack_boon",
+        addCurioEffect(CurioEffectKeys.PACK_BOON,
             "十六格内属于自己的随从获得抗性提升、力量与迅捷各 I 级。",
             "Your companions within sixteen blocks gain Resistance I, Strength I and Speed I.");
         add("malum.gui.book.entry." + RUNE_OF_THE_PACK_ENTRY, "兽群符文", "Rune of the Pack");
@@ -940,7 +946,7 @@ public final class MaledictLanguage extends LanguageProvider {
         add("effect.maledict.ripening.description",
             "佩戴者获得的每一份经验都多出四分之一。",
             "The wearer gains an extra quarter of all experience earned.");
-        add("malum.gui.curio.effect.maledict.ripening", "获得的经验多出四分之一。", "Gain a quarter more experience.");
+        addCurioEffect(CurioEffectKeys.RIPENING, "获得的经验多出四分之一。", "Gain a quarter more experience.");
         add("malum.gui.book.entry." + RUNE_OF_RIPENING_ENTRY, "熟成符文", "Rune of Ripening");
         add("malum.gui.book.entry." + RUNE_OF_RIPENING_ENTRY + ".description", "点滴积累", "Little by Little");
         add("malum.gui.book.entry.page.headline." + RUNE_OF_RIPENING_ENTRY, "熟成符文", "Rune of Ripening");
@@ -983,7 +989,7 @@ public final class MaledictLanguage extends LanguageProvider {
             + "measure of direction, allowing it to halt evolution imposed from outside.");
 
         addItem(MaledictItems.RUNE_OF_ROTTEN_BONE, "朽骨符文", "Rune of Rotten Bone");
-        add("malum.gui.curio.effect.maledict.rotten_bone",
+        addCurioEffect(CurioEffectKeys.ROTTEN_BONE,
             "若生命上限大于1点，则死亡时以25%最大生命值为代价逃离死亡",
             "If your maximum health is greater than 1, escape death at the cost of 25% of your maximum health.");
         add("malum.gui.book.entry." + RUNE_OF_ROTTEN_BONE_ENTRY, "朽骨符文", "Rune of Rotten Bone");
@@ -1008,7 +1014,7 @@ public final class MaledictLanguage extends LanguageProvider {
             + "already proven to work. After a few wrong turns, I produced the following tablets.");
 
         addItem(MaledictItems.RUNE_OF_MELANCHOLIA, "抑郁符文", "Rune of Melancholia");
-        add("malum.gui.curio.effect.maledict.melancholia",
+        addCurioEffect(CurioEffectKeys.MELANCHOLIA,
             "会逐渐获得同类伤害的抗性。治疗和伤害对你来说都很麻木。",
             "You gradually become resistant to repeated damage of the same kind. Healing and harm alike leave "
             + "you numb.");
@@ -1022,10 +1028,10 @@ public final class MaledictLanguage extends LanguageProvider {
             "I am so sorrowful. I am so sorrowful. I am so sorrowful. I am so sorrowful.");
 
         addItem(MaledictItems.RUNE_OF_BLISS, "无忧符文", "Rune of Bliss");
-        add("malum.gui.curio.effect.maledict.bliss.damage",
+        addCurioEffect(CurioEffectKeys.BLISS_DAMAGE,
             "增加对血量比例不同的造成、受到的伤害。",
             "Increases the damage dealt to and taken from those whose proportion of health differs from yours.");
-        add("malum.gui.curio.effect.maledict.bliss.forced_hit",
+        addCurioEffect(CurioEffectKeys.BLISS_FORCED_HIT,
             "强制使双方的攻击可以命中。",
             "Forces both sides' attacks to be able to land.");
         add("malum.gui.book.entry." + RUNE_OF_BLISS_ENTRY, "无忧符文", "Rune of Bliss");
@@ -1042,7 +1048,7 @@ public final class MaledictLanguage extends LanguageProvider {
         addItem(MaledictItems.RUNE_OF_THE_FALLEN, "堕落符文", "Rune of the Fallen");
         add("effect.maledict.fallen", "堕落", "Fallen");
         add("effect.maledict.fallen.description", "生命回复会堕落成伤口", "Healing decays into wounds.");
-        add("malum.gui.curio.effect.maledict.fallen",
+        addCurioEffect(CurioEffectKeys.FALLEN,
             "使对方的生命回复堕落成伤口",
             "Makes the target's healing decay into wounds.");
         add("malum.gui.book.entry." + RUNE_OF_THE_FALLEN_ENTRY, "堕落符文", "Rune of the Fallen");
@@ -1359,6 +1365,10 @@ public final class MaledictLanguage extends LanguageProvider {
         add("death.attack.refulgence.player",
             "%1$s被%2$s的折辉反照",
             "%1$s was struck by %2$s's refracted light");
+    }
+
+    private void addCurioEffect(String suffix, String zhCn, String enUs) {
+        add(CurioEffectKeys.translationKey(suffix), zhCn, enUs);
     }
 
     private void add(String key, String zhCn, String enUs) {

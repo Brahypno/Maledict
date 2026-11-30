@@ -1,5 +1,6 @@
 package org.brahypno.maledict.common.item.curio.rune;
 
+import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
 import com.sammy.malum.common.item.curiosities.curios.runes.AbstractRuneCurioItem;
 import com.sammy.malum.core.systems.spirit.MalumSpiritType;
 import net.minecraft.nbt.CompoundTag;
@@ -38,7 +39,7 @@ import java.util.function.Consumer;
  */
 public final class RuneOfMelancholiaItem extends AbstractRuneCurioItem {
 
-    private static final String EFFECT_SUFFIX = "maledict.melancholia";
+    private static final String EFFECT_SUFFIX = CurioEffectKeys.MELANCHOLIA;
 
     /**
      * 适应几：窗口只记得最近挨过的那一条消息。

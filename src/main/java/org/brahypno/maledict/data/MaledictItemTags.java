@@ -17,6 +17,7 @@ import net.minecraftforge.common.data.ExistingFileHelper;
 import org.brahypno.changelib.equipment.EquipmentProtectionTags;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.MaledictTags;
+import org.brahypno.maledict.common.item.curio.starwater.StarwaterReflectionItem;
 import org.brahypno.maledict.registry.MaledictItems;
 
 import java.util.concurrent.CompletableFuture;
@@ -36,6 +37,8 @@ public final class MaledictItemTags extends ItemTagsProvider {
             ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "charm"));
     private static final TagKey<Item> CURIOS_DELUSION =
             ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "delusion"));
+    private static final TagKey<Item> CURIOS_HANDS =
+            ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", StarwaterReflectionItem.SLOT));
 
     /**
      * Curios 的符文槽；同名 tag 与 Malum 自带的合并，不会被我们顶掉。
@@ -104,6 +107,7 @@ public final class MaledictItemTags extends ItemTagsProvider {
         tag(CURIOS_CHARM).add(MaledictItems.AGE_OF_ENLIGHTENMENT.get(),
                               MaledictItems.EMPEROR_IN_THE_EGGSHELL.get());
         tag(CURIOS_DELUSION).add(MaledictItems.HANGMAN_FOOL.get(), MaledictItems.EIDOLON_OF_THE_HIGH_PRIESTESS.get());
+        tag(CURIOS_HANDS).add(MaledictItems.STARWATER_REFLECTION.get());
         tag(CURIOS_RUNE).add(MaledictItems.RUNE_OF_SATIATION.get(),
                              MaledictItems.RUNE_OF_DECAY.get(),
                              MaledictItems.RUNE_OF_THE_PACK.get(),

@@ -39,8 +39,10 @@ public final class MaledictNetwork {
      * draw a thinner, shorter bloom without touching the radius.
      *
      * <p>11 -> 12: LoverAxeHitPacket carries the axe variant and the attacker's yaw for the paired cleave.
+     *
+     * <p>12 -> 13: StarwaterRoundPacket synchronizes the next projectile round for the item model.
      */
-    private static final String PROTOCOL = "12";
+    private static final String PROTOCOL = "13";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -110,6 +112,9 @@ public final class MaledictNetwork {
         CHANNEL.registerMessage(11, IncursusRiftSkillPacket.class,
                                 IncursusRiftSkillPacket::encode, IncursusRiftSkillPacket::decode,
                                 IncursusRiftSkillPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(12, StarwaterRoundPacket.class,
+                                StarwaterRoundPacket::encode, StarwaterRoundPacket::decode,
+                                StarwaterRoundPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void sendRadialAttack() {
@@ -255,6 +260,10 @@ public final class MaledictNetwork {
 
     public static void sendWisdomBlackout(ServerPlayer player, int ticks) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new WisdomBlackoutPacket(ticks));
+    }
+
+    public static void sendStarwaterRound(ServerPlayer player, boolean nextTracks) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new StarwaterRoundPacket(nextTracks));
     }
 
     /**
