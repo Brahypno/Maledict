@@ -3,7 +3,9 @@
   "biomes": [
     "maledict:blighted_wastes",
     "maledict:scarstone_peaks",
-    "maledict:scarstone_caverns"
+    "maledict:scarstone_caverns",
+    "maledict:blighted_swamp",
+    "maledict:blighted_mangrove_swamp"
   ],
   "spawn_overrides": {
     "ambient": {

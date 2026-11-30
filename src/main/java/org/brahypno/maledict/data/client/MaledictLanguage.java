@@ -34,6 +34,7 @@ public final class MaledictLanguage extends LanguageProvider {
             add("dimension.maledict.blighted_realm", "腐枯界");
             addBlock(MaledictBlocks.WITHERED_LEAF_LITTER, "败叶层");
             addBlock(MaledictBlocks.EXPOSED_SOULWOOD_ROOTS, "灵魂木露根");
+            addBlock(MaledictBlocks.SOULWOOD_STILT_ROOTS, "灵魂木撑根");
             addBlock(MaledictBlocks.FALLEN_SOULWOOD_BRANCHES, "灵魂木折枝");
             addBlock(MaledictBlocks.WITHERLIGHT_LAMP, "枯枝蕈灯");
             addBlock(MaledictBlocks.STRANGE_CRYSTAL_SPIKE, "怪异晶体锥");
@@ -53,6 +54,8 @@ public final class MaledictLanguage extends LanguageProvider {
             add("book.maledict.realm.dig.1", "照旧沿着矿脉挖掘。上次标记的地方，取出的仍是灰暗而沉重的碎片。箱子上写着金，里面已经装满了铅。");
             add("book.maledict.realm.dig.2", "支撑梁开始断裂。我们把工具留在浅坑，沿河返回井口。若还有人来，这条路至少可以再走一次。");
             add("biome.maledict.blighted_wastes", "腐枯荒原");
+            add("biome.maledict.blighted_mangrove_swamp", "腐枯红树林沼泽");
+            add("biome.maledict.blighted_swamp", "腐枯沼泽");
             add("biome.maledict.scarstone_peaks", "怪异晶峰");
             add("biome.maledict.scarstone_caverns", "怪异晶溶洞");
             addBlock(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE, "污秽石恶念之铅矿石");
@@ -92,6 +95,7 @@ public final class MaledictLanguage extends LanguageProvider {
             add("malum.effect.maledict.hangman_fool.relay", "弹射物从自身16格内的法阵按近到远轮流射出，瞄准视线64格内的首个实体或方块，不消耗法阵");
             add("malum.effect.maledict.hangman_fool.restrictions", "无法举盾或触发不死图腾");
             add("itemGroup.maledict", "咒邪");
+            add("itemGroup.maledict.lightfall_remains", "咒邪 | 坠光孑遗");
             add("entity.maledict.raven", "渡鸦");
             add("entity.maledict.raven_feather", "渡鸦飞羽");
             addItem(MaledictItems.RAVEN_SPAWN_EGG, "渡鸦刷怪蛋");
@@ -408,6 +412,7 @@ public final class MaledictLanguage extends LanguageProvider {
             add("dimension.maledict.blighted_realm", "The Blighted Realm");
             addBlock(MaledictBlocks.WITHERED_LEAF_LITTER, "Withered Leaf Litter");
             addBlock(MaledictBlocks.EXPOSED_SOULWOOD_ROOTS, "Exposed Soulwood Roots");
+            addBlock(MaledictBlocks.SOULWOOD_STILT_ROOTS, "Soulwood Stilt Roots");
             addBlock(MaledictBlocks.FALLEN_SOULWOOD_BRANCHES, "Fallen Soulwood Branches");
             addBlock(MaledictBlocks.WITHERLIGHT_LAMP, "Witherlight Branch Lamp");
             addBlock(MaledictBlocks.STRANGE_CRYSTAL_SPIKE, "Strange Crystal Spike");
@@ -434,6 +439,8 @@ public final class MaledictLanguage extends LanguageProvider {
             add("book.maledict.realm.dig.2",
                 "The supports are splitting. We left our tools in the shallow pit and followed the river back to the well. Whoever comes after us can still take that road.");
             add("biome.maledict.blighted_wastes", "Blighted Wastes");
+            add("biome.maledict.blighted_mangrove_swamp", "Blighted Mangrove Swamp");
+            add("biome.maledict.blighted_swamp", "Blighted Swamp");
             add("biome.maledict.scarstone_peaks", "Scarstone Peaks");
             add("biome.maledict.scarstone_caverns", "Scarstone Caverns");
             addBlock(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE, "Tainted Malignant Lead Ore");
@@ -475,6 +482,7 @@ public final class MaledictLanguage extends LanguageProvider {
                 "Shots cycle through your circles within 16 blocks, nearest first, aiming at the first entity or block within 64 blocks of your gaze without consuming circles");
             add("malum.effect.maledict.hangman_fool.restrictions", "Cannot raise shields or activate totems of undying");
             add("itemGroup.maledict", "Maledict");
+            add("itemGroup.maledict.lightfall_remains", "Maledict | Lightfall Remnants");
             add("enchantment.maledict.ectoplasm", "Ectoplasm");
             add("enchantment.maledict.reminiscence", "Reminiscence");
             add("enchantment.maledict.aftertaste", "Aftertaste");

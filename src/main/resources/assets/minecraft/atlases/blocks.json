@@ -3,6 +3,17 @@
     {
       "type": "minecraft:single",
       "resource": "maledict:entity/raven_feather"
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/mangrove_roots_side",
+        "minecraft:block/mangrove_roots_top"
+      ],
+      "palette_key": "maledict:palette/mangrove_roots",
+      "permutations": {
+        "maledict_soulwood": "maledict:palette/soulwood_roots"
+      }
     }
   ]
 }

@@ -30,6 +30,7 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
         dropSelf(MaledictBlocks.SOULWOOD_OBELISK.get());
         dropSelf(MaledictBlocks.WITHERED_LEAF_LITTER.get());
         dropSelf(MaledictBlocks.EXPOSED_SOULWOOD_ROOTS.get());
+        dropSelf(MaledictBlocks.SOULWOOD_STILT_ROOTS.get());
         dropSelf(MaledictBlocks.FALLEN_SOULWOOD_BRANCHES.get());
         dropSelf(MaledictBlocks.WITHERLIGHT_MUSHROOM.get());
         dropSelf(MaledictBlocks.WITHERLIGHT_LAMP.get());
@@ -63,6 +64,7 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
                 MaledictBlocks.SOULWOOD_OBELISK.get(),
                 MaledictBlocks.WITHERED_LEAF_LITTER.get(),
                 MaledictBlocks.EXPOSED_SOULWOOD_ROOTS.get(),
+                MaledictBlocks.SOULWOOD_STILT_ROOTS.get(),
                 MaledictBlocks.FALLEN_SOULWOOD_BRANCHES.get(),
                 MaledictBlocks.WITHERLIGHT_MUSHROOM.get(),
                 MaledictBlocks.WITHERLIGHT_LAMP.get(),

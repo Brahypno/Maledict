@@ -13,9 +13,13 @@ import org.brahypno.maledict.common.realm.ScarstoneFormationFeature;
 import org.brahypno.maledict.common.realm.ScarstoneColumnsFeature;
 import org.brahypno.maledict.common.realm.ScarstoneCaveFloorFeature;
 
+import org.brahypno.maledict.common.realm.SwampMushroomPatchFeature;
+
 public final class MaledictRealmFeatures {
     public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(BuiltInRegistries.FEATURE, Maledict.MODID);
     public static final DeferredHolder<Feature<?>, BlightedDetailsFeature> DETAILS = FEATURES.register("blighted_details", BlightedDetailsFeature::new);
+    public static final DeferredHolder<Feature<?>, SwampMushroomPatchFeature> SWAMP_MUSHROOMS =
+            FEATURES.register("swamp_mushrooms", SwampMushroomPatchFeature::new);
     public static final DeferredHolder<Feature<?>, FallenSoulwoodFeature> FALLEN_TREE = FEATURES.register("fallen_soulwood", FallenSoulwoodFeature::new);
     public static final DeferredHolder<Feature<?>, BlightedRemnantFeature> FAILED_RITE = FEATURES.register("failed_rite", () -> new BlightedRemnantFeature(false));
     public static final DeferredHolder<Feature<?>, BlightedRemnantFeature> ABANDONED_DIG = FEATURES.register("abandoned_dig", () -> new BlightedRemnantFeature(true));

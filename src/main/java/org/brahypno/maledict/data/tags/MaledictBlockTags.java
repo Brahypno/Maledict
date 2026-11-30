@@ -61,7 +61,8 @@ public final class MaledictBlockTags extends BlockTagsProvider {
                 MaledictBlocks.LUMENFALL_BISMUTH_ORE.get());
         tag(BlockTags.MINEABLE_WITH_AXE)
                 .add(MaledictBlocks.WITHERLIGHT_LAMP.get())
-                .add(MaledictBlocks.EXPOSED_SOULWOOD_ROOTS.get(), MaledictBlocks.FALLEN_SOULWOOD_BRANCHES.get())
+                .add(MaledictBlocks.EXPOSED_SOULWOOD_ROOTS.get(), MaledictBlocks.FALLEN_SOULWOOD_BRANCHES.get(),
+                        MaledictBlocks.SOULWOOD_STILT_ROOTS.get())
                 .add(MaledictBlocks.MNEMONIC_OBELISK.get())
                 .add(MaledictBlocks.MNEMONIC_OBELISK_COMPONENT.get())
                 .add(MaledictBlocks.SOULWOOD_OBELISK.get())

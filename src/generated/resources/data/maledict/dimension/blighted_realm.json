@@ -66,11 +66,71 @@
           }
         },
         {
+          "biome": "maledict:blighted_swamp",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.0
+            ],
+            "depth": [
+              -2.0,
+              0.0
+            ],
+            "erosion": [
+              0.55,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -0.45,
+              0.2
+            ],
+            "weirdness": [
+              -0.4,
+              0.4
+            ]
+          }
+        },
+        {
+          "biome": "maledict:blighted_mangrove_swamp",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.0
+            ],
+            "depth": [
+              -2.0,
+              0.0
+            ],
+            "erosion": [
+              0.55,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              0.2,
+              1.0
+            ],
+            "weirdness": [
+              -0.4,
+              0.4
+            ]
+          }
+        },
+        {
           "biome": "maledict:blighted_wastes",
           "parameters": {
             "continentalness": [
               -1.0,
-              0.03
+              -0.11
             ],
             "depth": [
               -2.0,
@@ -79,6 +139,36 @@
             "erosion": [
               -1.0,
               1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "biome": "maledict:blighted_wastes",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              0.03
+            ],
+            "depth": [
+              -2.0,
+              0.0
+            ],
+            "erosion": [
+              -1.0,
+              0.55
             ],
             "humidity": [
               -1.0,
@@ -108,7 +198,7 @@
             ],
             "erosion": [
               -0.375,
-              1.0
+              0.55
             ],
             "humidity": [
               -1.0,
@@ -122,6 +212,96 @@
             "weirdness": [
               -1.0,
               1.0
+            ]
+          }
+        },
+        {
+          "biome": "maledict:blighted_wastes",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.0
+            ],
+            "depth": [
+              -2.0,
+              0.0
+            ],
+            "erosion": [
+              0.55,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              -0.4
+            ]
+          }
+        },
+        {
+          "biome": "maledict:blighted_wastes",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.0
+            ],
+            "depth": [
+              -2.0,
+              0.0
+            ],
+            "erosion": [
+              0.55,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "weirdness": [
+              0.4,
+              1.0
+            ]
+          }
+        },
+        {
+          "biome": "maledict:blighted_wastes",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.0
+            ],
+            "depth": [
+              -2.0,
+              0.0
+            ],
+            "erosion": [
+              0.55,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -1.0,
+              -0.45
+            ],
+            "weirdness": [
+              -0.4,
+              0.4
             ]
           }
         },

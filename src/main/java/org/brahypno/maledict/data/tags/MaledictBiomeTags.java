@@ -20,6 +20,7 @@ public final class MaledictBiomeTags extends TagsProvider<Biome> {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        tag(BiomeTags.IS_OVERWORLD).add(BlightedRealm.WASTES, BlightedRealm.SCARSTONE_PEAKS, BlightedRealm.SCARSTONE_CAVERNS);
+        tag(BiomeTags.IS_OVERWORLD).add(BlightedRealm.WASTES, BlightedRealm.SCARSTONE_PEAKS, BlightedRealm.SCARSTONE_CAVERNS,
+                BlightedRealm.SWAMP, BlightedRealm.MANGROVE_SWAMP);
     }
 }

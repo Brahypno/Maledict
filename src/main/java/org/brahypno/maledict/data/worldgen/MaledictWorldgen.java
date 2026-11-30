@@ -3,10 +3,13 @@ package org.brahypno.maledict.data.worldgen;
 import com.sammy.malum.registry.common.block.MalumBlocks;
 import com.sammy.malum.registry.common.worldgen.MalumFeatures;
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.worldgen.BiomeDefaultFeatures;
@@ -17,6 +20,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.biome.*;
 import net.minecraft.world.entity.EntityType;
@@ -26,11 +30,21 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.*;
+import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
+import net.minecraft.world.level.levelgen.feature.featuresize.TwoLayersFeatureSize;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.BlobFoliagePlacer;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.RandomSpreadFoliagePlacer;
+import net.minecraft.world.level.levelgen.feature.rootplacers.MangroveRootPlacement;
+import net.minecraft.world.level.levelgen.feature.rootplacers.MangroveRootPlacer;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.StraightTrunkPlacer;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.UpwardsBranchingTrunkPlacer;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.feature.stateproviders.WeightedStateProvider;
 import net.minecraft.world.level.levelgen.placement.*;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -49,9 +63,11 @@ import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictEntities;
 import org.brahypno.maledict.registry.MaledictRealmFeatures;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -72,6 +88,12 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
     public static final ResourceKey<ConfiguredFeature<?, ?>> TREES = ResourceKey.create(Registries.CONFIGURED_FEATURE, TREES_ID);
     public static final ResourceKey<ConfiguredFeature<?, ?>> GROWTH = ResourceKey.create(Registries.CONFIGURED_FEATURE, GROWTH_ID);
     public static final ResourceKey<PlacedFeature> PLACED_TREES = ResourceKey.create(Registries.PLACED_FEATURE, TREES_ID);
+    public static final ResourceKey<PlacedFeature> PLACED_SWAMP_SOULWOOD =
+            ResourceKey.create(Registries.PLACED_FEATURE, BlightedRealm.SWAMP_SOULWOOD.location());
+    private static final ResourceKey<ConfiguredFeature<?, ?>> MARSH_SOULWOOD =
+            ResourceKey.create(Registries.CONFIGURED_FEATURE, id("marsh_soulwood"));
+    public static final ResourceKey<PlacedFeature> PLACED_MARSH_SOULWOOD =
+            ResourceKey.create(Registries.PLACED_FEATURE, MARSH_SOULWOOD.location());
     public static final ResourceKey<PlacedFeature> PLACED_GROWTH = ResourceKey.create(Registries.PLACED_FEATURE, GROWTH_ID);
     public static final ResourceKey<ConfiguredFeature<?, ?>> LEAD_ORE = ResourceKey.create(Registries.CONFIGURED_FEATURE, id("ore_malignant_lead"));
     public static final ResourceKey<PlacedFeature> PLACED_LEAD_ORE = ResourceKey.create(Registries.PLACED_FEATURE, id("ore_malignant_lead"));
@@ -86,6 +108,8 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
     public static final ResourceKey<PlacedFeature> PLACED_LUMENFALL_BISMUTH_ORE_SMALL =
             ResourceKey.create(Registries.PLACED_FEATURE, id("ore_lumenfall_bismuth_small"));
     public static final ResourceKey<ConfiguredFeature<?, ?>> DETAILS = ResourceKey.create(Registries.CONFIGURED_FEATURE, id("blighted_details"));
+    public static final ResourceKey<ConfiguredFeature<?, ?>> SWAMP_MUSHROOMS =
+            ResourceKey.create(Registries.CONFIGURED_FEATURE, id("swamp_mushrooms"));
     public static final ResourceKey<ConfiguredFeature<?, ?>> FALLEN_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, id("fallen_soulwood"));
     public static final ResourceKey<ConfiguredFeature<?, ?>> FAILED_RITE = ResourceKey.create(Registries.CONFIGURED_FEATURE, id("failed_rite"));
     public static final ResourceKey<ConfiguredFeature<?, ?>> ABANDONED_DIG = ResourceKey.create(Registries.CONFIGURED_FEATURE, id("abandoned_dig"));
@@ -95,6 +119,8 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
     public static final ResourceKey<ConfiguredFeature<?, ?>> SCARSTONE_COLUMNS = ResourceKey.create(Registries.CONFIGURED_FEATURE, id("scarstone_columns"));
     public static final ResourceKey<ConfiguredFeature<?, ?>> SCARSTONE_CAVE_FLOOR = ResourceKey.create(Registries.CONFIGURED_FEATURE, id("scarstone_cave_floor"));
     public static final ResourceKey<PlacedFeature> PLACED_DETAILS = ResourceKey.create(Registries.PLACED_FEATURE, id("blighted_details"));
+    public static final ResourceKey<PlacedFeature> PLACED_SWAMP_MUSHROOMS =
+            ResourceKey.create(Registries.PLACED_FEATURE, SWAMP_MUSHROOMS.location());
     public static final ResourceKey<PlacedFeature> PLACED_FALLEN_TREE = ResourceKey.create(Registries.PLACED_FEATURE, id("fallen_soulwood"));
     public static final ResourceKey<PlacedFeature> PLACED_FAILED_RITE = ResourceKey.create(Registries.PLACED_FEATURE, id("failed_rite"));
     public static final ResourceKey<PlacedFeature> PLACED_ABANDONED_DIG = ResourceKey.create(Registries.PLACED_FEATURE, id("abandoned_dig"));
@@ -128,7 +154,8 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         var biomes = context.lookup(Registries.BIOME);
         context.register(RELIQUARY, new InvertedReliquaryStructure(new Structure.StructureSettings(
                 HolderSet.direct(biomes.getOrThrow(BlightedRealm.WASTES), biomes.getOrThrow(BlightedRealm.SCARSTONE_PEAKS),
-                        biomes.getOrThrow(BlightedRealm.SCARSTONE_CAVERNS)),
+                        biomes.getOrThrow(BlightedRealm.SCARSTONE_CAVERNS), biomes.getOrThrow(BlightedRealm.SWAMP),
+                        biomes.getOrThrow(BlightedRealm.MANGROVE_SWAMP)),
                 noNaturalSpawns, GenerationStep.Decoration.UNDERGROUND_STRUCTURES, TerrainAdjustment.NONE)));
     }
 
@@ -140,12 +167,18 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
 
     private static void features(BootstrapContext<ConfiguredFeature<?, ?>> context) {
         context.register(TREES, new ConfiguredFeature<>(MalumFeatures.SOULWOOD_TREE.get(), NoneFeatureConfiguration.INSTANCE));
+        context.register(BlightedRealm.SWAMP_SOULWOOD, new ConfiguredFeature<>(Feature.TREE, swampSoulwood(context)));
+        context.register(MARSH_SOULWOOD, new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
+                BlockStateProvider.simple(MalumBlocks.SOULWOOD_LOG.get()), new StraightTrunkPlacer(4, 2, 0),
+                BlockStateProvider.simple(MalumBlocks.SOULWOOD_LEAVES.get()),
+                new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 3), new TwoLayersFeatureSize(1, 0, 1)).build()));
         context.register(GROWTH, new ConfiguredFeature<>(Feature.SIMPLE_BLOCK,
                 new SimpleBlockConfiguration(new WeightedStateProvider(SimpleWeightedRandomList.<BlockState>builder()
                         .add(MalumBlocks.BLIGHTED_GROWTH.get().defaultBlockState(), 16)
                         .add(MalumBlocks.BLIGHTROOT.get().defaultBlockState(), 5)
                         .add(MalumBlocks.BLIGHTPEARL.get().defaultBlockState(), 3)))));
         context.register(DETAILS, new ConfiguredFeature<>(MaledictRealmFeatures.DETAILS.get(), NoneFeatureConfiguration.INSTANCE));
+        context.register(SWAMP_MUSHROOMS, new ConfiguredFeature<>(MaledictRealmFeatures.SWAMP_MUSHROOMS.get(), NoneFeatureConfiguration.INSTANCE));
         context.register(FALLEN_TREE, new ConfiguredFeature<>(MaledictRealmFeatures.FALLEN_TREE.get(), NoneFeatureConfiguration.INSTANCE));
         context.register(FAILED_RITE, new ConfiguredFeature<>(MaledictRealmFeatures.FAILED_RITE.get(), NoneFeatureConfiguration.INSTANCE));
         context.register(ABANDONED_DIG, new ConfiguredFeature<>(MaledictRealmFeatures.ABANDONED_DIG.get(), NoneFeatureConfiguration.INSTANCE));
@@ -172,11 +205,27 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
                 2, 1.0F)));
     }
 
+    private static TreeConfiguration swampSoulwood(BootstrapContext<ConfiguredFeature<?, ?>> context) {
+        var roots = BlockStateProvider.simple(MaledictBlocks.SOULWOOD_STILT_ROOTS.get());
+        var rootPlacer = new MangroveRootPlacer(UniformInt.of(3, 4), roots, Optional.empty(),
+                new MangroveRootPlacement(HolderSet.direct(BuiltInRegistries.BLOCK.wrapAsHolder(Blocks.WATER)), HolderSet.direct(),
+                        roots, 5, 13, 0.2F));
+        var trunk = new UpwardsBranchingTrunkPlacer(4, 1, 2, UniformInt.of(1, 3), 0.35F, UniformInt.of(0, 1),
+                context.lookup(Registries.BLOCK).getOrThrow(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH));
+        return new TreeConfiguration.TreeConfigurationBuilder(BlockStateProvider.simple(MalumBlocks.SOULWOOD_LOG.get()),
+                trunk, BlockStateProvider.simple(MalumBlocks.SOULWOOD_LEAVES.get()),
+                new RandomSpreadFoliagePlacer(ConstantInt.of(3), ConstantInt.of(1), ConstantInt.of(2), 65),
+                Optional.of(rootPlacer), new TwoLayersFeatureSize(2, 0, 2)).build();
+    }
+
     private static void placements(BootstrapContext<PlacedFeature> context) {
         var features = context.lookup(Registries.CONFIGURED_FEATURE);
         context.register(PLACED_DETAILS, new PlacedFeature(features.getOrThrow(DETAILS), List.of(
                 CountPlacement.of(3), InSquarePlacement.spread(),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR_WG), BiomeFilter.biome())));
+        context.register(PLACED_SWAMP_MUSHROOMS, new PlacedFeature(features.getOrThrow(SWAMP_MUSHROOMS),
+                List.of(InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR_WG),
+                        BiomeFilter.biome())));
         context.register(PLACED_FALLEN_TREE, new PlacedFeature(features.getOrThrow(FALLEN_TREE), List.of(
                 RarityFilter.onAverageOnceEvery(9), InSquarePlacement.spread(),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR_WG), BiomeFilter.biome())));
@@ -209,6 +258,8 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
                 NoiseThresholdCountPlacement.of(-0.2D, 0, 2), RarityFilter.onAverageOnceEvery(2),
                 InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG),
                 BiomeFilter.biome())));
+        context.register(PLACED_MARSH_SOULWOOD, new PlacedFeature(features.getOrThrow(MARSH_SOULWOOD), shoreTreePlacement(false)));
+        context.register(PLACED_SWAMP_SOULWOOD, new PlacedFeature(features.getOrThrow(BlightedRealm.SWAMP_SOULWOOD), shoreTreePlacement(true)));
         context.register(PLACED_GROWTH, new PlacedFeature(features.getOrThrow(GROWTH), List.of(
                 CountPlacement.of(24), InSquarePlacement.spread(),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG), BiomeFilter.biome())));
@@ -262,22 +313,36 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         return generation;
     }
 
+    private static List<PlacementModifier> shoreTreePlacement(boolean mangrove) {
+        var nearbyWater = new ArrayList<BlockPredicate>();
+        var nearbyBank = new ArrayList<BlockPredicate>();
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            for (int distance : new int[]{1, 2, 4}) {
+                BlockPos offset = BlockPos.ZERO.relative(direction, distance);
+                nearbyWater.add(BlockPredicate.matchesBlocks(offset.below(), Blocks.WATER));
+                nearbyWater.add(BlockPredicate.matchesBlocks(offset.below(2), Blocks.WATER));
+                if (distance == 4) continue;
+                for (int rise = 0; rise <= 2; rise++) {
+                    var bank = offset.above(rise);
+                    nearbyBank.add(BlockPredicate.allOf(BlockPredicate.matchesBlocks(bank, Blocks.AIR),
+                            BlockPredicate.matchesBlocks(bank.below(), Blocks.MUD)));
+                }
+            }
+        }
+        var dryShore = BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.anyOf(nearbyWater));
+        var shore = mangrove ? BlockPredicate.anyOf(dryShore, BlockPredicate.allOf(
+                BlockPredicate.matchesBlocks(Blocks.WATER), BlockPredicate.anyOf(nearbyBank))) : dryShore;
+        return List.of(CountPlacement.of(2), InSquarePlacement.spread(),
+                SurfaceWaterDepthFilter.forMaxDepth(mangrove ? BlightedRealm.SHALLOW_WATER_DEPTH : 0),
+                HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR_WG), BiomeFilter.biome(),
+                BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
+                        BlockPredicate.matchesBlocks(BlockPos.ZERO.below(), Blocks.MUD), shore)));
+    }
+
     private static void biomes(BootstrapContext<Biome> context) {
-        var generation = realmTerrain(context);
-        generation.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, PLACED_FAILED_RITE);
-        generation.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, PLACED_ABANDONED_DIG);
-        generation.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, PLACED_WELL_STATION);
-        generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_TREES);
-        generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_FALLEN_TREE);
-        generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_DETAILS);
-        generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_GROWTH);
-        var mobs = new MobSpawnSettings.Builder();
-        BiomeDefaultFeatures.plainsSpawns(mobs);
-        mobs.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(MaledictEntities.RAVEN.get(), 12, 2, 4));
-        mobs.addSpawn(MobCategory.WATER_CREATURE, new MobSpawnSettings.SpawnerData(EntityType.SQUID, 3, 1, 4));
-        mobs.addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(EntityType.COD, 10, 3, 6));
-        mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.DROWNED, 5, 1, 1));
-        context.register(BlightedRealm.WASTES, realmBiome(generation, mobs));
+        context.register(BlightedRealm.WASTES, blightedSurfaceBiome(context, PLACED_TREES, false));
+        context.register(BlightedRealm.SWAMP, blightedSurfaceBiome(context, PLACED_MARSH_SOULWOOD, true));
+        context.register(BlightedRealm.MANGROVE_SWAMP, blightedSurfaceBiome(context, PLACED_SWAMP_SOULWOOD, true));
 
         var peaks = realmTerrain(context);
         peaks.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_SCARSTONE_OUTCROP);
@@ -294,13 +359,39 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         context.register(BlightedRealm.SCARSTONE_CAVERNS, realmBiome(caverns, caveMobs));
     }
 
+    private static Biome blightedSurfaceBiome(BootstrapContext<Biome> context, ResourceKey<PlacedFeature> trees,
+                                              boolean swamp) {
+        var generation = realmTerrain(context);
+        generation.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, PLACED_FAILED_RITE);
+        generation.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, PLACED_ABANDONED_DIG);
+        generation.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, PLACED_WELL_STATION);
+        generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, trees);
+        generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_FALLEN_TREE);
+        if (swamp) generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_SWAMP_MUSHROOMS);
+        generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_DETAILS);
+        generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_GROWTH);
+        var mobs = new MobSpawnSettings.Builder();
+        BiomeDefaultFeatures.plainsSpawns(mobs);
+        mobs.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(MaledictEntities.RAVEN.get(), 12, 2, 4));
+        mobs.addSpawn(MobCategory.WATER_CREATURE, new MobSpawnSettings.SpawnerData(EntityType.SQUID, 3, 1, 4));
+        mobs.addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(EntityType.COD, 10, 3, 6));
+        mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.DROWNED, 5, 1, 1));
+        return realmBiome(generation, mobs, swamp);
+    }
+
     private static Biome realmBiome(BiomeGenerationSettings.Builder generation, MobSpawnSettings.Builder mobs) {
+        return realmBiome(generation, mobs, false);
+    }
+
+    private static Biome realmBiome(BiomeGenerationSettings.Builder generation, MobSpawnSettings.Builder mobs,
+                                    boolean swamp) {
         return new Biome.BiomeBuilder()
-                .hasPrecipitation(false).temperature(0.7F).downfall(0.0F)
+                .hasPrecipitation(false).temperature(0.7F).downfall(swamp ? 0.8F : 0.0F)
                 .specialEffects(new BiomeSpecialEffects.Builder()
-                        .skyColor(0x16121E).fogColor(0x54415E)
-                        .waterColor(0x30243E).waterFogColor(0x241B30)
-                        .grassColorOverride(0x584467).foliageColorOverride(0x42334F).build())
+                        .skyColor(0x16121E).fogColor(swamp ? 0x514658 : 0x54415E)
+                        .waterColor(swamp ? 0x4B4054 : 0x30243E).waterFogColor(swamp ? 0x312739 : 0x241B30)
+                        .grassColorOverride(swamp ? 0x514451 : 0x584467)
+                        .foliageColorOverride(swamp ? 0x443747 : 0x42334F).build())
                 .mobSpawnSettings(mobs.build()).generationSettings(generation.build()).build();
     }
 
@@ -311,16 +402,23 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         var rock = SurfaceRules.state(MalumBlocks.TAINTED_ROCK.get().defaultBlockState());
         var deepRock = SurfaceRules.state(MalumBlocks.TWISTED_ROCK.get().defaultBlockState());
         var scarstone = SurfaceRules.state(MalumBlocks.SCARSTONE.get().defaultBlockState());
+        var swamp = SurfaceRules.isBiome(BlightedRealm.SWAMP, BlightedRealm.MANGROVE_SWAMP);
+        var mud = SurfaceRules.state(Blocks.MUD.defaultBlockState());
+        var swampChannels = SurfaceRules.ifTrue(swamp, swampChannels(vanilla));
+        var swampMud = SurfaceRules.ifTrue(swamp, SurfaceRules.ifTrue(
+                SurfaceRules.yBlockCheck(VerticalAnchor.absolute(vanilla.seaLevel() - 4), 0), mud));
         var surface = SurfaceRules.sequence(
                 SurfaceRules.ifTrue(SurfaceRules.verticalGradient("bedrock_floor", VerticalAnchor.bottom(),
                         VerticalAnchor.aboveBottom(5)), SurfaceRules.state(Blocks.BEDROCK.defaultBlockState())),
                 SurfaceRules.ifTrue(SurfaceRules.abovePreliminarySurface(), SurfaceRules.sequence(
                         SurfaceRules.ifTrue(SurfaceRules.isBiome(BlightedRealm.SCARSTONE_PEAKS),
                                 SurfaceRules.ifTrue(SurfaceRules.UNDER_FLOOR, scarstone)),
+                        swampChannels,
                         SurfaceRules.ifTrue(SurfaceRules.ON_FLOOR, SurfaceRules.sequence(
                                 SurfaceRules.ifTrue(SurfaceRules.steep(), rock),
+                                swampMud,
                                 SurfaceRules.ifTrue(SurfaceRules.noiseCondition(Noises.SURFACE, -0.7D, -0.3D), rock), earth)),
-                        SurfaceRules.ifTrue(SurfaceRules.UNDER_FLOOR, soil))),
+                        SurfaceRules.ifTrue(SurfaceRules.UNDER_FLOOR, SurfaceRules.sequence(swampMud, soil)))),
                 SurfaceRules.ifTrue(SurfaceRules.isBiome(BlightedRealm.SCARSTONE_CAVERNS),
                         SurfaceRules.ifTrue(SurfaceRules.noiseCondition(Noises.SURFACE, -0.32D), SurfaceRules.sequence(
                                 SurfaceRules.ifTrue(SurfaceRules.UNDER_FLOOR, scarstone),
@@ -354,6 +452,19 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
                 vanilla.veinToggle(), vanilla.veinRidged(), vanilla.veinGap());
     }
 
+    private static SurfaceRules.RuleSource swampChannels(NoiseGeneratorSettings vanilla) {
+        int seaLevel = vanilla.seaLevel();
+        // yStartCheck sees the original top plus one, even after higher blocks in the column are replaced.
+        var lowBank = SurfaceRules.not(SurfaceRules.yStartCheck(VerticalAnchor.absolute(seaLevel + 3), 0));
+        var channelProfile = SurfaceRules.sequence(
+                SurfaceRules.ifTrue(SurfaceRules.yBlockCheck(VerticalAnchor.absolute(seaLevel), 0),
+                        SurfaceRules.state(Blocks.AIR.defaultBlockState())),
+                SurfaceRules.ifTrue(SurfaceRules.yBlockCheck(VerticalAnchor.absolute(seaLevel - BlightedRealm.SHALLOW_WATER_DEPTH), 0),
+                        SurfaceRules.state(vanilla.defaultFluid())));
+        return SurfaceRules.ifTrue(lowBank, SurfaceRules.ifTrue(SurfaceRules.not(SurfaceRules.steep()),
+                SurfaceRules.ifTrue(SurfaceRules.noiseCondition(Noises.SWAMP, -0.25D), channelProfile)));
+    }
+
     private static void dimensionType(BootstrapContext<DimensionType> context) {
         context.register(BlightedRealm.TYPE, new DimensionType(OptionalLong.of(18000L), true, false,
                 false, false, BlightedRealm.COORDINATE_SCALE, false, false, -64, 384, 384,
@@ -366,6 +477,8 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         var wastes = biomes.getOrThrow(BlightedRealm.WASTES);
         var peaks = biomes.getOrThrow(BlightedRealm.SCARSTONE_PEAKS);
         var caverns = biomes.getOrThrow(BlightedRealm.SCARSTONE_CAVERNS);
+        var swamp = biomes.getOrThrow(BlightedRealm.SWAMP);
+        var mangrove = biomes.getOrThrow(BlightedRealm.MANGROVE_SWAMP);
         var all = Climate.Parameter.span(-1.0F, 1.0F);
         var surface = Climate.Parameter.span(-2.0F, 0.0F);
         var caveDepth = Climate.Parameter.span(DRIPSTONE_MIN_DEPTH, DRIPSTONE_MAX_DEPTH);
@@ -373,12 +486,25 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         var lowErosion = Climate.Parameter.span(-1.0F, RIDGE_EROSION_LIMIT);
         var negativeRidge = Climate.Parameter.span(-RIDGE_END, -RIDGE_START);
         var positiveRidge = Climate.Parameter.span(RIDGE_START, RIDGE_END);
-        // Vanilla dripstone caves depend on continentalness and depth. Peak climate is independent.
+        var swampInland = Climate.Parameter.span(-0.11F, 1.0F);
+        var flat = Climate.Parameter.span(0.55F, 1.0F);
+        var low = Climate.Parameter.span(-0.4F, 0.4F);
+        var mild = Climate.Parameter.span(-0.45F, 0.2F);
+        var warm = Climate.Parameter.span(0.2F, 1.0F);
+        // Swamps occupy the flat, low-ridge part of the surface. Cave selection stays on its own depth range.
         var climate = new Climate.ParameterList<>(List.of(
                 climate(peaks, inland, lowErosion, surface, negativeRidge),
                 climate(peaks, inland, lowErosion, surface, positiveRidge),
-                climate(wastes, Climate.Parameter.span(-1.0F, RIDGE_INLAND_START), all, surface, all),
-                climate(wastes, inland, Climate.Parameter.span(RIDGE_EROSION_LIMIT, 1.0F), surface, all),
+                Pair.of(Climate.parameters(mild, all, swampInland, flat, surface, low, 0), swamp),
+                Pair.of(Climate.parameters(warm, all, swampInland, flat, surface, low, 0), mangrove),
+                climate(wastes, Climate.Parameter.span(-1.0F, -0.11F), all, surface, all),
+                climate(wastes, Climate.Parameter.span(-0.11F, RIDGE_INLAND_START),
+                        Climate.Parameter.span(-1.0F, 0.55F), surface, all),
+                climate(wastes, inland, Climate.Parameter.span(RIDGE_EROSION_LIMIT, 0.55F), surface, all),
+                climate(wastes, swampInland, flat, surface, Climate.Parameter.span(-1.0F, -0.4F)),
+                climate(wastes, swampInland, flat, surface, Climate.Parameter.span(0.4F, 1.0F)),
+                Pair.of(Climate.parameters(Climate.Parameter.span(-1.0F, -0.45F), all,
+                        swampInland, flat, surface, low, 0), wastes),
                 climate(wastes, inland, lowErosion, surface, Climate.Parameter.span(-1.0F, -RIDGE_END)),
                 climate(wastes, inland, lowErosion, surface, Climate.Parameter.span(-RIDGE_START, RIDGE_START)),
                 climate(wastes, inland, lowErosion, surface, Climate.Parameter.span(RIDGE_END, 1.0F)),

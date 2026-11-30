@@ -153,6 +153,12 @@ public final class BlightedRealmTest {
         check(helper, source.getNoiseBiome(Climate.target(0, 0, 0.5F, -0.7F, 0.6F, 0.65F)).is(BlightedRealm.WASTES)
                         && source.getNoiseBiome(Climate.target(0, 0, 0.85F, -0.7F, 0.6F, -0.65F)).is(BlightedRealm.SCARSTONE_CAVERNS),
                 "A ridge is neither required nor sufficient for a cavern");
+        var swamp = source.getNoiseBiome(Climate.target(0, 0, 0.85F, 0.75F, 0, 0));
+        var mangrove = source.getNoiseBiome(Climate.target(0.5F, 0, 0.85F, 0.75F, 0, 0));
+        var swampCavern = source.getNoiseBiome(Climate.target(0, 0, 0.85F, 0.75F, 0.6F, 0));
+        check(helper, swamp.is(BlightedRealm.SWAMP) && mangrove.is(BlightedRealm.MANGROVE_SWAMP)
+                        && swampCavern.is(BlightedRealm.SCARSTONE_CAVERNS),
+                "Mild and warm lowlands select their own swamps while far inland caves keep their depth band");
         var sampler = realm.getChunkSource().randomState().sampler();
         var naturalCaverns = source.findClosestBiome3d(cave.atY(20), 8192, 96, 32,
                 holder -> holder.is(BlightedRealm.SCARSTONE_CAVERNS), sampler, realm);
@@ -163,6 +169,14 @@ public final class BlightedRealmTest {
         check(helper, hasCarvedCavern(realm, (NoiseBasedChunkGenerator) generator, source, naturalCaverns.getFirst()),
                 "The shipping noise generator opens a tall room beneath solid rock in the cavern biome");
         var placed = realm.registryAccess().registryOrThrow(Registries.PLACED_FEATURE);
+        var swampStart = cave.atY(63);
+        check(helper, source.findClosestBiome3d(swampStart, 6400, 32, 64, holder -> holder.is(BlightedRealm.SWAMP),
+                        sampler, realm) != null
+                        && source.findClosestBiome3d(swampStart, 6400, 32, 64, holder -> holder.is(BlightedRealm.MANGROVE_SWAMP),
+                        sampler, realm) != null
+                        && swamp.value().getGenerationSettings().hasFeature(placed.getOrThrow(MaledictWorldgen.PLACED_MARSH_SOULWOOD))
+                        && mangrove.value().getGenerationSettings().hasFeature(placed.getOrThrow(MaledictWorldgen.PLACED_SWAMP_SOULWOOD)),
+                "Both swamps can be located in the shipping biome source and grow their own shore trees");
         check(helper, peaks.value().getGenerationSettings().hasFeature(placed.getOrThrow(MaledictWorldgen.PLACED_SCARSTONE_OUTCROP))
                         && caverns.value().getGenerationSettings().hasFeature(placed.getOrThrow(MaledictWorldgen.PLACED_SCARSTONE_CAVE_FORMATION))
                         && caverns.value().getGenerationSettings().hasFeature(placed.getOrThrow(MaledictWorldgen.PLACED_SCARSTONE_COLUMNS))
