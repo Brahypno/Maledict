@@ -1338,7 +1338,7 @@ public final class MaledictLanguage extends LanguageProvider {
 
         addItem(MaledictItems.CANKERBRINGER, "孳疮者", "Cankerbringer");
         addItem(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS,
-                "最小意识的肇始",
+                "微观意识的肇始",
                 "Genesis of Microconsciousness");
         add("tooltip.maledict.cankerbringer",
             "血肉是混沌愚盲之物",
