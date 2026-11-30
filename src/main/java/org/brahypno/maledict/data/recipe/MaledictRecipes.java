@@ -6,6 +6,7 @@ import com.sammy.malum.datagen.recipe.builder.SpiritRepairRecipeBuilder;
 import com.sammy.malum.datagen.recipe.builder.VoidFavorRecipeBuilder;
 import com.sammy.malum.registry.common.magic.MalumSpiritTypes;
 import com.sammy.malum.registry.common.item.MalumItems;
+import com.sammy.malum.registry.common.block.MalumBlocks;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.core.HolderLookup;
@@ -64,6 +65,11 @@ public final class MaledictRecipes extends RecipeProvider {
                                       "genesis_of_microconsciousness_from_fused_consciousness"));
 
         InvocationRecipes.build(recipes);
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, MaledictItems.STRANGE_CRYSTAL_BLOCK.get())
+                .pattern("##").pattern("##")
+                .define('#', MalumBlocks.STRANGE_CRYSTAL.get())
+                .unlockedBy("has_strange_crystal", has(MalumBlocks.STRANGE_CRYSTAL.get()))
+                .save(recipes);
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.STICK, 2)
                 .requires(MaledictItems.FALLEN_SOULWOOD_BRANCHES.get())
                 .unlockedBy("has_fallen_branches", has(MaledictItems.FALLEN_SOULWOOD_BRANCHES.get()))

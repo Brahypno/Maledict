@@ -28,7 +28,8 @@ public final class MaledictBlockTags extends BlockTagsProvider {
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.CRYING_TAINTED_ROCK.get(),
                 MaledictBlocks.CRYING_TWISTED_ROCK.get());
         // 祭坛是深板岩砖的仿制品，用镐挖。
-        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.RELIQUARY_ALTAR.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.RELIQUARY_ALTAR.get(),
+                MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get(), MaledictBlocks.STRANGE_CRYSTAL_BLOCK.get());
         tag(MalumTags.BlockTags.TAINTED_ROCK).add(MaledictBlocks.CRYING_TAINTED_ROCK.get());
         tag(MalumTags.BlockTags.TWISTED_ROCK).add(MaledictBlocks.CRYING_TWISTED_ROCK.get());
         tag(BlockTags.MINEABLE_WITH_HOE).add(MaledictBlocks.WITHERED_LEAF_LITTER.get());

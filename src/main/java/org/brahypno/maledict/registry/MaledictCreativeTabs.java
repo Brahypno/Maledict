@@ -46,6 +46,8 @@ public final class MaledictCreativeTabs {
                                output.accept(MaledictItems.FALLEN_SOULWOOD_BRANCHES.get());
                                output.accept(MaledictItems.WITHERLIGHT_MUSHROOM.get());
                                output.accept(MaledictItems.WITHERLIGHT_LAMP.get());
+                               output.accept(MaledictItems.STRANGE_CRYSTAL_SPIKE.get());
+                               output.accept(MaledictItems.STRANGE_CRYSTAL_BLOCK.get());
                                output.accept(MaledictItems.CRYING_TAINTED_ROCK.get());
                                output.accept(MaledictItems.CRYING_TWISTED_ROCK.get());
                                output.accept(MaledictItems.BLIGHTED_WITHER_SKULL.get());

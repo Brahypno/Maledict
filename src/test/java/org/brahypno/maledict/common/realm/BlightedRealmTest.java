@@ -6,21 +6,32 @@ import com.sammy.malum.registry.common.MalumAttachmentTypes;
 import com.sammy.malum.registry.common.MalumMobEffects;
 import com.sammy.malum.registry.common.block.MalumBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.RegistryDataLoader;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -31,6 +42,7 @@ import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
 import org.brahypno.maledict.common.realm.reliquary.InvertedReliquaryPiece;
 import org.brahypno.maledict.common.realm.reliquary.InvertedReliquaryStructure;
 import org.brahypno.maledict.data.worldgen.MaledictWorldgen;
+import org.brahypno.maledict.registry.MaledictBlocks;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICurio;
 import top.theillusivec4.curios.common.inventory.CurioStacksHandler;
@@ -68,8 +80,8 @@ public final class BlightedRealmTest {
         BlockPos sample = new BlockPos(512, 64, 512);
         realm.getChunk(sample);
         var biome = realm.getBiome(sample);
-        check(helper, biome.is(BiomeTags.IS_OVERWORLD) && biome.is(BlightedRealm.WASTES),
-                "The initial biome exposes the overworld generation tag");
+        check(helper, biome.is(BiomeTags.IS_OVERWORLD),
+                "The realm biomes expose the overworld generation tag");
         check(helper, biome.is(BiomeTags.HAS_STRONGHOLD),
                 "Strongholds inherit overworld membership through the vanilla nested tag");
         check(helper, !biome.value().hasPrecipitation() && biome.value().getWaterColor() == 0x30243E,
@@ -98,6 +110,7 @@ public final class BlightedRealmTest {
                 "Blighted ground must still dominate the sampled surface; only " + blighted + "/9 columns, last outlier " + other);
         check(helper, realm.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).containsKey(MaledictWorldgen.TREES.location()),
                 "The native soulwood configured feature must load");
+        checkScarstoneGeneration(helper, realm, sample.offset(40, 210, 40));
 
         var templates = helper.getLevel().getServer().getStructureManager();
         Vec3i size = new Vec3i(InvertedReliquaryStructure.SIZE, InvertedReliquaryStructure.HEIGHT, InvertedReliquaryStructure.SIZE);
@@ -118,8 +131,132 @@ public final class BlightedRealmTest {
 
     private static boolean blightedGround(BlockState state) {
         return state.is(MalumBlocks.BLIGHTED_EARTH.get()) || state.is(MalumBlocks.TAINTED_ROCK.get())
+                || state.is(MalumBlocks.SCARSTONE.get()) || state.is(MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get())
                 || state.is(MalumBlocks.BLIGHTED_SOULWOOD.get()) || state.is(MalumBlocks.SOULWOOD_LOG.get())
                 || state.is(BlockTags.LEAVES);
+    }
+
+    private static void checkScarstoneGeneration(GameTestHelper helper, ServerLevel realm, BlockPos cave) {
+        // GameTest's flat world preset carries its own dimension entries. Read the shipping dimension resource here.
+        var generator = RegistryDataLoader.load(realm.getServer().getResourceManager(), realm.registryAccess(),
+                        RegistryDataLoader.DIMENSION_REGISTRIES)
+                .registryOrThrow(Registries.LEVEL_STEM).getOrThrow(BlightedRealm.STEM).generator();
+        check(helper, generator.getBiomeSource() instanceof MultiNoiseBiomeSource,
+                "The realm uses three-dimensional climate distribution");
+        var source = (MultiNoiseBiomeSource) generator.getBiomeSource();
+        var peaks = source.getNoiseBiome(Climate.target(0, 0, 0.5F, -0.7F, 0, 0.65F));
+        var caverns = source.getNoiseBiome(Climate.target(0, 0, 0.85F, 0.2F, 0.6F, 0));
+        var wastes = source.getNoiseBiome(Climate.target(0, 0, 0.85F, 0.2F, 0, 0));
+        check(helper, peaks.is(BlightedRealm.SCARSTONE_PEAKS) && caverns.is(BlightedRealm.SCARSTONE_CAVERNS)
+                        && wastes.is(BlightedRealm.WASTES),
+                "A far inland waste column can have caverns at depth independently of any peak");
+        check(helper, source.getNoiseBiome(Climate.target(0, 0, 0.5F, -0.7F, 0.6F, 0.65F)).is(BlightedRealm.WASTES)
+                        && source.getNoiseBiome(Climate.target(0, 0, 0.85F, -0.7F, 0.6F, -0.65F)).is(BlightedRealm.SCARSTONE_CAVERNS),
+                "A ridge is neither required nor sufficient for a cavern");
+        var sampler = realm.getChunkSource().randomState().sampler();
+        var naturalCaverns = source.findClosestBiome3d(cave.atY(20), 8192, 96, 32,
+                holder -> holder.is(BlightedRealm.SCARSTONE_CAVERNS), sampler, realm);
+        check(helper, source.findClosestBiome3d(cave.atY(120), 4096, 64, 32,
+                        holder -> holder.is(BlightedRealm.SCARSTONE_PEAKS), sampler, realm) != null
+                        && naturalCaverns != null,
+                "Both new biomes can be located against the realm's real terrain noise");
+        check(helper, hasCarvedCavern(realm, (NoiseBasedChunkGenerator) generator, source, naturalCaverns.getFirst()),
+                "The shipping noise generator opens a tall room beneath solid rock in the cavern biome");
+        var placed = realm.registryAccess().registryOrThrow(Registries.PLACED_FEATURE);
+        check(helper, peaks.value().getGenerationSettings().hasFeature(placed.getOrThrow(MaledictWorldgen.PLACED_SCARSTONE_OUTCROP))
+                        && caverns.value().getGenerationSettings().hasFeature(placed.getOrThrow(MaledictWorldgen.PLACED_SCARSTONE_CAVE_FORMATION))
+                        && caverns.value().getGenerationSettings().hasFeature(placed.getOrThrow(MaledictWorldgen.PLACED_SCARSTONE_COLUMNS))
+                        && caverns.value().getGenerationSettings().hasFeature(placed.getOrThrow(MaledictWorldgen.PLACED_SCARSTONE_CAVE_FLOOR))
+                        && wastes.value().getGenerationSettings().hasFeature(placed.getOrThrow(MaledictWorldgen.PLACED_GROWTH)),
+                "Each biome loads its own natural decoration");
+
+        var rock = MalumBlocks.TWISTED_ROCK.get().defaultBlockState();
+        for (var pos : BlockPos.betweenClosed(cave.offset(-5, -8, -5), cave.offset(5, 20, 5))) {
+            int dy = pos.getY() - cave.getY();
+            realm.setBlock(pos, dy == -8 || (dy >= 8 && dy <= 16) ? rock : Blocks.CAVE_AIR.defaultBlockState(),
+                    Block.UPDATE_CLIENTS);
+        }
+        var outcrop = cave.above(17);
+        var features = realm.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
+        check(helper, features.getOrThrow(MaledictWorldgen.SCARSTONE_OUTCROP).place(realm, generator, RandomSource.create(14), outcrop),
+                "An exposed rock surface grows a Scarstone outcrop");
+        for (var pos : BlockPos.betweenClosed(outcrop.offset(-3, -1, -3), outcrop.offset(3, 3, 3))) {
+            var state = realm.getBlockState(pos);
+            check(helper, !state.is(MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get())
+                            && !state.is(MaledictBlocks.STRANGE_CRYSTAL_BLOCK.get()),
+                    "Surface outcrops contain only scarstone and native groundcover");
+        }
+        check(helper, features.getOrThrow(MaledictWorldgen.SCARSTONE_CAVE_FORMATION).place(realm, generator, RandomSource.create(8), cave),
+                "An enclosed rock cavity grows Scarstone formations");
+
+        boolean rising = false;
+        boolean hanging = false;
+        boolean crystalBase = false;
+        for (var pos : BlockPos.betweenClosed(cave.offset(-3, -7, -3), cave.offset(3, 7, 3))) {
+            var state = realm.getBlockState(pos);
+            if (!state.is(MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get())) continue;
+            check(helper, state.canSurvive(realm, pos), "Each generated crystal spike has support at " + pos);
+            Direction growth = state.getValue(PointedDripstoneBlock.TIP_DIRECTION);
+            rising |= growth == Direction.UP;
+            hanging |= growth == Direction.DOWN;
+            crystalBase |= realm.getBlockState(pos.relative(growth.getOpposite())).is(MaledictBlocks.STRANGE_CRYSTAL_BLOCK.get());
+        }
+        check(helper, rising && hanging, "A deep rock cavity grows both stalactites and stalagmites");
+        check(helper, crystalBase, "A cavern column grows from the full crystal block");
+        check(helper, features.getOrThrow(MaledictWorldgen.SCARSTONE_COLUMNS).place(realm, generator, RandomSource.create(53), cave),
+                "A tall chamber grows solid, tapered Scarstone columns");
+        var scarstone = MalumBlocks.SCARSTONE.get();
+        check(helper, realm.getBlockState(cave.offset(1, -7, 0)).is(scarstone)
+                        && realm.getBlockState(cave.offset(-1, 7, 0)).is(scarstone),
+                "The floor and ceiling columns extend the Scarstone base sideways into the chamber");
+        var recipe = realm.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("maledict", "strange_crystal_block"))
+                .orElseThrow().value();
+        var crystal = new ItemStack(MalumBlocks.STRANGE_CRYSTAL.get());
+        check(helper, recipe.getIngredients().size() == 4
+                        && recipe.getIngredients().stream().allMatch(ingredient -> ingredient.test(crystal))
+                        && recipe.getResultItem(realm.registryAccess()).is(MaledictBlocks.STRANGE_CRYSTAL_BLOCK.get().asItem()),
+                "Four Malum crystals craft the full crystal block");
+
+        var floor = cave.below(80);
+        for (var pos : BlockPos.betweenClosed(floor.offset(-7, 0, -7), floor.offset(7, 67, 7))) {
+            int height = pos.getY() - floor.getY();
+            realm.setBlock(pos, height == 0 || height >= 60 ? rock : Blocks.CAVE_AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        check(helper, features.getOrThrow(MaledictWorldgen.SCARSTONE_CAVE_FLOOR)
+                        .place(realm, generator, RandomSource.create(32), floor.above(46)),
+                "The floor feature can reach a broad floor more than 36 blocks below the sampled air");
+        check(helper, realm.getBlockState(floor.above(3)).is(scarstone)
+                        && realm.getBlockState(floor.offset(1, 1, 0)).is(scarstone)
+                        && realm.getBlockState(floor.above(59)).isAir(),
+                "Wide hall floor clusters rise from a broad base and leave the ceiling untouched");
+    }
+
+    private static boolean hasCarvedCavern(ServerLevel realm, NoiseBasedChunkGenerator generator,
+                                           MultiNoiseBiomeSource source, BlockPos origin) {
+        var noise = realm.getChunkSource().randomState();
+        var settings = realm.registryAccess().registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        var vanillaNoise = RandomState.create(realm.registryAccess().asGetterLookup(), NoiseGeneratorSettings.OVERWORLD, realm.getSeed());
+        var vanilla = new NoiseBasedChunkGenerator(source, settings);
+        for (int dx = -48; dx <= 48; dx += 8) {
+            for (int dz = -48; dz <= 48; dz += 8) {
+                int x = origin.getX() + dx;
+                int z = origin.getZ() + dz;
+                int roof = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, realm, noise);
+                var column = generator.getBaseColumn(x, z, realm, noise);
+                var original = vanilla.getBaseColumn(x, z, realm, vanillaNoise);
+                int carved = 0;
+                for (int y = Math.max(-52, roof - 105); y < roof - 12; y++) {
+                    boolean cavernAir = column.getBlock(y).isAir() && !original.getBlock(y).isAir()
+                            && source.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
+                            noise.sampler()).is(BlightedRealm.SCARSTONE_CAVERNS)
+                            && noise.sampler().sample(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z))
+                            .continentalness() >= Climate.quantizeCoord(0.8F);
+                    carved = cavernAir ? carved + 1 : 0;
+                    if (carved == 8) return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** 出现即说明表面规则没跑：矿石、地衣、水这些后置装饰步骤放上去的方块都不在此列。 */

@@ -36,6 +36,8 @@ public final class MaledictLanguage extends LanguageProvider {
             addBlock(MaledictBlocks.EXPOSED_SOULWOOD_ROOTS, "灵魂木露根");
             addBlock(MaledictBlocks.FALLEN_SOULWOOD_BRANCHES, "灵魂木折枝");
             addBlock(MaledictBlocks.WITHERLIGHT_LAMP, "枯枝蕈灯");
+            addBlock(MaledictBlocks.STRANGE_CRYSTAL_SPIKE, "怪异晶体锥");
+            addBlock(MaledictBlocks.STRANGE_CRYSTAL_BLOCK, "怪异晶体块");
             add("book.maledict.realm.station", "井站残记");
             add("book.maledict.realm.station.1",
                 "井已经干了。我们沿旧梯下到井室，把从采掘点带回的铅碎片留在侧间。梁上的缺口与那边木架上的一样，看来先走的人也曾在这里歇脚。");
@@ -51,6 +53,8 @@ public final class MaledictLanguage extends LanguageProvider {
             add("book.maledict.realm.dig.1", "照旧沿着矿脉挖掘。上次标记的地方，取出的仍是灰暗而沉重的碎片。箱子上写着金，里面已经装满了铅。");
             add("book.maledict.realm.dig.2", "支撑梁开始断裂。我们把工具留在浅坑，沿河返回井口。若还有人来，这条路至少可以再走一次。");
             add("biome.maledict.blighted_wastes", "腐枯荒原");
+            add("biome.maledict.scarstone_peaks", "怪异晶峰");
+            add("biome.maledict.scarstone_caverns", "怪异晶溶洞");
             addBlock(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE, "污秽石恶念之铅矿石");
             addBlock(MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE, "扭曲石恶念之铅矿石");
             addItem(MaledictItems.MALIGNANT_LEAD_FRAGMENT, "恶念之铅碎片");
@@ -406,6 +410,8 @@ public final class MaledictLanguage extends LanguageProvider {
             addBlock(MaledictBlocks.EXPOSED_SOULWOOD_ROOTS, "Exposed Soulwood Roots");
             addBlock(MaledictBlocks.FALLEN_SOULWOOD_BRANCHES, "Fallen Soulwood Branches");
             addBlock(MaledictBlocks.WITHERLIGHT_LAMP, "Witherlight Branch Lamp");
+            addBlock(MaledictBlocks.STRANGE_CRYSTAL_SPIKE, "Strange Crystal Spike");
+            addBlock(MaledictBlocks.STRANGE_CRYSTAL_BLOCK, "Strange Crystal Block");
             add("book.maledict.realm.station", "Well Station Notes");
             add("book.maledict.realm.station.1",
                 "The well is dry. We took the old ladder down and stored the lead fragments from the dig in the side room. The beams bear the same notches as the timber frame there. Others must have rested here before us.");
@@ -428,6 +434,8 @@ public final class MaledictLanguage extends LanguageProvider {
             add("book.maledict.realm.dig.2",
                 "The supports are splitting. We left our tools in the shallow pit and followed the river back to the well. Whoever comes after us can still take that road.");
             add("biome.maledict.blighted_wastes", "Blighted Wastes");
+            add("biome.maledict.scarstone_peaks", "Scarstone Peaks");
+            add("biome.maledict.scarstone_caverns", "Scarstone Caverns");
             addBlock(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE, "Tainted Malignant Lead Ore");
             addBlock(MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE, "Twisted Malignant Lead Ore");
             addItem(MaledictItems.MALIGNANT_LEAD_FRAGMENT, "Malignant Lead Fragment");

@@ -2,10 +2,27 @@
   "type": "minecraft:simple_block",
   "config": {
     "to_place": {
-      "type": "minecraft:simple_state_provider",
-      "state": {
-        "Name": "malum:blighted_growth"
-      }
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "malum:blighted_growth"
+          },
+          "weight": 16
+        },
+        {
+          "data": {
+            "Name": "malum:blightroot"
+          },
+          "weight": 5
+        },
+        {
+          "data": {
+            "Name": "malum:blightpearl"
+          },
+          "weight": 3
+        }
+      ]
     }
   }
 }

@@ -31,6 +31,7 @@ final class RealmFeatureGround {
     static boolean natural(BlockState state) {
         return state.is(MalumBlocks.BLIGHTED_EARTH.get())
                 || state.is(MalumBlocks.TAINTED_ROCK.get()) || state.is(MalumBlocks.TWISTED_ROCK.get())
+                || state.is(MalumBlocks.SCARSTONE.get())
                 || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(Blocks.MUD);
     }
 

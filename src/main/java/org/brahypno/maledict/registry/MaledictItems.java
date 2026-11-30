@@ -53,6 +53,10 @@ public final class MaledictItems {
             });
     public static final DeferredHolder<Item, Item> WITHERLIGHT_LAMP = ITEMS.register("witherlight_lamp",
             () -> new BlockItem(MaledictBlocks.WITHERLIGHT_LAMP.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, Item> STRANGE_CRYSTAL_SPIKE = ITEMS.register("strange_crystal_spike",
+            () -> new BlockItem(MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, Item> STRANGE_CRYSTAL_BLOCK = ITEMS.register("strange_crystal_block",
+            () -> new BlockItem(MaledictBlocks.STRANGE_CRYSTAL_BLOCK.get(), new Item.Properties()));
     public static final DeferredHolder<Item, Item> WITHERLIGHT_MUSHROOM = ITEMS.register("witherlight_mushroom",
             () -> new BlockItem(MaledictBlocks.WITHERLIGHT_MUSHROOM.get(), new Item.Properties()) {
                 @Override

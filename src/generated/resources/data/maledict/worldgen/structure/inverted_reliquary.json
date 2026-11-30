@@ -1,6 +1,10 @@
 {
   "type": "maledict:inverted_reliquary",
-  "biomes": "maledict:blighted_wastes",
+  "biomes": [
+    "maledict:blighted_wastes",
+    "maledict:scarstone_peaks",
+    "maledict:scarstone_caverns"
+  ],
   "spawn_overrides": {
     "ambient": {
       "bounding_box": "full",

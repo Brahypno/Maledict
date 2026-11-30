@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "east": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "north": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "south": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "up": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "west": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "crystal": "malum:block/blight/scarstone/strange_crystal",
+    "particle": "malum:block/blight/scarstone/strange_crystal"
+  }
+}

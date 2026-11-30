@@ -9,6 +9,9 @@ import org.brahypno.maledict.common.realm.BlightedDetailsFeature;
 import org.brahypno.maledict.common.realm.BlightedRemnantFeature;
 import org.brahypno.maledict.common.realm.FallenSoulwoodFeature;
 import org.brahypno.maledict.common.realm.AbandonedWellStationFeature;
+import org.brahypno.maledict.common.realm.ScarstoneFormationFeature;
+import org.brahypno.maledict.common.realm.ScarstoneColumnsFeature;
+import org.brahypno.maledict.common.realm.ScarstoneCaveFloorFeature;
 
 public final class MaledictRealmFeatures {
     public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(BuiltInRegistries.FEATURE, Maledict.MODID);
@@ -17,6 +20,14 @@ public final class MaledictRealmFeatures {
     public static final DeferredHolder<Feature<?>, BlightedRemnantFeature> FAILED_RITE = FEATURES.register("failed_rite", () -> new BlightedRemnantFeature(false));
     public static final DeferredHolder<Feature<?>, BlightedRemnantFeature> ABANDONED_DIG = FEATURES.register("abandoned_dig", () -> new BlightedRemnantFeature(true));
     public static final DeferredHolder<Feature<?>, AbandonedWellStationFeature> WELL_STATION = FEATURES.register("abandoned_well_station", AbandonedWellStationFeature::new);
+    public static final DeferredHolder<Feature<?>, ScarstoneFormationFeature> SCARSTONE_OUTCROP =
+            FEATURES.register("scarstone_outcrop", () -> new ScarstoneFormationFeature(false));
+    public static final DeferredHolder<Feature<?>, ScarstoneFormationFeature> SCARSTONE_CAVE_FORMATION =
+            FEATURES.register("scarstone_cave_formation", () -> new ScarstoneFormationFeature(true));
+    public static final DeferredHolder<Feature<?>, ScarstoneColumnsFeature> SCARSTONE_COLUMNS =
+            FEATURES.register("scarstone_columns", ScarstoneColumnsFeature::new);
+    public static final DeferredHolder<Feature<?>, ScarstoneCaveFloorFeature> SCARSTONE_CAVE_FLOOR =
+            FEATURES.register("scarstone_cave_floor", ScarstoneCaveFloorFeature::new);
 
     private MaledictRealmFeatures() {}
 }

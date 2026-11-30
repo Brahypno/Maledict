@@ -18,6 +18,10 @@ public final class BlightedRealm {
     public static final ResourceKey<NoiseGeneratorSettings> NOISE = ResourceKey.create(Registries.NOISE_SETTINGS, ID);
     public static final ResourceKey<Biome> WASTES = ResourceKey.create(Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_wastes"));
+    public static final ResourceKey<Biome> SCARSTONE_PEAKS = ResourceKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "scarstone_peaks"));
+    public static final ResourceKey<Biome> SCARSTONE_CAVERNS = ResourceKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "scarstone_caverns"));
     public static final double COORDINATE_SCALE = 16.0D;
 
     public static boolean is(Level level) {

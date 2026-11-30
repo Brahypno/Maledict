@@ -38,7 +38,8 @@ public final class BlightedDetailsTest {
         helper.assertTrue(level != null, "The realm loads on the game-test server");
         BlockPos center = new BlockPos(24150, 280, 24000);
         var feature = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(MaledictWorldgen.WELL_STATION);
-        var settings = level.getBiome(center).value().getGenerationSettings();
+        var settings = level.registryAccess().registryOrThrow(Registries.BIOME).getOrThrow(BlightedRealm.WASTES)
+                .getGenerationSettings();
         helper.assertTrue(settings.features().stream().flatMap(set -> set.stream())
                         .anyMatch(placed -> placed.is(MaledictWorldgen.PLACED_WELL_STATION)),
                 "The station is connected to natural biome generation");

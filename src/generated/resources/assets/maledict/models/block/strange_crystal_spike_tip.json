@@ -1,0 +1,213 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "east": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "north": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "south": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "up": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "west": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        }
+      },
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        5,
+        11
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "east": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "north": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "south": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "up": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "west": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        }
+      },
+      "from": [
+        6,
+        5,
+        6
+      ],
+      "to": [
+        10,
+        9,
+        10
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "east": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "north": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "south": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "up": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        },
+        "west": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            3.0,
+            11.0,
+            14.0
+          ]
+        }
+      },
+      "from": [
+        7,
+        9,
+        7
+      ],
+      "to": [
+        9,
+        12,
+        9
+      ]
+    }
+  ],
+  "textures": {
+    "crystal": "malum:block/blight/scarstone/strange_crystal",
+    "particle": "malum:block/blight/scarstone/strange_crystal"
+  }
+}

@@ -1,6 +1,7 @@
 package org.brahypno.maledict.registry;
 
 import org.brahypno.maledict.common.realm.RealmGroundcoverBlock;
+import org.brahypno.maledict.common.realm.StrangeCrystalSpikeBlock;
 import org.brahypno.maledict.common.realm.WitherlightMushroomBlock;
 
 import com.sammy.malum.common.block.curiosities.obelisk.ObeliskComponentBlock;
@@ -38,6 +39,13 @@ public final class MaledictBlocks {
     public static final DeferredHolder<Block, Block> WITHERLIGHT_LAMP = BLOCKS.register("witherlight_lamp",
             () -> new RealmGroundcoverBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BROWN_MUSHROOM)
                     .noCollission().noOcclusion().strength(0.5F).lightLevel(state -> 14).sound(SoundType.WOOD), 13));
+    public static final DeferredHolder<Block, StrangeCrystalSpikeBlock> STRANGE_CRYSTAL_SPIKE =
+            BLOCKS.register("strange_crystal_spike", () -> new StrangeCrystalSpikeBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 3.0F).sound(SoundType.AMETHYST_CLUSTER)
+                    .noOcclusion().dynamicShape().offsetType(BlockBehaviour.OffsetType.XZ).lightLevel(state -> 4)));
+    public static final DeferredHolder<Block, Block> STRANGE_CRYSTAL_BLOCK = BLOCKS.register("strange_crystal_block",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DRIPSTONE_BLOCK)
+                    .mapColor(MapColor.COLOR_PURPLE).sound(SoundType.AMETHYST).lightLevel(state -> 6)));
 
     public static final DeferredHolder<Block, Block> TAINTED_MALIGNANT_LEAD_ORE = BLOCKS.register("tainted_malignant_lead_ore",
             () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.GOLD_ORE)));

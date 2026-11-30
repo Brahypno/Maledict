@@ -33,6 +33,8 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
         dropSelf(MaledictBlocks.FALLEN_SOULWOOD_BRANCHES.get());
         dropSelf(MaledictBlocks.WITHERLIGHT_MUSHROOM.get());
         dropSelf(MaledictBlocks.WITHERLIGHT_LAMP.get());
+        dropSelf(MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get());
+        dropSelf(MaledictBlocks.STRANGE_CRYSTAL_BLOCK.get());
         malignantLeadOre(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get());
         malignantLeadOre(MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get());
         dropSelf(MaledictBlocks.LUMENFALL_BISMUTH_ORE.get());
@@ -64,6 +66,8 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
                 MaledictBlocks.FALLEN_SOULWOOD_BRANCHES.get(),
                 MaledictBlocks.WITHERLIGHT_MUSHROOM.get(),
                 MaledictBlocks.WITHERLIGHT_LAMP.get(),
+                MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get(),
+                MaledictBlocks.STRANGE_CRYSTAL_BLOCK.get(),
                 MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictBlocks.LUMENFALL_BISMUTH_ORE.get(),

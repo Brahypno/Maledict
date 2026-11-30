@@ -1,8 +1,11 @@
 package org.brahypno.maledict.data.client;
 
+import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.PointedDripstoneBlock;
+import net.minecraft.world.level.block.state.properties.DripstoneThickness;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -13,10 +16,13 @@ import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.entity.wither.BlightedWitherSkullBlock;
 import org.brahypno.maledict.registry.MaledictBlocks;
 
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
 public final class MaledictBlockStates extends BlockStateProvider {
+    private static final ResourceLocation STRANGE_CRYSTAL = ResourceLocation.fromNamespaceAndPath("malum", "block/blight/scarstone/strange_crystal");
+
     public MaledictBlockStates(PackOutput output, ExistingFileHelper existingFiles) {
         super(output, Maledict.MODID, existingFiles);
     }
@@ -30,6 +36,10 @@ public final class MaledictBlockStates extends BlockStateProvider {
         simpleBlockWithItem(MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get(),
                 cubeAll(MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get()));
         groundcoverModels();
+        strangeCrystalSpike();
+        var crystalBlock = crystalModel("strange_crystal_block");
+        crystalSegment(crystalBlock, 0, 16, 8);
+        simpleBlockWithItem(MaledictBlocks.STRANGE_CRYSTAL_BLOCK.get(), crystalBlock);
         simpleBlockWithItem(MaledictBlocks.CRYING_TAINTED_ROCK.get(), cubeAll(MaledictBlocks.CRYING_TAINTED_ROCK.get()));
         simpleBlockWithItem(MaledictBlocks.CRYING_TWISTED_ROCK.get(), cubeAll(MaledictBlocks.CRYING_TWISTED_ROCK.get()));
         // 祭坛没有方块物品（见 MaledictBlocks.RELIQUARY_ALTAR 的说明），所以只出 blockstates 与 models/block：
@@ -60,6 +70,50 @@ public final class MaledictBlockStates extends BlockStateProvider {
                 .texture("obelisk", modLoc("block/runewood_obelisk"));
         simpleBlock(MaledictBlocks.SOULWOOD_OBELISK.get(), soulwood);
         simpleBlock(MaledictBlocks.SOULWOOD_OBELISK_COMPONENT.get(), soulwoodComponent);
+    }
+
+    private void strangeCrystalSpike() {
+        var block = MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get();
+        Map<DripstoneThickness, ModelFile> modelsByThickness = new EnumMap<>(DripstoneThickness.class);
+        for (var thickness : DripstoneThickness.values()) {
+            var model = crystalModel("strange_crystal_spike_" + thickness.getSerializedName());
+            switch (thickness) {
+                case BASE -> {
+                    crystalSegment(model, 0, 5, 6);
+                    crystalSegment(model, 5, 16, 4);
+                }
+                case MIDDLE -> crystalSegment(model, 0, 16, 4);
+                case FRUSTUM -> {
+                    crystalSegment(model, 0, 7, 4);
+                    crystalSegment(model, 7, 16, 3);
+                }
+                case TIP, TIP_MERGE -> {
+                    crystalSegment(model, 0, 5, 3);
+                    crystalSegment(model, 5, 9, 2);
+                    crystalSegment(model, 9, thickness == DripstoneThickness.TIP ? 12 : 16, 1);
+                }
+            }
+            modelsByThickness.put(thickness, model);
+        }
+        getVariantBuilder(block).forAllStatesExcept(state -> new ConfiguredModel[]{new ConfiguredModel(
+                modelsByThickness.get(state.getValue(PointedDripstoneBlock.THICKNESS)),
+                state.getValue(PointedDripstoneBlock.TIP_DIRECTION) == Direction.DOWN ? 180 : 0, 0, false)},
+                PointedDripstoneBlock.WATERLOGGED);
+        simpleBlockItem(block, modelsByThickness.get(DripstoneThickness.TIP));
+    }
+
+    private BlockModelBuilder crystalModel(String name) {
+        return models().getBuilder(name).parent(new ModelFile.UncheckedModelFile(mcLoc("block/block")))
+                .texture("particle", STRANGE_CRYSTAL).texture("crystal", STRANGE_CRYSTAL);
+    }
+
+    private static void crystalSegment(BlockModelBuilder model, int bottom, int top, int halfWidth) {
+        var element = model.element().from(8 - halfWidth, bottom, 8 - halfWidth).to(8 + halfWidth, top, 8 + halfWidth);
+        for (Direction face : Direction.values()) {
+            // Use the opaque body of Malum's crystal sprite on the solid geometry.
+            element.face(face).texture("#crystal").uvs(5, 3, 11, 14).end();
+        }
+        element.end();
     }
 
     private void groundcoverModels() {
