@@ -28,6 +28,7 @@ public final class MaledictEntityTypeTags extends TagsProvider<EntityType<?>> {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         tag(MaledictTags.SOUL_BINDING_BLACKLIST);
+        tag(EntityTypeTags.ARROWS).add(MaledictEntities.PROBE_ARROW.getKey(), MaledictEntities.PROBE_SPECTRAL_ARROW.getKey());
         // 1.20.1 用 MobType.UNDEAD 判定亡灵，1.21 换成实体类型标签，而且标签是静态的——没有"重塑之后
         // 才变亡灵"这种动态类型。本模组的凋灵与凋灵骷髅都属于凋灵族，按已确认口径两个都常驻
         // #minecraft:undead（腐枯凋灵在 1.20.1 里只有重塑后才算亡灵，这里从一阶段起就算）。

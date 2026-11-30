@@ -17,6 +17,8 @@ import org.brahypno.maledict.common.entity.demiurge.DemiurgeTearEntity;
 import org.brahypno.maledict.common.entity.vicissitude.FirstVicissitudeBossEntity;
 import org.brahypno.maledict.common.entity.raven.RavenEntity;
 import org.brahypno.maledict.common.entity.raven.RavenFeatherEntity;
+import org.brahypno.maledict.common.item.weapon.remembrance.ProbeArrowEntity;
+import org.brahypno.maledict.common.item.weapon.remembrance.ProbeSpectralArrowEntity;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowEntity;
 import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerShotEntity;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanTrapEntity;
@@ -71,6 +73,16 @@ public final class MaledictEntities {
                     .clientTrackingRange(4)
                     .updateInterval(20)
                     .build("spirit_arrow"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ProbeArrowEntity>> PROBE_ARROW =
+            ENTITY_TYPES.register("probe_arrow", () -> EntityType.Builder
+                    .of(ProbeArrowEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20).build("probe_arrow"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ProbeSpectralArrowEntity>> PROBE_SPECTRAL_ARROW =
+            ENTITY_TYPES.register("probe_spectral_arrow", () -> EntityType.Builder
+                    .of(ProbeSpectralArrowEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20).build("probe_spectral_arrow"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<FirstVicissitudeBossEntity>> FIRST_VICISSITUDE =
             ENTITY_TYPES.register("first_vicissitude", () -> EntityType.Builder
