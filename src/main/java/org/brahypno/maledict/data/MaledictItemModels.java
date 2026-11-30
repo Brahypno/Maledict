@@ -15,6 +15,7 @@ import net.minecraftforge.common.data.ExistingFileHelper;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.curio.enlightenment.AgeOfEnlightenmentItem;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
+import org.brahypno.maledict.common.item.curio.starwater.StarwaterReflectionItem;
 import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowType;
@@ -66,6 +67,7 @@ public final class MaledictItemModels extends ItemModelProvider {
 
         registerAgeOfEnlightenmentModel();
         basicItem(MaledictItems.EMPEROR_IN_THE_EGGSHELL.get());
+        registerStarwaterReflectionModel();
         registerHangmanFoolModels();
         basicItem(MaledictItems.EIDOLON_OF_THE_HIGH_PRIESTESS.get());
 
@@ -298,6 +300,13 @@ public final class MaledictItemModels extends ItemModelProvider {
 
     private void registerSpawnEggModel(String name) {
         getBuilder(name).parent(new ModelFile.UncheckedModelFile(mcLoc("item/template_spawn_egg")));
+    }
+
+    private void registerStarwaterReflectionModel() {
+        ItemModelBuilder tracking = withExistingParent("starwater_reflection_tracking", mcLoc("item/generated"))
+                .texture("layer0", modLoc("item/starwater_reflection_tracking"));
+        basicItem(MaledictItems.STARWATER_REFLECTION.get())
+                .override().predicate(StarwaterReflectionItem.NEXT_TRACKS_PROPERTY, 1.0F).model(tracking).end();
     }
 
     private void registerAgeOfEnlightenmentModel() {

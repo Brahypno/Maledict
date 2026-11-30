@@ -24,6 +24,7 @@ import org.brahypno.maledict.common.item.curio.enlightenment.AgeOfEnlightenmentI
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
 import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPriestessItem;
 import org.brahypno.maledict.common.item.curio.rune.*;
+import org.brahypno.maledict.common.item.curio.starwater.StarwaterReflectionItem;
 import org.brahypno.maledict.common.item.equipment.lightward.LightwardArmorItem;
 import org.brahypno.maledict.common.item.weapon.baron.BaronStaffItem;
 import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem;
@@ -237,6 +238,8 @@ public final class MaledictItems {
     public static final RegistryObject<Item> EMPEROR_IN_THE_EGGSHELL = ITEMS.register(
             "emperor_in_the_eggshell", EmperorInTheEggshellItem::new);
     public static final RegistryObject<Item> HANGMAN_FOOL = ITEMS.register("hangman_fool", HangmanFoolItem::new);
+    public static final RegistryObject<Item> STARWATER_REFLECTION =
+            ITEMS.register("starwater_reflection", StarwaterReflectionItem::new);
     public static final RegistryObject<Item> EIDOLON_OF_THE_HIGH_PRIESTESS =
             ITEMS.register("eidolon_of_the_high_priestess", EidolonOfTheHighPriestessItem::new);
     public static final RegistryObject<Item> LIGHTFALL_CODEX =
