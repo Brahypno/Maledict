@@ -120,6 +120,7 @@ const PAGES = {
   "malum.gui.book.entry.page.text.maledict.invocation_sigil.3": "text",
   "malum.gui.book.entry.page.text.maledict.meltfall_axe.1": "headlineItem",
   "malum.gui.book.entry.page.text.maledict.meltfall_axe.2": "text",
+  "malum.gui.book.entry.page.text.void.maledict.lover_axe.1": "headlineItem",
   "malum.gui.book.entry.page.text.maledict.spirit_arrows.1": "headlineIllustrations",
   "malum.gui.book.entry.page.text.maledict.sacred_spirit_arrow.1": "headline",
   "malum.gui.book.entry.page.text.maledict.wicked_spirit_arrow.1": "headline",

@@ -56,6 +56,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
             new ProgressionScreenHolder<>(LightfallCodexScreen::new, MalumSoundEvents.ARCANA_TRANSITION_NORMAL);
 
     private static final String WEEPING_WITHER = "void.maledict.weeping_wither";
+    private static final String LOVER_AXE_ENTRY = "void.maledict.lover_axe";
     private static final String AUFHEBEN_ARMOR_ENTRY = "void.maledict.aufheben_lightward";
 
     /**
@@ -124,6 +125,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         entries.add(buildAufhebenArmor());
         entries.add(buildLumenfallBismuth());
         entries.add(buildEutectic());
+        entries.add(buildLoverAxe());
         entries.add(buildLumenfallBismuthStudy());
         entries.add(buildCankerbringer());
         entries.add(buildBack(SOUL_BACK, 0, 1, SOUL_ICON,
@@ -246,6 +248,14 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         builder.addPage(new TextPage(EUTECTIC_ENTRY + ".2"));
         builder.addPage(new TextPage(EUTECTIC_ENTRY + ".3"));
         builder.addPage(SpiritInfusionPage.fromOutput(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get()));
+        return builder.build();
+    }
+
+    private PlacedBookEntry buildLoverAxe() {
+        PlacedBookEntryBuilder builder = BookEntry.create(LOVER_AXE_ENTRY, 2, 10);
+        builder.configureWidget(soulwood().andThen(widget -> widget.setIcon(MaledictItems.LOVER_AXE)));
+        builder.addPage(new HeadlineTextItemPage(LOVER_AXE_ENTRY, LOVER_AXE_ENTRY + ".1", MaledictItems.LOVER_AXE.get()));
+        builder.addPage(SpiritInfusionPage.fromOutput(MaledictItems.LOVER_AXE.get()));
         return builder.build();
     }
 

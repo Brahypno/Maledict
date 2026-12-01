@@ -3,7 +3,7 @@
   "base": {
     "parent": "malum:item/handheld_large",
     "textures": {
-      "layer0": "maledict:item/lover_axe_lavender_huge"
+      "layer0": "maledict:item/meltfall_axe_huge"
     }
   },
   "loader": "neoforge:separate_transforms",
@@ -11,13 +11,13 @@
     "fixed": {
       "parent": "minecraft:item/handheld",
       "textures": {
-        "layer0": "maledict:item/lover_axe_lavender"
+        "layer0": "maledict:item/meltfall_axe"
       }
     },
     "gui": {
       "parent": "minecraft:item/handheld",
       "textures": {
-        "layer0": "maledict:item/lover_axe_lavender"
+        "layer0": "maledict:item/meltfall_axe"
       }
     }
   }

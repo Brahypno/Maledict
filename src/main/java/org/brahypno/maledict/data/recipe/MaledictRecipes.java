@@ -132,7 +132,7 @@ public final class MaledictRecipes extends RecipeProvider {
                 .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "meltfall_axe"));
 
         new SpiritInfusionRecipeBuilder(MaledictItems.MELTFALL_AXE.get(), 1, MaledictItems.LOVER_AXE.get(), 1)
-                .addExtraItem(MalumItems.MALIGNANT_PEWTER_INGOT.get(), 6)
+                .addExtraItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get(), 6)
                 .addExtraItem(MalumItems.FUSED_CONSCIOUSNESS.get(), 1)
                 .addExtraItem(MalumItems.BLOCK_OF_NULL_SLATE.get(), 3)
                 .addSpirit(MalumSpiritTypes.ARCANE_SPIRIT, 18)

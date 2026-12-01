@@ -119,6 +119,12 @@ public final class MaledictLanguage extends LanguageProvider {
             addItem(MaledictItems.MELTFALL_AXE, "熔坠之斧");
             add("tooltip.maledict.meltfall_axe.flavor", "熔炼，坠落，秘仪的开始");
             add("tooltip.maledict.lover_axe.flavor", "纵然是死亡也无法使我们分离");
+            add("malum.gui.book.entry.void.maledict.lover_axe", "恋人之斧");
+            add("malum.gui.book.entry.void.maledict.lover_axe.description", "纵然是死亡也无法使我们分离");
+            add("malum.gui.book.entry.page.headline.void.maledict.lover_axe", "恋人之斧");
+            add("malum.gui.book.entry.page.text.void.maledict.lover_axe.1",
+                "以熔坠之斧为底，用折辉铅铋 共晶与精魂再行灌注。斧刃每 次有效近战命中都会削去目标 "
+                + "百分之二的最大生命值，创伤 在目标真正死亡后才会消失。");
             add("malum.gui.book.entry.maledict.meltfall_axe", "熔坠之斧");
             add("malum.gui.book.entry.maledict.meltfall_axe.description", "熔炼，坠落，秘仪的开始");
             add("malum.gui.book.entry.page.headline.maledict.meltfall_axe", "熔坠之斧");
@@ -508,6 +514,12 @@ public final class MaledictLanguage extends LanguageProvider {
             addItem(MaledictItems.MELTFALL_AXE, "Meltfall Axe");
             add("tooltip.maledict.meltfall_axe.flavor", "Smelting, falling, the beginning of the mysteries");
             add("tooltip.maledict.lover_axe.flavor", "Even death cannot part us");
+            add("malum.gui.book.entry.void.maledict.lover_axe", "The Lover's AX");
+            add("malum.gui.book.entry.void.maledict.lover_axe.description", "Even death cannot part us");
+            add("malum.gui.book.entry.page.headline.void.maledict.lover_axe", "The Lover's AX");
+            add("malum.gui.book.entry.page.text.void.maledict.lover_axe.1",
+                "Infuse the Meltfall Axe again with Refracted Lead–Bismuth Eutectic and spirits. "
+                + "Each effective melee hit cuts the target's maximum health by 2%. The wounds fade only on true death.");
             add("malum.gui.book.entry.maledict.meltfall_axe", "Meltfall Axe");
             add("malum.gui.book.entry.maledict.meltfall_axe.description", "Smelting, falling, the beginning of the mysteries");
             add("malum.gui.book.entry.page.headline.maledict.meltfall_axe", "Meltfall Axe");

@@ -74,7 +74,8 @@ public final class LoverAxeItem extends AxeItem {
         if (!result.instantEffective()) {
             return false;
         }
-        if (victim.isAlive() && weapon.getItem() instanceof LoverAxeItem axe && axe.inflictsWounds) {
+        boolean loverAxe = weapon.getItem() instanceof LoverAxeItem axe && axe.inflictsWounds;
+        if (victim.isAlive() && loverAxe) {
             wound(victim);
         }
         if (fullyCharged) {
@@ -83,7 +84,7 @@ public final class LoverAxeItem extends AxeItem {
                 descent.setBaseValue(descent.getBaseValue() + 2.0D);
             }
         }
-        MaledictNetwork.sendLoverAxeHit(attacker, victim);
+        MaledictNetwork.sendLoverAxeHit(attacker, victim, loverAxe);
         return true;
     }
 

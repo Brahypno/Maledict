@@ -63,8 +63,10 @@ public final class MaledictNetwork {
      * <p>6 -> 7: {@code IncursusSlashPacket} 的倍率换成了这一刀的<b>伤害半径</b>，并新增结算时的
      * 蓄力：半径决定腰环大小（画出来的圈就是打得到的圈），蓄力只压薄厚与收尾。两个字段都改了，
      * 沿用旧号会让旧客户端解错包。
+     *
+     * <p>7 -> 8: {@code LoverAxeHitPacket} 携带斧头种类和攻击者的朝向，用于绘制双重斩击。
      */
-    private static final String PROTOCOL = "7";
+    private static final String PROTOCOL = "8";
 
     /**
      * 隐藏锋刃裂隙的广播半径；与客户端 {@code IncursusRiftClientManager} 的绘制视距保持一致。
@@ -222,10 +224,11 @@ public final class MaledictNetwork {
     }
 
     /** One notification after the entire damage probe, including fallback and lethal hits. */
-    public static void sendLoverAxeHit(Player attacker, LivingEntity target) {
+    public static void sendLoverAxeHit(Player attacker, LivingEntity target, boolean loverAxe) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(attacker,
                 new LoverAxeHitPacket(target.getId(), target.position().add(0, target.getBbHeight() * 0.5, 0),
-                        Mth.clamp(target.getBbWidth() * 0.5F + 0.3F, 0.5F, 1.4F)));
+                        Mth.clamp(target.getBbWidth() * 0.5F + 0.3F, 0.5F, 1.4F),
+                        loverAxe, attacker.getYRot()));
     }
 
     public static void sendProjectileReflection(net.minecraft.world.entity.projectile.Projectile projectile) {

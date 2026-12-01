@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "maledict:item/lover_axe_lavender"
+    "layer0": "maledict:item/meltfall_axe"
   }
 }
