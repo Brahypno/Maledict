@@ -46,6 +46,7 @@ import org.brahypno.maledict.client.item.equipment.lightward.LightwardArmorClien
 import org.brahypno.maledict.client.item.equipment.lightward.LightwardArmorModel;
 import org.brahypno.maledict.client.item.weapon.cankerbringer.CankerbringerShotRenderer;
 import org.brahypno.maledict.client.item.weapon.incursus.rift.IncursusRiftReloadListener;
+import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffCircle;
 import org.brahypno.maledict.client.item.weapon.remembrance.SpiritArrowRenderer;
 import org.brahypno.maledict.client.item.weapon.scythe.DiplopiaScytheBoomerangRenderer;
 import org.brahypno.maledict.client.realm.BlightedRealmEffects;
@@ -60,11 +61,18 @@ import team.lodestar.lodestone.systems.particle.screen.ScreenParticleHolder;
 import team.lodestar.lodestone.systems.postprocess.PostProcessHandler;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 
+import java.io.IOException;
+
 /**
  * 客户端 MOD 总线注册入口：实体与图层、饰品、HUD、物品颜色与粒子、后处理器。
  */
 @Mod.EventBusSubscriber(modid = Maledict.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class MaledictClientSetup {
+
+    @SubscribeEvent
+    public static void registerShaders(RegisterShadersEvent event) throws IOException {
+        PitchBlackTowerStaffCircle.registerShader(event);
+    }
 
     @SubscribeEvent
     public static void registerDimensionEffects(RegisterDimensionSpecialEffectsEvent event) {

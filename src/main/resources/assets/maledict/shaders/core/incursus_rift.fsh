@@ -13,7 +13,7 @@
 // That is what reads as "a slit cut into a curtain with space behind it" instead of a star
 // decal pasted on the surface.
 //
-// One pass only: the silhouette is the blade mask itself, with no separate rim colour.
+// The staff can draw the same stars on top of its overlapping ring faces.
 // ASCII only: GLSL is specified as ASCII and some drivers reject non-ASCII in comments.
 
 uniform sampler2D Sampler0;
@@ -22,6 +22,8 @@ uniform float RiftTime;
 uniform float RiftWiden;
 uniform float RiftStars;
 uniform vec3 RiftCam;
+uniform float RiftRimLight;
+uniform float RiftStarsOnly;
 
 in vec2 texCoord0;
 in vec4 vertexColor;
@@ -113,7 +115,8 @@ void main() {
     }
 
     float stroke = maskAt(uv);
-    float body = woundBody(uv, max(RiftWiden, 0.0) * (0.8 + 0.4 * variant));
+    float width = RiftWiden * (0.8 + 0.4 * variant);
+    float body = width > 0.0 ? woundBody(uv, width) : stroke;
 
     // Hard cut. A wide smoothstep here turns the mark into smoke; the texture is only 64 px
     // spread over roughly seven blocks, so its own edge is already blurry and needs a
@@ -130,27 +133,40 @@ void main() {
     // camera shift per block is ordered by depth: near stars stream, far stars hold.
     // Roughly two stars per cell in five reach the screen; the far layer stays sparser than
     // the near one so the parallax still reads as distance rather than as one even star sheet.
-    const float CELLS = 14.0;
-    vec3 nearTint;
-    vec3 midTint;
-    vec3 farTint;
-    float nearStars = starCell(layerCoord(p, CELLS, 3.5, seed), 0.58, 1.30, nearTint);
-    float midStars = starCell(layerCoord(p, CELLS, 12.0, seed + 17.0), 0.66, 1.00, midTint);
-    float farStars = starCell(layerCoord(p, CELLS, 40.0, seed + 41.0), 0.74, 0.72, farTint);
+    vec3 stars = vec3(0.0);
+    if (RiftStars > 0.0) {
+        const float CELLS = 14.0;
+        vec3 nearTint;
+        vec3 midTint;
+        vec3 farTint;
+        float nearStars = starCell(layerCoord(p, CELLS, 3.5, seed), 0.58, 1.30, nearTint);
+        float midStars = starCell(layerCoord(p, CELLS, 12.0, seed + 17.0), 0.66, 1.00, midTint);
+        float farStars = starCell(layerCoord(p, CELLS, 40.0, seed + 41.0), 0.74, 0.72, farTint);
+        stars += farStars * farTint * 0.48 * RiftStars;
+        stars += midStars * midTint * 0.78 * RiftStars;
+        stars += nearStars * nearTint * 1.10 * RiftStars;
+    }
+
+    float slit = smoothstep(0.40, 0.80, stroke);
+    if (RiftStarsOnly > 0.5) {
+        if (stars == vec3(0.0)) {
+            discard;
+        }
+        fragColor = vec4(stars * slit, bodyMask * alpha);
+        return;
+    }
 
     float haze = band(layerCoord(p, 1.6, 12.0, seed + 5.0), seed);
     vec3 sky = mix(NIGHT_DEEP, NIGHT_MID, 0.30 + 0.45 * haze);
     sky += NIGHT_HAZE * haze * 0.35;
-    sky += farStars * farTint * 0.48 * RiftStars;
-    sky += midStars * midTint * 0.78 * RiftStars;
-    sky += nearStars * nearTint * 1.10 * RiftStars;
+    sky += stars;
 
     // The cut itself: the outer band of the mark is a near black gap, which is what makes
     // the edge read as a blade slit with a curtain's thickness behind it. The night sky only
     // shows in the core of the mark, so the taper of the original stroke is preserved.
-    float slit = smoothstep(0.40, 0.80, stroke);
     vec3 gap = vec3(0.002, 0.003, 0.008);
     vec3 color = mix(gap, sky, slit);
+    color += vec3(0.14, 0.13, 0.18) * (vertexColor.g * RiftRimLight);
 
     fragColor = vec4(color, bodyMask * alpha);
 }

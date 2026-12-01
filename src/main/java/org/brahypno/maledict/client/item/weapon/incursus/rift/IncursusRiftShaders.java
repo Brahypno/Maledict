@@ -1,8 +1,8 @@
 package org.brahypno.maledict.client.item.weapon.incursus.rift;
 
-import com.mojang.blaze3d.shaders.AbstractUniform;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.logging.LogUtils;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
@@ -15,7 +15,7 @@ import org.slf4j.Logger;
 import java.io.IOException;
 
 /**
- * 裂隙花专用 core shader 的注册与 uniform 下发。
+ * 星空裂隙 core shader 的注册与 uniform 下发。
  *
  * <p>Forge 的该事件只在 MOD 总线上触发，而且资源重载时会重新触发一次并换掉实例，
  * 所以这里不缓存构造出来时的对象，只保存加载回调交付的那一个。
@@ -29,11 +29,12 @@ public final class IncursusRiftShaders {
     private static final String UNIFORM_WIDEN = "RiftWiden";
     private static final String UNIFORM_STARS = "RiftStars";
     private static final String UNIFORM_CAMERA = "RiftCam";
+    private static final String UNIFORM_RIM_LIGHT = "RiftRimLight";
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final long STARTED_NANOS = System.nanoTime();
 
     private static volatile ShaderInstance instance;
     private static volatile boolean failed;
-    private static volatile AbstractUniform nullUniform;
 
     @SubscribeEvent
     public static void onRegisterShaders(RegisterShadersEvent event) {
@@ -69,55 +70,22 @@ public final class IncursusRiftShaders {
         }
     }
 
-    /**
-     * 当前可用的 shader；未加载或加载失败时为 null。
-     */
-    public static ShaderInstance shader() {
-        return instance;
-    }
-
     public static boolean available() {
         return instance != null;
     }
 
-    public static void setTime(float seconds) {
-        uniform(UNIFORM_TIME).set(seconds);
-    }
-
-    /**
-     * 裂口加宽量，单位是贴图 UV。
-     */
-    public static void setWiden(float width) {
-        uniform(UNIFORM_WIDEN).set(width);
-    }
-
-    public static void setStars(float strength) {
-        uniform(UNIFORM_STARS).set(strength);
-    }
-
-    /**
-     * 相机世界坐标。星空各层靠它做反向位移：近层系数大（跟着相机跑），远层系数小（几乎不动），
-     * 平面因此读出纵深，而不是一张贴在刀痕上的星空图。
-     */
-    public static void setCamera(net.minecraft.world.phys.Vec3 camera) {
-        uniform(UNIFORM_CAMERA).set((float) camera.x, (float) camera.y, (float) camera.z);
-    }
-
-    private static AbstractUniform uniform(String name) {
+    // Render layers can flush at different times. Set uniforms when each layer binds the shader.
+    public static ShaderInstance shaderForDraw(float widen, float stars, float rimLight) {
         ShaderInstance shader = instance;
-        return shader == null ? nullUniform() : shader.safeGetUniform(name);
-    }
-
-    /**
-     * 没有 shader 时也要能安全地吞掉 uniform 写入。
-     */
-    private static AbstractUniform nullUniform() {
-        AbstractUniform uniform = nullUniform;
-        if (uniform == null){
-            uniform = new AbstractUniform();
-            nullUniform = uniform;
+        if (shader != null) {
+            var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            shader.safeGetUniform(UNIFORM_TIME).set((System.nanoTime() - STARTED_NANOS) / 1.0E9F);
+            shader.safeGetUniform(UNIFORM_WIDEN).set(widen);
+            shader.safeGetUniform(UNIFORM_STARS).set(stars);
+            shader.safeGetUniform(UNIFORM_CAMERA).set((float) camera.x, (float) camera.y, (float) camera.z);
+            shader.safeGetUniform(UNIFORM_RIM_LIGHT).set(rimLight);
         }
-        return uniform;
+        return shader;
     }
 
     private IncursusRiftShaders() {

@@ -73,6 +73,7 @@ public final class MaledictCreativeTabs {
         output.accept(MaledictItems.REMEMBRANCE_BOW.get());
         output.accept(MaledictItems.ELEGY_BOW.get());
         output.accept(MaledictItems.BARON_CEREMONIAL_STAFF.get());
+        output.accept(MaledictItems.PITCH_BLACK_TOWER.get());
         output.accept(MaledictItems.CANKERBRINGER.get());
         output.accept(MaledictItems.SACRED_SPIRIT_ARROW.get());
         output.accept(MaledictItems.WICKED_SPIRIT_ARROW.get());

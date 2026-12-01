@@ -89,7 +89,8 @@ public final class MaledictItemTags extends ItemTagsProvider {
                      MaledictItems.YEARNING_SWORD.get());
         tag(ItemTagRegistry.MAGIC_CAPABLE_WEAPON)
                 .add(MaledictItems.INCURSUS_BLADE.get(), MaledictItems.LOVER_AXE.get(), MaledictItems.MELTFALL_AXE.get(),
-                     MaledictItems.FORSAKEN_VOW.get());
+                     MaledictItems.FORSAKEN_VOW.get(), MaledictItems.PITCH_BLACK_TOWER.get());
+        tag(ItemTagRegistry.STAFF).add(MaledictItems.PITCH_BLACK_TOWER.get());
         tag(ItemTagRegistry.HIDDEN_UNTIL_VOID).add(MaledictItems.INCURSUS_BLADE.get(), MaledictItems.ELEGY_BOW.get(),
                                                    MaledictItems.MALIGNANT_PEWTER_TABLET.get(),
                                                    MaledictItems.CRYING_TAINTED_ROCK.get(),

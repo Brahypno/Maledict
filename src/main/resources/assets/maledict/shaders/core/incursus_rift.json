@@ -15,6 +15,7 @@
         { "name": "RiftTime", "type": "float", "count": 1, "values": [ 0.0 ] },
         { "name": "RiftWiden", "type": "float", "count": 1, "values": [ 0.006 ] },
         { "name": "RiftStars", "type": "float", "count": 1, "values": [ 1.0 ] },
-        { "name": "RiftCam", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] }
+        { "name": "RiftCam", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
+        { "name": "RiftRimLight", "type": "float", "count": 1, "values": [ 0.0 ] }
     ]
 }
