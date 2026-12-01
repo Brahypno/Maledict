@@ -8,6 +8,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.MaledictTags;
+import org.brahypno.maledict.registry.MaledictEnchantments;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -20,6 +21,6 @@ public final class MaledictEnchantmentTags extends TagsProvider<Enchantment> {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        tag(MaledictTags.VOID_GLINT);
+        tag(MaledictTags.VOID_GLINT).add(MaledictEnchantments.DIPLOPIA);
     }
 }

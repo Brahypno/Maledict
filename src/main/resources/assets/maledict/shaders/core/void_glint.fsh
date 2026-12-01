@@ -45,10 +45,14 @@ void main() {
         discard;
     }
 
-    // One unit spans a 16x16 icon. The same waves stay attached to the surface in hand.
     vec2 atlasSize = vec2(textureSize(Sampler0, 0));
     vec2 pixel = atlasUV * atlasSize;
-    vec2 uv = pixel / 16.0;
+    vec2 first = round(spriteBounds.xy * atlasSize);
+    vec2 end = round(spriteBounds.zw * atlasSize);
+    vec2 size = end - first;
+
+    // Keep the ripple in sprite-local coordinates when the Incursus Blade switches its blink texture.
+    vec2 uv = (pixel - first) / 16.0;
     float t = GlintPhase;
     vec2 broad = vec2(cos(uv.y * 10.0 + t * 18.0), sin(uv.x * 9.0 - t * 15.0)) * 0.17;
     vec2 fine = vec2(sin((uv.x + uv.y) * 15.0 - t * 26.0), cos((uv.x - uv.y) * 13.0 + t * 22.0)) * 0.055;
@@ -63,9 +67,6 @@ void main() {
                + blueEcho * vec3(0.39, 0.56, 1.0);
     vec3 tint = light / max(crest + purpleEcho + blueEcho, 0.001);
 
-    vec2 first = round(spriteBounds.xy * atlasSize);
-    vec2 end = round(spriteBounds.zw * atlasSize);
-    vec2 size = end - first;
     vec2 sway = vec2(sin(t * 21.0), cos(t * 19.0)) * 0.85;
     vec2 displacement = (sway + (broad + fine) * 5.0) * (size / 16.0);
     vec4 shifted = shiftedImage(pixel + displacement, first, end - 1.0);
