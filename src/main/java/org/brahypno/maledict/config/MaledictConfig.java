@@ -6,6 +6,7 @@ public final class MaledictConfig {
     public static final ForgeConfigSpec COMMON_SPEC;
     public static final ForgeConfigSpec CLIENT_SPEC;
     public static final StarwaterTrackingConfig STARWATER_REFLECTION;
+    public static final ForgeConfigSpec.DoubleValue PITCH_BLACK_TOWER_STAFF_DAMAGE_MULTIPLIER;
     public static final ForgeConfigSpec.DoubleValue SCREENSHAKE_INTENSITY;
     public static final ForgeConfigSpec.BooleanValue VICISSITUDE_BOSS_MUSIC;
     public static final ForgeConfigSpec.DoubleValue VICISSITUDE_BOSS_MUSIC_VOLUME;
@@ -102,6 +103,10 @@ public final class MaledictConfig {
                                      .defineInRange("trapRadius", 1.0D, 0.1D, 16.0D);
         builder.pop();
         STARWATER_REFLECTION = new StarwaterTrackingConfig(builder);
+        builder.push("pitchBlackTower");
+        PITCH_BLACK_TOWER_STAFF_DAMAGE_MULTIPLIER = builder.comment("Fraction of the caster's Magic Damage applied per beam tick.")
+                .defineInRange("damageMultiplier", 0.20D, 0.0D, 100.0D);
+        builder.pop();
         builder.push("incursusBlade");
         AERIAL_POTION_EFFECTS_ONLY = builder
                 .comment("When true, Aerial Spirit can only grant beneficial effects used by registered potions.")

@@ -113,7 +113,8 @@ public final class IncursusRiftRenderTypes extends RenderStateShard {
     private static ShaderStateShard shaderState(boolean custom) {
         if (custom){
             if (customShader == null){
-                customShader = new ShaderStateShard(IncursusRiftShaders::shader);
+                customShader = new ShaderStateShard(() -> IncursusRiftShaders.shaderForDraw(
+                        IncursusRiftClientManager.widen(), IncursusRiftClientManager.starStrength(), 0));
             }
             return customShader;
         }

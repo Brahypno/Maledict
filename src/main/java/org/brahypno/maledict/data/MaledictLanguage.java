@@ -95,6 +95,7 @@ public final class MaledictLanguage extends LanguageProvider {
         addEnchantmentsTranslations();
         addAxesTranslations();
         addBaronStaffTranslations();
+        addItem(MaledictItems.PITCH_BLACK_TOWER, "漆黑之塔", "The Pitch-Black Tower");
         addBowsTranslations();
         addSpiritArrowsTranslations();
         addIncursusBladeTranslations();

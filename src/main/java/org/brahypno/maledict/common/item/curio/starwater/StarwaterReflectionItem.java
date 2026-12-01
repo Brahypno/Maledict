@@ -23,7 +23,7 @@ public final class StarwaterReflectionItem extends MalumCurioItem {
         super(new Item.Properties().stacksTo(1).rarity(Rarity.RARE), MalumTrinketType.VOID);
     }
 
-    static boolean isEquipped(Player player) {
+    public static boolean isEquipped(Player player) {
         return CuriosApi.getCuriosInventory(player)
                 .map(inventory -> inventory.findCurios(MaledictItems.STARWATER_REFLECTION.get()).stream()
                         .anyMatch(slot -> SLOT.equals(slot.slotContext().identifier())))

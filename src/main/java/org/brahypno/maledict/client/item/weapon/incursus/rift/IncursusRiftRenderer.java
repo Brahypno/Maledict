@@ -48,8 +48,6 @@ public final class IncursusRiftRenderer {
     private static final float PLAIN_GREEN = 0.048F;
     private static final float PLAIN_BLUE = 0.075F;
 
-    private static final long STARTED_NANOS = System.nanoTime();
-
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES){
@@ -65,13 +63,6 @@ public final class IncursusRiftRenderer {
         }
         boolean custom = IncursusRiftClientManager.useShader();
         float partialTick = event.getPartialTick();
-        if (custom){
-            IncursusRiftShaders.setTime((System.nanoTime() - STARTED_NANOS) / 1.0E9F);
-            IncursusRiftShaders.setWiden(IncursusRiftClientManager.widen());
-            IncursusRiftShaders.setStars(IncursusRiftClientManager.starStrength());
-            IncursusRiftShaders.setCamera(event.getCamera().getPosition());
-        }
-
         // GameRenderer 在进入世界渲染之前发布相机旋转，包含 Forge 相机事件的 roll。
         // 腰环使用这一帧的相机旋转，避开粒子阶段监听器共用的 PoseStack。
         Matrix3f viewRotation = new Matrix3f(RenderSystem.getInverseViewRotationMatrix()).invert();

@@ -29,6 +29,7 @@ import org.brahypno.maledict.common.item.equipment.lightward.LightwardArmorItem;
 import org.brahypno.maledict.common.item.weapon.baron.BaronStaffItem;
 import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
+import org.brahypno.maledict.common.item.weapon.pitchblacktower.PitchBlackTowerStaffItem;
 import org.brahypno.maledict.common.item.weapon.incursus.MaledictItemTiers;
 import org.brahypno.maledict.common.item.weapon.lover.LoverAxeItem;
 import org.brahypno.maledict.common.item.weapon.remembrance.RemembranceBowItem;
@@ -184,6 +185,8 @@ public final class MaledictItems {
     public static final RegistryObject<Item> MELTFALL_AXE = ITEMS.register("meltfall_axe", () -> new LoverAxeItem(false));
     public static final RegistryObject<Item> BARON_CEREMONIAL_STAFF =
             ITEMS.register("baron_ceremonial_staff", BaronStaffItem::new);
+    public static final RegistryObject<PitchBlackTowerStaffItem> PITCH_BLACK_TOWER =
+            ITEMS.register("pitch_black_tower", PitchBlackTowerStaffItem::new);
 
     /**
      * 东方女仆联动：赠礼之剑与其拘魂转化形态。
