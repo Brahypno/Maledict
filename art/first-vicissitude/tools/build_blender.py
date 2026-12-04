@@ -244,6 +244,24 @@ def armor(name,joint,outline,front,back,mat=1,relief=0):
         faces += [(2*n+i,2*n+(i+1)%n,3*n) for i in range(n)]
     return mesh(name,joint,verts,faces,mat)
 
+# Joint-local outward X, Y along the limb, then the inner and outer Z of the
+# rim. The inner rim sits just inside the shoulder crown or ulnar crest.
+SHOULDER_SHELL = [
+    (.25,-5.8,2.05,3.5), (2.55,-6.1,1.3,3.6), (5.3,-3.2,1.15,3.35),
+    (5.15,.35,1.4,2.95), (3.65,-.4,2.4,3.6), (2.55,2,1.75,2.85), (1.35,-2,2.65,3.85),
+]
+BRACER_SHELL = [
+    (.8,1.65,1.7,2.5), (2.35,2,1.5,2.45), (3.15,4.9,.9,1.9), (2.4,6.2,1.45,2.3),
+    (2.08,7.95,.7,1.65), (1.08,8.85,.95,1.6), (.5,6.4,1.1,1.95), (.75,4.95,1.5,2.4),
+]
+
+def fit_arm_shell(plate, side, profile):
+    # Shape the two rings after unwrapping so the painted rim follows the edge.
+    for i,(x,y,inner,outer) in enumerate(profile):
+        plate.data.vertices[i].co = bv((side*x,y,inner))
+        plate.data.vertices[i+len(profile)].co = bv((side*x,y,outer))
+    plate.data.update()
+
 def relic_arc(name,joint,center,rx,ry,start,end,width=1.3,mat=2,depth=.55):
     c=Vector(center)
     verts,faces,uvs=[],[],[]
@@ -345,12 +363,13 @@ for s,label in [(1,'left'),(-1,'right')]:
     tube('Shoulder ossuary crown '+label,upper,
          [(s*8,-19,1),(s*11,-19.5,0),(s*14,-16,0),(s*12.5,-12,0)],
          [2.0,3.5,3.3,2.1],14,6)
-    armor('Broken shoulder carapace '+label,upper,
+    shoulder_plate = armor('Broken shoulder carapace '+label,upper,
           [(s*x,y) for x,y in [(10,-22),(13,-22.5),(16,-19),(15.7,-14),(13.8,-15.5),(12.4,-13),(11,-17)]],1,5.3,0)
+    fit_arm_shell(shoulder_plate, s, SHOULDER_SHELL)
     tube('Upper arm bone belly '+label,upper,
          [p+Vector((s*.3,1,-.8)),p+Vector((s*.9,4,-1)),p+Vector((0,9,-.5))],
          [2.65,3.05,1.9],14,6)
-    tube('Elbow axle '+label,fore,[p+Vector((-2.3,12,0)),p+Vector((2.3,12,0))],[1.8,1.8],3,6)
+    tube('Elbow axle '+label,upper,[p+Vector((-2.3,12,0)),p+Vector((2.3,12,0))],[1.8,1.8],3,6)
     for side in (-1,1):
         block('Elbow cheek %s %d'%(label,side),upper,p+Vector((side*2.1,10.7,.2)),(1.1,3.1,3.5),13)
     for k in (-1,1):
@@ -362,9 +381,10 @@ for s,label in [(1,'left'),(-1,'right')]:
     tube('Forearm ulnar crest '+label,fore,
          [p+Vector((s*1.3,13,.6)),p+Vector((s*1.8,17,.4)),p+Vector((s*.9,21,.1))],
          [1.55,1.8,1.15],3,6)
-    armor('Broken outer bracer '+label,fore,
+    bracer = armor('Broken outer bracer '+label,fore,
           [(p.x+s*x,p.y+y) for x,y in [(.4,13),(2.7,14),(3.1,17),(2.1,18.4),
                                       (2.5,20.2),(.7,21),(-.2,18),(.6,17)]],-.9,2.8,0)
+    fit_arm_shell(bracer, s, BRACER_SHELL)
     block('Continuous wrist cuff '+label,fore,p+Vector((0,21.4,0)),(4.3,1.6,4.3),3)
     block('Inset wrist bridge '+label,hand,p+Vector((0,22.3,0)),(3.3,2.5,3.4),0)
     block('Closed gauntlet palm '+label,hand,p+Vector((0,23.7,.65)),(4.8,3.8,3.5),13)
@@ -376,6 +396,13 @@ for s,label in [(1,'left'),(-1,'right')]:
     armor('Opposed thumb plate '+label,hand,
           [(p.x+s*x,p.y+y) for x,y in [(-2.1,22.7),(-3.15,23.1),(-3.25,24.9),(-2.1,25.5),(-1.6,24.4)]],
           -1.6,1.7,14)
+
+# Turn the free hand and its bracer together about the elbow-to-wrist axis.
+# Keep the elbow axle on the upper arm so flexion still follows its hinge.
+offhand_turn = Matrix.Rotation(math.radians(-94), 4, bv((0,1,0)))
+for obj in meshes:
+    if obj['runtime_joint'] in ('forearm_left', 'hand_left'):
+        obj.data.transform(offhand_turn)
 
 for s,label in [(1,'left'),(-1,'right')]:
     def pt(x,y,z): return Vector((s*x,y,z))
