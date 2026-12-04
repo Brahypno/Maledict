@@ -6,7 +6,7 @@ Coordinates in drawings run from the attachment toward the free end.
 import json
 import math
 from ring_surfaces import RINGS, paint_ring
-from wing_surfaces import PLANS, primary_pixels
+from wing_surfaces import BONE_VANES, bone_pixels
 from body_surfaces import FRONTS as BODY_PLANS, color as body_color
 
 # 12-pixel wide structural drawings: recess, shade, body, lit plane, edge.
@@ -267,16 +267,6 @@ PARTS = {
  'Transverse ossuary flange':'rib',
 }
 
-# Each wing tier has its own painted width and fracture placement.
-WINGS = {
- 'wing': (80,12,2,((20,11),(20,10),(21,9),(21,8),(22,7),(43,11),(43,10),(44,9),(45,8))),
- 'wing_middle': (80,12,3,((29,11),(30,10),(30,9),(31,8),(59,11),(59,10),(60,9))),
- 'wing_low': (88,12,3,((36,11),(36,10),(37,9),(38,8),(64,11),(65,10))),
- 'wing_trailing': (64,10,2,((23,9),(23,8),(24,7),(46,9),(47,8))),
- 'wing_hook': (28,8,2,((17,7),(18,6),(18,5))),
- 'wing_spur': (24,6,1,((13,5),(14,4))),
-}
-
 BACK_DRAWINGS = {
  'scapula': '''000111111000
 001233332100
@@ -328,15 +318,6 @@ BACK_DRAWINGS = {
 000111100000''',
 }
 
-# Cross-width pixel profiles placed at explicit lengths along each short blade.
-SPUR_PALETTE=('1c0a2b','4b1365','932faf','a394b8','e0d5e8','fff0f6')
-SPUR_PROFILES={
- 'wing_hook': ((0,'00122100'),(3,'13443210'),(7,'34543210'),
-               (14,'34533210'),(23,'23433210')),
- 'wing_spur': ((0,'012210'),(3,'234321'),(6,'354321'),
-               (12,'344321'),(20,'233210')),
-}
-
 class SurfaceSample:
     def __init__(self, atlas):
         self.atlas = atlas
@@ -367,8 +348,8 @@ class SurfaceSample:
         if role in RINGS:
             paint_ring(self.atlas,r,role,face)
             return
-        if role in PLANS:
-            drawing=primary_pixels(role,face,r['width'],r['height'])
+        if role in BONE_VANES:
+            drawing=bone_pixels(role,face,r['width'],r['height'])
             for y in range(r['height']):
                 for x in range(r['width']):
                     color=drawing[y*r['width']+x]
@@ -396,28 +377,6 @@ class SurfaceSample:
                 if face=='back' and role in ('pectoral','scapula','flank','rib','sternum','vertebra'):
                     drawing=BACK_DRAWINGS.get(role,DRAWINGS[role]).splitlines()
                     shade=int(drawing[yy][xx])
-                if role in WINGS:
-                    along=x; across=y
-                    shade=2
-                    _,_,ridge,fractures=WINGS[role]
-                    if across<ridge: shade=4 if across==0 else 3
-                    elif across==ridge: shade=1
-                    elif across==ridge+1: shade=3
-                    elif across>=r['height']-2: shade=1
-                    if along<7: shade=max(0,shade-2)
-                    cracks=set(fractures)
-                    if (along,across) in cracks: shade=0
-                    elif (along-1,across) in cracks: shade=3
-                    if face!='front': shade=max(0,shade-1)
-                    if across<ridge: palette=INK
-                    else: palette=VIOLET
-                if role in SPUR_PROFILES and face=='front':
-                    profile=next(p for start,p in reversed(SPUR_PROFILES[role]) if x>=start)
-                    palette=SPUR_PALETTE
-                    shade=int(profile[y])
-                    cracks=set(WINGS[role][3])
-                    if (x,y) in cracks: shade=0
-                    elif (x-1,y) in cracks: shade=3
                 rgb=[int(palette[shade][k:k+2],16)/255 for k in (0,2,4)]
                 if role in BODY_PLANS:
                     rgb=body_color(role,face,x,y,r['width'],r['height'],
@@ -471,25 +430,41 @@ class SurfaceSample:
                     for a,b in zip(points,points[1:]): distances.append(distances[-1]+(b-a).length)
                     local={i:(0 if corner(i)==lane else 1,distances[i//sides]/max(distances[-1],.001)) for i in ids}
                     size=(6,16)
+            elif topology and topology[0]=='keeled_vane':
+                lanes={i%4 for i in ids}
+                length,width=BONE_VANES[role][:2]
+                if len({i//4 for i in ids})==1:
+                    face='cap0' if min(ids)==0 else 'cap1'
+                    cap=((0,.5),(.38,0),(1,.5),(.46,1))
+                    local={i:cap[i%4] for i in ids}
+                    size=(4,4)
+                else:
+                    face='front' if 1 in lanes else 'back' if 2 in lanes else 'inner'
+                    cross=(0,.38,1,0) if face=='front' else (0,0,0,1)
+                    centers=[verts[k].lerp(verts[k+2],.5) for k in range(0,len(verts),4)]
+                    distances=[0]
+                    for a,b in zip(centers,centers[1:]): distances.append(distances[-1]+(b-a).length)
+                    local={i:(distances[i//4]/distances[-1],cross[i%4]) for i in ids}
+                    size=(length,width if face=='front' else max(3,width//2))
             elif topology and topology[0]=='spur_sheet':
                 original=topology[1]
                 lanes={original[i]%3 for i in ids}
                 face='front' if lanes=={0,1} else 'back' if lanes=={1,2} else 'inner'
                 local={i:(uvs[i][1],0 if original[i]%3==min(lanes) else 1) for i in ids}
-                length,width,_,_=WINGS[role]
+                length,width = BONE_VANES[role][:2]
                 size=(length,width if face=='front' else max(3,width//2))
                 if len({original[i]//3 for i in ids})==1:
                     face='cap0' if min(original[i] for i in ids)==0 else 'cap1'
                     size=(4,4)
                     local={i:((original[i]%3)/2,0 if original[i]%3!=1 else 1) for i in ids}
-            elif role in WINGS:
+            elif role in BONE_VANES:
                 lanes={i%3 for i in ids}
                 face='front' if lanes=={0,1} else 'back' if lanes=={1,2} else 'inner'
                 centers=[sum((verts[k+j] for j in range(3)),verts[0]*0)/3 for k in range(0,len(verts),3)]
                 distances=[0]
                 for a,b in zip(centers,centers[1:]): distances.append(distances[-1]+(b-a).length)
                 local={i:(distances[i//3]/distances[-1],0 if i%3==min(lanes) else 1) for i in ids}
-                length,width,_,_=WINGS[role]
+                length,width = BONE_VANES[role][:2]
                 size=(length,width if face=='front' else max(3,width//2))
                 if len({i//3 for i in ids})==1:
                     face='cap0' if min(ids)==0 else 'cap1'; size=(4,4)

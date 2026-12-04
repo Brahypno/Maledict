@@ -271,7 +271,40 @@ public final class VicissitudeRig {
         applyFold(pose, wingFold);
         applyHurt(pose, hurtTicks);
         applyDeath(pose, deathTicks);
+        seatWingHands(pose, phaseTwoBlend);
         solve(pose);
+    }
+
+    private static final Joint[] LEFT_QUILLS = {Joint.WING_LEFT_FEATHER_1, Joint.WING_LEFT_FEATHER_2,
+            Joint.WING_LEFT_FEATHER_3, Joint.WING_LEFT_FEATHER_4};
+    private static final Joint[] RIGHT_QUILLS = {Joint.WING_RIGHT_FEATHER_1, Joint.WING_RIGHT_FEATHER_2,
+            Joint.WING_RIGHT_FEATHER_3, Joint.WING_RIGHT_FEATHER_4};
+
+    // The feathers let go from the shoulder outwards. Their release pose is
+    // sampled on this same clock, so the hand can move on underneath them.
+    private static void seatWingHands(Pose pose, float phase) {
+        if (phase <= .30F) return;
+        float arm = smooth((phase - .30F) / .43F);
+        float hand = smooth((phase - .40F) / .40F);
+        for (int side = -1; side <= 1; side += 2) {
+            boolean left = side > 0;
+            Joint elbow = left ? Joint.WING_LEFT_OUTER : Joint.WING_RIGHT_OUTER;
+            // Seat the hinge in the proximal curve of the upper crescent.
+            pose.addOffset(elbow, 0, -6.0F * arm, 1.1F * arm);
+            settle(pose, elbow, -16.0F * side, arm);
+            settle(pose, left ? Joint.WING_LEFT_LOWER : Joint.WING_RIGHT_LOWER, -3.0F * side, hand);
+            settle(pose, left ? Joint.WING_LEFT_FEATHERS : Joint.WING_RIGHT_FEATHERS, 2.0F * side, hand);
+            for (int i = 0; i < 4; i++) {
+                Joint finger = (left ? LEFT_QUILLS : RIGHT_QUILLS)[i];
+                float curl = smooth((phase - .40F - i * .035F) / .34F);
+                settle(pose, finger, (-3.0F - i * 2.0F) * side, curl);
+            }
+        }
+    }
+
+    private static void settle(Pose pose, Joint joint, float roll, float weight) {
+        pose.setRotation(joint, pose.rotX(joint) * (1 - weight), pose.rotY(joint) * (1 - weight),
+                lerp(pose.rotZ(joint), roll, weight));
     }
 
     private static void applyStage(Pose pose, float blend) {

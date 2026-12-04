@@ -84,6 +84,26 @@ for region in regions.values():
     assert all(0<=x<atlas_size and 0<=y<atlas_size for x,y in cells)
     assert not occupied & cells, 'Atlas regions overlap'
     occupied.update(cells)
+# Test the first strip of each feather against a solid seat that moves on the
+# very same joint. Contact there survives every rigid pose until shedding.
+from mathutils.bvhtree import BVHTree
+def world_tree(obj, polygons):
+    return BVHTree.FromPolygons([obj.matrix_world @ v.co for v in obj.data.vertices],
+                                [list(poly.vertices) for poly in polygons])
+
+seats_by_joint = {}
+for obj in meshes.values():
+    if obj.name.startswith('Shared wing root'):
+        seats_by_joint.setdefault(obj['runtime_joint'], []).append(world_tree(obj, obj.data.polygons))
+for obj in meshes.values():
+    if 'shed_delay' in obj:
+        region = regions[obj['atlas_region']]
+        uvs = obj.data.uv_layers.active.data
+        root_strip = [poly for poly in obj.data.polygons if any(
+            uvs[loop].uv.y * atlas_size < region['y'] + 1.1 for loop in poly.loop_indices)]
+        root_tree = world_tree(obj, root_strip)
+        assert any(seat.overlap(root_tree) for seat in seats_by_joint[obj['runtime_joint']]), obj.name
+
 for obj in meshes.values():
     islands=json.loads(obj['surface_islands']) if 'surface_islands' in obj else None
     for poly in obj.data.polygons:
@@ -143,6 +163,21 @@ for i in range(15):
             total+=1
             visible+=obj.get('runtime_joint')=='head_core'
 assert visible/max(total,1)<.5, 'The head shell exposes most of the core'
+# At full deployment each quill support rests against the upper crescent.
+# A contact point alone would also pass a finger sticking straight out.
+scene.frame_set(41)
+for side in ('left', 'right'):
+    crescent = meshes['High crescent primary ' + side]
+    surface = world_tree(crescent, crescent.data.polygons)
+    for i in range(1, 5):
+        finger = meshes[f'Shared wing root finger {side} {i}']
+        clearance = []
+        for vertex in finger.data.vertices:
+            point = finger.matrix_world @ vertex.co
+            nearest, normal, _, distance = surface.find_nearest(point)
+            clearance.append(distance if (point - nearest).dot(normal) > 0 else 0)
+        assert min(clearance) < .1 and max(clearance) < 3.2, f'Finger not seated: {finger.name}'
+scene.frame_set(1)
 report={'atlas_regions':len(regions),'atlas_occupied_pixels':len(occupied),
         'authored_surface_parts':sum('surface_islands' in o for o in meshes.values()),
         'shared_mirror_pairs':mirror_pairs,'runtime_uv_matches_blender':True,
@@ -187,6 +222,8 @@ def view(name,pos,target,scale,frame=1,ring_turn=0):
                         assert abs(math.hypot(before.x,before.z)-math.hypot(after.x,after.z))<.0001
             else:
                 obj.matrix_basis=original @ rotation
+    if frame==41 and name in ('phase_two_hero','phase_two_front','phase_two_back'):
+        scale=220
     camera.location=pos
     camera.rotation_euler=(Vector(target)-camera.location).to_track_quat('-Z','Y').to_euler()
     camera.data.ortho_scale=scale
