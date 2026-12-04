@@ -7,10 +7,10 @@ Blender 导出器输出。旧 `RigArtGenerator.java` 是早期方块预览工具
 ## 文件
 
 - 胸腔水晶试装由 `FirstVicissitudeChestCrystalLayer` 单独渲染：原版双层玻璃壳与深岩珍金块内核，
-  增加 3 个立方体、36 三角面；下述 185 网格/3,214 面仍指主体，不含该渲染层。
+  增加 3 个立方体、36 三角面；下述 201 网格/3,994 面指主体，不含该渲染层。
   `.blend` 包含与该层对应的三个预览对象（`render_layer_preview`），不会重复导出到主体 mesh/Blockbench。
   `tools/chest_crystal_preview.py` 从已安装依赖读取原图用于离线预览；游戏直接引用原资源。
-- `first_vicissitude.blend`：185 个可编辑网格，3,214 个三角面，二阶段可见 2,914 面，65 个层级关节/锚点。
+- `first_vicissitude.blend`：201 个可编辑网格，3,994 个三角面，二阶段可见 3,296 面，65 个层级关节/锚点。
   贴图内嵌；时间轴第 1 / 41 / 81 帧分别为一阶段、二阶段、死亡露核检查姿态。
   使用 Empty 父子关节做刚性绑定，没有蒙皮依赖。Blender 坐标 = `(javaX, javaZ, -javaY)`，
   实体原点对应 Blender Z = -24；16 单位 = 1 格。
@@ -27,19 +27,19 @@ Blender 导出器输出。旧 `RigArtGenerator.java` 是早期方块预览工具
 - `tools/lower_surfaces.py`：下腹与祭衣的高密度表面绘制及 UV 分配；旧图集原密度保留，新增区域独立绘制。
 - `tools/head_surfaces.py`：八片晶壳各 96×96 的独立原生图稿，分别编排主曲线、层叠环线、菱形符印、分枝与卷纹，保留不同的留白和金紫比例；所有纹饰均为 1 像素宽。
 - [preview/index.html](preview/index.html)：唯一预览入口，仅四张图：一阶段整体、二阶段整体、
-  骨翼加大前、加大后同机位对照。均为离线渲染，**不是游戏截图**。
+  羽翼与骨翼改绘前、改绘后同机位局部对照。均为离线渲染，**不是游戏截图**。
 - `build/first-vicissitude-review/`（仓库根目录下）：技术检查产物，包括其他视角、无灯光图、
   UV 线稿、图集布局和验证报告。由工具重建，不放进用户预览目录。
 - `../../src/main/resources/assets/maledict/models/entity/first_vicissitude.mesh.json`：游戏实际加载的网格。
 - `../../src/main/resources/assets/maledict/textures/entity/first_vicissitude.png`：基础贴图（512×512）。
 - `../../src/main/resources/assets/maledict/textures/entity/first_vicissitude_emissive.png`：
   同 UV 的自发光层，只有头核、能量与部分环片被绘制。
-- `../../src/main/java/org/brahypno/maledict/common/vicissitude/rig/VicissitudeMeshGeometry.java`：导出的逐关节翼部包围盒。
+- `../../src/main/java/org/brahypno/maledict/common/entity/vicissitude/rig/VicissitudeMeshGeometry.java`：导出的逐关节翼部包围盒。
 
 ## 重新生成
 
 ```powershell
-javac -encoding UTF-8 -d build/rig-tool src/main/java/org/brahypno/maledict/common/vicissitude/rig/VicissitudeRigData.java src/main/java/org/brahypno/maledict/common/vicissitude/rig/VicissitudeRig.java src/main/java/org/brahypno/maledict/common/vicissitude/rig/VicissitudeMeshGeometry.java art/first-vicissitude/tools/RigPoseExporter.java
+javac -encoding UTF-8 -d build/rig-tool src/main/java/org/brahypno/maledict/common/entity/vicissitude/rig/VicissitudeRigData.java src/main/java/org/brahypno/maledict/common/entity/vicissitude/rig/VicissitudeRig.java src/main/java/org/brahypno/maledict/common/entity/vicissitude/rig/VicissitudeMeshGeometry.java art/first-vicissitude/tools/RigPoseExporter.java
 java -cp build/rig-tool RigPoseExporter
 & 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe' --background --python art/first-vicissitude/tools/build_blender.py
 ```
@@ -61,7 +61,7 @@ java -cp build/rig-tool RigPoseExporter
 检查脚本验证法线、UV、胸洞和头核遮挡，并生成 `build/rig-tool/wing-vertices.csv`，用于独立 Java 检查：
 
 ```powershell
-javac -encoding UTF-8 -d build/rig-tool src/main/java/org/brahypno/maledict/common/vicissitude/rig/VicissitudeRigData.java src/main/java/org/brahypno/maledict/common/vicissitude/rig/VicissitudeRig.java src/main/java/org/brahypno/maledict/common/vicissitude/rig/VicissitudeMeshGeometry.java art/first-vicissitude/tools/RigMeshCheck.java
+javac -encoding UTF-8 -d build/rig-tool src/main/java/org/brahypno/maledict/common/entity/vicissitude/rig/VicissitudeRigData.java src/main/java/org/brahypno/maledict/common/entity/vicissitude/rig/VicissitudeRig.java src/main/java/org/brahypno/maledict/common/entity/vicissitude/rig/VicissitudeMeshGeometry.java art/first-vicissitude/tools/RigMeshCheck.java
 java -cp build/rig-tool RigMeshCheck
 ```
 
@@ -78,9 +78,14 @@ java -cp build/rig-tool RigMeshCheck
 - 左右臂与对应左右翼优先复用 UV；同一部件的正背、侧壁和断面按需要独立展开。
   禁止用重复小格或简单放大贴图冒充细节提升。
 
-## 尚未验证
+## 骨翼与羽翼
 
-保留开放的胸背空洞；本轮从 3,450 面减至 3,214 面。删除 56 个内藏三角面，
+每侧的上、下主梁用隆起的骨脊分面，主梁间由较窄的侧枝连接翼尖轮廓。主羽沿羽轴收尖，右翼留下两处几何折口。
+每侧前臂、腕和掌承接四段指骨。每对主羽与对应覆羽共用指骨关节，实体羽轴将左右羽瓣分开。图集共 311 个区域。羽面以冷白为主，叠压处保留蓝灰阴影。落羽过程中翼掌和指骨依次贴上上主骨。骨翼主梁正面分别使用 198×28 与 208×28 原生像素。
+
+## 历次交付与验证
+
+保留开放的胸背空洞；早期减面从 3,450 面减至 3,214 面。删除 56 个内藏三角面，
 圆环曲线减少 112 面，骨翼曲线减少 68 面；羽片和下身不变，贴图文件不变。
 `optimize_mesh.py` 在重建中自动删除同关节不透明实体完全覆盖的面，保留其余面原有 UV 和法线。
 `review_optimization.py -- before/after` 生成同机位对照，`check_optimization.py` 检查保存的基线与当前导出。
@@ -92,12 +97,13 @@ java -cp build/rig-tool RigMeshCheck
 当前头部为原生单像素紫红/淡金流动纹饰；八片壳面各有独立的 96×96 图稿，采用卷枝、长曲线、
 弯月、暗色分枝、细卷纹串、斜向交织、蕨纹和尾线；叠加各自的多层环线、菱形符印与内卷分枝，
 纹线像素数从每片 347–525 增至 1,067–1,222，原生线宽仍为 1 像素。
-图集仍为 512×512，共 301 个区域。本轮 UV 不变（此前八片壳面的 UV 已改用独立图稿）；几何、法线、关节、
+绘制头壳时的图集为 512×512、301 个区域。该轮 UV 不变（此前八片壳面的 UV 已改用独立图稿）；几何、法线、关节、
 其他部位的像素与 UV、翼部包围盒及自发光层不变。实际 PNG 的纹饰掩码均无实心 2×2 块。
-当前同机位头部纹饰对照见 `preview/index.html`；本轮技术对照输出到
+该轮头部纹饰的技术对照输出到
 `build/first-vicissitude-review/comparison/sigil-before/` 与 `sigil-after/`；
 八片图稿技术总览为 `build/first-vicissitude-review/head-sigil-eight-panels.png`。上一轮配色对照保留在
 `build/first-vicissitude-review/comparison/palette-before/` 与 `palette-after/`。
 
-游戏实机光照、资源重载、三类武器握持和实战性能尚未在客户端验收；所有 `preview/` 图都是离线正交预览，
-不能代替游戏截图。逐轮验证记录见 `docs/design/first-vicissitude/03_ENGINEERING_AND_VERIFICATION.md`。
+两阶段翼面已在 Forge 客户端的室外日光下同机位查看。游戏截屏保存在 `build/first-vicissitude-review/white-fold/live/`，
+公开的 `preview/` 图为离线正交预览。资源重载、三类武器握持和实战性能仍待验收。逐轮验证记录见
+`docs/design/first-vicissitude/03_ENGINEERING_AND_VERIFICATION.md`。

@@ -470,11 +470,15 @@ public final class FirstVicissitudeBossEntity extends VicissitudeBossEntity {
     }
 
     public float getPhaseTwoBlend() {
+        return getPhaseTwoBlend(0);
+    }
+
+    public float getPhaseTwoBlend(float partialTick) {
         if (isPhaseTwoVisual()){
             return 1.0F;
         }
         if (getStage() == VicissitudeBossStage.TRANSITION){
-            return Mth.clamp(entityData.get(DATA_TRANSITION_TICKS) / (float) TRANSITION_TICKS, 0.0F, 1.0F);
+            return Mth.clamp((entityData.get(DATA_TRANSITION_TICKS) + partialTick) / TRANSITION_TICKS, 0.0F, 1.0F);
         }
         return 0.0F;
     }
@@ -2025,7 +2029,7 @@ public final class FirstVicissitudeBossEntity extends VicissitudeBossEntity {
         float death = getHealth() > 0.0F ? -1.0F : deathTime + partialTick;
         float ticks = Math.max(0.0F, getActionTicks(partialTick));
         VicissitudeRig.compute(renderPose, isPhaseTwoVisual(),
-                               getPhaseTwoBlend(), getRenderAction(), ticks, isActionLeft(), getHurtTicks(),
+                               getPhaseTwoBlend(partialTick), getRenderAction(), ticks, isActionLeft(), getHurtTicks(),
                                level().getGameTime() + partialTick, getWingFold(partialTick), death);
         applyHeadLook(renderPose, getRenderAction(), death,
                       Mth.rotLerp(partialTick, yHeadRotO, yHeadRot)

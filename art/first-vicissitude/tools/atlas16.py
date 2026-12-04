@@ -2,6 +2,7 @@
 import re
 import zlib
 from relic_surfaces import paint_relic
+from wing_surfaces import feather_pixels
 
 
 class PartAtlas:
@@ -35,6 +36,14 @@ class PartAtlas:
         if paint_relic(self, region): return
         name, material = region['name'], region['material']
         seed = zlib.crc32(name.encode('utf-8'))
+        if 9 <= material <= 12:
+            width, height = region['width'], region['height']
+            drawing = feather_pixels(name, material, width, height, seed)
+            for i, (color, alpha) in enumerate(drawing):
+                x, y = i % width, i // width
+                offset = ((region['y'] + y)*256 + region['x'] + x)*4
+                self.base[offset:offset+4] = [int(color[k:k+2], 16)/255 for k in (0, 2, 4)] + [alpha]
+            return
         color = self.palette[material][1]
         base = tuple(int(color[k:k+2], 16)/255 for k in (0, 2, 4))
         glow = self.palette[material][2]
@@ -68,16 +77,6 @@ class PartAtlas:
                         rgb, shade = base, .72
                     if zone == 2 and y % 16 in (7, 8) and 8 <= x <= 11:
                         shade = .59 if y % 16 == 7 else 1.08
-                elif 9 <= material <= 12:
-                    # Each feather's shaft and barb rhythm are drawn at native pixels.
-                    shaft = 7 + (1 if y > 20 else 0)
-                    band = (y + abs(x-shaft)//2 + seed % 3) % 5
-                    shade = (.78 if x < shaft else .61) + (.13 if band == 0 else 0)
-                    if x == shaft: shade = 1.18
-                    if x == shaft+1: shade = .43
-                    if x in (1, 14): shade = 1.0
-                    if x in (0, 15) and (y+seed) % 9 < 2: alpha = 0
-                    if material == 11 and y > 23 and x > 12 and y % 6 < 3: alpha = 0
                 elif material in (4, 5, 6, 15):
                     # Tracks and crystal faces keep their own restrained specular marks.
                     shade = 1.05 if 4 <= x <= 7 else .74
