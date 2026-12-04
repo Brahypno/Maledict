@@ -48,8 +48,8 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
     private static final String AUFHEBEN_ARMOR_ENTRY = "void.maledict.aufheben_lightward";
 
     /**
-     * 拘魂仪式：**只在学会之后出现**，坐标 (1,8) 在腐枯凋灵 (0,10) 右边一格。
-     * 两半仪式都给：灵魂木附加、符文木解除，各配一页配方。
+     * 拘魂仪式位于腐枯凋灵条目的右上方。
+     * 首页始终可读，封印配方与仪式细节在习得拘魂后解锁。
      */
     private static final String SOULBINDING_RITE_ENTRY = "void.maledict.soulbinding_rite";
     /**
@@ -83,6 +83,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
             MalumMod.malumPath("textures/gui/book/icons/void_button.png");
 
     private static LightfallCodexScreen screen;
+    private static boolean soulbindingKnown;
 
     private final List<PlacedBookEntry> entries = new ArrayList<>();
 
@@ -104,6 +105,23 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         LightfallCodexScreen instance = getScreenInstance();
         instance.openScreen(true);
         instance.playSweetenedSound(SoundRegistry.ARCANA_CODEX_OPEN, 1.25F);
+    }
+
+    static void setSoulbindingKnown(boolean known) {
+        if (soulbindingKnown == known) {
+            return;
+        }
+        soulbindingKnown = known;
+        if (screen != null) {
+            screen.refreshSoulbindingRite();
+        }
+    }
+
+    private void refreshSoulbindingRite() {
+        int index = entries.indexOf(getEntry(SOULBINDING_RITE_ENTRY));
+        entries.set(index, buildSoulbindingRite());
+        // Refresh the entry widgets while keeping the current scroll position.
+        super.setupObjects();
     }
 
     @Override
@@ -159,8 +177,10 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         builder.configureWidget(widget -> widget
                 .setIcon(MaledictItems.SOULBINDING_SEAL)
                 .setStyle(BookWidgetStyle.SOULWOOD));
-        builder.setEntryVisibleWhen(LightfallCodex::knowsSoulbinding);
         builder.addPage(new HeadlineTextPage(SOULBINDING_RITE_ENTRY, SOULBINDING_RITE_ENTRY + ".1"));
+        if (!soulbindingKnown) {
+            return builder.build();
+        }
         builder.addPage(SpiritInfusionPage.fromOutput(MaledictItems.SOULBINDING_SEAL.get()));
         SoulbindingRite rite = SoulbindingRite.get();
         if (rite != null){

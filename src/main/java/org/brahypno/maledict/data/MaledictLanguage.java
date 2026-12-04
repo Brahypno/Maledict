@@ -1227,11 +1227,12 @@ public final class MaledictLanguage extends LanguageProvider {
             "One spirit, sealed in a vessel");
         add("malum.gui.book.entry.page.headline." + SOULBINDING_RITE_ENTRY, "拘魂之术", "The Binding of Souls");
         add("malum.gui.book.entry.page.text." + SOULBINDING_RITE_ENTRY + ".1",
-            "在研究遗迹中残留的卷轴后， 我发现它记载了一份腐枯界居 民特有的技艺。这种技艺与沉 "
-            + "辉铋本质是同样的恶行。封印 来自他者的光，并把这份光用 作己用。",
-            "The scroll I found among the ruins records a craft known only to the people of the Blighted Realm. "
-            + "It is the same transgression as Lumenfall Bismuth: sealing away another's light to make it "
-            + "my own.");
+            "我在污秽石砌成的遗迹里拾得 这张卷轴，上面记着腐枯界居 民独有的技艺。这与沉辉铋是 "
+            + "同样的恶行：封住他者的光， 据为己有。这样的技艺，未免 太过邪恶。所以我不会把它记 "
+            + "载在这里。",
+            "I found this scroll in ruins of tainted stone. It records a craft known only to the people of the "
+            + "Blighted Realm. It is the same transgression as Lumenfall Bismuth: sealing away another's light "
+            + "and claiming it as one's own. Such a rite is far too wicked. So I will not record it here.");
         add("malum.gui.book.entry.page.text." + SOULBINDING_ATTACH_PAGE,
             "施行这种腐枯秘仪极其简单： 副手拿着精魂封印，主手拿着 "
             + "工具，就这么一拍。工具就做 好了吸收灵魂的准备。",
