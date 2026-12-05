@@ -5,7 +5,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.Mth;
@@ -46,8 +45,12 @@ public final class MaledictNetwork {
      * <p>13 -> 14: PitchBlackTowerStaffBeamPacket synchronizes the sustained staff's endpoint and stops.
      *
      * <p>14 -> 15: The active beam packet includes the piercing mode for first-person aiming.
+     *
+     * <p>15 -> 16: InfuseSpiritPacket identifies the menu revision, target slot and requested operation.
+     *
+     * <p>16 -> 17: IncursusGrowthConfigPacket includes the second price breakpoint and exponent.
      */
-    private static final String PROTOCOL = "15";
+    private static final String PROTOCOL = "17";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -123,10 +126,17 @@ public final class MaledictNetwork {
         CHANNEL.registerMessage(13, PitchBlackTowerStaffBeamPacket.class,
                                 PitchBlackTowerStaffBeamPacket::encode, PitchBlackTowerStaffBeamPacket::decode,
                                 PitchBlackTowerStaffBeamPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(14, IncursusGrowthConfigPacket.class,
+                                IncursusGrowthConfigPacket::encode, IncursusGrowthConfigPacket::decode,
+                                IncursusGrowthConfigPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void sendRadialAttack() {
         CHANNEL.sendToServer(new RadialAttackPacket());
+    }
+
+    static void sendGrowthConfig(ServerPlayer player, IncursusGrowthConfigPacket packet) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
 
     /**
@@ -239,8 +249,8 @@ public final class MaledictNetwork {
     }
 
 
-    public static void sendInfuseSpirit(int containerId, int inventorySlot, ItemStack spiritStack) {
-        CHANNEL.sendToServer(new InfuseSpiritPacket(containerId, inventorySlot, spiritStack));
+    public static void sendInfuseSpirit(InfuseSpiritPacket request) {
+        CHANNEL.sendToServer(request);
     }
 
     public static void sendPitchBlackTowerStaffBeam(ServerPlayer caster, @Nullable Vec3 endpoint, boolean piercing) {

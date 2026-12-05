@@ -66,9 +66,15 @@ public final class IncursusBladeEffects {
         if (!(weapon.getItem() instanceof IncursusBladeItem)){
             return;
         }
-        int bonus = Math.max(0, (int) Math.floor(IncursusBladeItem.getStat(
-                weapon, IncursusBladeItem.INFERNAL_POWER)));
-        event.setLootingLevel(event.getLootingLevel() + bonus);
+        int bonus = infernalLootingBonus(IncursusBladeItem.getStat(weapon, IncursusBladeItem.INFERNAL_POWER));
+        event.setLootingLevel((int) Math.min(Integer.MAX_VALUE, (long) event.getLootingLevel() + bonus));
+    }
+
+    public static int infernalLootingBonus(double level) {
+        if (level <= 20.0) {
+            return Math.max(0, (int) level);
+        }
+        return (int) (16.0 + 2.0 * Math.sqrt(level - 16.0));
     }
 
     public static void applyAerialEffect(ServerPlayer player, ItemStack weapon) {

@@ -120,8 +120,9 @@ Page: `docs/mechanics/incursus-swing-range.md`.
   `resetAttackStrengthTicker`, and an explicit `setSwingHand(false)`: Forge's swing flag defaults to `true` and applies
   whether or not the event is cancelled, so a bare cancel still swings the arm every tick. Release the latch only when
   the key comes up. Otherwise holding a block turns one press into twenty swings a second.
-- **The damage layer has no frequency gate, on purpose.** Ignoring i-frames (the arcane hop clears
-  `invulnerableTime`) and unscaled arcane/freeze channels are privileges. Never answer a swing-rate problem with a
+- **The damage layer has no frequency gate, on purpose.** The arcane hop clears `invulnerableTime`. The
+  `malum:scythe_melee` source opts into ChangeLib's player-melee charge scaling for both arcane and freeze.
+  Never answer a swing-rate problem with a
   minimum-interval gate in `IncursusBladeAttack#perform`: that deletes the privilege rather than fixing the input.
   A real click rate above the weapon's 0.7/s is legal; its DPS consequence is recorded, not compensated.
 

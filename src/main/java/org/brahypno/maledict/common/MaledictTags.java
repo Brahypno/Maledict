@@ -48,6 +48,9 @@ public final class MaledictTags {
     public static final TagKey<Item> LODESTONE_MAGIC_TAKEOVER = ItemTags.create(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "lodestone_magic_takeover"));
 
+    public static final TagKey<Item> INCURSUS_SPIRIT_CONTAINERS = ItemTags.create(
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "incursus_spirit_containers"));
+
     /** Main-hand tools the Rite of Soulbinding may arm. */
     public static final TagKey<Item> SOUL_BINDABLE = ItemTags.create(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "soul_bindable"));

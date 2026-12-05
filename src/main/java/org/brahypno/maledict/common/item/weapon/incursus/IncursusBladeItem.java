@@ -14,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.damagesource.DamageSource;
@@ -42,7 +43,7 @@ import org.brahypno.changelib.DamageHelper.DamageStage;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.equipment.lightward.LightwardSet;
 import org.brahypno.maledict.config.MaledictConfig;
-import org.brahypno.maledict.network.MaledictNetwork;
+import org.brahypno.maledict.network.InfuseSpiritPacket;
 import org.brahypno.maledict.registry.MaledictAttributes;
 import org.jetbrains.annotations.Nullable;
 import team.lodestar.lodestone.registry.common.LodestoneAttributeRegistry;
@@ -52,6 +53,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * A Malum magic scythe whose per-stack combat values are stored in NBT.
@@ -84,11 +86,9 @@ public final class IncursusBladeItem extends MagicScytheItem {
     public static final ResourceLocation BLINK_PROPERTY =
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blinking");
 
-    private static final String[] STAT_KEYS = {
+    public static final List<String> STAT_KEYS = List.of(
             ATTACK_DAMAGE, POWDER_SNOW_DAMAGE, MAGIC_DAMAGE, AERIAL_PROGRESS,
-            SACRED_POWER, INFERNAL_POWER, ELDRITCH_ABSORPTION, WICKED_CRITICAL_DAMAGE
-    };
-    private static final double[] STAT_DEFAULTS = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+            SACRED_POWER, INFERNAL_POWER, ELDRITCH_ABSORPTION, WICKED_CRITICAL_DAMAGE);
 
     public IncursusBladeItem(Tier tier, Item.Properties properties) {
         super(tier, -3.0f - tier.getAttackDamageBonus(), 0.1f, 0.0f, properties);
@@ -169,32 +169,32 @@ public final class IncursusBladeItem extends MagicScytheItem {
     }
 
     @Override
-    public boolean overrideOtherStackedOnMe(ItemStack blade, ItemStack carried, Slot slot, ClickAction action, Player player, SlotAccess carriedSlot) {
-        if (action != ClickAction.SECONDARY || !(carried.getItem() instanceof SpiritShardItem spirit)){
-            return false;
-        }
+    public boolean overrideOtherStackedOnMe(ItemStack blade, ItemStack carried, Slot slot, ClickAction action,
+                                           Player player, SlotAccess carriedSlot) {
+        return infuseMenuSlot(slot, action, player);
+    }
 
-        String statKey = getSpiritStatKey(spirit.type.identifier);
-        if (statKey == null){
+    @Override
+    public boolean overrideStackedOnOther(ItemStack blade, Slot slot, ClickAction action, Player player) {
+        return infuseMenuSlot(slot, action, player);
+    }
+
+    private static boolean infuseMenuSlot(Slot slot, ClickAction action, Player player) {
+        if (action != ClickAction.SECONDARY
+            || player.containerMenu.containerId == 0 && player.containerMenu != player.inventoryMenu
+            || InfuseSpiritPacket.modeFor(player, slot, false) == null){
             return false;
         }
-        if (player.level().isClientSide()){
-            if (slot.container != player.getInventory()){
-                return false;
-            }
-            if (player.isCreative()){
-                absorbSpiritStack(blade, carried.copy());
-                slot.setChanged();
-            }
-            MaledictNetwork.sendInfuseSpirit(
-                    player.containerMenu.containerId,
-                    slot.getContainerSlot(),
-                    carried.copy());
-        }
-        return true;
+        // Standard PICKUP entry for non-mouse controls. Vanilla synchronizes the result of this click.
+        return !(player instanceof ServerPlayer serverPlayer) || IncursusSpiritInfusion.infuse(serverPlayer, slot, false);
     }
 
     public static boolean absorbSpiritStack(ItemStack blade, ItemStack carried) {
+        return absorbSpiritStack(blade, carried, IncursusBladeItem::configuredUpgradeCurve);
+    }
+
+    public static boolean absorbSpiritStack(ItemStack blade, ItemStack carried,
+                                           Function<String, IncursusUpgradeCurve> curves) {
         if (!(blade.getItem() instanceof IncursusBladeItem)
             || !(carried.getItem() instanceof SpiritShardItem spirit)
             || carried.isEmpty()){
@@ -204,8 +204,12 @@ public final class IncursusBladeItem extends MagicScytheItem {
         if (statKey == null){
             return false;
         }
-        addUpgradeProgress(blade, statKey, carried.getCount());
-        carried.setCount(0);
+        int accepted = (int) acceptedUpgradeAmount(blade, statKey, carried.getCount());
+        if (accepted == 0) {
+            return false;
+        }
+        addUpgradeProgress(blade, statKey, accepted, curves.apply(statKey));
+        carried.shrink(accepted);
         return true;
     }
 
@@ -271,7 +275,7 @@ public final class IncursusBladeItem extends MagicScytheItem {
         }
     }
 
-    private static String getSpiritStatKey(String spiritType) {
+    public static String getSpiritStatKey(String spiritType) {
         return switch (spiritType) {
             case "earthen" -> ATTACK_DAMAGE;
             case "aqueous" -> POWDER_SNOW_DAMAGE;
@@ -287,9 +291,9 @@ public final class IncursusBladeItem extends MagicScytheItem {
 
     public static void initializeStats(ItemStack stack) {
         CompoundTag stats = stack.getOrCreateTagElement(STATS_TAG);
-        for (int i = 0; i < STAT_KEYS.length; i++) {
-            if (!stats.contains(STAT_KEYS[i], Tag.TAG_ANY_NUMERIC)){
-                stats.putDouble(STAT_KEYS[i], STAT_DEFAULTS[i]);
+        for (String key : STAT_KEYS) {
+            if (!stats.contains(key, Tag.TAG_ANY_NUMERIC)){
+                stats.putDouble(key, 0.0);
             }
         }
     }
@@ -299,10 +303,8 @@ public final class IncursusBladeItem extends MagicScytheItem {
         if (tag != null && tag.contains(key, Tag.TAG_ANY_NUMERIC)){
             return tag.getDouble(key);
         }
-        for (int i = 0; i < STAT_KEYS.length; i++) {
-            if (STAT_KEYS[i].equals(key)){
-                return STAT_DEFAULTS[i];
-            }
+        if (STAT_KEYS.contains(key)) {
+            return 0.0;
         }
         throw new IllegalArgumentException("Unknown Incursus Blade stat: " + key);
     }
@@ -417,36 +419,61 @@ public final class IncursusBladeItem extends MagicScytheItem {
         stack.getOrCreateTagElement(STATS_TAG).putDouble(key, value);
     }
 
-    public static int getUpgradeProgress(ItemStack stack, String key) {
+    public static long getUpgradeProgress(ItemStack stack, String key) {
         getStat(stack, key);
         CompoundTag progress = stack.getTagElement(UPGRADE_PROGRESS_TAG);
-        return progress == null ? 0 : progress.getInt(key);
+        // NumericTag#getAsLong widens the int balances written by older worlds.
+        return progress == null ? 0L : progress.getLong(key);
     }
 
-    public static int getNextUpgradeCost(ItemStack stack, String key) {
-        double coefficient = switch (key) {
-            case ATTACK_DAMAGE -> MaledictConfig.EARTHEN_UPGRADE_COST_COEFFICIENT.get();
-            case POWDER_SNOW_DAMAGE -> MaledictConfig.AQUEOUS_UPGRADE_COST_COEFFICIENT.get();
-            case MAGIC_DAMAGE -> MaledictConfig.ARCANE_UPGRADE_COST_COEFFICIENT.get();
-            case AERIAL_PROGRESS -> MaledictConfig.AERIAL_UPGRADE_COST_COEFFICIENT.get();
-            case SACRED_POWER -> MaledictConfig.SACRED_UPGRADE_COST_COEFFICIENT.get();
-            case INFERNAL_POWER -> MaledictConfig.INFERNAL_UPGRADE_COST_COEFFICIENT.get();
-            case ELDRITCH_ABSORPTION -> MaledictConfig.ELDRITCH_UPGRADE_COST_COEFFICIENT.get();
-            case WICKED_CRITICAL_DAMAGE -> MaledictConfig.WICKED_UPGRADE_COST_COEFFICIENT.get();
+    public static IncursusUpgradeCurve configuredUpgradeCurve(String key) {
+        return switch (key) {
+            case ATTACK_DAMAGE -> IncursusUpgradeCurve.fromConfig(
+                    MaledictConfig.EARTHEN_UPGRADE_COST_COEFFICIENT.get(), MaledictConfig.EARTHEN_UPGRADE_COST_EXPONENT.get());
+            case POWDER_SNOW_DAMAGE -> IncursusUpgradeCurve.fromConfig(
+                    MaledictConfig.AQUEOUS_UPGRADE_COST_COEFFICIENT.get(), MaledictConfig.AQUEOUS_UPGRADE_COST_EXPONENT.get());
+            case MAGIC_DAMAGE -> IncursusUpgradeCurve.fromConfig(
+                    MaledictConfig.ARCANE_UPGRADE_COST_COEFFICIENT.get(), MaledictConfig.ARCANE_UPGRADE_COST_EXPONENT.get());
+            case AERIAL_PROGRESS -> IncursusUpgradeCurve.fromConfig(
+                    MaledictConfig.AERIAL_UPGRADE_COST_COEFFICIENT.get(), MaledictConfig.AERIAL_UPGRADE_COST_EXPONENT.get());
+            case SACRED_POWER -> IncursusUpgradeCurve.fromConfig(
+                    MaledictConfig.SACRED_UPGRADE_COST_COEFFICIENT.get(), MaledictConfig.SACRED_UPGRADE_COST_EXPONENT.get());
+            case INFERNAL_POWER -> IncursusUpgradeCurve.fromConfig(
+                    MaledictConfig.INFERNAL_UPGRADE_COST_COEFFICIENT.get(), MaledictConfig.INFERNAL_UPGRADE_COST_EXPONENT.get());
+            case ELDRITCH_ABSORPTION -> IncursusUpgradeCurve.fromConfig(
+                    MaledictConfig.ELDRITCH_UPGRADE_COST_COEFFICIENT.get(), MaledictConfig.ELDRITCH_UPGRADE_COST_EXPONENT.get());
+            case WICKED_CRITICAL_DAMAGE -> IncursusUpgradeCurve.fromConfig(
+                    MaledictConfig.WICKED_UPGRADE_COST_COEFFICIENT.get(), MaledictConfig.WICKED_UPGRADE_COST_EXPONENT.get());
             default -> throw new IllegalArgumentException("Unknown Incursus Blade stat: " + key);
         };
-        return (int) (coefficient * Math.max(1, (int) Math.floor(getStat(stack, key)) + 1));
     }
 
-    private static void addUpgradeProgress(ItemStack stack, String key, int amount) {
-        int progress = getUpgradeProgress(stack, key) + amount;
-        int cost = getNextUpgradeCost(stack, key);
-        while (progress >= cost) {
-            progress -= cost;
-            setStat(stack, key, getStat(stack, key) + 1.0);
-            cost = getNextUpgradeCost(stack, key);
+    public static long getNextUpgradeCost(ItemStack stack, String key) {
+        return configuredUpgradeCurve(key).nextCost(getStat(stack, key));
+    }
+
+    /** Preflight the total for one stat before removing anything from its sources. */
+    public static long acceptedUpgradeAmount(ItemStack stack, String key, long requested) {
+        if (!(stack.getItem() instanceof IncursusBladeItem) || !STAT_KEYS.contains(key)) {
+            return 0;
         }
-        stack.getOrCreateTagElement(UPGRADE_PROGRESS_TAG).putInt(key, progress);
+        return acceptedUpgradeAmount(stack, key, requested, configuredUpgradeCurve(key));
+    }
+
+    static long acceptedUpgradeAmount(ItemStack stack, String key, long requested, IncursusUpgradeCurve curve) {
+        return curve.acceptedAmount(getStat(stack, key), getUpgradeProgress(stack, key), requested);
+    }
+
+    /** Settle the amount actually extracted for this stat. */
+    public static int addUpgradeProgress(ItemStack stack, String key, long amount) {
+        return addUpgradeProgress(stack, key, amount, configuredUpgradeCurve(key));
+    }
+
+    static int addUpgradeProgress(ItemStack stack, String key, long amount, IncursusUpgradeCurve curve) {
+        var result = curve.settle(getStat(stack, key), getUpgradeProgress(stack, key), amount);
+        setStat(stack, key, result.level());
+        stack.getOrCreateTagElement(UPGRADE_PROGRESS_TAG).putLong(key, result.progress());
+        return result.levelsGained();
     }
 
     @Override

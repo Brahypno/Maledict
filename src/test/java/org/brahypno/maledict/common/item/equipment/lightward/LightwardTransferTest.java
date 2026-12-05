@@ -2,6 +2,7 @@ package org.brahypno.maledict.common.item.equipment.lightward;
 
 import com.mojang.authlib.GameProfile;
 import com.sammy.malum.registry.common.DamageTypeRegistry;
+import com.sammy.malum.registry.common.SpiritTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -57,6 +58,7 @@ public final class LightwardTransferTest {
         bare.remove();
 
         Fixture armed = fixture(helper, arena, true);
+        armed.player().charge = 0.5F;
         List<LivingHurtEvent> petHits = new ArrayList<>();
         List<LivingHurtEvent> masterHits = new ArrayList<>();
         List<DamageRequestEvent> petChannels = new ArrayList<>();
@@ -106,6 +108,12 @@ public final class LightwardTransferTest {
         helper.assertTrue(petChannels.size() == masterChannels.size(),
                           "The blade's channels must be dispatched by the same method for both targets: pet="
                           + petChannels.size() + ", master=" + masterChannels.size());
+        helper.assertTrue(petChannels.size() == 2
+                          && petChannels.stream().allMatch(event -> Math.abs(event.initialAmount() - 3.2F) < 0.01F)
+                          && masterChannels.stream().allMatch(event -> Math.abs(event.initialAmount() - 3.2F) < 0.01F),
+                          "Half charge must scale both eight-point channels to 3.2 on each target: pet="
+                          + petChannels.stream().map(DamageRequestEvent::initialAmount).toList() + ", master="
+                          + masterChannels.stream().map(DamageRequestEvent::initialAmount).toList());
         armed.remove();
         helper.succeed();
     }
@@ -187,8 +195,16 @@ public final class LightwardTransferTest {
         player.setXRot(0);
         ItemStack blade = new ItemStack(MaledictItems.INCURSUS_BLADE.get());
         IncursusBladeItem.setStat(blade, IncursusBladeItem.ATTACK_DAMAGE, 19);
-        // 喂一点精魂，让刀上的两条属性通道也真的会派发 —— 它们必须跟着同一记主伤害走。
-        IncursusBladeItem.setStat(blade, IncursusBladeItem.MAGIC_DAMAGE, 8);
+        // Load a blade one spirit short of level seven in the old save format, then feed its arcane channel.
+        String arcane = IncursusBladeItem.MAGIC_DAMAGE;
+        IncursusBladeItem.setStat(blade, arcane, 6);
+        blade.getOrCreateTagElement(IncursusBladeItem.UPGRADE_PROGRESS_TAG).putInt(arcane, 20);
+        ItemStack spirits = new ItemStack(SpiritTypeRegistry.ARCANE_SPIRIT.spiritShard.get(), 30);
+        helper.assertTrue(IncursusBladeItem.absorbSpiritStack(blade, spirits) && spirits.isEmpty(),
+                          "The blade must consume the arcane stack");
+        helper.assertTrue(IncursusBladeItem.getStat(blade, arcane) == 8
+                          && IncursusBladeItem.getUpgradeProgress(blade, arcane) == 2,
+                          "20 saved + 30 new spirits must pay 21 for level 7 and 27 for level 8");
         IncursusBladeItem.setStat(blade, IncursusBladeItem.POWDER_SNOW_DAMAGE, 8);
         player.setItemSlot(EquipmentSlot.MAINHAND, blade);
         player.getAttributes().addTransientAttributeModifiers(blade.getAttributeModifiers(EquipmentSlot.MAINHAND));
@@ -226,13 +242,15 @@ public final class LightwardTransferTest {
     }
 
     private static final class SwingPlayer extends FakePlayer {
+        private float charge = 1.0F;
+
         SwingPlayer(ServerLevel level) {
             super(level, new GameProfile(UUID.randomUUID(), "LightwardTransferTest"));
         }
 
         @Override
         public float getAttackStrengthScale(float partialTick) {
-            return 1.0F;
+            return charge;
         }
     }
 
