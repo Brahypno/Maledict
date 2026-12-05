@@ -72,7 +72,7 @@ vec2 layerCoord(vec3 p, float cells, float depth, float seed) {
     return ray + parallax + vec2(seed * 37.0, seed * 61.0);
 }
 
-// One chunky star per cell. `emptyChance` is the share of cells left dark, so the star count is
+// At most one star per cell. `emptyChance` is the share of cells left dark, so the star count is
 // (1 - emptyChance) of all cells; lower it for a denser sky. `size` varies the star by layer
 // instead of the cell count; the cell count has to stay equal across layers, otherwise the
 // finer far layer would shift more per block of camera movement than the near one and the
@@ -92,9 +92,11 @@ float starCell(vec2 coordinate, float emptyChance, float size, out vec3 tint) {
     }
     vec2 center = (vec2(hash21(cell + 1.9), hash21(cell + 8.1)) - 0.5) * 0.45;
     vec2 d = abs(local - center);
-    float core = step(max(d.x, d.y), 0.075 * size);
-    float arms = step(min(d.x, d.y), 0.030 * size) * step(max(d.x, d.y), 0.28 * size);
-    float twinkle = 0.55 + 0.45 * sin(RiftTime * 1.3 + hash21(cell + 21.7) * 6.283);
+    float core = 1.0 - smoothstep(0.018 * size, 0.073 * size, length(d));
+    float arms = (1.0 - smoothstep(0.0, 0.022 * size, min(d.x, d.y)))
+               * (1.0 - smoothstep(0.025 * size, 0.20 * size, max(d.x, d.y)))
+               * smoothstep(0.65, 0.95, hash21(cell + 13.7));
+    float twinkle = 0.80 + 0.20 * sin(RiftTime * 1.3 + hash21(cell + 21.7) * 6.283);
     return (core + arms * 0.5) * twinkle * (0.45 + 0.55 * hash21(cell + 13.7));
 }
 
@@ -135,7 +137,7 @@ void main() {
     // the near one so the parallax still reads as distance rather than as one even star sheet.
     vec3 stars = vec3(0.0);
     if (RiftStars > 0.0) {
-        const float CELLS = 14.0;
+        const float CELLS = 22.0;
         vec3 nearTint;
         vec3 midTint;
         vec3 farTint;
