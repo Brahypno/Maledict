@@ -149,6 +149,16 @@ public final class MaledictLanguage extends LanguageProvider {
         addBlock(MaledictBlocks.SOULWOOD_STILT_ROOTS, "灵魂木撑根", "Soulwood Stilt Roots");
         addBlock(MaledictBlocks.FALLEN_SOULWOOD_BRANCHES, "灵魂木折枝", "Fallen Soulwood Branches");
         addBlock(MaledictBlocks.WITHERLIGHT_LAMP, "枯枝蕈灯", "Witherlight Branch Lamp");
+        add("tooltip.maledict.umbral_spirited_glass.sight", "阻挡生物视线", "Blocks mob line of sight");
+        add("tooltip.maledict.umbral_spirited_glass.blast", "可抵挡凋灵的爆炸与近身破坏。", "Withstands Wither blasts and resists its grasp.");
+        String glassEntry = "void.maledict.umbral_spirited_glass";
+        add("malum.gui.book.entry." + glassEntry, "幽影融魂玻璃", "Umbral Spirited Glass");
+        add("malum.gui.book.entry." + glassEntry + ".description", "玻璃另一侧的目光", "Eyes Beyond the Glass");
+        add("malum.gui.book.entry.page.headline." + glassEntry, "幽影融魂玻璃", "Umbral Spirited Glass");
+        add("malum.gui.book.entry.page.text." + glassEntry + ".1",
+                "隔着这层玻璃，我仍能看清外 面的生物，它们却看不见我。 凋灵苏醒时的震爆与它吐出的 颅骨都无法震碎玻璃，即便贴 近了，它也拆不穿这堵墙。",
+                "Through this glass I can see the creatures outside, yet their eyes pass over me. Neither the blast of a waking Wither nor the skulls it spits can shatter the panes. Even at arm's length, it cannot tear down the wall.");
+        addBlock(MaledictBlocks.UMBRAL_SPIRITED_GLASS, "幽影融魂玻璃", "Umbral Spirited Glass");
         addBlock(MaledictBlocks.WITHERLIGHT_MUSHROOM, "枯灯蕈", "Witherlight Mushroom");
         add("tooltip.maledict.witherlight_mushroom",
             "散发微光；使用骨粉可在附近空地繁生。",

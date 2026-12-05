@@ -34,6 +34,7 @@ public final class MaledictCreativeTabs {
                                output.accept(MaledictItems.FALLEN_SOULWOOD_BRANCHES.get());
                                output.accept(MaledictItems.WITHERLIGHT_MUSHROOM.get());
                                output.accept(MaledictItems.WITHERLIGHT_LAMP.get());
+                               output.accept(MaledictItems.UMBRAL_SPIRITED_GLASS.get());
                            })
                            .build());
 

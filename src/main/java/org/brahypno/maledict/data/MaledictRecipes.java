@@ -30,6 +30,10 @@ public final class MaledictRecipes extends RecipeProvider {
 
     @Override
     protected void buildRecipes(Consumer<FinishedRecipe> recipes) {
+        new SpiritInfusionRecipeBuilder(Ingredient.of(Tags.Items.GLASS), 16, MaledictItems.UMBRAL_SPIRITED_GLASS.get(), 16)
+                .addExtraItem(Items.IRON_INGOT, 1)
+                .addSpirit(SpiritTypeRegistry.UMBRAL_SPIRIT, 2)
+                .build(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_infusion/umbral_spirited_glass"));
         InvocationRecipes.build(recipes);
         new SpiritInfusionRecipeBuilder(ItemRegistry.PROCESSED_SOULSTONE.get(), 1,
                                         MaledictItems.SOULBINDING_SEAL.get(), 1)

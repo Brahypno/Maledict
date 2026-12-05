@@ -1,0 +1,12 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "minecraft:block/cube_all",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "all": "maledict:block/umbral_spirited_glass"
+  },
+  "connections": [
+    { "type": "match_block", "block": "maledict:umbral_spirited_glass" }
+  ]
+}

@@ -102,6 +102,14 @@ public final class MaledictItems {
     public static final RegistryObject<Item> WITHERLIGHT_LAMP = ITEMS.register("witherlight_lamp",
                                                                                () -> new BlockItem(MaledictBlocks.WITHERLIGHT_LAMP.get(),
                                                                                                    new Item.Properties()));
+    public static final RegistryObject<Item> UMBRAL_SPIRITED_GLASS = ITEMS.register("umbral_spirited_glass",
+            () -> new BlockItem(MaledictBlocks.UMBRAL_SPIRITED_GLASS.get(), new Item.Properties()) {
+                @Override
+                public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+                    tooltip.add(Component.translatable("tooltip.maledict.umbral_spirited_glass.sight"));
+                    tooltip.add(Component.translatable("tooltip.maledict.umbral_spirited_glass.blast"));
+                }
+            });
     public static final RegistryObject<Item> WITHERLIGHT_MUSHROOM = ITEMS.register("witherlight_mushroom",
                                                                                    () -> new BlockItem(MaledictBlocks.WITHERLIGHT_MUSHROOM.get(),
                                                                                                        new Item.Properties()) {

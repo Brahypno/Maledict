@@ -2,6 +2,7 @@ package org.brahypno.maledict.registry;
 
 import com.sammy.malum.common.block.curiosities.obelisk.ObeliskComponentBlock;
 import com.sammy.malum.registry.common.block.MalumBlockProperties;
+import org.brahypno.maledict.common.block.UmbralSpiritedGlassBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CryingObsidianBlock;
@@ -22,6 +23,8 @@ import org.brahypno.maledict.common.realm.WitherlightMushroomBlock;
 public final class MaledictBlocks {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, Maledict.MODID);
 
+    public static final RegistryObject<Block> UMBRAL_SPIRITED_GLASS = BLOCKS.register("umbral_spirited_glass",
+            () -> new UmbralSpiritedGlassBlock(BlockBehaviour.Properties.copy(Blocks.GLASS).explosionResistance(6.0F)));
     public static final RegistryObject<Block> CRYING_TAINTED_ROCK = BLOCKS.register("crying_tainted_rock",
                                                                                     () -> new CryingObsidianBlock(MalumBlockProperties.TAINTED_ROCK()));
     public static final RegistryObject<Block> CRYING_TWISTED_ROCK = BLOCKS.register("crying_twisted_rock",

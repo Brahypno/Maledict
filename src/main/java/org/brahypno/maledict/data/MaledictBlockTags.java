@@ -29,6 +29,7 @@ public final class MaledictBlockTags extends BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
+        tag(BlockTags.WITHER_IMMUNE).add(MaledictBlocks.UMBRAL_SPIRITED_GLASS.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.CRYING_TAINTED_ROCK.get(),
                 MaledictBlocks.CRYING_TWISTED_ROCK.get());
         tag(com.sammy.malum.registry.common.block.BlockTagRegistry.TAINTED_ROCK)

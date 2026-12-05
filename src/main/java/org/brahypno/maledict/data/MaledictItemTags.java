@@ -98,7 +98,7 @@ public final class MaledictItemTags extends ItemTagsProvider {
                                                    MaledictItems.BLIGHTED_STAR.get(), MaledictItems.LIGHT_FRAGMENT.get(), MaledictItems.LIGHTFALL_CODEX.get());
         // 折辉铅铋共晶要等腐枯界深处的沉辉铋，且是后期精魂灌注产物；在玩家抵达虚空阶段前
         // 先别在 JEI/创造栏里剧透。
-        tag(ItemTagRegistry.HIDDEN_UNTIL_VOID).add(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
+        tag(ItemTagRegistry.HIDDEN_UNTIL_VOID).add(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get(), MaledictItems.UMBRAL_SPIRITED_GLASS.get());
         tag(GOETY_GRAVE_GLOVE).add(MaledictItems.INCURSUS_BLADE.get());
         tag(L2_NO_SEAL)
                 .add(MaledictItems.INCURSUS_BLADE.get(), MaledictItems.ELEGY_BOW.get(), MaledictItems.AGE_OF_ENLIGHTENMENT.get(),

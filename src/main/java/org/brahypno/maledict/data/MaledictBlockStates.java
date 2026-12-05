@@ -24,6 +24,8 @@ public final class MaledictBlockStates extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
+        simpleBlockWithItem(MaledictBlocks.UMBRAL_SPIRITED_GLASS.get(), models().cubeAll("umbral_spirited_glass",
+                modLoc("block/umbral_spirited_glass")).renderType("translucent"));
         simpleBlockWithItem(MaledictBlocks.CRYING_TAINTED_ROCK.get(), cubeAll(MaledictBlocks.CRYING_TAINTED_ROCK.get()));
         simpleBlockWithItem(MaledictBlocks.CRYING_TWISTED_ROCK.get(), cubeAll(MaledictBlocks.CRYING_TWISTED_ROCK.get()));
         blightedWitherSkull();

@@ -65,6 +65,7 @@ import java.util.function.Consumer;
 public final class WeepingWitherEncounterTest {
     @GameTest(template = "test_empty", batch = "weeping_reliquary", timeoutTicks = 150)
     public static void generatedEncounterReformsWithoutStaleDeathAnimation(GameTestHelper helper) {
+        verifyUmbralGlass(helper);
         verifyPlayerSummoning(helper);
         var realm = helper.getLevel().getServer().getLevel(BlightedRealm.LEVEL);
         BlockPos origin = new BlockPos(4096, 180, 4096);
@@ -371,6 +372,41 @@ public final class WeepingWitherEncounterTest {
         level.setBlock(base.above().relative(across.getOpposite()), MaledictBlocks.CRYING_TWISTED_ROCK.get().defaultBlockState(), 2);
     }
 
+    private static void verifyUmbralGlass(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos wall = helper.absolutePos(BlockPos.ZERO).atY(level.getMaxBuildHeight() - 12);
+        var previous = level.getBlockState(wall);
+        var observer = EntityType.ZOMBIE.create(level);
+        var target = EntityType.VILLAGER.create(level);
+        observer.setPos(wall.getX() - 0.5, wall.getY() + 0.5 - observer.getEyeHeight(), wall.getZ() + 0.5);
+        target.setPos(wall.getX() + 1.5, wall.getY() + 0.5 - target.getEyeHeight(), wall.getZ() + 0.5);
+        try {
+            level.setBlockAndUpdate(wall, Blocks.AIR.defaultBlockState());
+            helper.assertTrue(observer.hasLineOfSight(target), "Open sight line from " + observer.getEyePosition() + " to " + target.getEyePosition());
+            var glass = MaledictBlocks.UMBRAL_SPIRITED_GLASS.get().defaultBlockState();
+            helper.assertTrue(glass.getBlock().getExplosionResistance() == 6.0F, "Umbral glass has stone blast resistance");
+            level.setBlockAndUpdate(wall, glass);
+            helper.assertTrue(!observer.hasLineOfSight(target), "Umbral glass interrupts an existing sight line");
+            var wither = EntityType.WITHER.create(level);
+            helper.assertTrue(!glass.canEntityDestroy(level, wall, wither),
+                              "The Wither cannot break umbral glass at close range");
+            var skull = EntityType.WITHER_SKULL.create(level);
+            for (int attack = 0; attack < 3; attack++) {
+                skull.setDangerous(attack == 2);
+                var source = attack == 0 ? wither : skull;
+                float radius = attack == 0 ? 7.0F : 1.0F;
+                for (var material : new net.minecraft.world.level.block.state.BlockState[]{Blocks.GLASS.defaultBlockState(), glass}) {
+                    level.setBlockAndUpdate(wall, material);
+                    level.explode(source, wall.getX() + 0.5, wall.getY() + 0.5, wall.getZ() + 0.5,
+                                  radius, false, net.minecraft.world.level.Level.ExplosionInteraction.MOB);
+                    helper.assertTrue(level.getBlockState(wall).isAir() == material.is(Blocks.GLASS),
+                                      "Only ordinary glass should break for Wither explosion variant " + attack);
+                }
+            }
+        } finally {
+            level.setBlockAndUpdate(wall, previous);
+        }
+    }
     private static void verifySkullRotations(GameTestHelper helper, FakePlayer player, BlockPos support) {
         var level = helper.getLevel();
         var rotation = BlightedWitherSkullBlock.ROTATION;

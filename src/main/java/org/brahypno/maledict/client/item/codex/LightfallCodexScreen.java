@@ -150,6 +150,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         entries.add(buildLumenfallBismuthStudy());
         entries.add(buildCankerbringer());
         entries.add(buildEutectic());
+        entries.add(buildUmbralGlass());
         entries.add(buildLoverAxe());
         entries.add(buildAufhebenArmor());
         entries.add(buildBack(SOUL_BACK, 0, 1, SOUL_ICON,
@@ -255,6 +256,16 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         builder.addPage(new TextPage(EUTECTIC_ENTRY + ".2"));
         builder.addPage(new TextPage(EUTECTIC_ENTRY + ".3"));
         builder.addPage(SpiritInfusionPage.fromOutput(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get()));
+        return builder.build();
+    }
+
+    private PlacedBookEntry buildUmbralGlass() {
+        String entry = "void.maledict.umbral_spirited_glass";
+        var glass = MaledictItems.UMBRAL_SPIRITED_GLASS;
+        PlacedBookEntryBuilder builder = BookEntry.build(entry, -2, 4);
+        builder.configureWidget(widget -> widget.setIcon(glass).setStyle(BookWidgetStyle.SOULWOOD));
+        builder.addPage(new HeadlineTextPage(entry, entry + ".1"));
+        builder.addPage(SpiritInfusionPage.fromOutput(glass.get()));
         return builder.build();
     }
 
