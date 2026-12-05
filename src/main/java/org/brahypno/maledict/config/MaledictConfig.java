@@ -1,6 +1,9 @@
 package org.brahypno.maledict.config;
 
 import net.minecraftforge.common.ForgeConfigSpec;
+import org.brahypno.maledict.common.item.weapon.incursus.IncursusUpgradeCurve;
+
+import java.util.List;
 
 public final class MaledictConfig {
     public static final ForgeConfigSpec COMMON_SPEC;
@@ -24,6 +27,14 @@ public final class MaledictConfig {
     public static final ForgeConfigSpec.DoubleValue INFERNAL_UPGRADE_COST_COEFFICIENT;
     public static final ForgeConfigSpec.DoubleValue ELDRITCH_UPGRADE_COST_COEFFICIENT;
     public static final ForgeConfigSpec.DoubleValue WICKED_UPGRADE_COST_COEFFICIENT;
+    public static final ForgeConfigSpec.ConfigValue<Object> EARTHEN_UPGRADE_COST_EXPONENT;
+    public static final ForgeConfigSpec.ConfigValue<Object> AQUEOUS_UPGRADE_COST_EXPONENT;
+    public static final ForgeConfigSpec.ConfigValue<Object> ARCANE_UPGRADE_COST_EXPONENT;
+    public static final ForgeConfigSpec.ConfigValue<Object> AERIAL_UPGRADE_COST_EXPONENT;
+    public static final ForgeConfigSpec.ConfigValue<Object> SACRED_UPGRADE_COST_EXPONENT;
+    public static final ForgeConfigSpec.ConfigValue<Object> INFERNAL_UPGRADE_COST_EXPONENT;
+    public static final ForgeConfigSpec.ConfigValue<Object> ELDRITCH_UPGRADE_COST_EXPONENT;
+    public static final ForgeConfigSpec.ConfigValue<Object> WICKED_UPGRADE_COST_EXPONENT;
     public static final ForgeConfigSpec.DoubleValue ENLIGHTENMENT_COOLDOWN_SPEED;
     public static final ForgeConfigSpec.DoubleValue ENLIGHTENMENT_MELEE_DAMAGE_MULTIPLIER;
     public static final ForgeConfigSpec.DoubleValue LIGHTWARD_ABNEGATION_REDUCTION;
@@ -105,7 +116,7 @@ public final class MaledictConfig {
         STARWATER_REFLECTION = new StarwaterTrackingConfig(builder);
         builder.push("pitchBlackTower");
         PITCH_BLACK_TOWER_STAFF_DAMAGE_MULTIPLIER = builder.comment("Fraction of the caster's Magic Damage applied per beam tick.")
-                .defineInRange("damageMultiplier", 0.20D, 0.0D, 100.0D);
+                                                           .defineInRange("damageMultiplier", 0.20D, 0.0D, 100.0D);
         builder.pop();
         builder.push("incursusBlade");
         AERIAL_POTION_EFFECTS_ONLY = builder
@@ -120,6 +131,19 @@ public final class MaledictConfig {
         INFERNAL_UPGRADE_COST_COEFFICIENT = defineUpgradeCostCoefficient(builder, "infernal", 6);
         ELDRITCH_UPGRADE_COST_COEFFICIENT = defineUpgradeCostCoefficient(builder, "eldritch", 1);
         WICKED_UPGRADE_COST_COEFFICIENT = defineUpgradeCostCoefficient(builder, "wicked", 0.5);
+        builder.pop();
+        builder.comment("Use a single exponent from level 8 onward, or [exponent, breakpoint, lateExponent].",
+                        "The late exponent starts after the breakpoint. Exponents range from 1 to 100.")
+               .push("upgradeCostExponents");
+        var damageCurve = List.of(1.75, 30, 3.5);
+        EARTHEN_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "earthen", damageCurve);
+        AQUEOUS_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "aqueous", damageCurve);
+        ARCANE_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "arcane", damageCurve);
+        AERIAL_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "aerial", List.of(1.35, 100, 5.0));
+        SACRED_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "sacred", List.of(1.6, 90, 4.5));
+        INFERNAL_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "infernal", List.of(2.2, 20, 3.0));
+        ELDRITCH_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "eldritch", List.of(1.85, 30, 4.0));
+        WICKED_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "wicked", List.of(1.35, 65, 3.75));
         builder.pop();
         builder.push("ageOfEnlightenment");
         ENLIGHTENMENT_COOLDOWN_SPEED = builder
@@ -408,8 +432,14 @@ public final class MaledictConfig {
 
     private static ForgeConfigSpec.DoubleValue defineUpgradeCostCoefficient(ForgeConfigSpec.Builder builder, String spirit, double defaultValue) {
         return builder
-                .comment("Upgrade cost coefficient for the " + spirit + " spirit. Must be at least 1.")
+                .comment("Cost multiplier for the " + spirit + " spirit. Through level 7 the cost is",
+                         "the coefficient times the target level, rounded down, with a minimum of one spirit.")
                 .defineInRange(spirit, defaultValue, 0.5, Integer.MAX_VALUE);
+    }
+
+    private static ForgeConfigSpec.ConfigValue<Object> defineUpgradeCostExponent(
+            ForgeConfigSpec.Builder builder, String spirit, Object defaultValue) {
+        return builder.define(spirit, defaultValue, IncursusUpgradeCurve::isValidConfig);
     }
 
     private MaledictConfig() {

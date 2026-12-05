@@ -1,6 +1,6 @@
 # 神侵恶刃的奥术与霜冻通道
 
-神侵恶刃在物理挥砍之外有两条**独立结算**的加伤通道。它们各自有来源、各自吃减免，也都**不受攻击强度缩放**。
+神侵恶刃在物理挥砍之外有两条**独立结算**的加伤通道。它们各自有来源和减免。手动近战挥砍时，两条通道和本体一样乘以 `0.2 + 0.8 × 蓄力²`，满蓄力为 100%，半蓄力为 40%。
 
 ## 奥术通道（`can_trigger_magic_damage`）
 
@@ -8,7 +8,7 @@
   `LivingHurtEvent` 里**兑现的：来源类型在 `forge:can_trigger_magic_damage` 里（Malum 把
   `malum:scythe_melee` 与 `malum:scythe_sweep` 放进去）时，把 `invulnerableTime` 清零后追加一跳
   `minecraft:magic`，数值等于该属性；直接实体为 null，攻击者是造成者。
-- `forge:ignores_magic_attack_cooldown_scalar` 为空，所以这一跳**从不按攻击强度缩放**。
+- `malum:scythe_melee` 加入 `changelib:attribute_charge_player_melee`。玩家亲手挥出的主伤害会让 ChangeLib 在派发时读取蓄力。这个伤害来源只记录造成伤害的玩家，直接实体为空。回旋和飞腾使用各自的技能伤害来源。
 - Maledict 对流内武器接管了这条属性：`MaledictAttributes` 把 Lodestone 的 `MAGIC_DAMAGE` 注册进
   ChangeLib 的 `AttributeDamageRegistry`，`LodestoneAttributeEventHandlerMixin` 在「主手属于
   `maledict:lodestone_magic_takeover`」且「原来源在 `CAN_TRIGGER_MAGIC` 但不在 `IS_MAGIC`」时取消

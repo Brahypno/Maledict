@@ -146,6 +146,7 @@ public final class MaledictItemTags extends ItemTagsProvider {
                 .add(MaledictItems.INCURSUS_BLADE.get(), MaledictItems.LOVER_AXE.get(),
                      MaledictItems.MELTFALL_AXE.get());
         tag(MaledictTags.AUFHEBEN_LIGHTWARD_BLADES).add(MaledictItems.INCURSUS_BLADE.get());
+        tag(MaledictTags.INCURSUS_SPIRIT_CONTAINERS).add(ItemRegistry.SPIRIT_POUCH.get(), ItemRegistry.SPIRIT_JAR.get());
         tag(MaledictTags.AUFHEBEN_LIGHTWARD_AXES)
                 .add(MaledictItems.LOVER_AXE.get(), MaledictItems.MELTFALL_AXE.get());
         tag(Tags.Items.ARMORS)
