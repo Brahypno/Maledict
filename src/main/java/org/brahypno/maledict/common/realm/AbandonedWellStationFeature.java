@@ -39,7 +39,9 @@ public final class AbandonedWellStationFeature extends Feature<NoneFeatureConfig
         for (int x = -8; x <= 8; x++) {
             for (int z = -8; z <= 8; z++) {
                 var floor = RealmFeatureGround.surface(level, origin.getX() + x, origin.getZ() + z);
-                if (!terrain(level.getBlockState(floor.below()))
+                var biome = level.getBiome(floor);
+                if (biome.is(BlightedRealm.DESERT) || biome.is(BlightedRealm.SALT_FLATS)
+                        || !terrain(level.getBlockState(floor.below()))
                         || !clearable(level.getBlockState(floor))) return false;
                 min = Math.min(min, floor.getY());
                 max = Math.max(max, floor.getY());

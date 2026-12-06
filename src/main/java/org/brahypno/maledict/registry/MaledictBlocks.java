@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CryingObsidianBlock;
 import net.minecraft.world.level.block.MangroveRootsBlock;
+import net.minecraft.world.level.block.SandBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -22,6 +23,16 @@ import org.brahypno.maledict.common.realm.WitherlightMushroomBlock;
 
 public final class MaledictBlocks {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, Maledict.MODID);
+
+    public static final RegistryObject<Block> BLIGHTED_SAND = BLOCKS.register("blighted_sand",
+            () -> new SandBlock(0x655D6A, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_PURPLE)));
+    public static final RegistryObject<Block> BLIGHTED_SANDSTONE = BLOCKS.register("blighted_sandstone",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.SANDSTONE).mapColor(MapColor.TERRACOTTA_PURPLE)));
+    public static final RegistryObject<Block> CRACKED_BLIGHTED_SOIL = BLOCKS.register("cracked_blighted_soil",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DIRT).mapColor(MapColor.TERRACOTTA_GRAY)));
+    public static final RegistryObject<Block> PALE_SALT_CRUST = BLOCKS.register("pale_salt_crust",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DIRT).mapColor(MapColor.TERRACOTTA_WHITE)
+                    .strength(0.7F).sound(SoundType.CALCITE)));
 
     public static final RegistryObject<Block> BLIGHTED_BEACON = BLOCKS.register("blighted_beacon", org.brahypno.maledict.common.beacon.BlightedBeaconBlock::new);
     public static final RegistryObject<Block> UMBRAL_SPIRITED_GLASS = BLOCKS.register("umbral_spirited_glass",

@@ -5,10 +5,12 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.realm.AridPillarFeature;
 import org.brahypno.maledict.common.realm.BlightedDetailsFeature;
 import org.brahypno.maledict.common.realm.BlightedRemnantFeature;
 import org.brahypno.maledict.common.realm.FallenSoulwoodFeature;
 import org.brahypno.maledict.common.realm.AbandonedWellStationFeature;
+import org.brahypno.maledict.common.realm.MushroomRockFeature;
 import org.brahypno.maledict.common.realm.SwampMushroomPatchFeature;
 
 public final class MaledictRealmFeatures {
@@ -20,6 +22,14 @@ public final class MaledictRealmFeatures {
     public static final RegistryObject<BlightedRemnantFeature> FAILED_RITE = FEATURES.register("failed_rite", () -> new BlightedRemnantFeature(false));
     public static final RegistryObject<BlightedRemnantFeature> ABANDONED_DIG = FEATURES.register("abandoned_dig", () -> new BlightedRemnantFeature(true));
     public static final RegistryObject<AbandonedWellStationFeature> WELL_STATION = FEATURES.register("abandoned_well_station", AbandonedWellStationFeature::new);
+
+    public static final RegistryObject<AridPillarFeature> WEATHERED_PILLAR =
+            FEATURES.register("weathered_pillar", () -> new AridPillarFeature(false));
+    public static final RegistryObject<AridPillarFeature> SALT_PILLAR =
+            FEATURES.register("salt_pillar", () -> new AridPillarFeature(true));
+
+    public static final RegistryObject<MushroomRockFeature> MUSHROOM_ROCK =
+            FEATURES.register("mushroom_rock", MushroomRockFeature::new);
 
     private MaledictRealmFeatures() {}
 }

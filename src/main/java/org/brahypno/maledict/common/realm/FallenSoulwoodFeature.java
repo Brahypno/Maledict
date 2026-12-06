@@ -28,7 +28,8 @@ public final class FallenSoulwoodFeature extends Feature<NoneFeatureConfiguratio
         var log = BlockRegistry.SOULWOOD_LOG.get().defaultBlockState()
                 .setValue(RotatedPillarBlock.AXIS, direction.getAxis());
         for (int i = 0; i < length; i++) level.setBlock(start.relative(direction, i), log, 2);
-        if (BlightedRealm.isSwamp(level.getBiome(start))) return true;
+        var biome = level.getBiome(start);
+        if (BlightedRealm.isSwamp(biome) || biome.is(BlightedRealm.DESERT)) return true;
         for (int i = 0; i < length; i++) {
             BlockPos beside = start.relative(direction, i).relative(direction.getClockWise());
             var mushroom = MaledictBlocks.WITHERLIGHT_MUSHROOM.get().defaultBlockState();

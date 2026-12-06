@@ -29,6 +29,13 @@ public final class MaledictBlockTags extends BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
+        tag(BlockTags.SAND).add(MaledictBlocks.BLIGHTED_SAND.get());
+        tag(BlockTags.MINEABLE_WITH_SHOVEL).add(MaledictBlocks.BLIGHTED_SAND.get(),
+                MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(), MaledictBlocks.PALE_SALT_CRUST.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.BLIGHTED_SANDSTONE.get());
+        tag(MaledictTags.BLIGHTED_ARID_GROUND).add(MaledictBlocks.BLIGHTED_SAND.get(),
+                MaledictBlocks.BLIGHTED_SANDSTONE.get(), MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(),
+                MaledictBlocks.PALE_SALT_CRUST.get());
         tag(BlockTags.WITHER_IMMUNE).add(MaledictBlocks.UMBRAL_SPIRITED_GLASS.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.CRYING_TAINTED_ROCK.get(),
                 MaledictBlocks.CRYING_TWISTED_ROCK.get());

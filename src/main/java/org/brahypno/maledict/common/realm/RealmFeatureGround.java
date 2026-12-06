@@ -7,6 +7,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import org.brahypno.maledict.common.MaledictTags;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 final class RealmFeatureGround {
@@ -27,7 +28,7 @@ final class RealmFeatureGround {
     }
 
     static boolean natural(BlockState state) {
-        return state.is(BlockRegistry.BLIGHTED_EARTH.get()) || state.is(BlockRegistry.BLIGHTED_SOIL.get())
+        return state.is(MaledictTags.BLIGHTED_ARID_GROUND) || state.is(BlockRegistry.BLIGHTED_EARTH.get()) || state.is(BlockRegistry.BLIGHTED_SOIL.get())
                 || state.is(BlockRegistry.TAINTED_ROCK.get()) || state.is(BlockRegistry.TWISTED_ROCK.get())
                 || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(Blocks.MUD);
     }

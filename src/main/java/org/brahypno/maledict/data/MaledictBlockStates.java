@@ -29,6 +29,11 @@ public final class MaledictBlockStates extends BlockStateProvider {
                 .texture("obsidian", mcLoc("block/crying_obsidian")).texture("beacon", modLoc("block/blighted_beacon_core")).renderType("translucent"));
         simpleBlockWithItem(MaledictBlocks.UMBRAL_SPIRITED_GLASS.get(), models().cubeAll("umbral_spirited_glass",
                 modLoc("block/umbral_spirited_glass")).renderType("translucent"));
+        simpleBlockWithItem(MaledictBlocks.BLIGHTED_SAND.get(), cubeAll(MaledictBlocks.BLIGHTED_SAND.get()));
+        simpleBlockWithItem(MaledictBlocks.BLIGHTED_SANDSTONE.get(), models().cubeColumn("blighted_sandstone",
+                modLoc("block/blighted_sandstone"), modLoc("block/blighted_sandstone_top")));
+        simpleBlockWithItem(MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(), cubeAll(MaledictBlocks.CRACKED_BLIGHTED_SOIL.get()));
+        simpleBlockWithItem(MaledictBlocks.PALE_SALT_CRUST.get(), cubeAll(MaledictBlocks.PALE_SALT_CRUST.get()));
         simpleBlockWithItem(MaledictBlocks.CRYING_TAINTED_ROCK.get(), cubeAll(MaledictBlocks.CRYING_TAINTED_ROCK.get()));
         simpleBlockWithItem(MaledictBlocks.CRYING_TWISTED_ROCK.get(), cubeAll(MaledictBlocks.CRYING_TWISTED_ROCK.get()));
         blightedWitherSkull();

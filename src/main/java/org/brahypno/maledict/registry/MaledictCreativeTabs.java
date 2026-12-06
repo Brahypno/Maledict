@@ -30,6 +30,11 @@ public final class MaledictCreativeTabs {
                            .displayItems((parameters, output) -> {
                                output.accept(MaledictItems.WITHERED_LEAF_LITTER.get());
                                output.accept(MaledictItems.EXPOSED_SOULWOOD_ROOTS.get());
+                               output.accept(MaledictItems.BLIGHTED_SAND.get());
+                               output.accept(MaledictItems.BLIGHTED_SANDSTONE.get());
+                               output.accept(MaledictItems.CRACKED_BLIGHTED_SOIL.get());
+                               output.accept(MaledictItems.PALE_SALT_CRUST.get());
+                               output.accept(MaledictItems.SALT.get());
                                output.accept(MaledictItems.SOULWOOD_STILT_ROOTS.get());
                                output.accept(MaledictItems.FALLEN_SOULWOOD_BRANCHES.get());
                                output.accept(MaledictItems.WITHERLIGHT_MUSHROOM.get());

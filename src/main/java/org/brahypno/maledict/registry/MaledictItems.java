@@ -88,6 +88,17 @@ public final class MaledictItems {
     public static final RegistryObject<Item> EXPOSED_SOULWOOD_ROOTS = ITEMS.register("exposed_soulwood_roots",
                                                                                      () -> new BlockItem(MaledictBlocks.EXPOSED_SOULWOOD_ROOTS.get(),
                                                                                                          new Item.Properties()));
+    public static final RegistryObject<Item> BLIGHTED_SAND = ITEMS.register("blighted_sand",
+            () -> new BlockItem(MaledictBlocks.BLIGHTED_SAND.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BLIGHTED_SANDSTONE = ITEMS.register("blighted_sandstone",
+            () -> new BlockItem(MaledictBlocks.BLIGHTED_SANDSTONE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CRACKED_BLIGHTED_SOIL = ITEMS.register("cracked_blighted_soil",
+            () -> new BlockItem(MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PALE_SALT_CRUST = ITEMS.register("pale_salt_crust",
+            () -> new BlockItem(MaledictBlocks.PALE_SALT_CRUST.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SALT = ITEMS.register("salt",
+            () -> new Item(new Item.Properties()));
+
     public static final RegistryObject<Item> SOULWOOD_STILT_ROOTS = ITEMS.register("soulwood_stilt_roots", () ->
             new BlockItem(MaledictBlocks.SOULWOOD_STILT_ROOTS.get(), new Item.Properties()));
 

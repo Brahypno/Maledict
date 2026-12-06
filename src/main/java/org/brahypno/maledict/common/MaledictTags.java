@@ -22,6 +22,8 @@ public final class MaledictTags {
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "void_glint"));
 
     /** Ores this mod generates in the Blighted Realm; modpacks may extend either side. */
+    public static final TagKey<Block> BLIGHTED_ARID_GROUND = BlockTags.create(
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_arid_ground"));
     public static final TagKey<Block> BLIGHTED_REALM_ORES = BlockTags.create(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_realm_ores"));
     public static final TagKey<Item> BLIGHTED_REALM_ORE_ITEMS = ItemTags.create(

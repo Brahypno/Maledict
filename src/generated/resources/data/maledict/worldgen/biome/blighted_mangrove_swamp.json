@@ -6,7 +6,7 @@
       "minecraft:canyon"
     ]
   },
-  "downfall": 0.8,
+  "downfall": 0.9,
   "effects": {
     "fog_color": 5326424,
     "foliage_color": 4470599,
@@ -208,5 +208,5 @@
       }
     ]
   },
-  "temperature": 0.7
+  "temperature": 0.95
 }

@@ -64,6 +64,8 @@ public final class MaledictItemTags extends ItemTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
+        tag(ItemTags.SAND).add(MaledictItems.BLIGHTED_SAND.get());
+        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "salt"))).add(MaledictItems.SALT.get());
         tag(ItemTags.AXES).add(MaledictItems.LOVER_AXE.get(), MaledictItems.MELTFALL_AXE.get());
         tag(ItemTags.ARROWS)
                 .add(MaledictItems.SACRED_SPIRIT_ARROW.get())

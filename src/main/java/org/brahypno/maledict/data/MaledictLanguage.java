@@ -143,6 +143,13 @@ public final class MaledictLanguage extends LanguageProvider {
         add("dimension.maledict.blighted_realm", "腐枯界", "The Blighted Realm");
         add("biome.maledict.blighted_swamp", "腐枯沼泽", "Blighted Swamp");
         add("biome.maledict.blighted_mangrove_swamp", "腐枯红树林沼泽", "Blighted Mangrove Swamp");
+        add("biome.maledict.blighted_desert", "腐枯沙漠", "Blighted Desert");
+        add("biome.maledict.blighted_salt_flats", "腐枯盐原", "Blighted Salt Flats");
+        addBlock(MaledictBlocks.BLIGHTED_SAND, "腐枯沙", "Blighted Sand");
+        addBlock(MaledictBlocks.BLIGHTED_SANDSTONE, "腐枯砂岩", "Blighted Sandstone");
+        addBlock(MaledictBlocks.CRACKED_BLIGHTED_SOIL, "龟裂腐枯土", "Cracked Blighted Soil");
+        addBlock(MaledictBlocks.PALE_SALT_CRUST, "苍白盐壳", "Pale Salt Crust");
+        addItem(MaledictItems.SALT, "盐", "Salt");
         add("biome.maledict.blighted_wastes", "腐枯荒原", "Blighted Wastes");
         addBlock(MaledictBlocks.WITHERED_LEAF_LITTER, "败叶层", "Withered Leaf Litter");
         addBlock(MaledictBlocks.EXPOSED_SOULWOOD_ROOTS, "灵魂木露根", "Exposed Soulwood Roots");

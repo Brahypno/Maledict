@@ -1,6 +1,6 @@
 # 腐枯沼泽
 
-腐枯界有两种开阔浅沼。较温和的内陆平低地生成腐枯沼泽 `maledict:blighted_swamp`，较暖的低地生成
+腐枯界有两种开阔浅沼。较温和、湿润的内陆平低地生成腐枯沼泽 `maledict:blighted_swamp`，较暖、湿润的同类低地生成
 腐枯红树林沼泽 `maledict:blighted_mangrove_swamp`。两者共享紫灰的水色、泥滩和浅水，
 沼泽噪声会把海平面附近的部分低泥滩切成一至两格深的水道，使水面伸入岸边。自然生成只影响新区块，
 可用 `/locate biome` 加上对应 ID 寻找。

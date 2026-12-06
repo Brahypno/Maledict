@@ -20,6 +20,10 @@ public final class BlightedRealm {
     public static final ResourceKey<NoiseGeneratorSettings> NOISE = ResourceKey.create(Registries.NOISE_SETTINGS, ID);
     public static final ResourceKey<Biome> WASTES = ResourceKey.create(Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_wastes"));
+    public static final ResourceKey<Biome> DESERT = ResourceKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_desert"));
+    public static final ResourceKey<Biome> SALT_FLATS = ResourceKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_salt_flats"));
     public static final ResourceKey<Biome> SWAMP = ResourceKey.create(Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_swamp"));
     public static final ResourceKey<Biome> MANGROVE_SWAMP = ResourceKey.create(Registries.BIOME,

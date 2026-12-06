@@ -19,6 +19,12 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
+        dropSelf(MaledictBlocks.BLIGHTED_SAND.get());
+        dropSelf(MaledictBlocks.BLIGHTED_SANDSTONE.get());
+        dropSelf(MaledictBlocks.CRACKED_BLIGHTED_SOIL.get());
+        add(MaledictBlocks.PALE_SALT_CRUST.get(), crust -> createSilkTouchDispatchTable(crust,
+                applyExplosionDecay(crust, LootItem.lootTableItem(MaledictItems.SALT.get())
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))));
         dropSelf(MaledictBlocks.CRYING_TAINTED_ROCK.get());
         dropSelf(MaledictBlocks.CRYING_TWISTED_ROCK.get());
         dropSelf(MaledictBlocks.BLIGHTED_WITHER_SKULL.get());
@@ -49,6 +55,10 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
     @Override
     protected Iterable<Block> getKnownBlocks() {
         return List.of(
+                MaledictBlocks.BLIGHTED_SAND.get(),
+                MaledictBlocks.BLIGHTED_SANDSTONE.get(),
+                MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(),
+                MaledictBlocks.PALE_SALT_CRUST.get(),
                 MaledictBlocks.CRYING_TAINTED_ROCK.get(),
                 MaledictBlocks.CRYING_TWISTED_ROCK.get(),
                 MaledictBlocks.BLIGHTED_WITHER_SKULL.get(),

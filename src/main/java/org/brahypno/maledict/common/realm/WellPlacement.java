@@ -15,6 +15,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import org.brahypno.maledict.common.MaledictTags;
 import org.brahypno.maledict.registry.MaledictBlocks;
 
 import java.util.Optional;
@@ -201,7 +202,7 @@ final class WellPlacement {
     private static boolean natural(BlockState state) {
         return state.isAir() || state.canBeReplaced() || !state.getFluidState().isEmpty()
                 || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.DIRT) || state.is(BlockTags.SAND)
-                || state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.is(Blocks.GRAVEL)
+                || state.is(MaledictTags.BLIGHTED_ARID_GROUND) || state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.is(Blocks.GRAVEL)
                 || state.is(net.minecraftforge.common.Tags.Blocks.ORES)
                 || state.is(Blocks.CLAY) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.ICE)
                 || state.is(Blocks.PACKED_ICE) || state.is(BlockRegistry.BLIGHTED_EARTH.get())
