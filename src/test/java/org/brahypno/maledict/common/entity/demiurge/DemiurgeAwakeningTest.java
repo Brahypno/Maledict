@@ -38,6 +38,7 @@ import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeEnchantmen
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusScytheBoomerangEntity;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusSwingReach;
+import org.brahypno.maledict.config.MaledictConfig;
 import org.brahypno.maledict.registry.MaledictAttributes;
 import org.brahypno.maledict.registry.MaledictEntities;
 import org.brahypno.maledict.registry.MaledictItems;
@@ -189,9 +190,6 @@ public final class DemiurgeAwakeningTest {
             var stoppedTurn = DemiurgePatrolSteering.steer(Vec3.ZERO, 0, 90, 0, java.util.List.of());
             assertFalse(stoppedTurn.blocked(), "A stopped statue must still be able to turn");
             assertTrue(stoppedTurn.yaw() > 0, "A stopped statue turns toward the target bearing");
-            assertEquals(400, DemiurgeDifficulty.maxHealth(net.minecraft.world.Difficulty.EASY));
-            assertEquals(600, DemiurgeDifficulty.maxHealth(net.minecraft.world.Difficulty.NORMAL));
-            assertEquals(800, DemiurgeDifficulty.maxHealth(net.minecraft.world.Difficulty.HARD));
             try (var spirits = getClass().getResourceAsStream("/data/maledict/spirit_data/entity/demiurge_statue.json")) {
                 assertNotNull(spirits);
                 var spiritData = JsonParser.parseReader(new InputStreamReader(spirits, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -224,6 +222,15 @@ public final class DemiurgeAwakeningTest {
                           && statue.getHealth() == DemiurgeDifficulty.maxHealth(level.getDifficulty()),
                           "The spawned statue must receive 10 armour and its difficulty's authoritative health pool");
         float dormantHealth = statue.getHealth();
+        var damageCap = MaledictConfig.DEMIURGE_BASE_DAMAGE_CAP;
+        double originalCap = damageCap.get();
+        try {
+            damageCap.set(0.125D);
+            helper.assertTrue(statue.getVitalityDamageLimit() == dormantHealth * 0.125F,
+                              "The incoming damage cap must read the configured fraction on an existing statue");
+        } finally {
+            damageCap.set(originalCap);
+        }
         helper.assertTrue(!statue.hurt(statue.damageSources().mobAttack(statue), 100.0F)
                           && !statue.getParts()[0].hurt(statue.damageSources().genericKill(), Float.MAX_VALUE)
                           && statue.getHealth() == dormantHealth,
@@ -233,6 +240,13 @@ public final class DemiurgeAwakeningTest {
         helper.assertTrue(spiritDrops != null && spiritDrops.totalSpirits == 24 && spiritDrops.droppedSpirits.size() == 4,
                           "Malum's live reload listener must load all four spirit types, totalling 24 spirits");
         for (var difficulty : net.minecraft.world.Difficulty.values()) {
+            float defaultHealth = switch (difficulty) {
+                case PEACEFUL, EASY -> 400;
+                case NORMAL -> 600;
+                case HARD -> 800;
+            };
+            helper.assertTrue(DemiurgeDifficulty.maxHealth(difficulty) == defaultHealth,
+                              "The default spawn health floor must be preserved for " + difficulty);
             double base = 7;
             float unit = DemiurgeDifficulty.damage(1, difficulty);
             helper.assertTrue(Math.abs(DemiurgeDifficulty.damage(base, difficulty) - unit * base) < .00001,
@@ -247,6 +261,25 @@ public final class DemiurgeAwakeningTest {
                               && healthFixture.getMaxHealth() == DemiurgeDifficulty.maxHealth(difficulty),
                               "The ledger and vanilla attribute must agree on the captured difficulty health: " + difficulty);
             healthFixture.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+        }
+        var baseHealth = MaledictConfig.DEMIURGE_BASE_MAX_HEALTH;
+        double originalBaseHealth = baseHealth.get();
+        try {
+            baseHealth.set(440.0D);
+            helper.assertTrue(DemiurgeDifficulty.maxHealth(Difficulty.EASY) == 440.0F
+                              && DemiurgeDifficulty.maxHealth(Difficulty.HARD) == 880.0F,
+                              "The easy and hard floors must keep their ratios to base health");
+            var configured = MaledictEntities.DEMIURGE_STATUE.get().create(level);
+            var setup = configured.saveWithoutId(new CompoundTag());
+            setup.putInt("CombatDifficulty", Difficulty.NORMAL.getId());
+            configured.load(setup);
+            configured.setPos(statue.position().add(32, 0, 0));
+            helper.assertTrue(level.addFreshEntity(configured), "The configured statue must enter the world");
+            helper.assertTrue(configured.getVitalityMaximum() == 660.0F && statue.getVitalityMaximum() == dormantHealth,
+                              "The configured health floor must affect new statues and preserve existing pools");
+            configured.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+        } finally {
+            baseHealth.set(originalBaseHealth);
         }
         var originalDamage = statue.damageSources().mobAttack(statue);
         var scaledDamage = DemiurgeDifficulty.source(originalDamage);

@@ -22,6 +22,7 @@ import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import org.brahypno.maledict.common.entity.vicissitude.*;
+import org.brahypno.maledict.config.MaledictConfig;
 import org.brahypno.maledict.registry.MaledictEntities;
 import com.mojang.authlib.GameProfile;
 import org.brahypno.maledict.common.combat.DamageAdaptation;
@@ -295,13 +296,57 @@ public final class FirstVicissitudeEntityTest {
 
     @GameTest(template = "test_empty")
     public static void virtualWeaponAttributesSurviveReloadWithoutDuplication(GameTestHelper helper) {
+        float[] authoredPools = {500, 750, 1000, 1500};
+        float[] authoredCaps = {25, 22.5F, 10, 15};
         for (var difficulty : FirstVicissitudeBossEntity.BossDifficulty.values()) {
             CompoundTag setup = phaseTwoTag();
             setup.putString("VicissitudeDifficulty", difficulty.serializedName());
             FirstVicissitudeBossEntity boss = spawn(helper, setup);
-            float[] authoredPools = {500, 750, 1000, 1500};
             helper.assertTrue(boss.getHealth() == authoredPools[difficulty.ordinal()],
                               difficulty + ": actual initial health must match the confirmed difficulty table");
+            float defaultCap = authoredCaps[difficulty.ordinal()];
+            helper.assertTrue(boss.getVitalityDamageLimit() == defaultCap,
+                              difficulty + ": default incoming cap must match the encounter tier");
+            var baseHealth = MaledictConfig.VICISSITUDE_BASE_MAX_HEALTH;
+            var baseCap = MaledictConfig.VICISSITUDE_BASE_DAMAGE_CAP;
+            double originalHealth = baseHealth.get();
+            double originalCap = baseCap.get();
+            try {
+                baseHealth.set(600.0D);
+                baseCap.set(0.02D);
+                helper.assertTrue(difficulty.maxHealth() == authoredPools[difficulty.ordinal()] * 1.2D
+                                  && boss.getVitalityMaximum() == authoredPools[difficulty.ordinal()],
+                                  difficulty + ": changing base health must keep tier ratios and preserve the live pool");
+                helper.assertTrue(boss.getVitalityDamageLimit() == defaultCap * 2.0F,
+                                  difficulty + ": doubling the base cap fraction must double the tier's cap");
+            } finally {
+                baseCap.set(originalCap);
+                baseHealth.set(originalHealth);
+            }
+            if (difficulty == FirstVicissitudeBossEntity.BossDifficulty.EXTREME) {
+                var incoming = MaledictConfig.VICISSITUDE_INCOMING_DAMAGE;
+                var worldDifficulty = helper.getLevel().getDifficulty();
+                var multiplier = switch (worldDifficulty) {
+                    case PEACEFUL -> incoming.peacefulMultiplier;
+                    case EASY -> incoming.easyMultiplier;
+                    case NORMAL -> incoming.normalMultiplier;
+                    case HARD -> incoming.hardMultiplier;
+                };
+                boolean originalScaling = incoming.scaleWithWorldDifficulty.get();
+                double originalMultiplier = multiplier.get();
+                try {
+                    multiplier.set(0.5D);
+                    incoming.scaleWithWorldDifficulty.set(false);
+                    helper.assertTrue(boss.getVitalityDamageLimit() == 15.0F,
+                                      "A disabled world difficulty multiplier must leave the extreme cap at 15");
+                    incoming.scaleWithWorldDifficulty.set(true);
+                    helper.assertTrue(boss.getVitalityDamageLimit() == 7.5F && boss.getVitalityMaximum() == 1500.0F,
+                                      "The enabled world multiplier must halve the cap while preserving captured health");
+                } finally {
+                    incoming.scaleWithWorldDifficulty.set(originalScaling);
+                    multiplier.set(originalMultiplier);
+                }
+            }
             double strength = boss.getAttributeValue(Attributes.ATTACK_DAMAGE);
             var armed = helper.spawn(EntityType.ZOMBIE, new BlockPos(3, 2, 3));
             armed.setNoAi(true);

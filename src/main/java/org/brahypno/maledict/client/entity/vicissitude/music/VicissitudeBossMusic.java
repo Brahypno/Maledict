@@ -8,7 +8,6 @@ import net.minecraft.sounds.SoundEvent;
 import org.brahypno.maledict.client.entity.vicissitude.VicissitudeClientTickEvents;
 import org.brahypno.maledict.common.entity.vicissitude.FirstVicissitudeBossEntity;
 import org.brahypno.maledict.common.entity.vicissitude.VicissitudeBossStage;
-import org.brahypno.maledict.config.MaledictConfig;
 import org.brahypno.maledict.registry.MaledictSounds;
 import org.slf4j.Logger;
 
@@ -83,7 +82,7 @@ public final class VicissitudeBossMusic {
      * 每客户端 tick 调一次。{@code bosses} 是本 tick 附近的无常，空表表示没有正在打的。
      */
     public static void tick(List<FirstVicissitudeBossEntity> bosses) {
-        Track wanted = MaledictConfig.VICISSITUDE_BOSS_MUSIC.get() ? wantedTrack(bosses) : null;
+        Track wanted = wantedTrack(bosses);
 
         if (active != null && (wanted == null || active.getSoundEvent() != wanted.event())){
             // 只标记淡出，不 stop()：让它和新的那首交叉淡化。
@@ -92,7 +91,7 @@ public final class VicissitudeBossMusic {
             stalledTicks = 0;
         }
         if (active == null && wanted != null){
-            active = new VicissitudeMusicSound(wanted.event(), wanted.looping(), volume());
+            active = new VicissitudeMusicSound(wanted.event(), wanted.looping());
             stalledTicks = 0;
             LOGGER.info("Vicissitude theme -> {} (looping={})",
                         wanted.event().getLocation(), wanted.looping());
@@ -159,9 +158,5 @@ public final class VicissitudeBossMusic {
         }
         VicissitudeBossStage stage = boss.getStage();
         return stage != VicissitudeBossStage.DORMANT && stage != VicissitudeBossStage.DYING;
-    }
-
-    private static float volume() {
-        return (float) (double) MaledictConfig.VICISSITUDE_BOSS_MUSIC_VOLUME.get();
     }
 }

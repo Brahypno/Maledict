@@ -10,6 +10,8 @@
 
 ## 概览表
 
+表中生命池和限伤数值使用默认配置。
+
 | Boss | 实体 id | 生命池 | 护甲 | 基础攻击 | 移速 | 跟随 / 交战范围 | 伤害等级 combatProtectionGrade | 单次命中上限公式 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 第一化身 | `maledict:first_vicissitude` (MaledictEntities.java:79) | 500 / 750 / 1000 / 1500（随 `BossDifficulty`，与世界难度无关；首次生成取与当时 `MAX_HEALTH` 最终值的较大值）(FirstVicissitudeBossEntity.java:3201-3204) | 15 (FirstVicissitudeBossEntity.java:312) | `ATTACK_DAMAGE` 基础 8.0 + 二阶段武器词条 (FirstVicissitudeBossEntity.java:310) | 属性 0.30；实飞 0.38 / 二阶段 0.52 (FirstVicissitudeBossEntity.java:313,183-184) | `FOLLOW_RANGE` 96 属性 (FirstVicissitudeBossEntity.java:315)；实际交战半径 = config `firstVicissitude.engagementRange = 96.0` (MaledictConfig.java:147) | **D4** `CONSISTENCY_WRITE` (ChangeLib LedgerBoss：默认 D4；巨匠覆写 D5) | `真生命上限 × r × 部位权重`，r = 0.05 / 0.03 / 0.01 / 0.01 (FirstVicissitudeBossEntity.java:2416-2420) |
@@ -50,7 +52,7 @@
 | COMPLETE | 1000 (50 s) | 1000 | Incursus Blade（各词条 3） | MEDIUM | 是 | 2 | FirstVicissitudeBossEntity.java:3203 |
 | EXTREME | 750 (37.5 s) | 1500 | Incursus Blade（各词条 9） | MEDIUM | 是 | 3 | FirstVicissitudeBossEntity.java:3204 |
 
-> 难度**不提供伤害倍率**，只改生命、阶段一时长、玩家伤害档（`DamagePress`）与武器。难度之间的数值差其实体现在二阶段武器属性上（`+3` / `+9`），不在难度枚举里。
+> 召唤档位决定生命、限伤、阶段一时长、攻击使用的 `DamagePress` 和武器。二阶段打出的伤害随武器属性变化（`+3` / `+9`）。
 
 **二阶段攻击属性 D = 8 + 武器词条**：COMPLETE 11.0、EXTREME 17.0（`IncursusBladeItem.setStat` 写 `attack_damage` = 3.0 / 9.0，FirstVicissitudeBossEntity.java:2944-2947）。SIMPLE / DIFFICULT 的镰刀加成来自 Malum 物品数据，仓库内无行号，见「不确定项」。
 
@@ -58,7 +60,7 @@
 
 | 机制 | 数值 / 公式 | 位置 |
 | --- | --- | --- |
-| 单次命中基准上限 | `真生命上限 × r`，r 按难度 | FirstVicissitudeBossEntity.java:2415-2422 |
+| 单次命中基准上限 | `真生命上限 × 限伤比例 × 世界难度倍率`，比例按召唤档位取值，世界难度倍率默认关闭 | `FirstVicissitudeBossEntity#getVitalityDamageLimit` |
 | 身体（权重 1.0） | 25 / 22.5 / 10 / 15（500·5% / 750·3% / 1000·1% / 1500·1%） | 同上 |
 | 头部外壳（1.25） | 31.25 / 28.125 / 12.5 / 18.75 | VicissitudeRig.java:76；VicissitudeBossEntity.java:37 |
 | 翼根（0.75） | 18.75 / 16.875 / 7.5 / 11.25 | VicissitudeRig.java:77,79 |
@@ -150,7 +152,7 @@
 
 | 机制 | 数值 / 公式 | 位置 |
 | --- | --- | --- |
-| 单次命中上限 | `真生命上限 × 0.03` | DemiurgeStatueEntity.java:152-155 |
+| 单次命中上限 | `真生命上限 × 限伤比例 × 世界难度倍率`，比例默认 0.03，世界难度倍率默认关闭 | `DemiurgeStatueEntity#getVitalityDamageLimit` |
 | 绝对值（easy / normal / hard） | **12 / 18 / 24** | 上 × 400/600/800 |
 | 一次请求的允许额度 | `上限 × 1.25` = 15 / 22.5 / 30 | VicissitudeBossEntity.java:37（×1.25 额度由 LedgerBoss 绑定） |
 | 部位权重 | 无部位表，恒 1.0（未覆盖 `incomingHitWeight`） | ChangeLib LedgerBoss.incomingHitWeight |
@@ -337,9 +339,9 @@
 | 命中门间隔 | 20 tick（ChangeLib 绑定时序门） | ChangeLib LedgerBoss（interval） |
 | 读档宽限 | 20 tick（仅沿用已有账本记录的实例） | ChangeLib LedgerBoss.onAddedToWorld（hold） |
 | 击杀尝试窗口 | 100 tick | ChangeLib LedgerBoss.getKillAttemptWindow |
-| 难度生命池（SIMPLE/DIFFICULT/COMPLETE/EXTREME） | 500 / 750 / 1000 / 1500 | FirstVicissitudeBossEntity.java:3201-3204 |
+| 难度生命池（SIMPLE/DIFFICULT/COMPLETE/EXTREME） | 默认 500 / 750 / 1000 / 1500 | `BossDifficulty#maxHealth` |
 | 阶段一时长（同上顺序） | 1800 / 1400 / 1000 / 750 tick | FirstVicissitudeBossEntity.java:3201-3204 |
-| 每击上限比例（SIMPLE/DIFFICULT/COMPLETE/EXTREME） | 0.05 / 0.03 / 0.01 / 0.01 | FirstVicissitudeBossEntity.java:2416-2420 |
+| 每击上限比例（SIMPLE/DIFFICULT/COMPLETE/EXTREME） | 默认 0.05 / 0.03 / 0.01 / 0.01 | `BossDifficulty#damageCapFraction` |
 | 部位权重（躯干/头/翼根/外翼） | 1.0 / 1.25 / 0.75 / 0.5 | VicissitudeRig.java:74-80 |
 | 请求允许额度倍数 | 1.25 | VicissitudeBossEntity.java:37 |
 | 剑带内沿 / 半宽 / 容差 | 0.6 / 1.25 / 0.01 格 | VicissitudeRig.java:898,905,911 |
@@ -351,11 +353,11 @@
 
 | 数值 | 当前值 | 位置 |
 | --- | --- | --- |
-| 生命池（easy/normal/hard） | 400 / 600 / 800 | DemiurgeDifficulty.java:14-20 |
+| 生命池（easy/normal/hard） | 默认 400 / 600 / 800 | `DemiurgeDifficulty#maxHealth` |
 | 护甲 | 10 | DemiurgeStatueEntity.java:127 |
 | 移速 | 0.30 | DemiurgeStatueEntity.java:52 |
 | `FOLLOW_RANGE` | 48 | DemiurgeStatueEntity.java:128 |
-| 每击上限比例 | 0.03 | DemiurgeStatueEntity.java:154 |
+| 每击上限比例 | 默认 0.03 | `DemiurgeStatueEntity#getVitalityDamageLimit` |
 | 冲撞命中膨胀 | 0.65 格 | DemiurgeStatueEntity.java:56 |
 | 环境雨持续 | 1200 tick | DemiurgeStatueEntity.java:60 |
 | 环境雨密度 | 4 滴/tick | DemiurgeStatueEntity.java:64 |

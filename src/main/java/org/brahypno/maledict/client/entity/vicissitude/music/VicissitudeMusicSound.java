@@ -33,19 +33,17 @@ final class VicissitudeMusicSound extends AbstractTickableSoundInstance {
     static final int FADE_TICKS = 40;
 
     private final SoundEvent soundEvent;
-    private final float targetVolume;
     private final FadeEnvelope envelope = new FadeEnvelope(FADE_TICKS);
 
-    VicissitudeMusicSound(SoundEvent soundEvent, boolean looping, float targetVolume) {
+    VicissitudeMusicSound(SoundEvent soundEvent, boolean looping) {
         super(soundEvent, SoundSource.MUSIC, RandomSource.create());
         this.soundEvent = soundEvent;
-        this.targetVolume = targetVolume;
         this.attenuation = SoundInstance.Attenuation.NONE;
         this.relative = true;
         this.looping = looping;
         // 必须保持 0：见类注释。
         this.delay = 0;
-        this.volume = targetVolume * envelope.fraction();
+        this.volume = envelope.fraction();
     }
 
     /**
@@ -83,7 +81,7 @@ final class VicissitudeMusicSound extends AbstractTickableSoundInstance {
 
     @Override
     public void tick() {
-        volume = targetVolume * envelope.advance();
+        volume = envelope.advance();
         if (envelope.isReleasing() && envelope.isSilent()){
             stop();
         }

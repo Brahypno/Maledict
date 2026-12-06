@@ -25,7 +25,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.ritual.invocation.InvocationSigilItem;
-import org.brahypno.maledict.config.MaledictConfig;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,8 +40,7 @@ public final class VicissitudeRiteConfirmationEvents {
             return;
         if (player.getMainHandItem().getItem() instanceof InvocationSigilItem)
             return;
-        if (!MaledictConfig.SUMMONING_RITE.get() || player.isSpectator()
-            || event.getUseBlock() == Event.Result.DENY)
+        if (player.isSpectator() || event.getUseBlock() == Event.Result.DENY)
             return;
         // Match vanilla's crouching bypass of block use, including item sneak-bypass hooks.
         if (event.getUseBlock() != Event.Result.ALLOW && player.isSecondaryUseActive()

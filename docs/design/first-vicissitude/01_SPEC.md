@@ -305,7 +305,7 @@ ROOT
 | 重击命中 | 12 | 0.30 |
 | 死亡 36–59「翼根失效」 | 12 | 0.18 |
 
-全强度距离 8 格、最大 24 格。客户端倍率 `firstVicissitude.screenshakeIntensity`（0–1，0 关闭）。
+普通战斗震屏的全强度距离为 8 格、最大 24 格，强度由各招式设定。
 
 ---
 
@@ -624,9 +624,8 @@ NBT 写 `DamageAdaptation` 列表（`Message` + `Hits`，顺序即最新在前�
 越过世界高度、边界或未加载区块的候选点不可用。全候选不满足时拒绝、清除待确认记录，
 在原有屏幕提示位置显示「周围的空间太过狭小，无法洞开创口」，不消耗图腾。
 空间重新满足后从第一次警告开始；组装期间环境变化则在生成前再次拒绝，不创建实体。
-召唤时读配置、朝向取图腾朝向、播 `malum:soul_shatter` 与灵魂火粒子。
-配置：`summoningRite`（默认 true，关掉恢复 Malum 原版行为）、
-`summoningRiteEntity`（默认 `maledict:first_vicissitude`）。
+仪式生成 `maledict:first_vicissitude`，朝向取图腾朝向，时序和反馈由无常的入场动画处理。
+和平难度下拒绝召唤。
 
 ---
 

@@ -7,7 +7,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.brahypno.maledict.common.entity.vicissitude.FirstVicissitudeBossEntity;
-import org.brahypno.maledict.config.MaledictConfig;
 import org.brahypno.maledict.network.VicissitudeEffectPacket;
 import team.lodestar.lodestone.handlers.ScreenshakeHandler;
 import team.lodestar.lodestone.systems.easing.Easing;
@@ -90,24 +89,20 @@ public final class FirstVicissitudeClientEvents {
     }
 
     /**
-     * 带位置的短促攻击/衰减震屏，强度乘客户端设置，并由 Lodestone 按距离和朝向衰减。
+     * 带位置的短促攻击震屏，由 Lodestone 按距离和朝向衰减。
      */
     public static void shake(Vec3 position, int duration, float intensity) {
         shake(position, duration, intensity, false);
     }
 
     private static void shake(Vec3 position, int duration, float intensity, boolean summoning) {
-        float scale = (float) (double) MaledictConfig.SCREENSHAKE_INTENSITY.get();
-        if (scale <= 0.0F){
-            return;
-        }
         ScreenshakeInstance instance = new PositionedScreenshakeInstance(
                 // The elevated portal already sits outside the ordinary eight-block combat range.
                 // Lodestone halves near-field strength when facing away, then cubes it and
                 // ignores values below 0.1. Combat peaks must exceed 0.93 to remain visible there.
                 duration, position, summoning ? 32.0F : SHAKE_FULL_STRENGTH_DISTANCE,
                 summoning ? 64.0F : SHAKE_MAX_DISTANCE, Easing.QUAD_IN)
-                .setIntensity(intensity * scale * (summoning ? 0.65F : 0.85F), intensity * scale, 0)
+                .setIntensity(intensity * (summoning ? 0.65F : 0.85F), intensity, 0)
                 .setEasing(Easing.QUAD_IN, Easing.QUAD_OUT);
         ScreenshakeHandler.addScreenshake(instance);
     }

@@ -12,11 +12,12 @@ import org.brahypno.maledict.config.MaledictConfig;
  */
 public final class DemiurgeDifficulty {
     public static float maxHealth(Difficulty difficulty) {
-        return switch (difficulty) {
-            case PEACEFUL, EASY -> 400;
-            case NORMAL -> 600;
-            case HARD -> 800;
+        double multiplier = switch (difficulty) {
+            case PEACEFUL, EASY -> 1.0D;
+            case NORMAL -> 1.5D;
+            case HARD -> 2.0D;
         };
+        return (float) (MaledictConfig.DEMIURGE_BASE_MAX_HEALTH.get() * multiplier);
     }
 
     public static float damage(double base, Difficulty difficulty) {

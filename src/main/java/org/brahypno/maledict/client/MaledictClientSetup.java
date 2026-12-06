@@ -10,14 +10,17 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.client.combat.vitals.DelayedVitalsOverlay;
+import org.brahypno.maledict.client.config.MaledictConfigScreen;
 import org.brahypno.maledict.client.entity.demiurge.DemiurgePillarRenderer;
 import org.brahypno.maledict.client.entity.demiurge.DemiurgeStatueRenderer;
 import org.brahypno.maledict.client.entity.demiurge.DemiurgeTearRenderer;
@@ -68,6 +71,13 @@ import java.io.IOException;
  */
 @Mod.EventBusSubscriber(modid = Maledict.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class MaledictClientSetup {
+
+    @SubscribeEvent
+    @SuppressWarnings("removal")
+    public static void registerConfigScreen(FMLClientSetupEvent event) {
+        ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+                () -> new ConfigScreenHandler.ConfigScreenFactory(MaledictConfigScreen::new));
+    }
 
     @SubscribeEvent
     public static void registerShaders(RegisterShadersEvent event) throws IOException {

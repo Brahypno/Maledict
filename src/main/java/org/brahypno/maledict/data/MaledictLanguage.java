@@ -82,6 +82,7 @@ public final class MaledictLanguage extends LanguageProvider {
     protected void addTranslations() {
         add("itemGroup.maledict", "咒邪", "Maledict");
         add("itemGroup.maledict.lightfall_remains", "咒邪 | 坠光孑遗", "Maledict | Lightfall Remnants");
+        addConfigTranslations();
 
         addBlightedRealmTranslations();
         addWeepingWitherTranslations();
@@ -137,6 +138,131 @@ public final class MaledictLanguage extends LanguageProvider {
             + "the two repel each other.\n"
             + "With this in mind, I altered the Catalyst Lobber to release the smallest unit still capable of "
             + "causing this erosion. I call it the Genesis of Microconsciousness.");
+    }
+
+    private void addConfigTranslations() {
+        addConfig("title", "咒邪配置", "Maledict Settings");
+        addConfig("category.items", "物品", "Items");
+        addConfig("category.creatures", "生物", "Creatures");
+        addConfig("category.client", "客户端设置", "Client Settings");
+        addConfig("local", "这些设置适用于本地世界。多人服务器使用自己的配置。", "Local worlds only. Multiplayer servers use their own settings.");
+        addConfig("current", "当前值：%s", "Current value: %s");
+        addConfig("previous", "上一页", "Previous");
+        addConfig("next", "下一页", "Next");
+        addConfig("save", "保存", "Save");
+        addConfig("reset", "恢复默认", "Reset");
+        addConfig("unavailable", "配置尚未加载", "Config not loaded");
+        addConfig("error.invalid", "数值或格式无效", "Invalid value or format");
+        addConfig("error.save", "无法保存配置", "Could not save settings");
+        addConfig("timing.worldRestart", "重新进入世界后生效。", "Takes effect after reopening the world.");
+        addConfig("timing.spawn", "只对新生成的个体生效。", "Applies to newly spawned entities.");
+        addConfig("timing.reequip", "重新拿起礼杖后生效。", "Applies after re-equipping the staff.");
+        addConfig("input.range", "范围：%s 至 %s", "Range: %s to %s");
+        addConfig("hint.demiurgeHealth", "和平和简单 ×1，普通 ×1.5，困难 ×2。", "Peaceful/Easy ×1, Normal ×1.5, Hard ×2.");
+        addConfig("hint.vicissitudeHealth", "四个召唤档依次 ×1、×1.5、×2、×3。", "Simple ×1, Difficult ×1.5, Complete ×2, Extreme ×3.");
+        addConfig("hint.vicissitudeCap", "0.01 代表 1%。四个召唤档依次 ×5、×3、×1、×1。", "0.01 means 1%. Simple ×5, Difficult ×3, Complete/Extreme ×1.");
+        addConfig("hint.capFraction", "0.03 代表最大生命的 3%。", "0.03 means 3% of max HP.");
+        addConfig("hint.capDifficulty", "按命中时的世界难度调整单击受伤上限。", "Changes the per-hit cap using the world difficulty at the time of the hit.");
+        addConfig("input.exponent", "输入 1–100 的指数，或 [指数, 分界等级, 后段指数]。分界等级至少为 7。", "Enter an exponent from 1 to 100, or [exponent, level, late exponent]. The level must be at least 7.");
+        addConfig("input.projectiles", "按实体指定追踪方式和强度，例如 [\"minecraft:arrow=CONSTANT_SPEED,15\"]。", "Set tracking mode and strength by entity, e.g. [\"minecraft:arrow=CONSTANT_SPEED,15\"].");
+        addConfig("mode.CONSTANT_SPEED", "保速转向", "Constant-Speed Turning");
+        addConfig("mode.VELOCITY_INTERPOLATION", "速度插值", "Velocity Interpolation");
+        addConfig("mode.ACCELERATED_STEERING", "加速转向", "Accelerated Steering");
+        addConfig("group.hangmanFool", "倒吊人的愚见", "Hangman's Fool");
+        addConfig("group.starwaterReflection", "镜水映星", "Starwater Reflection");
+        addConfig("group.pitchBlackTower", "漆黑之塔", "The Pitch-Black Tower");
+        addConfig("group.incursusBlade", "神侵恶刃", "The Incursus Blade");
+        addConfig("group.ageOfEnlightenment", "启蒙之年", "Age of Enlightenment");
+        addConfig("group.aufhebenLightward", "扬弃逐光", "Aufheben Lightward");
+        addConfig("group.baronCeremonialStaff", "男爵的礼杖", "Ceremonial Staff of the Baron");
+        addConfig("group.emperorInTheEggshell", "蛋壳中的皇帝", "The Emperor within the Eggshell");
+        addConfig("group.lumenfall", "沉辉", "Lumenfall");
+        addConfig("group.soulbinding", "拘魂", "Soulbinding");
+        addConfig("group.demiurge", "亚大伯斯之石像", "Yaldabaoth Statue");
+        addConfig("group.firstVicissitude", "无常", "Vicissitude");
+        addConfig("group.incomingDamage", "受伤难度倍率", "Incoming Damage by Difficulty");
+        addConfig("group.incursusRift", "神侵恶刃挥砍裂隙", "Incursus Blade Swing Rift");
+        addConfig("group.infrared", "微光视觉", "Low-Light Vision");
+        addConfig("spirit.earthen", "大地", "Earthen");
+        addConfig("spirit.aqueous", "碧水", "Aqueous");
+        addConfig("spirit.arcane", "奥术", "Arcane");
+        addConfig("spirit.aerial", "澄空", "Aerial");
+        addConfig("spirit.sacred", "神圣", "Sacred");
+        addConfig("spirit.infernal", "狱火", "Infernal");
+        addConfig("spirit.eldritch", "邪术", "Eldritch");
+        addConfig("spirit.wicked", "邪恶", "Wicked");
+        addConfig("option.upgradeCostCoefficients", "%s精魂升级费用系数", "%s Upgrade Cost Coefficient");
+        addConfig("option.upgradeCostExponents", "%s精魂升级费用指数", "%s Upgrade Cost Exponent");
+        addConfig("option.aerialPotionEffectsOnly", "澄空效果限于药水效果", "Aerial Effects from Potions Only");
+        addConfig("option.reflectionBaseChance", "基础反弹概率", "Base Reflection Chance");
+        addConfig("option.trapLifetime", "陷阱持续时间（刻）", "Trap Lifetime (Ticks)");
+        addConfig("option.trapRadius", "陷阱触发半径（格）", "Trap Trigger Radius (Blocks)");
+        addConfig("option.deflectionMinDegrees", "最小偏射角度", "Minimum Deflection Angle");
+        addConfig("option.deflectionMaxDegrees", "最大偏射角度", "Maximum Deflection Angle");
+        addConfig("option.initialSearchRadius", "发射时寻敌半径（格）", "Launch Search Radius (Blocks)");
+        addConfig("option.initialSearchHalfAngle", "发射时寻敌半角", "Launch Search Half-Angle");
+        addConfig("option.flightSearchRadius", "飞行中寻敌半径（格）", "In-Flight Search Radius (Blocks)");
+        addConfig("option.flightSearchHalfAngle", "飞行中寻敌半角", "In-Flight Search Half-Angle");
+        addConfig("option.defaultMode", "默认追踪方式", "Default Tracking Mode");
+        addConfig("option.constantSpeedStrength", "保速转向速度（度／刻）", "Constant-Speed Turn Rate (Degrees/Tick)");
+        addConfig("option.interpolationStrength", "速度插值强度", "Interpolation Strength");
+        addConfig("option.accelerationStrength", "转向加速度", "Steering Acceleration");
+        addConfig("option.projectileOverrides", "各弹射物的追踪设置", "Per-Projectile Tracking Overrides");
+        addConfig("option.damageMultiplier", "每刻光束伤害占法术伤害的比例", "Magic Damage Fraction per Beam Tick");
+        addConfig("option.cooldownSpeed", "物品冷却恢复速度倍率", "Item Cooldown Recovery Multiplier");
+        addConfig("option.meleeDamageMultiplier", "近战伤害倍率", "Melee Damage Multiplier");
+        addConfig("option.abnegationReduction", "三件套额外吸收比例", "Extra Damage Absorption (3 Pieces)");
+        addConfig("option.visibilityMultiplier", "持杖时被发现的距离倍率", "Mob Detection Range While Held");
+        addConfig("option.speedBonus", "每持一根礼杖的移速加成比例", "Movement Speed Bonus per Held Staff");
+        addConfig("option.windowTicks", "受伤后减伤衰减时长（刻）", "Damage Recovery Window (Ticks)");
+        addConfig("option.guardPercentage", "单击受伤上限占生命的比例", "Per-Hit Cap as a Fraction of Max HP");
+        addConfig("option.spreadRadiance", "扩散时显示大型光爆", "Show Large Spread Burst");
+        addConfig("option.spreadRadianceCooldownTicks", "大型光爆最短间隔（刻）", "Minimum Large Burst Interval (Ticks)");
+        addConfig("option.spreadRadianceStrength", "大型光爆强度", "Large Burst Strength");
+        addConfig("option.releaseRadianceStrength", "单体释放光爆强度", "Single-Target Release Burst Strength");
+        addConfig("option.releaseRadianceRadius", "单体光爆半径相对大型光爆的比例", "Single-Target Burst Radius Fraction");
+        addConfig("option.spiritSoundCooldown", "命中音效最短间隔（刻）", "Minimum Hit Sound Interval (Ticks)");
+        addConfig("option.chargeDamage", "冲撞基础伤害", "Base Charge Damage");
+        addConfig("option.laserDamage", "每次激光脉冲基础伤害", "Base Damage per Laser Pulse");
+        addConfig("option.rainDamage", "每滴泪雨基础伤害", "Base Damage per Tear");
+        addConfig("option.sweepDamage", "横扫基础伤害", "Base Sweep Damage");
+        addConfig("option.pillarRiseDamage", "石柱升起基础伤害", "Base Pillar Rise Damage");
+        addConfig("option.pillarExplosionDamage", "石柱爆炸基础伤害", "Base Pillar Explosion Damage");
+        addConfig("option.pillarEmpoweredDamage", "强化石柱爆炸基础伤害", "Base Empowered Pillar Damage");
+        addConfig("option.pillarHealth", "石柱生命值", "Pillar Health");
+        addConfig("option.easyDamageMultiplier", "简单难度攻击倍率", "Easy Outgoing Damage Multiplier");
+        addConfig("option.normalDamageMultiplier", "普通难度攻击倍率", "Normal Outgoing Damage Multiplier");
+        addConfig("option.hardDamageMultiplier", "困难难度攻击倍率", "Hard Outgoing Damage Multiplier");
+        addConfig("option.baseMaxHealth", "基础最大生命值", "Base Max HP");
+        addConfig("option.baseDamageCapFraction", "基础单击限伤比例", "Base Per-Hit Cap Fraction");
+        addConfig("option.scaleWithWorldDifficulty", "单击限伤随世界难度变化", "Scale the Per-Hit Cap by World Difficulty");
+        addConfig("option.peacefulMultiplier", "和平难度限伤倍率", "Peaceful Cap Multiplier");
+        addConfig("option.easyMultiplier", "简单难度限伤倍率", "Easy Cap Multiplier");
+        addConfig("option.normalMultiplier", "普通难度限伤倍率", "Normal Cap Multiplier");
+        addConfig("option.hardMultiplier", "困难难度限伤倍率", "Hard Cap Multiplier");
+        addConfig("option.engagementRange", "交战半径（格）", "Engagement Range (Blocks)");
+        addConfig("option.damageRange", "满伤半径（格）", "Full Damage Range (Blocks)");
+        addConfig("option.adaptationLevel", "可适应的近期伤害类型数（0 关闭）", "Recent Damage Types to Adapt To (0 Disables It)");
+        addConfig("option.incursusRift.enabled", "启用挥砍裂隙", "Enable Swing Rift");
+        addConfig("option.incursusRift.shader", "使用裂隙着色器", "Use Rift Shader");
+        addConfig("option.incursusRift.lifetimeTicks", "裂隙持续时间（刻）", "Rift Lifetime (Ticks)");
+        addConfig("option.incursusRift.fadeStart", "开始淡出时已过的时长比例", "Fade Start as a Fraction of Lifetime");
+        addConfig("option.incursusRift.intensity", "裂隙不透明度倍率", "Rift Opacity Multiplier");
+        addConfig("option.incursusRift.petalSize", "裂隙笔触半宽（格）", "Rift Stroke Half-Width (Blocks)");
+        addConfig("option.incursusRift.radialSpeed", "笔触扩散速度（格／刻）", "Stroke Expansion Speed (Blocks/Tick)");
+        addConfig("option.incursusRift.petals", "裂隙笔触数量", "Rift Stroke Count");
+        addConfig("option.incursusRift.maxInstances", "同时显示的裂隙数量上限", "Maximum Active Rifts");
+        addConfig("option.incursusRift.widen", "裂口额外宽度（纹理坐标）", "Extra Slit Width (Texture Coordinates)");
+        addConfig("option.incursusRift.stars", "裂隙星光亮度", "Rift Star Brightness");
+        addConfig("option.incursusRift.respectWorldDepth", "允许场景遮挡裂隙", "Hide Rift Behind World Geometry");
+        addConfig("option.infrared.enabled", "启用微光视觉", "Enable Low-Light Vision");
+        addConfig("option.infrared.intensity", "微光视觉最大不透明度", "Maximum Low-Light Opacity");
+        addConfig("option.infrared.grayscaleThreshold", "转为灰度的亮度阈值", "Grayscale Brightness Threshold");
+        addConfig("option.infrared.grayscaleSoftness", "灰度与色彩间的过渡宽度", "Grayscale Transition Width");
+    }
+
+    private void addConfig(String key, String chinese, String english) {
+        add("maledict.config." + key, chinese, english);
     }
 
     private void addBlightedRealmTranslations() {

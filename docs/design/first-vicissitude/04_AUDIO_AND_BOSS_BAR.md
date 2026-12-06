@@ -36,7 +36,7 @@
 
 | 功能 | 要写的代码 | 要出的资产 | 要新网络包吗 |
 | --- | --- | --- | --- |
-| 1/2 阶段音乐 | `MaledictSounds` 注册类、`VicissitudeBossMusic` 客户端播放器、`sounds.json`、客户端配置项 | 2 个 `.ogg` | **不要**。阶段已经躺在 `SynchedEntityData` 里了 |
+| 1/2 阶段音乐 | `MaledictSounds` 注册类、`VicissitudeBossMusic` 客户端播放器、`sounds.json` | 2 个 `.ogg` | **不要**。阶段已经躺在 `SynchedEntityData` 里了 |
 | 自定义血条 | `VicissitudeBossEvent`（`ServerBossEvent` 子类）、`BossBarStylePacket`、客户端渲染类 + 事件订阅 | 2 组 PNG；或者完全不画贴图，纯代码绘制 | **要**。血条 UUID 只有服务端知道 |
 
 音乐这条不需要网络包，是 Maledict 比参考实现省事的地方：Cataclysm / Legendary 的 Boss 阶段没进同步数据，
@@ -55,7 +55,7 @@
 | 带皮肤号的血条 | `common/vicissitude/VicissitudeBossEvent.java` |
 | 客户端重绘 | `client/vicissitude/VicissitudeBossBarOverlay.java` |
 | 接线 | `FirstVicissitudeBossEntity`（字段类型、`completeTransition()`、`readAdditionalSaveData()`） |
-| 配置 | `MaledictConfig.CLIENT_SPEC` 的 `bossMusic` / `bossMusicVolume` |
+| 音量 | 原版「音乐」滑条 |
 | 字幕文案 | `MaledictLanguage`（生成器）→ `runData` → `src/generated/.../lang/*.json` |
 | 资产署名 | `src/main/resources/CREDITS.md`（随 jar 分发） |
 
@@ -234,7 +234,7 @@ public final class VicissitudeBossMusic {
    硬件循环——那才是无缝的。参考实现两个都显式写了 `this.delay = 0`。
 2. **音源选 `SoundSource.MUSIC` 还是 `RECORDS` 要想清楚。** 参考实现用 `RECORDS`（跟着"唱片机/音符盒"
    滑条走）；`MUSIC` 跟着"音乐"滑条走，玩家把音乐调 0 就真的一点都不放——这更符合大多数人的预期。
-   两条路都合法，**建议 `MUSIC` + 自己的音量配置项**。任何一种，玩家把对应滑条拉到 0 都会自动静音，
+   使用 `MUSIC`。玩家把「音乐」滑条拉到 0 就会自动静音，
    `SoundEngine` 会直接跳过播放，不用自己判断。
 3. **`attenuation` 设 `Attenuation.NONE`。** 音乐不该有空间衰减，两个参考实现都这么写。
 4. **`Minecraft#getMusicManager()#stopPlaying()` 是必须的。** 常见误解是给血条设
@@ -244,7 +244,7 @@ public final class VicissitudeBossMusic {
    `getMusicManager().stopPlaying()`，要么就接受原版环境音乐和 Boss 主题偶尔重叠。
 5. **`SoundEvent.createVariableRangeEvent` 和 `createFixedRangeEvent` 别用错。** 音乐用前者。
 6. **`AbstractSoundInstance#volume` 是乘数**，最终音量 = `volume × sound.volume × 音源滑条`。
-   自己的配置项乘进 `volume` 就行。
+   `volume` 由淡入淡出曲线控制。
 7. **声道数决定要不要做空间衰减。** MC Wiki 写得很直白：单声道（mono）会按距离衰减，
    双声道（stereo）**音量不随距离变化**（"for example music, ambient sounds"）。
    所以音效一律 mono、Boss 音乐一律 stereo——这不是风格选择，是引擎行为。
@@ -253,21 +253,9 @@ public final class VicissitudeBossMusic {
    所以**不要在尾部做淡出**，也不要在头尾补静音——那样每一圈都会听到一次断口或空拍。
    正确做法是把越过循环点的混响尾巴绕回开头（见 §3.6）。选曲时优先挑标了 `loop` / `seamless` 的条目。
 
-### 1.6 配置项
+### 1.6 音量设置
 
-`MaledictConfig.CLIENT_SPEC` 里 `firstVicissitude` 段加两个：
-
-```java
-VICISSITUDE_BOSS_MUSIC = clientBuilder
-        .comment("无常 Boss 战的专属 BGM。关掉之后战斗里不会有任何本模组的音乐。")
-        .define("bossMusic", true);
-VICISSITUDE_BOSS_MUSIC_VOLUME = clientBuilder
-        .comment("BGM 音量倍率，1.0 为原样。原版「音乐」滑条仍然独立生效。")
-        .defineInRange("bossMusicVolume", 1.0D, 0.0D, 1.0D);
-```
-
-README 的 Configuration 一节现在写着「`config/maledict-client.toml` holds the encounter's screenshake」，
-加完之后要一起改。
+战斗时按阶段播放曲目，音量由原版「音乐」滑条控制。
 
 ### 1.7 多只无常同时在场
 
