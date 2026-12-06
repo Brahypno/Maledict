@@ -44,6 +44,8 @@ public final class StarwaterTracking {
     private static final byte UNAFFECTED = 0;
     private static final byte PENDING_DEFLECTION = 1;
     private static final byte TRACKING = 2;
+    private static final byte PENDING_ACCELERATION = 3;
+    private static final double LAUNCH_SPEED_MULTIPLIER = 1.25D;
 
     // Only launches waiting for their initial velocity or for a native launch delay to end.
     private static final Map<ServerLevel, Set<Projectile>> PENDING_LAUNCHES = new HashMap<>();
@@ -59,16 +61,24 @@ public final class StarwaterTracking {
             data.putByte(SHOT, UNAFFECTED);
             if (!event.loadedFromDisk() && projectile.getOwner() instanceof Player player
                 && StarwaterReflectionItem.isEquipped(player)){
-                boolean tracking = nextTracks(player);
-                setNextTracks(player, !tracking);
-                data.putByte(SHOT, tracking ? TRACKING : PENDING_DEFLECTION);
-                syncRound(player);
+                recordLaunch(player, data, !StarwaterReflectionItem.equippedTrackingCurios(player).isEmpty());
             }
         }
 
         if (!finishLaunch(projectile, data)){
             PENDING_LAUNCHES.computeIfAbsent(level, ignored -> new HashSet<>()).add(projectile);
         }
+    }
+
+    static void recordLaunch(Player player, CompoundTag data, boolean trackingSynergy) {
+        boolean tracking = nextTracks(player);
+        byte shot = PENDING_DEFLECTION;
+        if (tracking) {
+            shot = trackingSynergy ? PENDING_ACCELERATION : TRACKING;
+        }
+        data.putByte(SHOT, shot);
+        setNextTracks(player, !tracking);
+        syncRound(player);
     }
 
     public static boolean nextTracks(Player player) {
@@ -147,18 +157,24 @@ public final class StarwaterTracking {
         if (shot == UNAFFECTED || flightEnded(projectile)){
             return true;
         }
-        if (shot == PENDING_DEFLECTION){
+        if ((shot == TRACKING || shot == PENDING_ACCELERATION)
+            && projectile instanceof AbstractBoltProjectileEntity bolt && bolt.spawnDelay > 0){
+            return false;
+        }
+        if (shot == PENDING_DEFLECTION || shot == PENDING_ACCELERATION){
             Vec3 velocity = projectile.getDeltaMovement();
             double speedSquared = velocity.lengthSqr();
             if (!Double.isFinite(speedSquared) || speedSquared < 1.0E-8D){
                 return false;
             }
-            deflectAtLaunch(projectile, velocity);
+            if (shot == PENDING_ACCELERATION) {
+                projectile.setDeltaMovement(velocity.scale(LAUNCH_SPEED_MULTIPLIER));
+                projectile.hasImpulse = true;
+            } else {
+                deflectAtLaunch(projectile, velocity);
+            }
             data.putByte(SHOT, UNAFFECTED);
         } else if (shot == TRACKING){
-            if (projectile instanceof AbstractBoltProjectileEntity bolt && bolt.spawnDelay > 0){
-                return false;
-            }
             if (ProjectileGuidance.attachedTo(projectile) == null){
                 var profile = MaledictConfig.STARWATER_REFLECTION.profile(
                         BuiltInRegistries.ENTITY_TYPE.getKey(projectile.getType()), data.getBoolean(STARTED_GUIDANCE));

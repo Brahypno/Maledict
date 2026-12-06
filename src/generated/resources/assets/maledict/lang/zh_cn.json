@@ -383,7 +383,7 @@
   "malum.gui.curio.effect.maledict.ripening": "获得的经验多出四分之一。",
   "malum.gui.curio.effect.maledict.rotten_bone": "若生命上限大于1点，则死亡时以25%最大生命值为代价逃离死亡",
   "malum.gui.curio.effect.maledict.starwater_reflection.deflection": "佩戴时，第一枚弹射物的发射方向随机偏移。",
-  "malum.gui.curio.effect.maledict.starwater_reflection.tracking": "第二枚弹射物追踪前方的敌对生物，随后循环。",
+  "malum.gui.curio.effect.maledict.starwater_reflection.tracking": "第二枚弹射物通常追踪前方的敌对生物，随后循环。",
   "malum.gui.rite.corrupted_eldritch_vicissitude_rite": "邪术无常仪式",
   "malum.gui.rite.corrupted_greater_eldritch_vicissitude_rite": "邪术无常大仪式",
   "malum.gui.rite.corrupted_greater_vicissitude_rite": "无常大仪式",
@@ -520,6 +520,8 @@
   "tooltip.maledict.soulbinding.spirit": "精魂封印：%s",
   "tooltip.maledict.soulbinding.unknown": "未知精魂",
   "tooltip.maledict.soulbinding.vacant": "精魂封印：空缺",
+  "tooltip.maledict.starwater_reflection.acceleration": "第二枚弹射物以 1.25 倍初速飞出，随后循环。",
+  "tooltip.maledict.starwater_reflection.synergy": "连携：%s",
   "tooltip.maledict.umbral_spirited_glass.blast": "可抵挡凋灵的爆炸与近身破坏。",
   "tooltip.maledict.umbral_spirited_glass.sight": "阻挡生物视线",
   "tooltip.maledict.witherlight_mushroom": "散发微光；使用骨粉可在附近空地繁生。"

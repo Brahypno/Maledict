@@ -31,7 +31,7 @@
   cutouts and canvas edges. Resolve exposed interior tones and review each single-edge pixel against the design.
   See `tools/pixel-art-check/README.md`.
 
-- Keep at most 50 GameTest cases and at most 50 JUnit cases in the repository. Replace or remove lower-value
+- Keep at most 60 GameTest cases and at most 50 JUnit cases in the repository. Replace or remove lower-value
   cases when adding coverage at the limit; do not hide extra cases with filters, disabling, or nested test runners.
 
 - Do not run full builds or packaging tasks (`build`, `assemble`, `jar`, `jarJar`, or reobfuscation tasks) unless
@@ -237,6 +237,14 @@ Before reverse-engineering whether a foreign handle is usable at registry time, 
 (`MaledictMobEffects`, an anonymous subclass whose instance block adds the modifier) does the same for
 `malum:malignant_conversion`. Level-ups go through Lodestone's `EntityHelper#amplifyEffect`/`extendEffect`, whose
 `syncEffect` calls `onEffectUpdated` and therefore re-applies the modifier at the new level.
+
+### Starwater Reflection launch cycle
+
+Choose the round and tracking-curio synergy once when a new projectile joins. The synergy replaces only Starwater
+guidance, and its one-time launch speed boost consumes the same round as guidance. Persist the pending launch
+effect until it applies so a delay or reload cannot change the choice or apply the boost again.
+
+Page: `docs/mechanics/starwater-reflection.md`.
 
 ### Working agreement for mechanics with more than one reading
 

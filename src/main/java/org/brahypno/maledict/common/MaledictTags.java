@@ -13,6 +13,9 @@ import org.brahypno.maledict.Maledict;
 
 /** Shared tag keys for Maledict's generated data. */
 public final class MaledictTags {
+    public static final TagKey<Item> TRACKING_CURIOS = ItemTags.create(
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "tracking_curios"));
+
     /** Enchantments that give the stack a Void Glint. Data packs populate this tag. */
     public static final TagKey<Enchantment> VOID_GLINT = TagKey.create(
             Registries.ENCHANTMENT,

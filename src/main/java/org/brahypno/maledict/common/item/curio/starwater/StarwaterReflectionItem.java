@@ -1,6 +1,5 @@
 package org.brahypno.maledict.common.item.curio.starwater;
 
-import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
 import com.sammy.malum.common.item.curiosities.curios.MalumCurioItem;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -9,10 +8,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.MaledictTags;
+import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
 import org.brahypno.maledict.registry.MaledictItems;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.SlotResult;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 public final class StarwaterReflectionItem extends MalumCurioItem {
@@ -29,6 +32,13 @@ public final class StarwaterReflectionItem extends MalumCurioItem {
                 .map(inventory -> inventory.findCurios(MaledictItems.STARWATER_REFLECTION.get()).stream()
                         .anyMatch(slot -> SLOT.equals(slot.slotContext().identifier())))
                 .orElse(false);
+    }
+
+    public static List<SlotResult> equippedTrackingCurios(Player player) {
+        return CuriosApi.getCuriosInventory(player)
+                .map(inventory -> inventory.findCurios(stack -> !stack.is(MaledictItems.STARWATER_REFLECTION.get())
+                        && stack.is(MaledictTags.TRACKING_CURIOS)))
+                .orElseGet(List::of);
     }
 
     @Override

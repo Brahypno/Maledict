@@ -449,7 +449,11 @@ public final class MaledictLanguage extends LanguageProvider {
         addCurioEffect(CurioEffectKeys.STARWATER_REFLECTION_DEFLECTION,
             "佩戴时，第一枚弹射物的发射方向随机偏移。", "While worn, your first projectile veers off course at launch.");
         addCurioEffect(CurioEffectKeys.STARWATER_REFLECTION_TRACKING,
-            "第二枚弹射物追踪前方的敌对生物，随后循环。", "Your second projectile homes in on hostile mobs ahead, then the cycle repeats.");
+            "第二枚弹射物通常追踪前方的敌对生物，随后循环。", "Your second projectile usually homes in on hostile mobs ahead, then the cycle repeats.");
+        add("tooltip.maledict.starwater_reflection.synergy", "连携：%s", "Synergy: %s");
+        add("tooltip.maledict.starwater_reflection.acceleration",
+            "第二枚弹射物以 1.25 倍初速飞出，随后循环。",
+            "Your second projectile launches at 1.25× speed, then the cycle repeats.");
         addCurioEffect(CurioEffectKeys.EMPEROR_IN_THE_EGGSHELL_WINDOW,
             "受击后获得 %s tick 的特殊无敌帧",
             "Gain %s ticks special invulnerability after hit");
