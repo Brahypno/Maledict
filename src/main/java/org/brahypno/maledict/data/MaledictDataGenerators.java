@@ -56,6 +56,12 @@ public final class MaledictDataGenerators {
                                                 .setRolls(ConstantValue.exactly(1))
                                                 .add(LootItem.lootTableItem(MaledictItems.BLEEDING_EYE.get())))),
                                 LootContextParamSets.ADVANCEMENT_REWARD))));
+        generator.addProvider(event.includeServer(), new net.minecraft.data.tags.TagsProvider<net.minecraft.world.effect.MobEffect>(
+                output, net.minecraft.core.registries.Registries.MOB_EFFECT, event.getLookupProvider(), Maledict.MODID, existingFiles) {
+            @Override protected void addTags(net.minecraft.core.HolderLookup.Provider lookup) {
+                tag(org.brahypno.maledict.common.beacon.BeaconPowers.BLACKLIST);
+            }
+        });
         MaledictBlockTags blockTags = new MaledictBlockTags(output, event.getLookupProvider(), existingFiles);
         generator.addProvider(event.includeServer(), blockTags);
         generator.addProvider(event.includeServer(), new MaledictItemTags(

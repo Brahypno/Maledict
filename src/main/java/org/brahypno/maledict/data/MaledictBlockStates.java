@@ -24,6 +24,9 @@ public final class MaledictBlockStates extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
+        simpleBlockWithItem(MaledictBlocks.BLIGHTED_BEACON.get(), models().withExistingParent("blighted_beacon", mcLoc("block/beacon"))
+                .texture("glass", modLoc("block/umbral_spirited_glass")).texture("particle", modLoc("block/umbral_spirited_glass"))
+                .texture("obsidian", mcLoc("block/crying_obsidian")).texture("beacon", modLoc("block/blighted_beacon_core")).renderType("translucent"));
         simpleBlockWithItem(MaledictBlocks.UMBRAL_SPIRITED_GLASS.get(), models().cubeAll("umbral_spirited_glass",
                 modLoc("block/umbral_spirited_glass")).renderType("translucent"));
         simpleBlockWithItem(MaledictBlocks.CRYING_TAINTED_ROCK.get(), cubeAll(MaledictBlocks.CRYING_TAINTED_ROCK.get()));

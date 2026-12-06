@@ -102,6 +102,7 @@ public final class MaledictItems {
     public static final RegistryObject<Item> WITHERLIGHT_LAMP = ITEMS.register("witherlight_lamp",
                                                                                () -> new BlockItem(MaledictBlocks.WITHERLIGHT_LAMP.get(),
                                                                                                    new Item.Properties()));
+    public static final RegistryObject<Item> BLIGHTED_BEACON = ITEMS.register("blighted_beacon", () -> new BlockItem(MaledictBlocks.BLIGHTED_BEACON.get(), new Item.Properties()));
     public static final RegistryObject<Item> UMBRAL_SPIRITED_GLASS = ITEMS.register("umbral_spirited_glass",
             () -> new BlockItem(MaledictBlocks.UMBRAL_SPIRITED_GLASS.get(), new Item.Properties()) {
                 @Override

@@ -55,6 +55,7 @@ public final class BlightedRealmTest {
                                                               + ", eligible=" + WellAdmission.hasVisionEquipment(player));
         check(helper, player.getInventory().getItem(0).is(MaledictItems.LIGHTFALL_CODEX.get()),
               "Entering the realm must replace the Encyclopedia Esoterica with the Lightfall Codex in place");
+        org.brahypno.maledict.common.beacon.BeaconScenario.verify(helper, player);
         var links = WeepingWellLinks.get(player.serverLevel());
         var link = links.find(GlobalPos.of(Level.OVERWORLD, core));
         check(helper, link != null && player.serverLevel().getBlockState(link.realm().core().pos()).is(BlockRegistry.VOID_CONDUIT.get()),
@@ -142,6 +143,7 @@ public final class BlightedRealmTest {
         }
         BlockPos lamp = center.offset(3, 0, 0);
         level.setBlockAndUpdate(lamp, MaledictBlocks.WITHERLIGHT_LAMP.get().defaultBlockState());
+        org.brahypno.maledict.common.beacon.BeaconScenario.verify(helper, player);
         var links = WeepingWellLinks.get(level);
         var blocked = WellPlacement.build(level, player, center, links);
         check(helper, (blocked.isEmpty() || blocked.get().core().pos().getX() != center.getX()

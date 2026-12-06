@@ -30,6 +30,10 @@ public final class MaledictRecipes extends RecipeProvider {
 
     @Override
     protected void buildRecipes(Consumer<FinishedRecipe> recipes) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MaledictItems.BLIGHTED_BEACON.get())
+                .pattern("GGG").pattern("GSG").pattern("OOO")
+                .define('G', MaledictItems.UMBRAL_SPIRITED_GLASS.get()).define('S', MaledictItems.BLIGHTED_STAR.get())
+                .define('O', Items.CRYING_OBSIDIAN).unlockedBy("has_star", has(MaledictItems.BLIGHTED_STAR.get())).save(recipes);
         new SpiritInfusionRecipeBuilder(Ingredient.of(Tags.Items.GLASS), 16, MaledictItems.UMBRAL_SPIRITED_GLASS.get(), 16)
                 .addExtraItem(Items.IRON_INGOT, 1)
                 .addSpirit(SpiritTypeRegistry.UMBRAL_SPIRIT, 2)

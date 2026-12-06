@@ -158,6 +158,28 @@ public final class MaledictLanguage extends LanguageProvider {
         add("malum.gui.book.entry.page.text." + glassEntry + ".1",
                 "隔着这层玻璃，我仍能看清外 面的生物，它们却看不见我。 凋灵苏醒时的震爆与它吐出的 颅骨都无法震碎玻璃，即便贴 近了，它也拆不穿这堵墙。",
                 "Through this glass I can see the creatures outside, yet their eyes pass over me. Neither the blast of a waking Wither nor the skulls it spits can shatter the panes. Even at arm's length, it cannot tear down the wall.");
+        add("malum.gui.book.entry.void.maledict.blighted_beacon", "腐枯信标", "Blighted Beacon");
+        add("malum.gui.book.entry.void.maledict.blighted_beacon.description", "以悲恸维系的光辉", "Light sustained by grief");
+        add("malum.gui.book.entry.page.headline.void.maledict.blighted_beacon", "腐枯信标", "Blighted Beacon");
+        add("malum.gui.book.entry.page.text.void.maledict.blighted_beacon.1", "每层中央埋入恶念之铅块，以 哭泣之石围住边缘，再用污秽 石或扭曲石填满其间。自上而 下，依次铺成三、五、七、九 格宽的方阵。", "Set a block of malignant lead at the centre of each layer. Rim it with crying rock and fill the space between with tainted or twisted rock. Build squares three, five, seven and nine blocks wide, working downwards.");
+        add("malum.gui.book.entry.page.text.void.maledict.blighted_beacon.2", "在天光不及之处，附近生灵每 失去一点生命，星中便积下一 点悲伤。积满八十点，余辉长 明。在腐枯界，露天亦可点亮 它。", "Where skylight cannot reach, the star gathers one point of grief for each point of life lost nearby. At eighty, its light endures. In the Blighted Realm even the open sky permits it to shine.");
+        add("malum.gui.book.entry.page.text.void.maledict.blighted_beacon.3", "轻触信标，选定权能后按下对 勾。三层基座可维系两项权能 ，四层可维系三项。众生之恸 可用悲伤滋养灵魂护盾，或强 化同座信标的另一项权能。", "Open the beacon, choose its powers and confirm. Three layers sustain two powers, four layers sustain three. Collective Grief spends stored grief to restore Soul Ward or strengthen another power of this beacon.");
+        addBlock(MaledictBlocks.BLIGHTED_BEACON, "腐枯信标", "Blighted Beacon");
+        add("gui.maledict.beacon.tip.0", "延缓限时正面效果消退，保留其触发频率。", "Timed beneficial effects last longer and keep their usual pulse rate.");
+        add("gui.maledict.beacon.tip.1", "生命越低，承受的伤害越少。", "The more health you have lost, the less damage you take.");
+        add("gui.maledict.beacon.tip.2", "积存附近的损血。点击右下方选项切换补盾或强化目标。", "Store nearby health loss. Use the mode button to restore Soul Ward or amplify a selected power.");
+        add("gui.maledict.beacon.tip.3", "减缓掉落物老化，并降低装备耐久损耗。", "Loose items age more slowly and equipment loses less durability.");
+        add("gui.maledict.beacon.tip.4", "由信标承受部分伤害。范围内玩家共享承载余量。", "The beacon takes a share of incoming damage. Nearby players share its capacity.");
+        add("gui.maledict.beacon.0", "余辉留存", "Afterglow");
+        add("gui.maledict.beacon.1", "枯而不亡", "Hold Fast");
+        add("gui.maledict.beacon.2", "众生之恸", "Collective Grief");
+        add("gui.maledict.beacon.3", "衰亡静止", "Stay Decay");
+        add("gui.maledict.beacon.4", "悲伤共鸣", "Resonance");
+        add("gui.maledict.beacon.5", "补充灵魂护盾", "Restore Soul Ward");
+        add("gui.maledict.beacon.6", "强化：%s", "Amplify: %s");
+        add("gui.maledict.beacon.7", "基座 %s  ·  名额 %s", "Tier %s  ·  Slots %s");
+        add("gui.maledict.beacon.8", "悲伤 %s/80  ·  储量 %s", "Grief %s/80  ·  Stored %s");
+        add("gui.maledict.beacon.9", "承载余量 %s/40", "Capacity %s/40");
         addBlock(MaledictBlocks.UMBRAL_SPIRITED_GLASS, "幽影融魂玻璃", "Umbral Spirited Glass");
         addBlock(MaledictBlocks.WITHERLIGHT_MUSHROOM, "枯灯蕈", "Witherlight Mushroom");
         add("tooltip.maledict.witherlight_mushroom",

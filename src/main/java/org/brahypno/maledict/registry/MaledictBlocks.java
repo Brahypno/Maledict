@@ -23,6 +23,7 @@ import org.brahypno.maledict.common.realm.WitherlightMushroomBlock;
 public final class MaledictBlocks {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, Maledict.MODID);
 
+    public static final RegistryObject<Block> BLIGHTED_BEACON = BLOCKS.register("blighted_beacon", org.brahypno.maledict.common.beacon.BlightedBeaconBlock::new);
     public static final RegistryObject<Block> UMBRAL_SPIRITED_GLASS = BLOCKS.register("umbral_spirited_glass",
             () -> new UmbralSpiritedGlassBlock(BlockBehaviour.Properties.copy(Blocks.GLASS).explosionResistance(6.0F)));
     public static final RegistryObject<Block> CRYING_TAINTED_ROCK = BLOCKS.register("crying_tainted_rock",

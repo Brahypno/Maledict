@@ -20,6 +20,10 @@ public final class MaledictBlockEntities {
             BLOCK_ENTITY_TYPES.register("soulwood_obelisk", () -> BlockEntityType.Builder.of(
                     SoulwoodObeliskBlockEntity::new, MaledictBlocks.SOULWOOD_OBELISK.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<org.brahypno.maledict.common.beacon.BlightedBeacon>> BLIGHTED_BEACON =
+            BLOCK_ENTITY_TYPES.register("blighted_beacon", () -> BlockEntityType.Builder.of(
+                    org.brahypno.maledict.common.beacon.BlightedBeacon::new, MaledictBlocks.BLIGHTED_BEACON.get()).build(null));
+
     private MaledictBlockEntities() {
     }
 }

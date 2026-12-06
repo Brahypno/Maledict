@@ -151,6 +151,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         entries.add(buildCankerbringer());
         entries.add(buildEutectic());
         entries.add(buildUmbralGlass());
+        entries.add(buildBeacon());
         entries.add(buildLoverAxe());
         entries.add(buildAufhebenArmor());
         entries.add(buildBack(SOUL_BACK, 0, 1, SOUL_ICON,
@@ -257,6 +258,20 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         builder.addPage(new TextPage(EUTECTIC_ENTRY + ".3"));
         builder.addPage(SpiritInfusionPage.fromOutput(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get()));
         return builder.build();
+    }
+
+    private PlacedBookEntry buildBeacon() {
+        String key = "void.maledict.blighted_beacon";
+        var entry = BookEntry.build(key, -2, 6);
+        entry.configureWidget(widget -> widget.setIcon(MaledictItems.BLIGHTED_BEACON).setStyle(BookWidgetStyle.SOULWOOD));
+        entry.addPage(new HeadlineTextPage(key, key + ".1"));
+        entry.addPage(new TextPage(key + ".2"));
+        entry.addPage(new TextPage(key + ".3"));
+        var glass = MaledictItems.UMBRAL_SPIRITED_GLASS.get();
+        var base = net.minecraft.world.item.Items.CRYING_OBSIDIAN;
+        entry.addPage(new CraftingPage(MaledictItems.BLIGHTED_BEACON.get(), glass, glass, glass,
+                glass, MaledictItems.BLIGHTED_STAR.get(), glass, base, base, base));
+        return entry.build();
     }
 
     private PlacedBookEntry buildUmbralGlass() {

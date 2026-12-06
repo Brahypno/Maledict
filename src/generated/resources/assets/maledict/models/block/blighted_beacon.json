@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/beacon",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "beacon": "maledict:block/blighted_beacon_core",
+    "glass": "maledict:block/umbral_spirited_glass",
+    "obsidian": "minecraft:block/crying_obsidian",
+    "particle": "maledict:block/umbral_spirited_glass"
+  }
+}

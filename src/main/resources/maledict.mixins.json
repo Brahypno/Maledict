@@ -5,6 +5,10 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "maledict.refmap.json",
   "mixins": [
+    "BeaconHealthMixin",
+    "BeaconDurationMixin",
+    "BeaconItemAgeMixin",
+    "BeaconDurabilityMixin",
     "FoodDataMixin",
     "HiddenBladeNecklaceRiftMixin",
     "LivingEntityHurtSoundAccess",

@@ -50,7 +50,7 @@ public final class MaledictNetwork {
      *
      * <p>16 -> 17: IncursusGrowthConfigPacket includes the second price breakpoint and exponent.
      */
-    private static final String PROTOCOL = "17";
+    private static final String PROTOCOL = "18";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -126,6 +126,8 @@ public final class MaledictNetwork {
         CHANNEL.registerMessage(13, PitchBlackTowerStaffBeamPacket.class,
                                 PitchBlackTowerStaffBeamPacket::encode, PitchBlackTowerStaffBeamPacket::decode,
                                 PitchBlackTowerStaffBeamPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(15, AfterglowPacket.class, AfterglowPacket::encode, AfterglowPacket::decode,
+                AfterglowPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(14, IncursusGrowthConfigPacket.class,
                                 IncursusGrowthConfigPacket::encode, IncursusGrowthConfigPacket::decode,
                                 IncursusGrowthConfigPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
@@ -302,6 +304,9 @@ public final class MaledictNetwork {
                      new OpenLightfallCodexPacket(Soulbinding.knows(player)));
     }
 
+    public static void sendAfterglow(ServerPlayer player,int rate) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new AfterglowPacket(rate));
+    }
     private MaledictNetwork() {
     }
 }
