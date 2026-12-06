@@ -34,6 +34,10 @@
 - Keep at most 60 GameTest cases and at most 50 JUnit cases in the repository. Replace or remove lower-value
   cases when adding coverage at the limit; do not hide extra cases with filters, disabling, or nested test runners.
 
+- Run GameTests in a fresh test world each time. Set up only the terrain, entities, and effects the case needs.
+  Keep natural spawns, weather, terrain obstructions, and entities from other cases out of the test scene.
+  Remove spawned fixtures when the case finishes and restore any blocks or settings it changed outside its structure.
+
 - Do not run full builds or packaging tasks (`build`, `assemble`, `jar`, `jarJar`, or reobfuscation tasks) unless
   the user explicitly requests a build, package, or distributable jar. A request to implement or fix something
   does not authorize packaging. Use only the checks needed for the affected behavior; run `runData` when

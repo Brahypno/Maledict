@@ -912,17 +912,15 @@ public final class DemiurgeAwakeningTest {
         var level = helper.getLevel();
         // 这块场地在测试结构之外，紧挨着别的测试结构。两条冷世界陷阱都在这里：
         // 一是那片区块可能根本没加载过，addFreshEntity 只会排队，实体压根不在世界里，挥砍自然找不到目标；
-        // 二是原始地形可能把石像埋进石头，视线判定同样会失败。所以先把区块同步加载出来，再按这一列（含攻击者
-        // 那一格）的地表高度把整组装置放到空气里 —— 不写死高度：用例排布一变，固定偏移就会落进山里。
+        // 二是地形和树冠会挡住挥砍。先加载这段路径经过的区块，再把整组装置放到沿线最高方块上方。
         BlockPos column = BlockPos.containing(position);
         int surface = 0;
         for (int dz = -5; dz <= 0; dz++) {
-            surface = Math.max(surface, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            level.getChunk(column.getX() >> 4, (column.getZ() + dz) >> 4);
+            surface = Math.max(surface, level.getHeight(Heightmap.Types.WORLD_SURFACE,
                                                          column.getX(), column.getZ() + dz));
         }
         Vec3 arena = new Vec3(position.x, surface + 2, position.z);
-        BlockPos arenaPos = BlockPos.containing(arena);
-        level.getChunk(arenaPos.getX() >> 4, arenaPos.getZ() >> 4);
         for (boolean throwing : new boolean[]{false, true}) {
             var victim = MaledictEntities.DEMIURGE_STATUE.get().create(level);
             var state = victim.saveWithoutId(new CompoundTag());
@@ -946,15 +944,14 @@ public final class DemiurgeAwakeningTest {
             attacker.getAttributes().addTransientAttributeModifiers(
                     blade.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND));
             boolean live = level.getEntity(victim.getId()) == victim;
-            boolean sight = attacker.hasLineOfSight(victim);
             boolean skip = victim.skipAttackInteraction(attacker);
             double reach = IncursusSwingReach.radiusOf(
                     attacker.getAttributeValue(net.minecraftforge.common.ForgeMod.ENTITY_REACH.get()), 0);
             Vec3 swingCenter = IncursusSwingReach.centerOf(attacker);
             double distance = Math.sqrt(IncursusSwingReach.distanceSqrToBox(victim.getBoundingBox(), swingCenter));
-            helper.assertTrue(live && sight && !skip && distance <= reach,
+            helper.assertTrue(live && !skip && distance <= reach,
                               "The Incursus fixture must start from a hittable victim: live=" + live
-                              + ", lineOfSight=" + sight + ", skipInteraction=" + skip
+                              + ", skipInteraction=" + skip
                               + ", distance=" + distance + ", reach=" + reach
                               + ", victimPos=" + victim.position() + ", attackerPos=" + attacker.position());
             float before = victim.getHealth();

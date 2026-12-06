@@ -322,6 +322,14 @@ tasks.named('test', Test) {
 
 // Forge can exit normally after a mod-loading failure; require a completed test report as well.
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst {
+        // Forge reopens a world if its save already exists, including entities left by earlier tests.
+        def worlds = layout.buildDirectory.dir('tests/worlds').get().asFile.toPath()
+        java.nio.file.Files.createDirectories(worlds)
+        def universe = java.nio.file.Files.createTempDirectory(worlds, 'run-')
+        args '--universe', universe.toString(), '--world', 'world'
+        logger.lifecycle("GameTest world: ${universe.resolve('world')}")
+    }
     doLast {
         def report = file('build/tests/logs/latest.log')
         if (!report.exists() || !(report.getText('UTF-8') =~ /All \d+ required tests passed/).find()) {
