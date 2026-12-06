@@ -2,12 +2,16 @@
   "type": "malum:spirit_infusion",
   "extra_items": [
     {
-      "count": 4,
+      "count": 16,
       "item": "malum:hex_ash"
     },
     {
-      "count": 3,
+      "count": 8,
       "item": "malum:fused_consciousness"
+    },
+    {
+      "count": 8,
+      "item": "malum:void_salts"
     }
   ],
   "input": {
@@ -20,7 +24,11 @@
   "spirits": [
     {
       "type": "eldritch",
-      "count": 6
+      "count": 32
+    },
+    {
+      "type": "arcane",
+      "count": 32
     }
   ]
 }

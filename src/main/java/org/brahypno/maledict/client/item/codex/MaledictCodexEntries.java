@@ -320,15 +320,19 @@ public final class MaledictCodexEntries {
         builder.addPage(new HeadlineTextItemPage(
                 HANGMAN_FOOL_PAGE, HANGMAN_FOOL_PAGE + ".1", MaledictItems.HANGMAN_FOOL.get()));
         builder.addPage(new TextPage(HANGMAN_FOOL_PAGE + ".2"));
-        // 0、2 阶段共用物品 ID，按配方 ID 选择；1 阶段的井配方仍保持隐藏。
+        // 各阶段共用物品 ID，按配方 ID 选择对应的灌注页。
         builder.addPage(SpiritInfusionPage.fromId(ResourceLocation.fromNamespaceAndPath(
                 Maledict.MODID, "spirit_infusion/hangman_fool")));
+        builder.addPage(SpiritInfusionPage.fromId(ResourceLocation.fromNamespaceAndPath(
+                Maledict.MODID, "spirit_infusion/hangman_fool_stage_1")));
         builder.addPage(SpiritInfusionPage.fromId(ResourceLocation.fromNamespaceAndPath(
                 Maledict.MODID, "spirit_infusion/hangman_fool_stage_2")));
         builder.addPage(new HeadlineTextItemPage(
                 HIGH_PRIESTESS_PAGE, HIGH_PRIESTESS_PAGE + ".1", MaledictItems.EIDOLON_OF_THE_HIGH_PRIESTESS.get()));
         builder.addPage(SpiritInfusionPage.fromId(ResourceLocation.fromNamespaceAndPath(
                 Maledict.MODID, "spirit_infusion/eidolon_of_the_high_priestess")));
+        builder.addPage(SpiritInfusionPage.fromId(ResourceLocation.fromNamespaceAndPath(
+                Maledict.MODID, "spirit_infusion/eidolon_of_the_high_priestess_stage_1")));
 
         VoidProgressionScreen.VOID_ENTRIES.add(builder.build());
     }

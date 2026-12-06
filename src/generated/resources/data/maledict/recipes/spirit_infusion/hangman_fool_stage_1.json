@@ -1,0 +1,41 @@
+{
+  "type": "malum:spirit_infusion",
+  "extra_items": [
+    {
+      "count": 1,
+      "item": "maledict:blighted_star"
+    },
+    {
+      "count": 4,
+      "item": "maledict:lumenfall_bismuth_ingot"
+    },
+    {
+      "count": 8,
+      "item": "malum:malignant_lead"
+    },
+    {
+      "count": 8,
+      "item": "malum:fused_consciousness"
+    }
+  ],
+  "input": {
+    "type": "forge:nbt",
+    "count": 1,
+    "item": "maledict:hangman_fool"
+  },
+  "output": {
+    "item": "maledict:hangman_fool",
+    "nbt": "{HangmanFoolStages:{stage_1:1b}}"
+  },
+  "spirits": [
+    {
+      "type": "eldritch",
+      "count": 32
+    },
+    {
+      "type": "arcane",
+      "count": 32
+    }
+  ],
+  "useNbtFromInput": false
+}

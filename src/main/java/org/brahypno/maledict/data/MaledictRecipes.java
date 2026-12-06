@@ -18,6 +18,7 @@ import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.crafting.StrictNBTIngredient;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
+import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPriestessItem;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowType;
 import org.brahypno.maledict.registry.MaledictItems;
 
@@ -209,9 +210,11 @@ public final class MaledictRecipes extends RecipeProvider {
         }
 
         new SpiritInfusionRecipeBuilder(MaledictItems.BLEEDING_EYE.get(), 1, MaledictItems.HANGMAN_FOOL.get(), 1)
-                .addExtraItem(ItemRegistry.HEX_ASH.get(), 4)
-                .addExtraItem(ItemRegistry.FUSED_CONSCIOUSNESS.get(), 3)
-                .addSpirit(SpiritTypeRegistry.ELDRITCH_SPIRIT, 6)
+                .addExtraItem(ItemRegistry.HEX_ASH.get(), 16)
+                .addExtraItem(ItemRegistry.FUSED_CONSCIOUSNESS.get(), 8)
+                .addExtraItem(ItemRegistry.VOID_SALTS.get(), 8)
+                .addSpirit(SpiritTypeRegistry.ELDRITCH_SPIRIT, 32)
+                .addSpirit(SpiritTypeRegistry.ARCANE_SPIRIT, 32)
                 .build(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_infusion/hangman_fool"));
 
         new SpiritInfusionRecipeBuilder(MaledictItems.BLEEDING_EYE.get(), 1,
@@ -225,9 +228,26 @@ public final class MaledictRecipes extends RecipeProvider {
                 .build(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID,
                                                                       "spirit_infusion/eidolon_of_the_high_priestess"));
 
-        new VoidFavorRecipeBuilder(
-                StrictNBTIngredient.of(new ItemStack(MaledictItems.HANGMAN_FOOL.get())), HangmanFoolItem.create(1))
-                .build(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "void_favor/hangman_fool_stage_1"));
+        new NbtSpiritInfusionRecipeBuilder(
+                StrictNBTIngredient.of(EidolonOfTheHighPriestessItem.create(0)), 1, EidolonOfTheHighPriestessItem.create(1))
+                .addExtraItem(MaledictItems.BLIGHTED_BEACON.get(), 1)
+                .addExtraItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get(), 4)
+                .addExtraItem(Items.AMETHYST_SHARD, 32)
+                .addExtraItem(ItemRegistry.MNEMONIC_FRAGMENT.get(), 8)
+                .addSpirit(SpiritTypeRegistry.SACRED_SPIRIT, 32)
+                .addSpirit(SpiritTypeRegistry.ARCANE_SPIRIT, 32)
+                .build(recipes, ResourceLocation.fromNamespaceAndPath(
+                        Maledict.MODID, "spirit_infusion/eidolon_of_the_high_priestess_stage_1"));
+
+        new NbtSpiritInfusionRecipeBuilder(
+                StrictNBTIngredient.of(HangmanFoolItem.create(0)), 1, HangmanFoolItem.create(1))
+                .addExtraItem(MaledictItems.BLIGHTED_STAR.get(), 1)
+                .addExtraItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get(), 4)
+                .addExtraItem(ItemRegistry.MALIGNANT_LEAD.get(), 8)
+                .addExtraItem(ItemRegistry.FUSED_CONSCIOUSNESS.get(), 8)
+                .addSpirit(SpiritTypeRegistry.ELDRITCH_SPIRIT, 32)
+                .addSpirit(SpiritTypeRegistry.ARCANE_SPIRIT, 32)
+                .build(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_infusion/hangman_fool_stage_1"));
 
         new NbtSpiritInfusionRecipeBuilder(StrictNBTIngredient.of(HangmanFoolItem.create(1)), 1,
                                            HangmanFoolItem.create(2))

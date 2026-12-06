@@ -1,6 +1,6 @@
 # 倒吊人的愚见 / hangman·sfool
 
-物品 ID：`maledict:hangman_fool`，仅使用 `delusion`（视界）槽位。暂不添加配方。
+物品 ID：`maledict:hangman_fool`，仅使用 `delusion`（视界）槽位。见[精魂灌注配方](../mechanics/vision-curio-recipes.md)。
 即使通过其他模组或指令强行装进其他饰品槽位，也不提供属性、战斗能力或负面限制。
 
 ## 已确认的阶段模型
