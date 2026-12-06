@@ -13,10 +13,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.network.MaledictNetwork;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -29,9 +31,8 @@ import java.util.List;
  * <p>The rite's actual work is performed by {@link SoulbindingRitual} when the totem base is
  * activated: that is the only place Malum exposes the player who started the rite. By the time a
  * one-time rite effect runs, Malum has already dropped that player context, and the specification
- * requires the checks to happen at activation against a player with a definite identity. The two
- * effects are therefore deliberately empty; the totem still assembles, lights up and resets as a
- * normal one-time rite.
+ * requires the checks to happen at activation against a player with a definite identity. The
+ * one-time effect presents the completed rite at the totem.
  *
  * <p>Spirit order is bottom-to-top: Eldritch, Wicked, Arcane. It is registered here only if no
  * other rite already owns the sequence; a collision fails loudly instead of silently shadowing
@@ -47,7 +48,7 @@ public final class SoulbindingRite extends TotemicRiteType {
             SpiritTypeRegistry.ARCANE_SPIRIT
     };
 
-    private static final TotemicRiteEffect DORMANT = new DormantEffect();
+    private static final TotemicRiteEffect VISUAL = new RiteVisual();
 
     @SubscribeEvent
     public static void onCommonSetup(FMLCommonSetupEvent event) {
@@ -114,12 +115,12 @@ public final class SoulbindingRite extends TotemicRiteType {
 
     @Override
     protected TotemicRiteEffect getNaturalRiteEffect() {
-        return DORMANT;
+        return VISUAL;
     }
 
     @Override
     protected TotemicRiteEffect getCorruptedEffect() {
-        return DORMANT;
+        return VISUAL;
     }
 
     @Override
@@ -128,15 +129,16 @@ public final class SoulbindingRite extends TotemicRiteType {
         return ResourceLocation.fromNamespaceAndPath("malum", "textures/vfx/rite/arcane.png");
     }
 
-    private static final class DormantEffect extends TotemicRiteEffect {
-        private DormantEffect() {
+    private static final class RiteVisual extends TotemicRiteEffect {
+        private RiteVisual() {
             super(MalumRiteEffectCategory.ONE_TIME_EFFECT);
         }
 
         @Override
         protected void doRiteEffect(TotemBaseBlockEntity totem, ServerLevel level) {
-            // Soulbinding is applied at activation by SoulbindingRitual; the rite only marks the
-            // structure itself and must not repeat the state change here.
+            // Emerge just above the third pole as the assembled totem fires.
+            Vec3 crown = Vec3.atBottomCenterOf(totem.getBlockPos().above(SPIRITS.length + 1));
+            MaledictNetwork.sendSoulbindingRite(level, crown, totem.isSoulwood);
         }
     }
 }

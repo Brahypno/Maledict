@@ -22,6 +22,7 @@
   ],
   "client": [
     "GameRendererMixin",
+    "ItemRendererSoulbindingMixin",
     "ItemRendererVoidGlintMixin",
     "LevelRendererVoidGlintMixin",
     "MinecraftOutlineMixin",

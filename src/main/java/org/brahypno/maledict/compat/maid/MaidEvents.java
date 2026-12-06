@@ -215,6 +215,7 @@ public final class MaidEvents {
         player.getInventory().setChanged();
         player.containerMenu.broadcastChanges();
         data.imprison(maid.getUUID());
+        MaledictNetwork.sendSoulbindingCapture(player, maid);
         strikeAndPunish(player, maid);
     }
 

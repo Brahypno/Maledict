@@ -18,5 +18,6 @@
 | [age-of-enlightenment.md](age-of-enlightenment.md) | 启蒙时代：近战倍率，不是强制暴击 |
 | [emperor-in-the-eggshell.md](emperor-in-the-eggshell.md) | 蛋壳中的皇帝：限伤窗口与受击反馈 |
 | [transcend-omen.md](transcend-omen.md) | 超越预兆：恶念抵消、反向转化增幅与防御扣除 |
+| [soulbinding.md](soulbinding.md) | 拘魂仪式完成与精魂入器时的视觉反馈 |
 
 约定：本目录的数字与代码不一致时**以代码为准并改本页**；改机制时同一次提交内更新对应页面。

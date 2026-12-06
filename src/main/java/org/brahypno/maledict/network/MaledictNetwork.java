@@ -2,6 +2,7 @@ package org.brahypno.maledict.network;
 
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -50,7 +51,7 @@ public final class MaledictNetwork {
      *
      * <p>16 -> 17: IncursusGrowthConfigPacket includes the second price breakpoint and exponent.
      */
-    private static final String PROTOCOL = "19";
+    private static final String PROTOCOL = "20";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -133,6 +134,25 @@ public final class MaledictNetwork {
         CHANNEL.registerMessage(14, IncursusGrowthConfigPacket.class,
                                 IncursusGrowthConfigPacket::encode, IncursusGrowthConfigPacket::decode,
                                 IncursusGrowthConfigPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(17, SoulbindingEffectPacket.class,
+                                SoulbindingEffectPacket::encode, SoulbindingEffectPacket::decode,
+                                SoulbindingEffectPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void sendSoulbindingRite(ServerLevel level, Vec3 origin, boolean soulwood) {
+        sendSoulbindingEffect(level, origin, new SoulbindingEffectPacket(origin, soulwood, null));
+    }
+
+    public static void sendSoulbindingCapture(ServerPlayer player, LivingEntity target) {
+        Vec3 origin = target.position();
+        var capture = new SoulbindingEffectPacket.Capture(
+                target.getId(), player.getId(), target.getType(), target.getBbHeight(), target.yBodyRot, player.position());
+        sendSoulbindingEffect(player.serverLevel(), player.position(), new SoulbindingEffectPacket(origin, true, capture));
+    }
+
+    private static void sendSoulbindingEffect(ServerLevel level, Vec3 center, SoulbindingEffectPacket packet) {
+        CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(
+                center.x, center.y, center.z, 48.0, level.dimension())), packet);
     }
 
     public static void sendRottenBoneEscape(LivingEntity wearer, Vec3 origin) {
