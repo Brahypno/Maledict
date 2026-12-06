@@ -1,6 +1,7 @@
 package org.brahypno.maledict.common.item.curio.rune;
 
 import com.sammy.malum.registry.common.SoundRegistry;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -62,6 +63,7 @@ public final class RottenBoneEvents {
         victim.setHealth(RottenBone.HEAL);
 
         event.setCanceled(true);
+        RottenBoneEscape.trigger((ServerLevel) victim.level(), victim);
         SoundHelper.playSound(victim, SoundRegistry.SOUL_WARD_DEPLETE.get(), SOUND_VOLUME, SOUND_PITCH);
         return true;
     }

@@ -50,7 +50,7 @@ public final class MaledictNetwork {
      *
      * <p>16 -> 17: IncursusGrowthConfigPacket includes the second price breakpoint and exponent.
      */
-    private static final String PROTOCOL = "18";
+    private static final String PROTOCOL = "19";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -128,9 +128,16 @@ public final class MaledictNetwork {
                                 PitchBlackTowerStaffBeamPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(15, AfterglowPacket.class, AfterglowPacket::encode, AfterglowPacket::decode,
                 AfterglowPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(16, RottenBoneEscapePacket.class, RottenBoneEscapePacket::encode, RottenBoneEscapePacket::decode,
+                                RottenBoneEscapePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(14, IncursusGrowthConfigPacket.class,
                                 IncursusGrowthConfigPacket::encode, IncursusGrowthConfigPacket::decode,
                                 IncursusGrowthConfigPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void sendRottenBoneEscape(LivingEntity wearer, Vec3 origin) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> wearer),
+                new RottenBoneEscapePacket(wearer.getId(), origin, wearer.position()));
     }
 
     public static void sendRadialAttack() {
