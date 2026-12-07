@@ -12,11 +12,7 @@ import com.sammy.malum.client.screen.codex.pages.recipe.SpiritInfusionPage;
 import com.sammy.malum.client.screen.codex.pages.recipe.SpiritRiteRecipePage;
 import com.sammy.malum.client.screen.codex.pages.recipe.vanilla.CraftingPage;
 import com.sammy.malum.client.screen.codex.pages.recipe.vanilla.SmeltingPage;
-import com.sammy.malum.client.screen.codex.pages.text.HeadlineTextItemPage;
-import com.sammy.malum.client.screen.codex.pages.text.HeadlineTextPage;
-import com.sammy.malum.client.screen.codex.pages.text.SpiritRiteTextPage;
-import com.sammy.malum.client.screen.codex.pages.text.TextPage;
-import com.sammy.malum.client.screen.codex.pages.text.WeepingWellTextPage;
+import com.sammy.malum.client.screen.codex.pages.text.*;
 import com.sammy.malum.client.screen.codex.screens.AbstractProgressionCodexScreen;
 import com.sammy.malum.registry.common.SoundRegistry;
 import com.sammy.malum.registry.common.item.ItemRegistry;
@@ -40,6 +36,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
             Maledict.MODID, "textures/gui/book/lightfall_background.png");
 
     private static final String WEEPING_WITHER = "void.maledict.weeping_wither";
+    private static final String PITCH_BLACK_TOWER_ENTRY = "void.maledict.pitch_black_tower";
     private static final String GLOAM_ANTIMONY_ENTRY = "void.maledict.gloam_antimony";
     private static final String LUMENFALL_BISMUTH_ENTRY = "void.maledict.lumenfall_bismuth";
     private static final String LUMENFALL_BISMUTH_STUDY_ENTRY = "void.maledict.lumenfall_bismuth_study";
@@ -109,11 +106,11 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
     }
 
     static void setSoulbindingKnown(boolean known) {
-        if (soulbindingKnown == known) {
+        if (soulbindingKnown == known){
             return;
         }
         soulbindingKnown = known;
-        if (screen != null) {
+        if (screen != null){
             screen.refreshSoulbindingRite();
         }
     }
@@ -146,6 +143,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
 
     private void buildEntries() {
         entries.add(buildWeepingWither());
+        entries.add(buildPitchBlackTower());
         entries.add(buildSoulbindingRite());
         entries.add(buildGloamAntimony());
         entries.add(buildLumenfallBismuth());
@@ -175,6 +173,16 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         return builder.build();
     }
 
+    private PlacedBookEntry buildPitchBlackTower() {
+        PlacedBookEntryBuilder builder = BookEntry.build(PITCH_BLACK_TOWER_ENTRY, -1, 12);
+        builder.configureWidget(widget -> widget
+                .setIcon(MaledictItems.PITCH_BLACK_TOWER)
+                .setStyle(BookWidgetStyle.SOULWOOD));
+        builder.addPage(new HeadlineTextPage(PITCH_BLACK_TOWER_ENTRY, PITCH_BLACK_TOWER_ENTRY + ".1"));
+        builder.addPage(new TextPage(PITCH_BLACK_TOWER_ENTRY + ".2"));
+        return builder.build();
+    }
+
     private PlacedBookEntry buildSoulbindingRite() {
         PlacedBookEntryBuilder builder = BookEntry.build(
                 SOULBINDING_RITE_ENTRY, SOULBINDING_RITE_X, SOULBINDING_RITE_Y);
@@ -182,7 +190,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
                 .setIcon(MaledictItems.SOULBINDING_SEAL)
                 .setStyle(BookWidgetStyle.SOULWOOD));
         builder.addPage(new HeadlineTextPage(SOULBINDING_RITE_ENTRY, SOULBINDING_RITE_ENTRY + ".1"));
-        if (!soulbindingKnown) {
+        if (!soulbindingKnown){
             return builder.build();
         }
         builder.addPage(SpiritInfusionPage.fromOutput(MaledictItems.SOULBINDING_SEAL.get()));
@@ -281,7 +289,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         var glass = MaledictItems.UMBRAL_SPIRITED_GLASS.get();
         var base = net.minecraft.world.item.Items.CRYING_OBSIDIAN;
         entry.addPage(new CraftingPage(MaledictItems.BLIGHTED_BEACON.get(), glass, glass, glass,
-                glass, MaledictItems.BLIGHTED_STAR.get(), glass, base, base, base));
+                                       glass, MaledictItems.BLIGHTED_STAR.get(), glass, base, base, base));
         return entry.build();
     }
 

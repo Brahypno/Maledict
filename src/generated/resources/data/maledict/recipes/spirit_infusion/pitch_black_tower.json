@@ -1,0 +1,42 @@
+{
+  "type": "malum:spirit_infusion",
+  "extra_items": [
+    {
+      "count": 1,
+      "item": "maledict:mnemonic_obelisk"
+    },
+    {
+      "count": 24,
+      "item": "maledict:umbral_spirited_glass"
+    },
+    {
+      "count": 6,
+      "item": "maledict:lumenfall_bismuth_ingot"
+    },
+    {
+      "count": 1,
+      "item": "maledict:blighted_star"
+    }
+  ],
+  "input": {
+    "count": 1,
+    "item": "malum:staff_of_the_auric_flame"
+  },
+  "output": {
+    "item": "maledict:pitch_black_tower"
+  },
+  "spirits": [
+    {
+      "type": "arcane",
+      "count": 64
+    },
+    {
+      "type": "eldritch",
+      "count": 32
+    },
+    {
+      "type": "umbral",
+      "count": 4
+    }
+  ]
+}

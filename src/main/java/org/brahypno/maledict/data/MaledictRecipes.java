@@ -36,16 +36,16 @@ public final class MaledictRecipes extends RecipeProvider {
     protected void buildRecipes(Consumer<FinishedRecipe> recipes) {
         gloamAntimonyRecipes(recipes);
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, MaledictItems.PALE_SALT_CRUST.get())
-                .define('#', MaledictItems.SALT.get()).pattern("##").pattern("##")
-                .unlockedBy("has_salt", has(MaledictItems.SALT.get())).save(recipes);
+                           .define('#', MaledictItems.SALT.get()).pattern("##").pattern("##")
+                           .unlockedBy("has_salt", has(MaledictItems.SALT.get())).save(recipes);
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, MaledictItems.BLIGHTED_SANDSTONE.get())
-                .define('#', MaledictItems.BLIGHTED_SAND.get()).pattern("##").pattern("##")
-                .unlockedBy("has_blighted_sand", has(MaledictItems.BLIGHTED_SAND.get())).save(recipes);
+                           .define('#', MaledictItems.BLIGHTED_SAND.get()).pattern("##").pattern("##")
+                           .unlockedBy("has_blighted_sand", has(MaledictItems.BLIGHTED_SAND.get())).save(recipes);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MaledictItems.BLIGHTED_BEACON.get())
-                .pattern("GGG").pattern("GSG").pattern("OOO")
-                .define('G', MaledictItems.UMBRAL_SPIRITED_GLASS.get()).define('S', MaledictItems.BLIGHTED_STAR.get())
-                .define('O', Items.CRYING_OBSIDIAN).unlockedBy("has_star", has(MaledictItems.BLIGHTED_STAR.get())).save(recipes);
+                           .pattern("GGG").pattern("GSG").pattern("OOO")
+                           .define('G', MaledictItems.UMBRAL_SPIRITED_GLASS.get()).define('S', MaledictItems.BLIGHTED_STAR.get())
+                           .define('O', Items.CRYING_OBSIDIAN).unlockedBy("has_star", has(MaledictItems.BLIGHTED_STAR.get())).save(recipes);
         new SpiritInfusionRecipeBuilder(Ingredient.of(Tags.Items.GLASS), 16, MaledictItems.UMBRAL_SPIRITED_GLASS.get(), 16)
                 .addExtraItem(Items.IRON_INGOT, 1)
                 .addSpirit(SpiritTypeRegistry.UMBRAL_SPIRIT, 2)
@@ -138,6 +138,21 @@ public final class MaledictRecipes extends RecipeProvider {
                 .addSpirit(SpiritTypeRegistry.INFERNAL_SPIRIT, 32)
                 .build(recipes, ResourceLocation.fromNamespaceAndPath(
                         Maledict.MODID, "spirit_infusion/canker_bringer"));
+
+        new SpiritInfusionRecipeBuilder(ItemRegistry.STAFF_OF_THE_AURIC_FLAME.get(), 1, MaledictItems.PITCH_BLACK_TOWER.get(), 1)
+                .addExtraItem(MaledictItems.MNEMONIC_OBELISK.get(), 1)
+                .addExtraItem(MaledictItems.UMBRAL_SPIRITED_GLASS.get(), 24)
+                .addExtraItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get(), 6)
+                .addExtraItem(MaledictItems.BLIGHTED_STAR.get(), 1)
+                .addSpirit(SpiritTypeRegistry.ARCANE_SPIRIT, 64)
+                .addSpirit(SpiritTypeRegistry.ELDRITCH_SPIRIT, 32)
+                .addSpirit(SpiritTypeRegistry.UMBRAL_SPIRIT, 4)
+                .build(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_infusion/pitch_black_tower"));
+        new SpiritRepairRecipeBuilder(1.0f, Ingredient.of(MaledictItems.LUMENFALL_BISMUTH_INGOT.get()), 1)
+                .addItem(MaledictItems.PITCH_BLACK_TOWER.get())
+                .addSpirit(SpiritTypeRegistry.ARCANE_SPIRIT, 64)
+                .addSpirit(SpiritTypeRegistry.ELDRITCH_SPIRIT, 32)
+                .build(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_repair/pitch_black_tower"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ItemRegistry.MALIGNANT_LEAD.get())
                               .requires(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get(), 9)
@@ -475,15 +490,16 @@ public final class MaledictRecipes extends RecipeProvider {
             });
         }
     }
+
     private void gloamAntimonyRecipes(Consumer<FinishedRecipe> recipes) {
         Item gem = MaledictItems.GLOAM_ANTIMONY.get();
         Item storage = MaledictItems.GLOAM_ANTIMONY_BLOCK.get();
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, storage)
-                .define('#', gem).pattern("###").pattern("###").pattern("###")
-                .unlockedBy("has_gloam_antimony", has(gem)).save(recipes);
+                           .define('#', gem).pattern("###").pattern("###").pattern("###")
+                           .unlockedBy("has_gloam_antimony", has(gem)).save(recipes);
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, gem, 9).requires(storage)
-                .unlockedBy("has_gloam_antimony_block", has(storage))
-                .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "gloam_antimony_from_block"));
+                              .unlockedBy("has_gloam_antimony_block", has(storage))
+                              .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "gloam_antimony_from_block"));
 
         var repair = antimonyRepair();
         repair.addItem(antimonyInfusion(recipes, Items.IRON_SWORD, MaledictItems.GLOAM_ANTIMONY_SWORD.get(), 2));
@@ -500,11 +516,11 @@ public final class MaledictRecipes extends RecipeProvider {
         MaledictItems.GLOAM_ANTIMONY_KNIFE.ifPresent(knife -> {
             Item ironKnife = ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("farmersdelight", "iron_knife"));
             Consumer<FinishedRecipe> optional = recipe -> ConditionalRecipe.builder()
-                    .addCondition(new ModLoadedCondition("farmersdelight")).addRecipe(recipe)
-                    .build(recipes, recipe.getId());
+                                                                           .addCondition(new ModLoadedCondition("farmersdelight")).addRecipe(recipe)
+                                                                           .build(recipes, recipe.getId());
             antimonyInfusion(optional, ironKnife, knife, 1);
             antimonyRepair().addItem(knife)
-                    .build(optional, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_repair/gloam_antimony_knife"));
+                            .build(optional, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_repair/gloam_antimony_knife"));
         });
     }
 

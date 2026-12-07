@@ -67,6 +67,7 @@ public final class MaledictLanguage extends LanguageProvider {
     private static final String LUMENFALL_BISMUTH_ENTRY = "void.maledict.lumenfall_bismuth";
     private static final String LUMENFALL_BISMUTH_STUDY_ENTRY = "void.maledict.lumenfall_bismuth_study";
     private static final String CANKERBRINGER_ENTRY = "void.maledict.cankerbringer";
+    private static final String PITCH_BLACK_TOWER_ENTRY = "void.maledict.pitch_black_tower";
     private static final String EUTECTIC_ENTRY = "void.maledict.refracted_lead_bismuth_eutectic";
     private static final String LOVER_AXE_ENTRY = "void.maledict.lover_axe";
     private static final String AUFHEBEN_ARMOR_ENTRY = "void.maledict.aufheben_lightward";
@@ -98,7 +99,7 @@ public final class MaledictLanguage extends LanguageProvider {
         addEnchantmentsTranslations();
         addAxesTranslations();
         addBaronStaffTranslations();
-        addItem(MaledictItems.PITCH_BLACK_TOWER, "漆黑之塔", "The Pitch-Black Tower");
+        addPitchBlackTowerTranslations();
         addBowsTranslations();
         addSpiritArrowsTranslations();
         addIncursusBladeTranslations();
@@ -111,6 +112,31 @@ public final class MaledictLanguage extends LanguageProvider {
         addLightfallCodexTranslations();
         addLumenfallMaterialsTranslations();
         addCankerbringerTranslations();
+    }
+
+    private void addPitchBlackTowerTranslations() {
+        addItem(MaledictItems.PITCH_BLACK_TOWER, "漆黑之塔", "The Pitch-Black Tower");
+        add("malum.gui.book.entry." + PITCH_BLACK_TOWER_ENTRY, "漆黑之塔", "The Pitch-Black Tower");
+        add("malum.gui.book.entry." + PITCH_BLACK_TOWER_ENTRY + ".description",
+            "囚禁在黑镜中的光", "Light Held in Black Mirrors");
+        add("malum.gui.book.entry.page.headline." + PITCH_BLACK_TOWER_ENTRY, "漆黑之塔", "The Pitch-Black Tower");
+        add("malum.gui.book.entry.page.text." + PITCH_BLACK_TOWER_ENTRY + ".1",
+            "沉辉铋既能与光相合，又能否 与光的缺失相合？\n"
+            + "我以沉辉铋镶嵌幽影融魂玻璃 ，意外地发现，原本应当穿过 玻璃的光竟滞留在了两者之间 ，就像镜子一样。\n"
+            + "光并未消逝，而是在一面又一 面黑镜间往复，愈发凝练。",
+            "Lumenfall Bismuth binds to light. Can it bind to light's absence?\n"
+            + "I set Umbral Spirited Glass in Lumenfall Bismuth. To my surprise, light that should pass "
+            + "through the glass lingered between the two, as in a mirror.\n"
+            + "The light did not fade. It bounced from one black mirror to the next, growing more concentrated.");
+        add("malum.gui.book.entry.page.text." + PITCH_BLACK_TOWER_ENTRY + ".2",
+            "于是，我仿照回忆方尖碑，将 这些黑镜层叠而置，使其中积 聚的力量能够沿同一方向倾泻 。\n"
+            + "与寻常咒术不同，它并不将力 量凝成一枚弹体，而是容许力 量持续地流出。\n"
+            + "漆黑的塔中囚禁着光，而光终 于寻得了离开此处的道路。",
+            "So I stacked the black mirrors after the fashion of the Mnemonic Obelisk, "
+            + "letting the power within pour out in a single direction.\n"
+            + "Unlike ordinary sorcery, it does not gather that power into a projectile. "
+            + "It lets the power flow without pause.\n"
+            + "The pitch-black tower held light captive. At last, the light found its way out.");
     }
 
     private void addCankerbringerTranslations() {
