@@ -762,12 +762,12 @@ public final class MaledictLanguage extends LanguageProvider {
             "并非所有坠入哭泣之井的人， 都有资格抵达它的彼岸。 \n"
             + "那些仅凭凡俗之眼窥探深渊的 人，终究只会遭到拒绝。 \n"
             + "或许，唯有抛却凡造的肉眼， 以鲜血铸就新的视界，才能看 见井底真正的道路。 \n"
-            + "届时，便不必再畏惧坠落。",
+            + "届时，请不必畏惧坠落。",
             "Not all who descend into the Weeping Well are worthy of reaching the realm beyond.\n"
             + "Those who gaze into the abyss with naught but mortal eyes shall find themselves rejected.\n"
             + "Perhaps only by forsaking the eyes of flesh and forging a new vision in blood can one behold "
             + "the true path at the bottom of the well.\n"
-            + "Only then shall there be no reason to fear the fall.");
+            + "Only then, fear not the fall.");
     }
 
     private void addEnchantmentsTranslations() {
