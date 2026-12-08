@@ -2,8 +2,8 @@
   "type": "malum:spirit_infusion",
   "extra_items": [
     {
-      "count": 1,
-      "item": "maledict:blighted_beacon"
+      "count": 2,
+      "item": "minecraft:nether_star"
     },
     {
       "count": 4,

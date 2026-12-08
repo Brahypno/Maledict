@@ -1,0 +1,46 @@
+{
+  "type": "malum:spirit_infusion",
+  "extra_items": [
+    {
+      "count": 4,
+      "item": "maledict:blighted_star"
+    },
+    {
+      "count": 6,
+      "item": "maledict:refracted_lead_bismuth_eutectic"
+    },
+    {
+      "count": 16,
+      "item": "malum:fused_consciousness"
+    },
+    {
+      "count": 16,
+      "item": "malum:void_salts"
+    }
+  ],
+  "input": {
+    "type": "forge:nbt",
+    "count": 1,
+    "item": "maledict:hangman_fool",
+    "nbt": "{HangmanFoolStages:{stage_1:1b,stage_2:1b}}"
+  },
+  "output": {
+    "item": "maledict:hangman_fool",
+    "nbt": "{HangmanFoolStages:{stage_1:1b,stage_2:1b,stage_3:1b}}"
+  },
+  "spirits": [
+    {
+      "type": "eldritch",
+      "count": 64
+    },
+    {
+      "type": "arcane",
+      "count": 64
+    },
+    {
+      "type": "umbral",
+      "count": 8
+    }
+  ],
+  "useNbtFromInput": false
+}

@@ -249,7 +249,7 @@ public final class MaledictRecipes extends RecipeProvider {
 
         new NbtSpiritInfusionRecipeBuilder(
                 StrictNBTIngredient.of(EidolonOfTheHighPriestessItem.create(0)), 1, EidolonOfTheHighPriestessItem.create(1))
-                .addExtraItem(MaledictItems.BLIGHTED_BEACON.get(), 1)
+                .addExtraItem(Items.NETHER_STAR, 2)
                 .addExtraItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get(), 4)
                 .addExtraItem(Items.AMETHYST_SHARD, 32)
                 .addExtraItem(ItemRegistry.MNEMONIC_FRAGMENT.get(), 8)
@@ -261,7 +261,7 @@ public final class MaledictRecipes extends RecipeProvider {
         new NbtSpiritInfusionRecipeBuilder(
                 StrictNBTIngredient.of(HangmanFoolItem.create(0)), 1, HangmanFoolItem.create(1))
                 .addExtraItem(MaledictItems.BLIGHTED_STAR.get(), 1)
-                .addExtraItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get(), 4)
+                .addExtraItem(MaledictItems.GLOAM_ANTIMONY.get(), 8)
                 .addExtraItem(ItemRegistry.MALIGNANT_LEAD.get(), 8)
                 .addExtraItem(ItemRegistry.FUSED_CONSCIOUSNESS.get(), 8)
                 .addSpirit(SpiritTypeRegistry.ELDRITCH_SPIRIT, 32)
@@ -270,13 +270,49 @@ public final class MaledictRecipes extends RecipeProvider {
 
         new NbtSpiritInfusionRecipeBuilder(StrictNBTIngredient.of(HangmanFoolItem.create(1)), 1,
                                            HangmanFoolItem.create(2))
-                .addExtraItem(ItemRegistry.MNEMONIC_FRAGMENT.get(), 6)
-                .addExtraItem(ItemRegistry.AURIC_EMBERS.get(), 6)
-                .addExtraItem(ItemRegistry.VOID_SALTS.get(), 6)
                 .addExtraItem(MaledictItems.AGE_OF_ENLIGHTENMENT.get(), 1)
-                .addSpirit(SpiritTypeRegistry.ELDRITCH_SPIRIT, 16)
-                .addSpirit(SpiritTypeRegistry.ARCANE_SPIRIT, 8)
+                .addExtraItem(MaledictItems.GLOAM_ANTIMONY_BLOCK.get(), 1)
+                .addExtraItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get(), 2)
+                .addExtraItem(ItemRegistry.MNEMONIC_FRAGMENT.get(), 8)
+                .addExtraItem(ItemRegistry.VOID_SALTS.get(), 16)
+                .addSpirit(SpiritTypeRegistry.ELDRITCH_SPIRIT, 64)
+                .addSpirit(SpiritTypeRegistry.ARCANE_SPIRIT, 32)
                 .build(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_infusion/hangman_fool_stage_2"));
+
+        new NbtSpiritInfusionRecipeBuilder(
+                StrictNBTIngredient.of(HangmanFoolItem.create(2)), 1, HangmanFoolItem.create(3))
+                .addExtraItem(MaledictItems.BLIGHTED_STAR.get(), 4)
+                .addExtraItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get(), 6)
+                .addExtraItem(ItemRegistry.FUSED_CONSCIOUSNESS.get(), 16)
+                .addExtraItem(ItemRegistry.VOID_SALTS.get(), 16)
+                .addSpirit(SpiritTypeRegistry.ELDRITCH_SPIRIT, 64)
+                .addSpirit(SpiritTypeRegistry.ARCANE_SPIRIT, 64)
+                .addSpirit(SpiritTypeRegistry.UMBRAL_SPIRIT, 8)
+                .build(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_infusion/hangman_fool_stage_3"));
+
+        new NbtSpiritInfusionRecipeBuilder(
+                StrictNBTIngredient.of(EidolonOfTheHighPriestessItem.create(1)), 1, EidolonOfTheHighPriestessItem.create(2))
+                .addExtraItem(MaledictItems.BLIGHTED_BEACON.get(), 1)
+                .addExtraItem(MaledictItems.GLOAM_ANTIMONY_BLOCK.get(), 1)
+                .addExtraItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get(), 2)
+                .addExtraItem(ItemRegistry.ASTRAL_WEAVE.get(), 16)
+                .addExtraItem(ItemRegistry.AURIC_EMBERS.get(), 8)
+                .addSpirit(SpiritTypeRegistry.SACRED_SPIRIT, 64)
+                .addSpirit(SpiritTypeRegistry.WICKED_SPIRIT, 64)
+                .build(recipes, ResourceLocation.fromNamespaceAndPath(
+                        Maledict.MODID, "spirit_infusion/eidolon_of_the_high_priestess_stage_2"));
+
+        new NbtSpiritInfusionRecipeBuilder(
+                StrictNBTIngredient.of(EidolonOfTheHighPriestessItem.create(2)), 1, EidolonOfTheHighPriestessItem.create(3))
+                .addExtraItem(MaledictItems.BLIGHTED_STAR.get(), 3)
+                .addExtraItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get(), 6)
+                .addExtraItem(ItemRegistry.MNEMONIC_FRAGMENT.get(), 16)
+                .addExtraItem(ItemRegistry.ASTRAL_WEAVE.get(), 16)
+                .addSpirit(SpiritTypeRegistry.SACRED_SPIRIT, 64)
+                .addSpirit(SpiritTypeRegistry.ARCANE_SPIRIT, 64)
+                .addSpirit(SpiritTypeRegistry.UMBRAL_SPIRIT, 8)
+                .build(recipes, ResourceLocation.fromNamespaceAndPath(
+                        Maledict.MODID, "spirit_infusion/eidolon_of_the_high_priestess_stage_3"));
 
         new SpiritInfusionRecipeBuilder(ItemRegistry.EDGE_OF_DELIVERANCE.get(), 1, MaledictItems.INCURSUS_BLADE.get(), 1)
                 .addExtraItem(Items.NETHER_STAR, 6)

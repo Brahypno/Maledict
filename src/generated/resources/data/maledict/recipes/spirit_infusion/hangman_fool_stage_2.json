@@ -2,20 +2,24 @@
   "type": "malum:spirit_infusion",
   "extra_items": [
     {
-      "count": 6,
-      "item": "malum:mnemonic_fragment"
-    },
-    {
-      "count": 6,
-      "item": "malum:auric_embers"
-    },
-    {
-      "count": 6,
-      "item": "malum:void_salts"
+      "count": 1,
+      "item": "maledict:age_of_enlightenment"
     },
     {
       "count": 1,
-      "item": "maledict:age_of_enlightenment"
+      "item": "maledict:gloam_antimony_block"
+    },
+    {
+      "count": 2,
+      "item": "maledict:refracted_lead_bismuth_eutectic"
+    },
+    {
+      "count": 8,
+      "item": "malum:mnemonic_fragment"
+    },
+    {
+      "count": 16,
+      "item": "malum:void_salts"
     }
   ],
   "input": {
@@ -31,11 +35,11 @@
   "spirits": [
     {
       "type": "eldritch",
-      "count": 16
+      "count": 64
     },
     {
       "type": "arcane",
-      "count": 8
+      "count": 32
     }
   ],
   "useNbtFromInput": false

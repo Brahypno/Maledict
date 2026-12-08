@@ -1,0 +1,46 @@
+{
+  "type": "malum:spirit_infusion",
+  "extra_items": [
+    {
+      "count": 1,
+      "item": "maledict:blighted_beacon"
+    },
+    {
+      "count": 1,
+      "item": "maledict:gloam_antimony_block"
+    },
+    {
+      "count": 2,
+      "item": "maledict:refracted_lead_bismuth_eutectic"
+    },
+    {
+      "count": 16,
+      "item": "malum:astral_weave"
+    },
+    {
+      "count": 8,
+      "item": "malum:auric_embers"
+    }
+  ],
+  "input": {
+    "type": "forge:nbt",
+    "count": 1,
+    "item": "maledict:eidolon_of_the_high_priestess",
+    "nbt": "{HighPriestessStages:{stage_1:1b}}"
+  },
+  "output": {
+    "item": "maledict:eidolon_of_the_high_priestess",
+    "nbt": "{HighPriestessStages:{stage_1:1b,stage_2:1b}}"
+  },
+  "spirits": [
+    {
+      "type": "sacred",
+      "count": 64
+    },
+    {
+      "type": "wicked",
+      "count": 64
+    }
+  ],
+  "useNbtFromInput": false
+}
