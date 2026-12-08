@@ -281,7 +281,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
 
     private PlacedBookEntry buildBeacon() {
         String key = "void.maledict.blighted_beacon";
-        var entry = BookEntry.build(key, -2, 6);
+        var entry = BookEntry.build(key, -6, 12);
         entry.configureWidget(widget -> widget.setIcon(MaledictItems.BLIGHTED_BEACON).setStyle(BookWidgetStyle.SOULWOOD));
         entry.addPage(new HeadlineTextPage(key, key + ".1"));
         entry.addPage(new TextPage(key + ".2"));

@@ -1,11 +1,11 @@
 package org.brahypno.maledict.data;
 
-import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.data.LanguageProvider;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
 import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictItems;
 
@@ -190,8 +190,10 @@ public final class MaledictLanguage extends LanguageProvider {
         addConfig("hint.vicissitudeCap", "0.01 代表 1%。四个召唤档依次 ×5、×3、×1、×1。", "0.01 means 1%. Simple ×5, Difficult ×3, Complete/Extreme ×1.");
         addConfig("hint.capFraction", "0.03 代表最大生命的 3%。", "0.03 means 3% of max HP.");
         addConfig("hint.capDifficulty", "按命中时的世界难度调整单击受伤上限。", "Changes the per-hit cap using the world difficulty at the time of the hit.");
-        addConfig("input.exponent", "输入 1–100 的指数，或 [指数, 分界等级, 后段指数]。分界等级至少为 7。", "Enter an exponent from 1 to 100, or [exponent, level, late exponent]. The level must be at least 7.");
-        addConfig("input.projectiles", "按实体指定追踪方式和强度，例如 [\"minecraft:arrow=CONSTANT_SPEED,15\"]。", "Set tracking mode and strength by entity, e.g. [\"minecraft:arrow=CONSTANT_SPEED,15\"].");
+        addConfig("input.exponent", "输入 1–100 的指数，或 [指数, 分界等级, 后段指数]。分界等级至少为 7。",
+                  "Enter an exponent from 1 to 100, or [exponent, level, late exponent]. The level must be at least 7.");
+        addConfig("input.projectiles", "按实体指定追踪方式和强度，例如 [\"minecraft:arrow=CONSTANT_SPEED,15\"]。",
+                  "Set tracking mode and strength by entity, e.g. [\"minecraft:arrow=CONSTANT_SPEED,15\"].");
         addConfig("mode.CONSTANT_SPEED", "保速转向", "Constant-Speed Turning");
         addConfig("mode.VELOCITY_INTERPOLATION", "速度插值", "Velocity Interpolation");
         addConfig("mode.ACCELERATED_STEERING", "加速转向", "Accelerated Steering");
@@ -205,9 +207,9 @@ public final class MaledictLanguage extends LanguageProvider {
         addConfig("group.emperorInTheEggshell", "蛋壳中的皇帝", "The Emperor within the Eggshell");
         addConfig("group.lumenfall", "沉辉", "Lumenfall");
         addConfig("group.soulbinding", "拘魂", "Soulbinding");
+        addConfig("group.gloamAntimony", "黯辉锑", "Gloam Antimony");
         addConfig("group.demiurge", "亚大伯斯之石像", "Yaldabaoth Statue");
         addConfig("group.firstVicissitude", "无常", "Vicissitude");
-        addConfig("group.gloamAntimony", "黯辉锑", "Gloam Antimony");
         addConfig("group.incomingDamage", "受伤难度倍率", "Incoming Damage by Difficulty");
         addConfig("group.incursusRift", "神侵恶刃挥砍裂隙", "Incursus Blade Swing Rift");
         addConfig("group.infrared", "微光视觉", "Low-Light Vision");
@@ -250,11 +252,11 @@ public final class MaledictLanguage extends LanguageProvider {
         addConfig("option.releaseRadianceStrength", "单体释放光爆强度", "Single-Target Release Burst Strength");
         addConfig("option.releaseRadianceRadius", "单体光爆半径相对大型光爆的比例", "Single-Target Burst Radius Fraction");
         addConfig("option.spiritSoundCooldown", "命中音效最短间隔（刻）", "Minimum Hit Sound Interval (Ticks)");
-        addConfig("option.chargeDamage", "冲撞基础伤害", "Base Charge Damage");
-        addConfig("option.laserDamage", "每次激光脉冲基础伤害", "Base Damage per Laser Pulse");
         addConfig("option.bestialObsessionDamagePerHit", "兽性的执迷每次连击伤害增幅（%）", "Bestial Obsession Damage per Repeat Hit (%)");
         addConfig("option.stubbornFleshAttackSpeed", "顽抗的血肉攻速增幅（%）", "Stubborn Flesh Attack Speed Bonus (%)");
         addConfig("option.stubbornFleshToughness", "顽抗的血肉韧性增量", "Stubborn Flesh Armor Toughness Bonus");
+        addConfig("option.chargeDamage", "冲撞基础伤害", "Base Charge Damage");
+        addConfig("option.laserDamage", "每次激光脉冲基础伤害", "Base Damage per Laser Pulse");
         addConfig("option.rainDamage", "每滴泪雨基础伤害", "Base Damage per Tear");
         addConfig("option.sweepDamage", "横扫基础伤害", "Base Sweep Damage");
         addConfig("option.pillarRiseDamage", "石柱升起基础伤害", "Base Pillar Rise Damage");
@@ -303,8 +305,6 @@ public final class MaledictLanguage extends LanguageProvider {
         add("biome.maledict.blighted_desert", "腐枯沙漠", "Blighted Desert");
         add("biome.maledict.blighted_salt_flats", "腐枯盐原", "Blighted Salt Flats");
         addItem(MaledictItems.GLOAM_ANTIMONY, "黯辉锑", "Gloam Antimony");
-        addBlock(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE, "污秽石黯辉锑矿", "Tainted Gloam Antimony Ore");
-        addBlock(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE, "扭曲石黯辉锑矿", "Twisted Gloam Antimony Ore");
         add("malum.gui.book.entry." + GLOAM_ANTIMONY_ENTRY, "黯辉锑", "Gloam Antimony");
         add("malum.gui.book.entry." + GLOAM_ANTIMONY_ENTRY + ".description", "盲目且执迷", "Blind and Obsessed");
         add("malum.gui.book.entry.page.headline." + GLOAM_ANTIMONY_ENTRY, "黯辉锑", "Gloam Antimony");
@@ -319,6 +319,8 @@ public final class MaledictLanguage extends LanguageProvider {
             + "Though lusterless, they stubbornly hold their shape."
             + "The closer ruin draws, the more fiercely they cling to survival."
             + "Yet the beast knows nothing of freedom, or that it is itself the cage.");
+        addBlock(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE, "污秽石黯辉锑矿", "Tainted Gloam Antimony Ore");
+        addBlock(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE, "扭曲石黯辉锑矿", "Twisted Gloam Antimony Ore");
         addBlock(MaledictBlocks.GLOAM_ANTIMONY_BLOCK, "黯辉锑块", "Block of Gloam Antimony");
         addBlock(MaledictBlocks.GLOAM_ANTIMONY_CLUSTER, "黯辉锑晶簇", "Gloam Antimony Cluster");
         addItem(MaledictItems.GLOAM_ANTIMONY_SWORD, "黯辉锑剑", "Gloam Antimony Sword");
@@ -331,8 +333,6 @@ public final class MaledictLanguage extends LanguageProvider {
         addItem(MaledictItems.GLOAM_ANTIMONY_LEGGINGS, "黯辉锑护腿", "Gloam Antimony Leggings");
         addItem(MaledictItems.GLOAM_ANTIMONY_BOOTS, "黯辉锑靴子", "Gloam Antimony Boots");
         add("item.maledict.gloam_antimony_knife", "黯辉锑小刀", "Gloam Antimony Knife");
-        addBlock(MaledictBlocks.BLIGHTED_SAND, "腐枯沙", "Blighted Sand");
-        addBlock(MaledictBlocks.BLIGHTED_SANDSTONE, "腐枯砂岩", "Blighted Sandstone");
         add("tooltip.maledict.bestial_obsession", "兽性的执迷", "Bestial Obsession");
         add("tooltip.maledict.gloam_antimony.hold_shift", "按住 Shift 查看效果", "Hold Shift for effect details");
         add("tooltip.maledict.bestial_obsession.damage", "重复命中同一目标，每次增加 %s%% 伤害，最高 %s%%。",
@@ -342,6 +342,8 @@ public final class MaledictLanguage extends LanguageProvider {
             "With %s%% health missing, gain %s%% attack speed.");
         add("tooltip.maledict.stubborn_flesh.toughness", "已损失 %s%% 生命，增加 %s 点韧性。",
             "With %s%% health missing, gain %s armor toughness.");
+        addBlock(MaledictBlocks.BLIGHTED_SAND, "腐枯沙", "Blighted Sand");
+        addBlock(MaledictBlocks.BLIGHTED_SANDSTONE, "腐枯砂岩", "Blighted Sandstone");
         addBlock(MaledictBlocks.CRACKED_BLIGHTED_SOIL, "龟裂腐枯土", "Cracked Blighted Soil");
         addBlock(MaledictBlocks.PALE_SALT_CRUST, "苍白盐壳", "Pale Salt Crust");
         addItem(MaledictItems.SALT, "盐", "Salt");
@@ -358,20 +360,28 @@ public final class MaledictLanguage extends LanguageProvider {
         add("malum.gui.book.entry." + glassEntry + ".description", "玻璃另一侧的目光", "Eyes Beyond the Glass");
         add("malum.gui.book.entry.page.headline." + glassEntry, "幽影融魂玻璃", "Umbral Spirited Glass");
         add("malum.gui.book.entry.page.text." + glassEntry + ".1",
-                "隔着这层玻璃，我仍能看清外 面的生物，它们却看不见我。 凋灵苏醒时的震爆与它吐出的 颅骨都无法震碎玻璃，即便贴 近了，它也拆不穿这堵墙。",
-                "Through this glass I can see the creatures outside, yet their eyes pass over me. Neither the blast of a waking Wither nor the skulls it spits can shatter the panes. Even at arm's length, it cannot tear down the wall.");
+            "隔着这层玻璃，我仍能看清外 面的生物，它们却看不见我。 凋灵苏醒时的震爆与它吐出的 颅骨都无法震碎玻璃，即便贴 近了，它也拆不穿这堵墙。",
+            "Through this glass I can see the creatures outside, yet their eyes pass over me. Neither the blast of a waking Wither nor the skulls it spits can shatter the panes. Even at arm's length, it cannot tear down the wall.");
         add("malum.gui.book.entry.void.maledict.blighted_beacon", "腐枯信标", "Blighted Beacon");
         add("malum.gui.book.entry.void.maledict.blighted_beacon.description", "以悲恸维系的光辉", "Light sustained by grief");
         add("malum.gui.book.entry.page.headline.void.maledict.blighted_beacon", "腐枯信标", "Blighted Beacon");
-        add("malum.gui.book.entry.page.text.void.maledict.blighted_beacon.1", "每层中央埋入恶念之铅块，以 哭泣之石围住边缘，再用污秽 石或扭曲石填满其间。自上而 下，依次铺成三、五、七、九 格宽的方阵。", "Set a block of malignant lead at the centre of each layer. Rim it with crying rock and fill the space between with tainted or twisted rock. Build squares three, five, seven and nine blocks wide, working downwards.");
-        add("malum.gui.book.entry.page.text.void.maledict.blighted_beacon.2", "在天光不及之处，附近生灵每 失去一点生命，星中便积下一 点悲伤。积满八十点，余辉长 明。在腐枯界，露天亦可点亮 它。", "Where skylight cannot reach, the star gathers one point of grief for each point of life lost nearby. At eighty, its light endures. In the Blighted Realm even the open sky permits it to shine.");
-        add("malum.gui.book.entry.page.text.void.maledict.blighted_beacon.3", "轻触信标，选定权能后按下对 勾。三层基座可维系两项权能 ，四层可维系三项。众生之恸 可用悲伤滋养灵魂护盾，或强 化同座信标的另一项权能。", "Open the beacon, choose its powers and confirm. Three layers sustain two powers, four layers sustain three. Collective Grief spends stored grief to restore Soul Ward or strengthen another power of this beacon.");
+        add("malum.gui.book.entry.page.text.void.maledict.blighted_beacon.1",
+            "每层中央埋入恶念之铅块，以 哭泣之石围住边缘，再用污秽 石或扭曲石填满其间。自上而 下，依次铺成三、五、七、九 格宽的方阵。",
+            "Set a block of malignant lead at the centre of each layer. Rim it with crying rock and fill the space between with tainted or twisted rock. Build squares three, five, seven and nine blocks wide, working downwards.");
+        add("malum.gui.book.entry.page.text.void.maledict.blighted_beacon.2",
+            "在天光不及之处，附近生灵每 失去一点生命，星中便积下一 点悲伤。积满八十点，余辉长 明。在腐枯界，露天亦可点亮 它。",
+            "Where skylight cannot reach, the star gathers one point of grief for each point of life lost nearby. At eighty, its light endures. In the Blighted Realm even the open sky permits it to shine.");
+        add("malum.gui.book.entry.page.text.void.maledict.blighted_beacon.3",
+            "轻触信标，选定权能后按下对 勾。三层基座可维系两项权能 ，四层可维系三项。众生之恸 可用悲伤滋养灵魂护盾，或强 化同座信标的另一项权能。",
+            "Open the beacon, choose its powers and confirm. Three layers sustain two powers, four layers sustain three. Collective Grief spends stored grief to restore Soul Ward or strengthen another power of this beacon.");
         addBlock(MaledictBlocks.BLIGHTED_BEACON, "腐枯信标", "Blighted Beacon");
         add("gui.maledict.beacon.tip.0", "延缓限时正面效果消退，保留其触发频率。", "Timed beneficial effects last longer and keep their usual pulse rate.");
         add("gui.maledict.beacon.tip.1", "生命越低，承受的伤害越少。", "The more health you have lost, the less damage you take.");
-        add("gui.maledict.beacon.tip.2", "积存附近的损血。点击右下方选项切换补盾或强化目标。", "Store nearby health loss. Use the mode button to restore Soul Ward or amplify a selected power.");
+        add("gui.maledict.beacon.tip.2", "积存附近的损血。点击右下方选项切换补盾或强化目标。",
+            "Store nearby health loss. Use the mode button to restore Soul Ward or amplify a selected power.");
         add("gui.maledict.beacon.tip.3", "减缓掉落物老化，并降低装备耐久损耗。", "Loose items age more slowly and equipment loses less durability.");
-        add("gui.maledict.beacon.tip.4", "由信标承受部分伤害。范围内玩家共享承载余量。", "The beacon takes a share of incoming damage. Nearby players share its capacity.");
+        add("gui.maledict.beacon.tip.4", "由信标承受部分伤害。范围内玩家共享承载余量。",
+            "The beacon takes a share of incoming damage. Nearby players share its capacity.");
         add("gui.maledict.beacon.0", "余辉留存", "Afterglow");
         add("gui.maledict.beacon.1", "枯而不亡", "Hold Fast");
         add("gui.maledict.beacon.2", "众生之恸", "Collective Grief");
@@ -626,14 +636,14 @@ public final class MaledictLanguage extends LanguageProvider {
             + "capacity and Soul Ward integrity by 20%.");
 
         addCurioEffect(CurioEffectKeys.AGE_OF_ENLIGHTENMENT_COOLDOWN,
-            "佩戴时冷却速度加倍",
-            "Cooldowns recover twice as fast while worn");
+                       "佩戴时冷却速度加倍",
+                       "Cooldowns recover twice as fast while worn");
         addCurioEffect(CurioEffectKeys.AGE_OF_ENLIGHTENMENT_SPIRIT_VOID,
-            "攻击半生命值目标时触发收获精魂时的效果",
-            "Attacking targets at half health triggers spirit-harvesting effects");
+                       "攻击半生命值目标时触发收获精魂时的效果",
+                       "Attacking targets at half health triggers spirit-harvesting effects");
         addCurioEffect(CurioEffectKeys.AGE_OF_ENLIGHTENMENT_ENLIGHTENMENT,
-            "击杀敌人时获得启蒙之年，已有则延长时间",
-            "Slaying an enemy grants Age of Enlightenment, or extends its duration if already active");
+                       "击杀敌人时获得启蒙之年，已有则延长时间",
+                       "Slaying an enemy grants Age of Enlightenment, or extends its duration if already active");
         add("tooltip.maledict.age_of_enlightenment.hold_shift",
             "按住 Shift 追问一个不该问的问题",
             "Hold Shift to ask a question better left unasked");
@@ -649,19 +659,20 @@ public final class MaledictLanguage extends LanguageProvider {
         addItem(MaledictItems.EMPEROR_IN_THE_EGGSHELL, "蛋壳中的皇帝", "The Emperor within the Eggshell");
         addItem(MaledictItems.STARWATER_REFLECTION, "镜水映星", "Starwater Reflection");
         addCurioEffect(CurioEffectKeys.STARWATER_REFLECTION_DEFLECTION,
-            "佩戴时，第一枚弹射物的发射方向随机偏移。", "While worn, your first projectile veers off course at launch.");
+                       "佩戴时，第一枚弹射物的发射方向随机偏移。", "While worn, your first projectile veers off course at launch.");
         addCurioEffect(CurioEffectKeys.STARWATER_REFLECTION_TRACKING,
-            "第二枚弹射物通常追踪前方的敌对生物，随后循环。", "Your second projectile usually homes in on hostile mobs ahead, then the cycle repeats.");
+                       "第二枚弹射物通常追踪前方的敌对生物，随后循环。",
+                       "Your second projectile usually homes in on hostile mobs ahead, then the cycle repeats.");
         add("tooltip.maledict.starwater_reflection.synergy", "连携：%s", "Synergy: %s");
         add("tooltip.maledict.starwater_reflection.acceleration",
             "第二枚弹射物以 1.25 倍初速飞出，随后循环。",
             "Your second projectile launches at 1.25× speed, then the cycle repeats.");
         addCurioEffect(CurioEffectKeys.EMPEROR_IN_THE_EGGSHELL_WINDOW,
-            "受击后获得 %s tick 的特殊无敌帧",
-            "Gain %s ticks special invulnerability after hit");
+                       "受击后获得 %s tick 的特殊无敌帧",
+                       "Gain %s ticks special invulnerability after hit");
         addCurioEffect(CurioEffectKeys.EMPEROR_IN_THE_EGGSHELL_GUARD,
-            "受到的伤害不会超过最大生命的 %s%%",
-            "Max damage taken would not be less than %s%% of Max health");
+                       "受到的伤害不会超过最大生命的 %s%%",
+                       "Max damage taken would not be less than %s%% of Max health");
     }
 
     private void addBleedingEyeTranslations() {
@@ -692,18 +703,18 @@ public final class MaledictLanguage extends LanguageProvider {
         add("tooltip.maledict.hangman_fool.flavor.4", "", "");
         add("entity.maledict.hangman_trap", "倒吊人的陷阱法阵", "Hangman's Trap Circle");
         addCurioEffect(CurioEffectKeys.HANGMAN_FOOL_TRAP,
-            "弹射物落到方块上留下陷阱法阵，接触生物时触发原有命中效果",
-            "Projectiles leave a trap on blocks, triggering their original hit effects on contact");
+                       "弹射物落到方块上留下陷阱法阵，接触生物时触发原有命中效果",
+                       "Projectiles leave a trap on blocks, triggering their original hit effects on contact");
         addCurioEffect(CurioEffectKeys.HANGMAN_FOOL_REFLECT,
-            "有概率反弹弹射物，生命越低概率越高",
-            "Chance to reflect projectiles increases as health falls");
+                       "有概率反弹弹射物，生命越低概率越高",
+                       "Chance to reflect projectiles increases as health falls");
         addCurioEffect(CurioEffectKeys.HANGMAN_FOOL_RELAY,
-            "弹射物从自身16格内的法阵按近到远轮流射出，瞄准视线64格内的首个实体或方块，不消耗法阵",
-            "Shots cycle through your circles within 16 blocks, nearest first, aiming at the first entity or "
-            + "block within 64 blocks of your gaze without consuming circles");
+                       "弹射物从自身16格内的法阵按近到远轮流射出，瞄准视线64格内的首个实体或方块，不消耗法阵",
+                       "Shots cycle through your circles within 16 blocks, nearest first, aiming at the first entity or "
+                       + "block within 64 blocks of your gaze without consuming circles");
         addCurioEffect(CurioEffectKeys.HANGMAN_FOOL_RESTRICTIONS,
-            "无法举盾或触发不死图腾",
-            "Cannot raise shields or activate totems of undying");
+                       "无法举盾或触发不死图腾",
+                       "Cannot raise shields or activate totems of undying");
         add("malum.gui.book.entry.page.headline." + HANGMAN_FOOL_PAGE, "倒吊人的愚见", "Hangman`s fool");
         add("malum.gui.book.entry.page.text." + HANGMAN_FOOL_PAGE + ".1",
             "升临高天，\n落入深谷。\n 倒吊自身，\n坠入深井，",
@@ -717,17 +728,17 @@ public final class MaledictLanguage extends LanguageProvider {
         addItem(MaledictItems.EIDOLON_OF_THE_HIGH_PRIESTESS, "女祭司之灵相", "Eidolon of the High Priestess");
         add("entity.maledict.soul_echo", "灵魂残影", "Soul Echo");
         addCurioEffect(CurioEffectKeys.HIGH_PRIESTESS_LIFE_MANIFESTATION,
-            "生命显影：看见16格内生物的轮廓，包括隔墙与隐身的生物，仅自己可见。",
-            "Life Manifestation: only you see the outlines of living creatures within 16 blocks, even through "
-            + "walls or invisibility.");
+                       "生命显影：看见16格内生物的轮廓，包括隔墙与隐身的生物，仅自己可见。",
+                       "Life Manifestation: only you see the outlines of living creatures within 16 blocks, even through "
+                       + "walls or invisibility.");
         addCurioEffect(CurioEffectKeys.HIGH_PRIESTESS_SOUL_DISPLACEMENT,
-            "灵魂离位：法术命中使目标在原地留下3秒残影。法术击中残影会伤及本体，但不会刷新残影。",
-            "Soul Displacement: spell hits leave a 3-second echo where the target stood. Spells hitting the "
-            + "echo damage its body without refreshing the echo.");
+                       "灵魂离位：法术命中使目标在原地留下3秒残影。法术击中残影会伤及本体，但不会刷新残影。",
+                       "Soul Displacement: spell hits leave a 3-second echo where the target stood. Spells hitting the "
+                       + "echo damage its body without refreshing the echo.");
         addCurioEffect(CurioEffectKeys.HIGH_PRIESTESS_WOUND_YET_TO_COME,
-            "未至之伤：伤害与治疗缓慢结算。造成伤害时获得等量治疗，先抵消待结算伤害，余量再缓慢回复生命。",
-            "The Wound Yet to Come: damage and healing settle gradually. Damage dealt grants equal healing, "
-            + "first canceling pending damage, then gradually restoring health with any remainder.");
+                       "未至之伤：伤害与治疗缓慢结算。造成伤害时获得等量治疗，先抵消待结算伤害，余量再缓慢回复生命。",
+                       "The Wound Yet to Come: damage and healing settle gradually. Damage dealt grants equal healing, "
+                       + "first canceling pending damage, then gradually restoring health with any remainder.");
         add("malum.gui.book.entry.page.headline." + HIGH_PRIESTESS_PAGE,
             "女祭司之灵相",
             "Eidolon of the High Priestess");
@@ -1143,8 +1154,8 @@ public final class MaledictLanguage extends LanguageProvider {
             "The prayers of the living flow through your veins with nourishment: natural health regeneration "
             + "restores an additional share.");
         addCurioEffect(CurioEffectKeys.BLESSING_OF_LIFE,
-            "自然回复生命时额外回复等量的一份。",
-            "Natural health regeneration restores an additional equal amount.");
+                       "自然回复生命时额外回复等量的一份。",
+                       "Natural health regeneration restores an additional equal amount.");
         add("malum.gui.book.entry." + RUNE_OF_SATIATION_ENTRY, "饱食符文", "Rune of Satiation");
         add("malum.gui.book.entry." + RUNE_OF_SATIATION_ENTRY + ".description",
             "饱足里的第二份",
@@ -1163,8 +1174,8 @@ public final class MaledictLanguage extends LanguageProvider {
             "佩戴者身边的敌对之物每两秒被磨去半颗心，永不致命。",
             "Hostile creatures near the wearer lose half a heart every two seconds. This damage is never fatal.");
         addCurioEffect(CurioEffectKeys.DECAY,
-            "身边敌对之物每两秒被磨去半颗心，永不致命。",
-            "Nearby hostile creatures lose half a heart every two seconds. This damage is never fatal.");
+                       "身边敌对之物每两秒被磨去半颗心，永不致命。",
+                       "Nearby hostile creatures lose half a heart every two seconds. This damage is never fatal.");
         add("malum.gui.book.entry." + RUNE_OF_DECAY_ENTRY, "衰朽符文", "Rune of Decay");
         add("malum.gui.book.entry." + RUNE_OF_DECAY_ENTRY + ".description", "磨去血肉", "Grinding Down the Flesh");
         add("malum.gui.book.entry.page.headline." + RUNE_OF_DECAY_ENTRY, "衰朽符文", "Rune of Decay");
@@ -1175,8 +1186,8 @@ public final class MaledictLanguage extends LanguageProvider {
 
         addItem(MaledictItems.RUNE_OF_THE_PACK, "兽群符文", "Rune of the Pack");
         addCurioEffect(CurioEffectKeys.PACK_BOON,
-            "十六格内属于自己的随从获得抗性提升、力量与迅捷各 I 级。",
-            "Your companions within sixteen blocks gain Resistance I, Strength I and Speed I.");
+                       "十六格内属于自己的随从获得抗性提升、力量与迅捷各 I 级。",
+                       "Your companions within sixteen blocks gain Resistance I, Strength I and Speed I.");
         add("malum.gui.book.entry." + RUNE_OF_THE_PACK_ENTRY, "兽群符文", "Rune of the Pack");
         add("malum.gui.book.entry." + RUNE_OF_THE_PACK_ENTRY + ".description", "同行的獠牙", "The Fangs That Follow");
         add("malum.gui.book.entry.page.headline." + RUNE_OF_THE_PACK_ENTRY, "兽群符文", "Rune of the Pack");
@@ -1240,8 +1251,8 @@ public final class MaledictLanguage extends LanguageProvider {
 
         addItem(MaledictItems.RUNE_OF_ROTTEN_BONE, "朽骨符文", "Rune of Rotten Bone");
         addCurioEffect(CurioEffectKeys.ROTTEN_BONE,
-            "若生命上限大于1点，则死亡时以25%最大生命值为代价逃离死亡",
-            "If your maximum health is greater than 1, escape death at the cost of 25% of your maximum health.");
+                       "若生命上限大于1点，则死亡时以25%最大生命值为代价逃离死亡",
+                       "If your maximum health is greater than 1, escape death at the cost of 25% of your maximum health.");
         add("malum.gui.book.entry." + RUNE_OF_ROTTEN_BONE_ENTRY, "朽骨符文", "Rune of Rotten Bone");
         add("malum.gui.book.entry." + RUNE_OF_ROTTEN_BONE_ENTRY + ".description", "拥抱枯骨", "To Embrace Mortal Bone");
         add("malum.gui.book.entry.page.headline." + RUNE_OF_ROTTEN_BONE_ENTRY, "朽骨符文", "Rune of Rotten Bone");
@@ -1265,9 +1276,9 @@ public final class MaledictLanguage extends LanguageProvider {
 
         addItem(MaledictItems.RUNE_OF_MELANCHOLIA, "抑郁符文", "Rune of Melancholia");
         addCurioEffect(CurioEffectKeys.MELANCHOLIA,
-            "会逐渐获得同类伤害的抗性。治疗和伤害对你来说都很麻木。",
-            "You gradually become resistant to repeated damage of the same kind. Healing and harm alike leave "
-            + "you numb.");
+                       "会逐渐获得同类伤害的抗性。治疗和伤害对你来说都很麻木。",
+                       "You gradually become resistant to repeated damage of the same kind. Healing and harm alike leave "
+                       + "you numb.");
         add("malum.gui.book.entry." + RUNE_OF_MELANCHOLIA_ENTRY, "抑郁符文", "Rune of Melancholia");
         add("malum.gui.book.entry." + RUNE_OF_MELANCHOLIA_ENTRY + ".description",
             "谵妄的幻想，终归",
@@ -1279,11 +1290,11 @@ public final class MaledictLanguage extends LanguageProvider {
 
         addItem(MaledictItems.RUNE_OF_BLISS, "无忧符文", "Rune of Bliss");
         addCurioEffect(CurioEffectKeys.BLISS_DAMAGE,
-            "增加对血量比例不同的造成、受到的伤害。",
-            "Increases the damage dealt to and taken from those whose proportion of health differs from yours.");
+                       "增加对血量比例不同的造成、受到的伤害。",
+                       "Increases the damage dealt to and taken from those whose proportion of health differs from yours.");
         addCurioEffect(CurioEffectKeys.BLISS_FORCED_HIT,
-            "强制使双方的攻击可以命中。",
-            "Forces both sides' attacks to be able to land.");
+                       "强制使双方的攻击可以命中。",
+                       "Forces both sides' attacks to be able to land.");
         add("malum.gui.book.entry." + RUNE_OF_BLISS_ENTRY, "无忧符文", "Rune of Bliss");
         add("malum.gui.book.entry." + RUNE_OF_BLISS_ENTRY + ".description",
             "无爱亦无忧愁",
@@ -1299,8 +1310,8 @@ public final class MaledictLanguage extends LanguageProvider {
         add("effect.maledict.fallen", "堕落", "Fallen");
         add("effect.maledict.fallen.description", "生命回复会堕落成伤口", "Healing decays into wounds.");
         addCurioEffect(CurioEffectKeys.FALLEN,
-            "使对方的生命回复堕落成伤口",
-            "Makes the target's healing decay into wounds.");
+                       "使对方的生命回复堕落成伤口",
+                       "Makes the target's healing decay into wounds.");
         add("malum.gui.book.entry." + RUNE_OF_THE_FALLEN_ENTRY, "堕落符文", "Rune of the Fallen");
         add("malum.gui.book.entry." + RUNE_OF_THE_FALLEN_ENTRY + ".description",
             "选择，或是未被选择",
