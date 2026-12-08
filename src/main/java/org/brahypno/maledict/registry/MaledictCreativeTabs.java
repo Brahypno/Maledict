@@ -46,6 +46,11 @@ public final class MaledictCreativeTabs {
 
     private static void displayMainItems(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
         output.accept(MaledictItems.LIGHTFALL_CODEX.get());
+        output.accept(MaledictItems.GLOAM_ANTIMONY.get());
+        output.accept(MaledictItems.GLOAM_ANTIMONY_BLOCK.get());
+        output.accept(MaledictItems.GLOAM_ANTIMONY_CLUSTER.get());
+        output.accept(MaledictItems.TAINTED_GLOAM_ANTIMONY_ORE.get());
+        output.accept(MaledictItems.TWISTED_GLOAM_ANTIMONY_ORE.get());
         output.accept(MaledictItems.TAINTED_MALIGNANT_LEAD_ORE.get());
         output.accept(MaledictItems.TWISTED_MALIGNANT_LEAD_ORE.get());
         output.accept(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get());
@@ -90,6 +95,16 @@ public final class MaledictCreativeTabs {
         output.accept(MaledictItems.AQUEOUS_SPIRIT_ARROW.get());
         output.accept(MaledictItems.EARTHEN_SPIRIT_ARROW.get());
         output.accept(MaledictItems.INFERNAL_SPIRIT_ARROW.get());
+        output.accept(MaledictItems.GLOAM_ANTIMONY_SWORD.get());
+        output.accept(MaledictItems.GLOAM_ANTIMONY_PICKAXE.get());
+        output.accept(MaledictItems.GLOAM_ANTIMONY_AXE.get());
+        output.accept(MaledictItems.GLOAM_ANTIMONY_SHOVEL.get());
+        output.accept(MaledictItems.GLOAM_ANTIMONY_HOE.get());
+        output.accept(MaledictItems.GLOAM_ANTIMONY_HELMET.get());
+        output.accept(MaledictItems.GLOAM_ANTIMONY_CHESTPLATE.get());
+        output.accept(MaledictItems.GLOAM_ANTIMONY_LEGGINGS.get());
+        output.accept(MaledictItems.GLOAM_ANTIMONY_BOOTS.get());
+        MaledictItems.GLOAM_ANTIMONY_KNIFE.ifPresent(output::accept);
         output.accept(MaledictItems.AUFHEBEN_LIGHTWARD_HELMET.get());
         output.accept(MaledictItems.AUFHEBEN_LIGHTWARD_CHESTPLATE.get());
         output.accept(MaledictItems.AUFHEBEN_LIGHTWARD_LEGGINGS.get());

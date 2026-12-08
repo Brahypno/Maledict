@@ -57,6 +57,15 @@ public final class MaledictBlockTags extends BlockTagsProvider {
                 MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get());
         tag(BlockTags.NEEDS_IRON_TOOL).add(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get(),
+                MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get());
+        tag(BlockTags.NEEDS_IRON_TOOL).add(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get());
+        tag(Tags.Blocks.ORES).add(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get());
+        tag(Tags.Blocks.STORAGE_BLOCKS).add(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get());
+        tag(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("forge", "ores/gloam_antimony")))
+                .add(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get());
+        tag(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("forge", "storage_blocks/gloam_antimony")))
+                .add(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.LUMENFALL_BISMUTH_ORE.get(),
                 MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get());
         tag(BlockTags.NEEDS_DIAMOND_TOOL).add(MaledictBlocks.LUMENFALL_BISMUTH_ORE.get(),
@@ -65,6 +74,7 @@ public final class MaledictBlockTags extends BlockTagsProvider {
         tag(Tags.Blocks.STORAGE_BLOCKS).add(MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get());
         tag(FORGE_ORES_LUMENFALL_BISMUTH).add(MaledictBlocks.LUMENFALL_BISMUTH_ORE.get());
         tag(FORGE_STORAGE_BLOCKS_LUMENFALL_BISMUTH).add(MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get());
+        tag(MaledictTags.BLIGHTED_REALM_ORES).add(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get());
         tag(MaledictTags.BLIGHTED_REALM_ORES).add(
                 MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get(),

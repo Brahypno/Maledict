@@ -1,0 +1,31 @@
+{
+  "type": "malum:spirit_repair",
+  "durabilityPercentage": 0.5,
+  "inputs": [
+    "maledict:gloam_antimony_sword",
+    "maledict:gloam_antimony_pickaxe",
+    "maledict:gloam_antimony_axe",
+    "maledict:gloam_antimony_shovel",
+    "maledict:gloam_antimony_hoe",
+    "maledict:gloam_antimony_helmet",
+    "maledict:gloam_antimony_chestplate",
+    "maledict:gloam_antimony_leggings",
+    "maledict:gloam_antimony_boots"
+  ],
+  "itemIdRegex": "",
+  "modIdRegex": "",
+  "repairMaterial": {
+    "count": 2,
+    "item": "maledict:gloam_antimony"
+  },
+  "spirits": [
+    {
+      "type": "arcane",
+      "count": 16
+    },
+    {
+      "type": "earthen",
+      "count": 8
+    }
+  ]
+}

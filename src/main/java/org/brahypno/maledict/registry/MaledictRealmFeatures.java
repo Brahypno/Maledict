@@ -10,6 +10,7 @@ import org.brahypno.maledict.common.realm.BlightedDetailsFeature;
 import org.brahypno.maledict.common.realm.BlightedRemnantFeature;
 import org.brahypno.maledict.common.realm.FallenSoulwoodFeature;
 import org.brahypno.maledict.common.realm.AbandonedWellStationFeature;
+import org.brahypno.maledict.common.realm.GloamAntimonyDesertFeature;
 import org.brahypno.maledict.common.realm.MushroomRockFeature;
 import org.brahypno.maledict.common.realm.SwampMushroomPatchFeature;
 
@@ -30,6 +31,11 @@ public final class MaledictRealmFeatures {
 
     public static final RegistryObject<MushroomRockFeature> MUSHROOM_ROCK =
             FEATURES.register("mushroom_rock", MushroomRockFeature::new);
+
+    public static final RegistryObject<GloamAntimonyDesertFeature> ANTIMONY_SHALLOW =
+            FEATURES.register("gloam_antimony_shallow", () -> new GloamAntimonyDesertFeature(false));
+    public static final RegistryObject<GloamAntimonyDesertFeature> ANTIMONY_OUTCROP =
+            FEATURES.register("gloam_antimony_outcrop", () -> new GloamAntimonyDesertFeature(true));
 
     private MaledictRealmFeatures() {}
 }

@@ -40,6 +40,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
             Maledict.MODID, "textures/gui/book/lightfall_background.png");
 
     private static final String WEEPING_WITHER = "void.maledict.weeping_wither";
+    private static final String GLOAM_ANTIMONY_ENTRY = "void.maledict.gloam_antimony";
     private static final String LUMENFALL_BISMUTH_ENTRY = "void.maledict.lumenfall_bismuth";
     private static final String LUMENFALL_BISMUTH_STUDY_ENTRY = "void.maledict.lumenfall_bismuth_study";
     private static final String CANKERBRINGER_ENTRY = "void.maledict.cankerbringer";
@@ -146,6 +147,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
     private void buildEntries() {
         entries.add(buildWeepingWither());
         entries.add(buildSoulbindingRite());
+        entries.add(buildGloamAntimony());
         entries.add(buildLumenfallBismuth());
         entries.add(buildLumenfallBismuthStudy());
         entries.add(buildCankerbringer());
@@ -192,6 +194,15 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
             builder.addPage(new SpiritRiteRecipePage(rite));
         }
         return builder.build();
+    }
+
+    private PlacedBookEntry buildGloamAntimony() {
+        var entry = BookEntry.build(GLOAM_ANTIMONY_ENTRY, 0, 4);
+        entry.configureWidget(widget -> widget.setIcon(MaledictItems.GLOAM_ANTIMONY).setStyle(BookWidgetStyle.SOULWOOD));
+        entry.addPage(new HeadlineTextItemPage(GLOAM_ANTIMONY_ENTRY, GLOAM_ANTIMONY_ENTRY + ".1",
+                                               MaledictItems.GLOAM_ANTIMONY.get()));
+        entry.addPage(new TextPage(GLOAM_ANTIMONY_ENTRY + ".2"));
+        return entry.build();
     }
 
     /**

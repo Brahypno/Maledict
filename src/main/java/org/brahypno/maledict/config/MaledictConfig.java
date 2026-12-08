@@ -77,6 +77,11 @@ public final class MaledictConfig {
     // Soulbinding
     public static final ForgeConfigSpec.IntValue SOULBINDING_SPIRIT_SOUND_COOLDOWN;
 
+    // Gloam Antimony
+    public static final ForgeConfigSpec.DoubleValue BESTIAL_OBSESSION_DAMAGE_PER_HIT;
+    public static final ForgeConfigSpec.DoubleValue STUBBORN_FLESH_ATTACK_SPEED;
+    public static final ForgeConfigSpec.DoubleValue STUBBORN_FLESH_TOUGHNESS;
+
     // Creatures
     // Yaldabaoth Statue
     public static final ForgeConfigSpec.DoubleValue DEMIURGE_CHARGE_DAMAGE;
@@ -112,6 +117,15 @@ public final class MaledictConfig {
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
         // Common item settings
+        builder.push("gloamAntimony");
+        BESTIAL_OBSESSION_DAMAGE_PER_HIT = builder.comment("Extra damage in percent per repeat hit, up to five increments.")
+                .defineInRange("bestialObsessionDamagePerHit", 5.0, 0.0, 1000.0);
+        STUBBORN_FLESH_ATTACK_SPEED = builder.comment("Attack speed bonus in percent per piece at 5% missing health; scales linearly.")
+                .defineInRange("stubbornFleshAttackSpeed", 1.0, 0.0, 100.0);
+        STUBBORN_FLESH_TOUGHNESS = builder.comment("Armor toughness bonus per piece at 25% missing health; scales linearly.")
+                .defineInRange("stubbornFleshToughness", 1.5, 0.0, 100.0);
+        builder.pop();
+
         builder.push("hangmanFool");
         HANGMAN_REFLECTION_BASE = builder.comment("Base reflection chance, plus lost health fraction, capped at 100%.")
                                          .defineInRange("reflectionBaseChance", 0.25D, 0.0D, 1.0D);

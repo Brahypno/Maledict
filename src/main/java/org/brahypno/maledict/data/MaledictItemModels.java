@@ -89,6 +89,17 @@ public final class MaledictItemModels extends ItemModelProvider {
                 .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND).rotation(0, 180, 0).scale(1).end()
                 .end();
         basicItem(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get());
+        basicItem(MaledictItems.GLOAM_ANTIMONY.get());
+        for (String tool : new String[]{"sword", "pickaxe", "axe", "shovel", "hoe", "knife"}) {
+            String name = "gloam_antimony_" + tool;
+            withExistingParent(name, mcLoc("item/handheld")).texture("layer0", modLoc("item/" + name));
+        }
+        basicItem(MaledictItems.GLOAM_ANTIMONY_HELMET.get());
+        basicItem(MaledictItems.GLOAM_ANTIMONY_CHESTPLATE.get());
+        basicItem(MaledictItems.GLOAM_ANTIMONY_LEGGINGS.get());
+        basicItem(MaledictItems.GLOAM_ANTIMONY_BOOTS.get());
+        withExistingParent("gloam_antimony_cluster", mcLoc("item/generated"))
+                .texture("layer0", modLoc("block/gloam_antimony_cluster"));
         basicItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get());
         basicItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
         basicItem(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get());

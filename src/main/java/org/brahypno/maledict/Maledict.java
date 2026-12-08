@@ -5,10 +5,11 @@ import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.brahypno.maledict.common.item.weapon.incursus.MaledictItemTiers;
 import org.brahypno.maledict.compat.tetra.TetraCompat;
 import org.brahypno.maledict.common.combat.lumenfall.LumenfallRadianceEffect;
 import org.brahypno.maledict.config.MaledictConfig;
-import org.brahypno.maledict.network.IncursusGrowthConfigPacket;
+import org.brahypno.maledict.network.ItemTooltipConfigPacket;
 import org.brahypno.maledict.network.MaledictNetwork;
 import org.brahypno.maledict.registry.MaledictCreativeTabs;
 import org.brahypno.maledict.registry.MaledictAttributes;
@@ -32,7 +33,7 @@ public final class Maledict {
 
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, MaledictConfig.COMMON_SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, MaledictConfig.CLIENT_SPEC);
-        modBus.addListener(IncursusGrowthConfigPacket::onConfigReload);
+        modBus.addListener(ItemTooltipConfigPacket::onConfigReload);
         MaledictEnchantments.ENCHANTMENTS.register(modBus);
         MaledictAttributes.ATTRIBUTES.register(modBus);
         MaledictEntities.ENTITY_TYPES.register(modBus);
@@ -42,6 +43,7 @@ public final class Maledict {
         org.brahypno.maledict.registry.MaledictStructures.PIECES.register(modBus);
         org.brahypno.maledict.common.beacon.BeaconMenu.TYPES.register(modBus);
         MaledictBlockEntities.BLOCK_ENTITY_TYPES.register(modBus);
+        MaledictItemTiers.register();
         MaledictItems.ITEMS.register(modBus);
         MaledictRecipeTypes.SERIALIZERS.register(modBus);
         MaledictRecipeTypes.TYPES.register(modBus);

@@ -1,6 +1,9 @@
 {
   "values": [
     "maledict:tainted_malignant_lead_ore",
-    "maledict:twisted_malignant_lead_ore"
+    "maledict:twisted_malignant_lead_ore",
+    "maledict:tainted_gloam_antimony_ore",
+    "maledict:twisted_gloam_antimony_ore",
+    "maledict:gloam_antimony_cluster"
   ]
 }

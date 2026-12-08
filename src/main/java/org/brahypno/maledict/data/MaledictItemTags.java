@@ -163,6 +163,19 @@ public final class MaledictItemTags extends ItemTagsProvider {
         tag(Tags.Items.ARMORS_LEGGINGS).add(MaledictItems.AUFHEBEN_LIGHTWARD_LEGGINGS.get());
         tag(Tags.Items.ARMORS_BOOTS).add(MaledictItems.AUFHEBEN_LIGHTWARD_BOOTS.get());
 
+        tag(Tags.Items.ORES).add(MaledictItems.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictItems.TWISTED_GLOAM_ANTIMONY_ORE.get());
+        tag(Tags.Items.STORAGE_BLOCKS).add(MaledictItems.GLOAM_ANTIMONY_BLOCK.get());
+        tag(Tags.Items.GEMS).add(MaledictItems.GLOAM_ANTIMONY.get());
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "ores/gloam_antimony")))
+                .add(MaledictItems.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictItems.TWISTED_GLOAM_ANTIMONY_ORE.get());
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "storage_blocks/gloam_antimony")))
+                .add(MaledictItems.GLOAM_ANTIMONY_BLOCK.get());
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "gems/gloam_antimony")))
+                .add(MaledictItems.GLOAM_ANTIMONY.get());
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "tools/knives")))
+                .addOptional(MaledictItems.GLOAM_ANTIMONY_KNIFE.getId());
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("farmersdelight", "tools/knives")))
+                .addOptional(MaledictItems.GLOAM_ANTIMONY_KNIFE.getId());
         tag(Tags.Items.ORES).add(MaledictItems.LUMENFALL_BISMUTH_ORE.get());
         tag(Tags.Items.STORAGE_BLOCKS).add(MaledictItems.LUMENFALL_BISMUTH_BLOCK.get());
         tag(Tags.Items.INGOTS).add(MaledictItems.LUMENFALL_BISMUTH_INGOT.get());
@@ -174,6 +187,7 @@ public final class MaledictItemTags extends ItemTagsProvider {
         tag(MaledictTags.BLIGHTED_REALM_ORE_ITEMS).add(
                 MaledictItems.TAINTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictItems.TWISTED_MALIGNANT_LEAD_ORE.get(),
+                MaledictItems.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictItems.TWISTED_GLOAM_ANTIMONY_ORE.get(),
                 MaledictItems.LUMENFALL_BISMUTH_ORE.get());
 
         // The five vanilla categories cover properly classified melee tools. Malum does not add its

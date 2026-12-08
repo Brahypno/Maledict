@@ -10,6 +10,9 @@ import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.fml.ModList;
+import org.brahypno.maledict.common.item.equipment.GloamAntimonyArmor;
+import org.brahypno.maledict.compat.farmersdelight.GloamAntimonyKnife;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.block.MnemonicObeliskBlockEntity;
 import org.brahypno.maledict.common.block.SoulwoodObeliskBlockEntity;
@@ -27,6 +30,7 @@ import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPrieste
 import org.brahypno.maledict.common.item.curio.rune.*;
 import org.brahypno.maledict.common.item.curio.starwater.StarwaterReflectionItem;
 import org.brahypno.maledict.common.item.equipment.lightward.LightwardArmorItem;
+import org.brahypno.maledict.common.item.weapon.antimony.GloamAntimonyWeapons;
 import org.brahypno.maledict.common.item.weapon.baron.BaronStaffItem;
 import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
@@ -131,6 +135,37 @@ public final class MaledictItems {
                                                                                                    "tooltip.maledict.witherlight_mushroom"));
                                                                                        }
                                                                                    });
+
+    public static final RegistryObject<Item> GLOAM_ANTIMONY = ITEMS.register("gloam_antimony", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> TAINTED_GLOAM_ANTIMONY_ORE = ITEMS.register("tainted_gloam_antimony_ore",
+            () -> new BlockItem(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TWISTED_GLOAM_ANTIMONY_ORE = ITEMS.register("twisted_gloam_antimony_ore",
+            () -> new BlockItem(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> GLOAM_ANTIMONY_BLOCK = ITEMS.register("gloam_antimony_block",
+            () -> new BlockItem(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> GLOAM_ANTIMONY_CLUSTER = ITEMS.register("gloam_antimony_cluster",
+            () -> new BlockItem(MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> GLOAM_ANTIMONY_SWORD = ITEMS.register("gloam_antimony_sword",
+            () -> new GloamAntimonyWeapons.Sword(new Item.Properties()));
+    public static final RegistryObject<Item> GLOAM_ANTIMONY_PICKAXE = ITEMS.register("gloam_antimony_pickaxe",
+            () -> new PickaxeItem(MaledictItemTiers.GLOAM_ANTIMONY, 1, -2.8F, new Item.Properties()));
+    public static final RegistryObject<Item> GLOAM_ANTIMONY_AXE = ITEMS.register("gloam_antimony_axe",
+            () -> new GloamAntimonyWeapons.Axe(new Item.Properties()));
+    public static final RegistryObject<Item> GLOAM_ANTIMONY_SHOVEL = ITEMS.register("gloam_antimony_shovel",
+            () -> new ShovelItem(MaledictItemTiers.GLOAM_ANTIMONY, 1.5F, -3.0F, new Item.Properties()));
+    public static final RegistryObject<Item> GLOAM_ANTIMONY_HOE = ITEMS.register("gloam_antimony_hoe",
+            () -> new HoeItem(MaledictItemTiers.GLOAM_ANTIMONY, -3, 0.0F, new Item.Properties()));
+    public static final RegistryObject<Item> GLOAM_ANTIMONY_HELMET = ITEMS.register("gloam_antimony_helmet",
+            () -> new GloamAntimonyArmor(ArmorItem.Type.HELMET, new Item.Properties()));
+    public static final RegistryObject<Item> GLOAM_ANTIMONY_CHESTPLATE = ITEMS.register("gloam_antimony_chestplate",
+            () -> new GloamAntimonyArmor(ArmorItem.Type.CHESTPLATE, new Item.Properties()));
+    public static final RegistryObject<Item> GLOAM_ANTIMONY_LEGGINGS = ITEMS.register("gloam_antimony_leggings",
+            () -> new GloamAntimonyArmor(ArmorItem.Type.LEGGINGS, new Item.Properties()));
+    public static final RegistryObject<Item> GLOAM_ANTIMONY_BOOTS = ITEMS.register("gloam_antimony_boots",
+            () -> new GloamAntimonyArmor(ArmorItem.Type.BOOTS, new Item.Properties()));
+    public static final RegistryObject<Item> GLOAM_ANTIMONY_KNIFE = ModList.get().isLoaded("farmersdelight")
+            ? ITEMS.register("gloam_antimony_knife", () -> GloamAntimonyKnife.create(MaledictItemTiers.GLOAM_ANTIMONY, new Item.Properties()))
+            : RegistryObject.create(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "gloam_antimony_knife"), ForgeRegistries.ITEMS);
 
     public static final RegistryObject<Item> TAINTED_MALIGNANT_LEAD_ORE = ITEMS.register("tainted_malignant_lead_ore",
                                                                                          () -> new BlockItem(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(),

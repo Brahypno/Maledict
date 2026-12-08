@@ -47,6 +47,21 @@ public final class MaledictBlockStates extends BlockStateProvider {
                             cubeAll(MaledictBlocks.LUMENFALL_BISMUTH_ORE.get()));
         simpleBlockWithItem(MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get(),
                             cubeAll(MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get()));
+        simpleBlockWithItem(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), cubeAll(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get()));
+        simpleBlockWithItem(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(), cubeAll(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get()));
+        simpleBlockWithItem(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get(), cubeAll(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get()));
+        var cluster = MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get();
+        var clusterModel = models().cross("gloam_antimony_cluster", modLoc("block/gloam_antimony_cluster")).renderType("cutout");
+        getVariantBuilder(cluster).forAllStates(state -> {
+            var face = state.getValue(net.minecraft.world.level.block.AmethystClusterBlock.FACING);
+            int x = switch (face) {
+                case UP -> 0;
+                case DOWN -> 180;
+                default -> 90;
+            };
+            int y = face.getAxis().isHorizontal() ? ((int) face.toYRot() + 180) % 360 : 0;
+            return ConfiguredModel.builder().modelFile(clusterModel).rotationX(x).rotationY(y).build();
+        });
         groundcoverModels();
 
         ModelFile mnemonic = models().getBuilder("mnemonic_obelisk")

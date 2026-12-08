@@ -1,0 +1,26 @@
+{
+  "type": "malum:spirit_infusion",
+  "extra_items": [
+    {
+      "count": 5,
+      "item": "maledict:gloam_antimony"
+    }
+  ],
+  "input": {
+    "count": 1,
+    "item": "minecraft:iron_helmet"
+  },
+  "output": {
+    "item": "maledict:gloam_antimony_helmet"
+  },
+  "spirits": [
+    {
+      "type": "earthen",
+      "count": 10
+    },
+    {
+      "type": "wicked",
+      "count": 10
+    }
+  ]
+}

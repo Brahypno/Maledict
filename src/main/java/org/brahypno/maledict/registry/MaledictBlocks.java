@@ -79,6 +79,16 @@ public final class MaledictBlocks {
                                                                                                                   .lightLevel(state -> 14)
                                                                                                                   .sound(SoundType.WOOD), 13));
 
+    public static final RegistryObject<Block> TAINTED_GLOAM_ANTIMONY_ORE = BLOCKS.register("tainted_gloam_antimony_ore",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DIAMOND_ORE)));
+    public static final RegistryObject<Block> TWISTED_GLOAM_ANTIMONY_ORE = BLOCKS.register("twisted_gloam_antimony_ore",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_DIAMOND_ORE)));
+    public static final RegistryObject<Block> GLOAM_ANTIMONY_BLOCK = BLOCKS.register("gloam_antimony_block",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DIAMOND_BLOCK)));
+    public static final RegistryObject<net.minecraft.world.level.block.AmethystClusterBlock> GLOAM_ANTIMONY_CLUSTER =
+            BLOCKS.register("gloam_antimony_cluster", () -> new net.minecraft.world.level.block.AmethystClusterBlock(8, 3,
+                    BlockBehaviour.Properties.copy(Blocks.DIAMOND_ORE).noOcclusion().noCollission()));
+
     public static final RegistryObject<Block> TAINTED_MALIGNANT_LEAD_ORE = BLOCKS.register("tainted_malignant_lead_ore",
                                                                                            () -> new Block(BlockBehaviour.Properties.copy(Blocks.GOLD_ORE)));
     public static final RegistryObject<Block> TWISTED_MALIGNANT_LEAD_ORE = BLOCKS.register("twisted_malignant_lead_ore",

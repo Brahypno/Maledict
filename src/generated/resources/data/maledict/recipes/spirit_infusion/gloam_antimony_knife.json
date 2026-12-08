@@ -1,0 +1,39 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "farmersdelight"
+        }
+      ],
+      "recipe": {
+        "type": "malum:spirit_infusion",
+        "extra_items": [
+          {
+            "count": 1,
+            "item": "maledict:gloam_antimony"
+          }
+        ],
+        "input": {
+          "count": 1,
+          "item": "farmersdelight:iron_knife"
+        },
+        "output": {
+          "item": "maledict:gloam_antimony_knife"
+        },
+        "spirits": [
+          {
+            "type": "earthen",
+            "count": 2
+          },
+          {
+            "type": "wicked",
+            "count": 2
+          }
+        ]
+      }
+    }
+  ]
+}

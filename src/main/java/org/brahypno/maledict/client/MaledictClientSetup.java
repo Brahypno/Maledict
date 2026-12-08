@@ -45,8 +45,10 @@ import org.brahypno.maledict.client.item.curio.enlightenment.AgeOfEnlightenmentC
 import org.brahypno.maledict.client.item.curio.enlightenment.AgeOfEnlightenmentModel;
 import org.brahypno.maledict.client.item.curio.hangman.HangmanTrapRenderer;
 import org.brahypno.maledict.client.item.curio.priestess.SoulEchoRenderer;
+import org.brahypno.maledict.client.item.equipment.GloamAntimonyArmorModel;
 import org.brahypno.maledict.client.item.equipment.lightward.LightwardArmorClientExtensions;
 import org.brahypno.maledict.client.item.equipment.lightward.LightwardArmorModel;
+import org.brahypno.maledict.client.item.weapon.antimony.BestialObsessionOverlay;
 import org.brahypno.maledict.client.item.weapon.cankerbringer.CankerbringerShotRenderer;
 import org.brahypno.maledict.client.item.weapon.incursus.rift.IncursusRiftReloadListener;
 import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffCircle;
@@ -152,6 +154,8 @@ public final class MaledictClientSetup {
                                       FirstVicissitudeBossModel::createBodyLayer);
         event.registerLayerDefinition(AgeOfEnlightenmentModel.LAYER,
                                       AgeOfEnlightenmentModel::createBodyLayer);
+        event.registerLayerDefinition(GloamAntimonyArmorModel.HELMET, GloamAntimonyArmorModel::createHelmetLayer);
+        event.registerLayerDefinition(GloamAntimonyArmorModel.CHESTPLATE, GloamAntimonyArmorModel::createChestplateLayer);
         event.registerLayerDefinition(RavenModel.LAYER, RavenModel::createBodyLayer);
         event.registerLayerDefinition(LightwardArmorModel.HELMET_LAYER,
                                       () -> LightwardArmorModel.createHelmetLayer(Minecraft.getInstance().getResourceManager()));
@@ -166,6 +170,7 @@ public final class MaledictClientSetup {
 
     @SubscribeEvent
     public static void bakeLayers(EntityRenderersEvent.AddLayers event) {
+        GloamAntimonyArmorModel.bake(event.getEntityModels());
         LightwardArmorClientExtensions.bake(event.getEntityModels());
         ageOfEnlightenmentModel = new AgeOfEnlightenmentModel(
                 event.getEntityModels().bakeLayer(AgeOfEnlightenmentModel.LAYER));
@@ -207,6 +212,7 @@ public final class MaledictClientSetup {
     @SubscribeEvent
     public static void registerGuiOverlays(RegisterGuiOverlaysEvent event) {
         event.registerBelow(VanillaGuiOverlay.HOTBAR.id(), "eggshell_ward", EggshellWardOverlay::render);
+        event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "bestial_obsession", BestialObsessionOverlay::render);
         event.registerAbove(VanillaGuiOverlay.PLAYER_HEALTH.id(), "delayed_vitals_heal",
                             DelayedVitalsOverlay.PENDING_HEAL);
         event.registerAbove(VanillaGuiOverlay.PLAYER_HEALTH.id(), "delayed_vitals_damage",

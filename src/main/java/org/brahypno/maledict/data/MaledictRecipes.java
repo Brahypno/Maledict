@@ -15,7 +15,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.common.Tags;
+import net.minecraftforge.common.crafting.ConditionalRecipe;
 import net.minecraftforge.common.crafting.StrictNBTIngredient;
+import net.minecraftforge.common.crafting.conditions.ModLoadedCondition;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
 import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPriestessItem;
@@ -31,6 +34,7 @@ public final class MaledictRecipes extends RecipeProvider {
 
     @Override
     protected void buildRecipes(Consumer<FinishedRecipe> recipes) {
+        gloamAntimonyRecipes(recipes);
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, MaledictItems.PALE_SALT_CRUST.get())
                 .define('#', MaledictItems.SALT.get()).pattern("##").pattern("##")
                 .unlockedBy("has_salt", has(MaledictItems.SALT.get())).save(recipes);
@@ -471,4 +475,54 @@ public final class MaledictRecipes extends RecipeProvider {
             });
         }
     }
+    private void gloamAntimonyRecipes(Consumer<FinishedRecipe> recipes) {
+        Item gem = MaledictItems.GLOAM_ANTIMONY.get();
+        Item storage = MaledictItems.GLOAM_ANTIMONY_BLOCK.get();
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, storage)
+                .define('#', gem).pattern("###").pattern("###").pattern("###")
+                .unlockedBy("has_gloam_antimony", has(gem)).save(recipes);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, gem, 9).requires(storage)
+                .unlockedBy("has_gloam_antimony_block", has(storage))
+                .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "gloam_antimony_from_block"));
+
+        var repair = antimonyRepair();
+        repair.addItem(antimonyInfusion(recipes, Items.IRON_SWORD, MaledictItems.GLOAM_ANTIMONY_SWORD.get(), 2));
+        repair.addItem(antimonyInfusion(recipes, Items.IRON_PICKAXE, MaledictItems.GLOAM_ANTIMONY_PICKAXE.get(), 3));
+        repair.addItem(antimonyInfusion(recipes, Items.IRON_AXE, MaledictItems.GLOAM_ANTIMONY_AXE.get(), 3));
+        repair.addItem(antimonyInfusion(recipes, Items.IRON_SHOVEL, MaledictItems.GLOAM_ANTIMONY_SHOVEL.get(), 1));
+        repair.addItem(antimonyInfusion(recipes, Items.IRON_HOE, MaledictItems.GLOAM_ANTIMONY_HOE.get(), 2));
+        repair.addItem(antimonyInfusion(recipes, Items.IRON_HELMET, MaledictItems.GLOAM_ANTIMONY_HELMET.get(), 5));
+        repair.addItem(antimonyInfusion(recipes, Items.IRON_CHESTPLATE, MaledictItems.GLOAM_ANTIMONY_CHESTPLATE.get(), 8));
+        repair.addItem(antimonyInfusion(recipes, Items.IRON_LEGGINGS, MaledictItems.GLOAM_ANTIMONY_LEGGINGS.get(), 7));
+        repair.addItem(antimonyInfusion(recipes, Items.IRON_BOOTS, MaledictItems.GLOAM_ANTIMONY_BOOTS.get(), 4));
+        repair.build(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_repair/gloam_antimony"));
+
+        MaledictItems.GLOAM_ANTIMONY_KNIFE.ifPresent(knife -> {
+            Item ironKnife = ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("farmersdelight", "iron_knife"));
+            Consumer<FinishedRecipe> optional = recipe -> ConditionalRecipe.builder()
+                    .addCondition(new ModLoadedCondition("farmersdelight")).addRecipe(recipe)
+                    .build(recipes, recipe.getId());
+            antimonyInfusion(optional, ironKnife, knife, 1);
+            antimonyRepair().addItem(knife)
+                    .build(optional, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_repair/gloam_antimony_knife"));
+        });
+    }
+
+    private Item antimonyInfusion(Consumer<FinishedRecipe> recipes, Item input, Item output, int gems) {
+        String path = ForgeRegistries.ITEMS.getKey(output).getPath();
+        new SpiritInfusionRecipeBuilder(input, 1, output, 1)
+                .addExtraItem(MaledictItems.GLOAM_ANTIMONY.get(), gems)
+                .addSpirit(SpiritTypeRegistry.EARTHEN_SPIRIT, 2 * gems)
+                .addSpirit(SpiritTypeRegistry.WICKED_SPIRIT, 2 * gems)
+                .build(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_infusion/" + path));
+        return output;
+    }
+
+    private SpiritRepairRecipeBuilder antimonyRepair() {
+        // Use the bundled Malum version's diamond repair costs and recovery.
+        return new SpiritRepairRecipeBuilder(0.5F, Ingredient.of(MaledictItems.GLOAM_ANTIMONY.get()), 2)
+                .addSpirit(SpiritTypeRegistry.ARCANE_SPIRIT, 16)
+                .addSpirit(SpiritTypeRegistry.EARTHEN_SPIRIT, 8);
+    }
+
 }

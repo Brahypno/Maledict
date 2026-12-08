@@ -63,6 +63,7 @@ public final class MaledictLanguage extends LanguageProvider {
     private static final String SOULBINDING_ATTACH_PAGE = "corrupt_maledict_soulbinding_rite";
     private static final String SOULBINDING_RELEASE_PAGE = "maledict_soulbinding_rite";
 
+    private static final String GLOAM_ANTIMONY_ENTRY = "void.maledict.gloam_antimony";
     private static final String LUMENFALL_BISMUTH_ENTRY = "void.maledict.lumenfall_bismuth";
     private static final String LUMENFALL_BISMUTH_STUDY_ENTRY = "void.maledict.lumenfall_bismuth_study";
     private static final String CANKERBRINGER_ENTRY = "void.maledict.cankerbringer";
@@ -180,6 +181,7 @@ public final class MaledictLanguage extends LanguageProvider {
         addConfig("group.soulbinding", "拘魂", "Soulbinding");
         addConfig("group.demiurge", "亚大伯斯之石像", "Yaldabaoth Statue");
         addConfig("group.firstVicissitude", "无常", "Vicissitude");
+        addConfig("group.gloamAntimony", "黯辉锑", "Gloam Antimony");
         addConfig("group.incomingDamage", "受伤难度倍率", "Incoming Damage by Difficulty");
         addConfig("group.incursusRift", "神侵恶刃挥砍裂隙", "Incursus Blade Swing Rift");
         addConfig("group.infrared", "微光视觉", "Low-Light Vision");
@@ -224,6 +226,9 @@ public final class MaledictLanguage extends LanguageProvider {
         addConfig("option.spiritSoundCooldown", "命中音效最短间隔（刻）", "Minimum Hit Sound Interval (Ticks)");
         addConfig("option.chargeDamage", "冲撞基础伤害", "Base Charge Damage");
         addConfig("option.laserDamage", "每次激光脉冲基础伤害", "Base Damage per Laser Pulse");
+        addConfig("option.bestialObsessionDamagePerHit", "兽性的执迷每次连击伤害增幅（%）", "Bestial Obsession Damage per Repeat Hit (%)");
+        addConfig("option.stubbornFleshAttackSpeed", "顽抗的血肉攻速增幅（%）", "Stubborn Flesh Attack Speed Bonus (%)");
+        addConfig("option.stubbornFleshToughness", "顽抗的血肉韧性增量", "Stubborn Flesh Armor Toughness Bonus");
         addConfig("option.rainDamage", "每滴泪雨基础伤害", "Base Damage per Tear");
         addConfig("option.sweepDamage", "横扫基础伤害", "Base Sweep Damage");
         addConfig("option.pillarRiseDamage", "石柱升起基础伤害", "Base Pillar Rise Damage");
@@ -271,8 +276,46 @@ public final class MaledictLanguage extends LanguageProvider {
         add("biome.maledict.blighted_mangrove_swamp", "腐枯红树林沼泽", "Blighted Mangrove Swamp");
         add("biome.maledict.blighted_desert", "腐枯沙漠", "Blighted Desert");
         add("biome.maledict.blighted_salt_flats", "腐枯盐原", "Blighted Salt Flats");
+        addItem(MaledictItems.GLOAM_ANTIMONY, "黯辉锑", "Gloam Antimony");
+        addBlock(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE, "污秽石黯辉锑矿", "Tainted Gloam Antimony Ore");
+        addBlock(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE, "扭曲石黯辉锑矿", "Twisted Gloam Antimony Ore");
+        add("malum.gui.book.entry." + GLOAM_ANTIMONY_ENTRY, "黯辉锑", "Gloam Antimony");
+        add("malum.gui.book.entry." + GLOAM_ANTIMONY_ENTRY + ".description", "盲目且执迷", "Blind and Obsessed");
+        add("malum.gui.book.entry.page.headline." + GLOAM_ANTIMONY_ENTRY, "黯辉锑", "Gloam Antimony");
+        add("malum.gui.book.entry.page.text." + GLOAM_ANTIMONY_ENTRY + ".1",
+            "血肉为混沌愚盲之物，兽性乃 未经纯化的尘世自性。",
+            "Flesh is a thing of blind, witless chaos. Bestiality is the unpurified nature of the mortal world.");
+        add("malum.gui.book.entry.page.text." + GLOAM_ANTIMONY_ENTRY + ".2",
+            "于腐枯之地析出的黯辉锑，便 是此般自性的物质显现。其结 晶彼此倾轧、撕扯，虽无光辉 ，却仍顽固地维系着自身的形 体。"
+            + "愈是迫近毁灭，愈是执迷于存 续。"
+            + "然兽不知何谓自由，亦不知自 身便是牢笼。",
+            "In the blight, Gloam Antimony crystallizes as that nature made matter. Its crystals press and tear at one another. "
+            + "Though lusterless, they stubbornly hold their shape."
+            + "The closer ruin draws, the more fiercely they cling to survival."
+            + "Yet the beast knows nothing of freedom, or that it is itself the cage.");
+        addBlock(MaledictBlocks.GLOAM_ANTIMONY_BLOCK, "黯辉锑块", "Block of Gloam Antimony");
+        addBlock(MaledictBlocks.GLOAM_ANTIMONY_CLUSTER, "黯辉锑晶簇", "Gloam Antimony Cluster");
+        addItem(MaledictItems.GLOAM_ANTIMONY_SWORD, "黯辉锑剑", "Gloam Antimony Sword");
+        addItem(MaledictItems.GLOAM_ANTIMONY_PICKAXE, "黯辉锑镐", "Gloam Antimony Pickaxe");
+        addItem(MaledictItems.GLOAM_ANTIMONY_AXE, "黯辉锑斧", "Gloam Antimony Axe");
+        addItem(MaledictItems.GLOAM_ANTIMONY_SHOVEL, "黯辉锑铲", "Gloam Antimony Shovel");
+        addItem(MaledictItems.GLOAM_ANTIMONY_HOE, "黯辉锑锄", "Gloam Antimony Hoe");
+        addItem(MaledictItems.GLOAM_ANTIMONY_HELMET, "黯辉锑头盔", "Gloam Antimony Helmet");
+        addItem(MaledictItems.GLOAM_ANTIMONY_CHESTPLATE, "黯辉锑胸甲", "Gloam Antimony Chestplate");
+        addItem(MaledictItems.GLOAM_ANTIMONY_LEGGINGS, "黯辉锑护腿", "Gloam Antimony Leggings");
+        addItem(MaledictItems.GLOAM_ANTIMONY_BOOTS, "黯辉锑靴子", "Gloam Antimony Boots");
+        add("item.maledict.gloam_antimony_knife", "黯辉锑小刀", "Gloam Antimony Knife");
         addBlock(MaledictBlocks.BLIGHTED_SAND, "腐枯沙", "Blighted Sand");
         addBlock(MaledictBlocks.BLIGHTED_SANDSTONE, "腐枯砂岩", "Blighted Sandstone");
+        add("tooltip.maledict.bestial_obsession", "兽性的执迷", "Bestial Obsession");
+        add("tooltip.maledict.gloam_antimony.hold_shift", "按住 Shift 查看效果", "Hold Shift for effect details");
+        add("tooltip.maledict.bestial_obsession.damage", "重复命中同一目标，每次增加 %s%% 伤害，最高 %s%%。",
+            "Each repeat hit on the same target adds %s%% damage, up to %s%%.");
+        add("tooltip.maledict.stubborn_flesh", "顽抗的血肉", "Stubborn Flesh");
+        add("tooltip.maledict.stubborn_flesh.attack_speed", "已损失 %s%% 生命，增加 %s%% 攻速。",
+            "With %s%% health missing, gain %s%% attack speed.");
+        add("tooltip.maledict.stubborn_flesh.toughness", "已损失 %s%% 生命，增加 %s 点韧性。",
+            "With %s%% health missing, gain %s armor toughness.");
         addBlock(MaledictBlocks.CRACKED_BLIGHTED_SOIL, "龟裂腐枯土", "Cracked Blighted Soil");
         addBlock(MaledictBlocks.PALE_SALT_CRUST, "苍白盐壳", "Pale Salt Crust");
         addItem(MaledictItems.SALT, "盐", "Salt");

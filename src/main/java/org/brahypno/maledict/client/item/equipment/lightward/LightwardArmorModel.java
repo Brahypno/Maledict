@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.EquipmentSlot;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.client.item.equipment.ArmorMeshCube;
 import team.lodestar.lodestone.systems.model.LodestoneArmorModel;
 
 import java.io.IOException;
@@ -141,7 +142,7 @@ public final class LightwardArmorModel extends LodestoneArmorModel {
             for (String side : List.of("left", "right")) {
                 var meshes = parts.getAsJsonObject("boot_core_" + side).getAsJsonArray("meshes");
                 var cubes = new ArrayList<ModelPart.Cube>();
-                for (var mesh : meshes) cubes.add(new LightwardMeshCube(mesh.getAsJsonObject()));
+                for (var mesh : meshes) cubes.add(new ArmorMeshCube(mesh.getAsJsonObject(), 128, 128, -4, 5, -4, 8, 9, 8));
                 var core = new ModelPart(cubes, java.util.Map.of());
                 children.put(side + "_foot", new ModelPart(List.of(), java.util.Map.of("boot_core_" + side, core)));
             }

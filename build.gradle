@@ -238,6 +238,12 @@ dependencies {
     implementation fg.deobf("curse.maven:curios-309927:6418456")
     implementation fg.deobf("curse.maven:lodestone-616457:6213794")
     implementation fg.deobf("curse.maven:malum-484064:6646111")
+    def farmersDelight = "curse.maven:farmers-delight-398521:6917255"
+    compileOnly fg.deobf(farmersDelight)
+    if (providers.gradleProperty('withFarmersDelight').isPresent()
+            || gradle.startParameter.taskNames.any { it.tokenize(':').last() == 'runData' }) {
+        runtimeOnly fg.deobf(farmersDelight)
+    }
     // Optional Touhou Little Maid crossover: API plus dev runtime for manual testing. The published
     // mod guards every TLM reference at runtime and does not declare a hard dependency on TLM.
     compileOnly fg.deobf("maven.modrinth:touhou-little-maid:g1SKoGQJ")

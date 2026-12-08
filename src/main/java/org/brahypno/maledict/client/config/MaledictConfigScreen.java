@@ -32,7 +32,7 @@ public final class MaledictConfigScreen extends Screen {
                 category("items", MaledictConfig.COMMON_SPEC,
                         "hangmanFool", "starwaterReflection", "pitchBlackTower", "incursusBlade",
                         "incursusBlade.ageOfEnlightenment", "aufhebenLightward", "baronCeremonialStaff",
-                        "emperorInTheEggshell", "lumenfall", "soulbinding"),
+                        "emperorInTheEggshell", "lumenfall", "soulbinding", "gloamAntimony"),
                 category("creatures", MaledictConfig.COMMON_SPEC, "demiurge", "incursusBlade.firstVicissitude"),
                 category("client", MaledictConfig.CLIENT_SPEC, "incursusRift", "infrared")), false);
     }

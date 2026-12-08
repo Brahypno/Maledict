@@ -50,8 +50,9 @@ public final class MaledictNetwork {
      * <p>15 -> 16: InfuseSpiritPacket identifies the menu revision, target slot and requested operation.
      *
      * <p>16 -> 17: IncursusGrowthConfigPacket includes the second price breakpoint and exponent.
+     * <p>21 -> 22: ItemTooltipConfigPacket also sends the Gloam Antimony ability values.
      */
-    private static final String PROTOCOL = "20";
+    private static final String PROTOCOL = "22";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -131,12 +132,15 @@ public final class MaledictNetwork {
                 AfterglowPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(16, RottenBoneEscapePacket.class, RottenBoneEscapePacket::encode, RottenBoneEscapePacket::decode,
                                 RottenBoneEscapePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(14, IncursusGrowthConfigPacket.class,
-                                IncursusGrowthConfigPacket::encode, IncursusGrowthConfigPacket::decode,
-                                IncursusGrowthConfigPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(14, ItemTooltipConfigPacket.class,
+                                ItemTooltipConfigPacket::encode, ItemTooltipConfigPacket::decode,
+                                ItemTooltipConfigPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(17, SoulbindingEffectPacket.class,
                                 SoulbindingEffectPacket::encode, SoulbindingEffectPacket::decode,
                                 SoulbindingEffectPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(18, BestialObsessionPacket.class,
+                                BestialObsessionPacket::encode, BestialObsessionPacket::decode,
+                                BestialObsessionPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void sendSoulbindingRite(ServerLevel level, Vec3 origin, boolean soulwood) {
@@ -164,7 +168,7 @@ public final class MaledictNetwork {
         CHANNEL.sendToServer(new RadialAttackPacket());
     }
 
-    static void sendGrowthConfig(ServerPlayer player, IncursusGrowthConfigPacket packet) {
+    static void sendItemTooltipConfig(ServerPlayer player, ItemTooltipConfigPacket packet) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
 
@@ -334,6 +338,10 @@ public final class MaledictNetwork {
     public static void sendAfterglow(ServerPlayer player,int rate) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new AfterglowPacket(rate));
     }
+    public static void sendBestialObsession(ServerPlayer player, int step) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BestialObsessionPacket(step));
+    }
+
     private MaledictNetwork() {
     }
 }
