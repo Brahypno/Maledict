@@ -14,6 +14,7 @@ AI 保护、启蒙时代、奥术通道、附魔增幅等）记在仓库根的 `
 | [incursus-blade-channels.md](incursus-blade-channels.md) | 恶刃的主伤害、奥术和冻结通道 |
 | [emperor-in-the-eggshell.md](emperor-in-the-eggshell.md) | 蛋壳护盾的结算反馈与表现 |
 | [melancholia-adaptation.md](melancholia-adaptation.md) | 抑郁符文的适应、延迟池与环纹反馈 |
+| [inverted-reliquary.md](inverted-reliquary.md) | 倒悬灵柩祭坛的召唤条件与演出 |
 | [wisdom-sacrifice.md](wisdom-sacrifice.md) | 渡鸦取眼和献祭结清 |
 | [transcend-omen.md](transcend-omen.md) | 超越预兆：恶念抵消、饱和后的反向增幅与防御扣除 |
 

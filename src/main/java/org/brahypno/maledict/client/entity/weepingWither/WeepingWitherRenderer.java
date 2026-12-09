@@ -62,6 +62,14 @@ public final class WeepingWitherRenderer extends WitherBossRenderer {
         pose.scale(WeepingWitherEntity.SCALE, WeepingWitherEntity.SCALE, WeepingWitherEntity.SCALE);
     }
 
+    @Override
+    protected RenderType getRenderType(WitherBoss entity, boolean visible, boolean translucent, boolean outline) {
+        if (visible && ((WeepingWitherModel) model).summonOpacity() < 1.0F) {
+            return RenderType.entityTranslucent(getTextureLocation(entity), outline);
+        }
+        return super.getRenderType(entity, visible, translucent, outline);
+    }
+
     private static final class Armor extends RenderLayer<WitherBoss, WitherBossModel<WitherBoss>> {
         private final WitherBossModel<WitherBoss> shell;
 
@@ -96,9 +104,11 @@ public final class WeepingWitherRenderer extends WitherBossRenderer {
             if (entity.isInvisible())
                 return;
             boolean reforming = entity instanceof WeepingWitherEntity wither && wither.isReforming();
+            float opacity = ((WeepingWitherModel) getParentModel()).summonOpacity();
             if (!reforming)
-                draw(pose, buffers, EYES, 0.55F);
-            draw(pose, buffers, FISSURE, reforming ? 0.95F + Mth.sin(age * 0.25F) * 0.25F : 0.50F);
+                draw(pose, buffers, EYES, 0.55F * opacity);
+            float fissure = reforming ? 0.95F + Mth.sin(age * 0.25F) * 0.25F : 0.50F;
+            draw(pose, buffers, FISSURE, fissure * opacity);
         }
 
         private void draw(PoseStack pose, MultiBufferSource buffers, ResourceLocation texture, float intensity) {

@@ -8,7 +8,9 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import org.brahypno.maledict.network.MaledictNetwork;
 import org.brahypno.maledict.registry.MaledictEntities;
 
 /**
@@ -43,6 +45,8 @@ public final class ReliquaryAltarBlock extends Block {
                 wither.setAltarHome(pos.above(2));
                 if (level.addFreshEntity(wither)) {
                     level.setBlock(pos, MalumBlocks.RUNIC_TAINTED_ROCK_BRICKS.get().defaultBlockState(), 3);
+                    boolean hasCoffin = level.getBlockState(pos.above(9)).is(Blocks.CRYING_OBSIDIAN);
+                    MaledictNetwork.sendReliquarySummon(level, pos, wither.getId(), hasCoffin);
                     return;
                 }
             }
