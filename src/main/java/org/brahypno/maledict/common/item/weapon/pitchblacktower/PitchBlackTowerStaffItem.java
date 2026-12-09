@@ -18,6 +18,7 @@ import net.minecraftforge.fml.common.Mod;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.curio.starwater.StarwaterReflectionItem;
 import org.brahypno.maledict.network.MaledictNetwork;
+import org.brahypno.maledict.network.PitchBlackTowerStaffBeamPacket;
 import org.brahypno.maledict.registry.MaledictItems;
 import top.theillusivec4.curios.api.event.CurioChangeEvent;
 
@@ -75,9 +76,10 @@ public final class PitchBlackTowerStaffItem extends AbstractStaffItem {
         cast.lastTick = tick;
         cast.ticksLeft--;
 
-        var endpoint = PitchBlackTowerStaffBeam.fire(caster, cast.piercing);
+        var trace = PitchBlackTowerStaffBeam.fire(caster, cast.piercing);
         if (casts.get(caster) == cast) {
-            MaledictNetwork.sendPitchBlackTowerStaffBeam(caster, endpoint, cast.piercing);
+            MaledictNetwork.sendPitchBlackTowerStaffBeam(caster, new PitchBlackTowerStaffBeamPacket(caster.getId(),
+                    trace, cast.piercing, caster.getUsedItemHand(), cast.segmentStart, cast.segment));
         }
     }
 
@@ -89,7 +91,7 @@ public final class PitchBlackTowerStaffItem extends AbstractStaffItem {
                 if (cast.cooldownAfterSegment) {
                     caster.getCooldowns().addCooldown(this, getCooldownDuration(caster.level(), caster));
                 }
-                MaledictNetwork.sendPitchBlackTowerStaffBeam(caster, null, false);
+                MaledictNetwork.sendPitchBlackTowerStaffBeam(caster, PitchBlackTowerStaffBeamPacket.stop(caster.getId()));
             }
         }
     }
@@ -148,14 +150,18 @@ public final class PitchBlackTowerStaffItem extends AbstractStaffItem {
 
     private static void startSegment(ServerPlayer player, Cast cast) {
         cast.ticksLeft = TICKS_PER_CHARGE;
+        cast.segmentStart = player.level().getGameTime();
         if (player.getAbilities().instabuild) {
+            cast.segment = PitchBlackTowerStaffBeamPacket.Segment.CREATIVE;
             return;
         }
         var charges = MalumPlayerDataCapability.getCapability(player).reserveStaffChargeHandler;
         if (charges.chargeCount > 0) {
+            cast.segment = PitchBlackTowerStaffBeamPacket.Segment.RESERVE;
             charges.chargeCount--;
             MalumPlayerDataCapability.syncTrackingAndSelf(player);
         } else {
+            cast.segment = PitchBlackTowerStaffBeamPacket.Segment.BASE;
             cast.cooldownAfterSegment = true;
         }
     }
@@ -168,6 +174,8 @@ public final class PitchBlackTowerStaffItem extends AbstractStaffItem {
     private static final class Cast {
         private int ticksLeft;
         private long lastTick = Long.MIN_VALUE;
+        private long segmentStart;
+        private PitchBlackTowerStaffBeamPacket.Segment segment;
         private boolean piercing;
         private boolean cooldownAfterSegment;
 

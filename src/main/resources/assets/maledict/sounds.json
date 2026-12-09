@@ -116,5 +116,17 @@
         "name": "maledict:item/cankerbringer/lock"
       }
     ]
+  },
+  "item.pitch_black_tower.open": {
+    "sounds": ["maledict:item/pitch_black_tower/open"]
+  },
+  "item.pitch_black_tower.channel": {
+    "sounds": ["maledict:item/pitch_black_tower/channel"]
+  },
+  "item.pitch_black_tower.contact": {
+    "sounds": ["maledict:item/pitch_black_tower/contact"]
+  },
+  "item.pitch_black_tower.release": {
+    "sounds": ["maledict:item/pitch_black_tower/release"]
   }
 }

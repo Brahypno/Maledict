@@ -52,6 +52,9 @@ import org.brahypno.maledict.client.item.weapon.antimony.BestialObsessionOverlay
 import org.brahypno.maledict.client.item.weapon.cankerbringer.CankerbringerShotRenderer;
 import org.brahypno.maledict.client.item.weapon.incursus.rift.IncursusRiftReloadListener;
 import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffCircle;
+import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffCore;
+import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffMirrors;
+import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffModel;
 import org.brahypno.maledict.client.item.weapon.remembrance.SpiritArrowRenderer;
 import org.brahypno.maledict.client.item.weapon.scythe.DiplopiaScytheBoomerangRenderer;
 import org.brahypno.maledict.client.realm.BlightedRealmEffects;
@@ -84,6 +87,17 @@ public final class MaledictClientSetup {
     @SubscribeEvent
     public static void registerShaders(RegisterShadersEvent event) throws IOException {
         PitchBlackTowerStaffCircle.registerShader(event);
+        PitchBlackTowerStaffCore.registerShader(event);
+    }
+
+    @SubscribeEvent
+    public static void registerStaffModels(ModelEvent.RegisterAdditional event) {
+        PitchBlackTowerStaffModel.registerModels(event);
+    }
+
+    @SubscribeEvent
+    public static void animateStaffModel(ModelEvent.ModifyBakingResult event) {
+        PitchBlackTowerStaffModel.wrapModel(event);
     }
 
     @SubscribeEvent
@@ -178,6 +192,7 @@ public final class MaledictClientSetup {
             PlayerRenderer renderer = event.getSkin(skin);
             if (renderer != null){
                 renderer.addLayer(new RavenShoulderLayer(renderer, event.getEntityModels()));
+                renderer.addLayer(new PitchBlackTowerStaffMirrors(renderer));
             }
         }
     }

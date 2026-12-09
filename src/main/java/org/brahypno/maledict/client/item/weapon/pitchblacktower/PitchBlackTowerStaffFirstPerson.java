@@ -5,23 +5,22 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderHandEvent;
 import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffEffects.BeamSegment;
+import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffEffects.Cast;
+import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffEffects.Style;
+import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffEffects.WorldPath;
 import org.brahypno.maledict.common.item.weapon.pitchblacktower.PitchBlackTowerStaffBeam;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 final class PitchBlackTowerStaffFirstPerson {
     private static final double NEAR_PLANE = 0.055;
-    // The middle storey's lenses in pitch_black_tower.obj are centered on this height.
-    private static final float MIRROR_HEIGHT = 1.176F;
-    private static final float MIRROR_SURFACE_OFFSET = 0.080F;
     private static final Matrix4f HAND_SPACE = new Matrix4f();
     private static AimSample aimSample;
     private static PathSample pathSample;
@@ -48,14 +47,22 @@ final class PitchBlackTowerStaffFirstPerson {
             poses.translate(-0.5, -0.5, -0.5);
             // Start just outside the visible lens surface, using the same transform as the mesh.
             Matrix4f itemPose = poses.last().pose();
-            Vec3 front = new Vec3(itemPose.transformPosition(new Vector3f(0.5F, MIRROR_HEIGHT, 0.5F + MIRROR_SURFACE_OFFSET)));
-            Vec3 back = new Vec3(itemPose.transformPosition(new Vector3f(0.5F, MIRROR_HEIGHT, 0.5F - MIRROR_SURFACE_OFFSET)));
+            Vec3 front = PitchBlackTowerStaffMirrors.anchor(itemPose, 0);
+            Vec3 back = PitchBlackTowerStaffMirrors.anchor(itemPose, 4);
             Vec3 mirror = front.lengthSqr() < back.lengthSqr() ? front : back;
             poses.popPose();
 
             drawBeam(event, caster, view, mirror);
             client.getEntityRenderDispatcher().getItemInHandRenderer().renderItem(caster, stack,
                     display, leftHand, poses, event.getMultiBufferSource(), event.getPackedLight());
+            if (event.getMultiBufferSource() instanceof MultiBufferSource.BufferSource source) {
+                source.endBatch();
+            }
+            poses.pushPose();
+            model.applyTransform(display, poses, leftHand);
+            poses.translate(-0.5, -0.5, -0.5);
+            PitchBlackTowerStaffMirrors.draw(poses.last().pose(), event.getMultiBufferSource(), view.style());
+            poses.popPose();
         } finally {
             poses.popPose();
         }
@@ -63,20 +70,34 @@ final class PitchBlackTowerStaffFirstPerson {
 
     private static void drawBeam(RenderHandEvent event, LocalPlayer caster, View view, Vec3 tip) {
         long tick = caster.level().getGameTime();
+        Matrix4f handProjection = RenderSystem.getProjectionMatrix();
+        if (view.cast().released()) {
+            WorldPath path = view.cast().lastPath;
+            if (path != null) {
+                Matrix4f transform = new Matrix4f(handProjection).invert().mul(view.worldProjection());
+                Vec3 from = project(transform, path.from().subtract(view.eye()));
+                Vec3 to = project(transform, path.to().subtract(view.eye()));
+                if (from.z < -NEAR_PLANE && to.z < -NEAR_PLANE && from.distanceToSqr(to) > 0.001) {
+                    PitchBlackTowerStaffEffects.draw(HAND_SPACE, BeamSegment.between(from, to),
+                            tick + (double) event.getPartialTick(), view.style(), event.getMultiBufferSource());
+                }
+            }
+            return;
+        }
         // Moving targets and block changes refresh each tick. Local aim changes refresh within the frame.
         if (aimSample == null || !aimSample.matches(caster, view, tick)) {
             Vec3 target = PitchBlackTowerStaffBeam.previewEndpoint(caster, view.eye(), view.direction(), view.piercing());
             aimSample = new AimSample(caster, tick, view.eye(), view.direction(), view.piercing(), target);
         }
-        Matrix4f handProjection = RenderSystem.getProjectionMatrix();
         if (pathSample == null || !pathSample.matches(aimSample, view.worldProjection(), handProjection, tip)) {
-            BeamSegment segment = visibleSegment(caster, view, tip, handProjection, aimSample.target());
-            pathSample = new PathSample(aimSample, view.worldProjection(), new Matrix4f(handProjection), tip, segment);
+            HandPath path = visibleSegment(caster, view, tip, handProjection, aimSample.target());
+            pathSample = new PathSample(aimSample, view.worldProjection(), new Matrix4f(handProjection), tip, path);
         }
-        BeamSegment segment = pathSample.segment();
-        if (segment != null) {
-            PitchBlackTowerStaffEffects.draw(HAND_SPACE, segment,
-                    tick + (double) event.getPartialTick(), view.piercing(), event.getMultiBufferSource());
+        HandPath path = pathSample.path();
+        view.cast().lastPath = path == null ? null : path.world();
+        if (path != null) {
+            PitchBlackTowerStaffEffects.draw(HAND_SPACE, path.segment(),
+                    tick + (double) event.getPartialTick(), view.style(), event.getMultiBufferSource());
         }
     }
 
@@ -86,7 +107,7 @@ final class PitchBlackTowerStaffFirstPerson {
     }
 
     @Nullable
-    private static BeamSegment visibleSegment(LocalPlayer caster, View view, Vec3 tip,
+    private static HandPath visibleSegment(LocalPlayer caster, View view, Vec3 tip,
                                               Matrix4f handProjection, Vec3 target) {
         // The world and held item have different projections. Convert through clip space to keep
         // the beam attached to the rendered head and still trace its visible segment in the world.
@@ -97,7 +118,7 @@ final class PitchBlackTowerStaffFirstPerson {
         }
         Vec3 from = tip.scale(Math.min(1.0, to.z * 0.8 / tip.z));
         Vec3 muzzle = view.eye().add(project(new Matrix4f(worldToHand).invert(), from));
-        Vec3 reachableMuzzle = clip(caster, view.eye(), muzzle);
+        Vec3 reachableMuzzle = PitchBlackTowerStaffEffects.clip(caster, view.eye(), muzzle);
         if (reachableMuzzle.distanceToSqr(muzzle) > 1.0E-6) {
             // Retract along the same screen ray so a nearby wall cannot put the muzzle behind it.
             double scale = Math.max(0.0, view.eye().distanceTo(reachableMuzzle) - 0.01)
@@ -108,21 +129,23 @@ final class PitchBlackTowerStaffFirstPerson {
             }
             muzzle = view.eye().lerp(muzzle, scale);
         }
-        Vec3 end = clip(caster, muzzle, target);
+        Vec3 end = PitchBlackTowerStaffEffects.clip(caster, muzzle, target);
         return muzzle.distanceToSqr(end) > 0.001
-                ? BeamSegment.between(from, project(worldToHand, end.subtract(view.eye()))) : null;
-    }
-
-    private static Vec3 clip(LocalPlayer caster, Vec3 from, Vec3 to) {
-        return caster.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.NONE, caster)).getLocation();
+                ? new HandPath(BeamSegment.between(from, project(worldToHand, end.subtract(view.eye()))),
+                        new WorldPath(muzzle, end)) : null;
     }
 
     private static Vec3 project(Matrix4f transform, Vec3 point) {
         return new Vec3(transform.transformProject(point.toVector3f()));
     }
 
-    record View(Vec3 eye, Vec3 direction, Matrix4f worldProjection, boolean piercing) {}
+    record View(Vec3 eye, Vec3 direction, Matrix4f worldProjection, Cast cast, Style style) {
+        boolean piercing() {
+            return cast.sample.piercing();
+        }
+    }
+
+    private record HandPath(BeamSegment segment, WorldPath world) {}
 
     private record AimSample(LocalPlayer caster, long tick, Vec3 eye, Vec3 direction, boolean piercing, Vec3 target) {
         boolean matches(LocalPlayer caster, View view, long tick) {
@@ -132,7 +155,7 @@ final class PitchBlackTowerStaffFirstPerson {
     }
 
     private record PathSample(AimSample aim, Matrix4f worldProjection, Matrix4f handProjection,
-                              Vec3 tip, @Nullable BeamSegment segment) {
+                              Vec3 tip, @Nullable HandPath path) {
         boolean matches(AimSample aim, Matrix4f worldProjection, Matrix4f handProjection, Vec3 tip) {
             return this.aim == aim && this.tip.equals(tip)
                     && this.worldProjection.equals(worldProjection) && this.handProjection.equals(handProjection);

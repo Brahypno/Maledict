@@ -17,7 +17,6 @@ import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusSwingReach;
 import org.brahypno.maledict.common.item.weapon.incursus.rift.RiftMode;
 import org.brahypno.maledict.common.ritual.soulbinding.Soulbinding;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -51,8 +50,9 @@ public final class MaledictNetwork {
      *
      * <p>16 -> 17: IncursusGrowthConfigPacket includes the second price breakpoint and exponent.
      * <p>21 -> 22: ItemTooltipConfigPacket also sends the Gloam Antimony ability values.
+     * <p>22 -> 23: PitchBlackTowerStaffBeamPacket carries contact and channel segment presentation data.
      */
-    private static final String PROTOCOL = "22";
+    private static final String PROTOCOL = "23";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -286,9 +286,8 @@ public final class MaledictNetwork {
         CHANNEL.sendToServer(request);
     }
 
-    public static void sendPitchBlackTowerStaffBeam(ServerPlayer caster, @Nullable Vec3 endpoint, boolean piercing) {
-        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> caster),
-                     new PitchBlackTowerStaffBeamPacket(caster.getId(), endpoint, piercing));
+    public static void sendPitchBlackTowerStaffBeam(ServerPlayer caster, PitchBlackTowerStaffBeamPacket packet) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> caster), packet);
     }
 
     /**
