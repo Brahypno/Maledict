@@ -6,6 +6,8 @@ import org.brahypno.maledict.network.clientbound.MelancholiaAdaptationPacket;
 import org.brahypno.maledict.client.item.curio.melancholia.MelancholiaAdaptationEffects;
 import org.brahypno.maledict.client.entity.weepingWither.ReliquarySummonEffects;
 import org.brahypno.maledict.network.clientbound.ReliquarySummonPacket;
+import org.brahypno.maledict.network.clientbound.RottenBoneEscapePacket;
+import org.brahypno.maledict.client.item.curio.rottenbone.RottenBoneVortex;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import org.brahypno.maledict.network.clientbound.IncursusRiftSkillPacket;
@@ -74,8 +76,9 @@ public final class MaledictNetwork {
      * <p>7 -> 8: {@code LoverAxeHitPacket} 携带斧头种类和攻击者的朝向，用于绘制双重斩击。
      * <p>8 -> 9: 新增抑郁符文的受击环纹报文。
      * <p>9 -> 10: 新增倒置圣物匣祭坛的召唤演出报文。
+     * <p>10 -> 11: 新增朽骨符文的脱险特效报文。
      */
-    private static final String PROTOCOL = "10";
+    private static final String PROTOCOL = "11";
 
     /**
      * 隐藏锋刃裂隙的广播半径；与客户端 {@code IncursusRiftClientManager} 的绘制视距保持一致。
@@ -104,6 +107,11 @@ public final class MaledictNetwork {
             reliquaryHandler = (packet, context) -> context.enqueueWork(() -> ReliquarySummonEffects.start(packet));
         }
         registrar.playToClient(ReliquarySummonPacket.TYPE, ReliquarySummonPacket.STREAM_CODEC, reliquaryHandler);
+        IPayloadHandler<RottenBoneEscapePacket> rottenBoneHandler = (packet, context) -> {};
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            rottenBoneHandler = (packet, context) -> context.enqueueWork(() -> RottenBoneVortex.spawn(packet));
+        }
+        registrar.playToClient(RottenBoneEscapePacket.TYPE, RottenBoneEscapePacket.STREAM_CODEC, rottenBoneHandler);
         registrar.playToClient(BossBarStylePacket.TYPE, BossBarStylePacket.STREAM_CODEC, BossBarStylePacket::handle);
         registrar.playToClient(ProjectileReflectionPacket.TYPE, ProjectileReflectionPacket.STREAM_CODEC, ProjectileReflectionPacket::handle);
         registrar.playToClient(WisdomBlackoutPacket.TYPE, WisdomBlackoutPacket.STREAM_CODEC, WisdomBlackoutPacket::handle);
@@ -277,6 +285,11 @@ public final class MaledictNetwork {
     public static void sendReliquarySummon(ServerLevel level, BlockPos altar, int witherId, boolean hasCoffin) {
         PacketDistributor.sendToPlayersNear(level, null, altar.getX() + 0.5, altar.getY() + 2.0, altar.getZ() + 0.5,
                 48, new ReliquarySummonPacket(altar, witherId, hasCoffin));
+    }
+
+    public static void sendRottenBoneEscape(LivingEntity wearer, Vec3 origin) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(wearer,
+                new RottenBoneEscapePacket(wearer.getId(), origin, wearer.position()));
     }
 
     /** 血条皮肤：入队补发、阶段切换、离队清映射时各发一次。{@code style} 为 -1 表示删除映射。 */

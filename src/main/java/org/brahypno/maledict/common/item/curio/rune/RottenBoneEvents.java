@@ -1,6 +1,7 @@
 package org.brahypno.maledict.common.item.curio.rune;
 
 import com.sammy.malum.registry.common.MalumSoundEvents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -31,16 +32,16 @@ public final class RottenBoneEvents {
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
-        if (victim.level().isClientSide()) {
+        if (!(victim.level() instanceof ServerLevel level)) {
             return;
         }
-        if (catchDeath(event, victim)) {
+        if (catchDeath(event, level, victim)) {
             return;
         }
         clearDebt(victim);
     }
 
-    private static boolean catchDeath(LivingDeathEvent event, LivingEntity victim) {
+    private static boolean catchDeath(LivingDeathEvent event, ServerLevel level, LivingEntity victim) {
         // 穿无敌的伤害（/kill、掉出世界）不接：原版图腾同样让路。
         if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
@@ -63,6 +64,7 @@ public final class RottenBoneEvents {
         victim.setHealth(RottenBone.HEAL);
 
         event.setCanceled(true);
+        RottenBoneEscape.trigger(level, victim);
         SoundHelper.playSound(victim, MalumSoundEvents.SOUL_WARD_DEPLETE.get(), SOUND_VOLUME, SOUND_PITCH);
         return true;
     }
