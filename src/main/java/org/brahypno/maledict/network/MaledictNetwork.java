@@ -4,6 +4,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -51,8 +52,10 @@ public final class MaledictNetwork {
      * <p>16 -> 17: IncursusGrowthConfigPacket includes the second price breakpoint and exponent.
      * <p>21 -> 22: ItemTooltipConfigPacket also sends the Gloam Antimony ability values.
      * <p>22 -> 23: PitchBlackTowerStaffBeamPacket carries contact and channel segment presentation data.
+     * <p>23 -> 24: MelancholiaAdaptationPacket presents damage admitted to the delayed pool after adaptation.
+     * <p>24 -> 25: MelancholiaAdaptationPacket carries the incoming direction in three dimensions.
      */
-    private static final String PROTOCOL = "23";
+    private static final String PROTOCOL = "25";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -141,6 +144,9 @@ public final class MaledictNetwork {
         CHANNEL.registerMessage(18, BestialObsessionPacket.class,
                                 BestialObsessionPacket::encode, BestialObsessionPacket::decode,
                                 BestialObsessionPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(19, MelancholiaAdaptationPacket.class,
+                                MelancholiaAdaptationPacket::encode, MelancholiaAdaptationPacket::decode,
+                                MelancholiaAdaptationPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void sendSoulbindingRite(ServerLevel level, Vec3 origin, boolean soulwood) {
@@ -162,6 +168,11 @@ public final class MaledictNetwork {
     public static void sendRottenBoneEscape(LivingEntity wearer, Vec3 origin) {
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> wearer),
                 new RottenBoneEscapePacket(wearer.getId(), origin, wearer.position()));
+    }
+
+    public static void sendMelancholiaAdaptation(ServerPlayer wearer, DamageSource source, float multiplier) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> wearer),
+                MelancholiaAdaptationPacket.of(wearer, source, multiplier));
     }
 
     public static void sendRadialAttack() {

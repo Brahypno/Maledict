@@ -41,25 +41,42 @@ public final class DelayedVitalsEvents {
      * <p>挂 {@code LivingHurtEvent} 而不是 {@code LivingDamageEvent}，与仓库其它减伤逻辑一致；
      * 代价是这里的比例是护甲**前**的比例。
      */
-    @SubscribeEvent
+    @SubscribeEvent(receiveCanceled = true)
     public static void onLivingHurt(LivingHurtEvent event) {
         LivingEntity victim = event.getEntity();
-        if (victim.level().isClientSide() || event.getAmount() <= 0.0F){
+        if (victim.level().isClientSide() || !(victim instanceof Player player)){
             return;
         }
-        if (!(victim instanceof Player player)){
+        DelayedVitals vitals = DelayedVitals.get(player);
+        if (vitals != null){
+            vitals.clearAdaptationHit();
+        }
+        float amount = event.getAmount();
+        if (event.isCanceled() || amount <= 0.0F){
             return;
         }
-        event.setAmount(event.getAmount() * RuneOfMelancholiaItem.adaptationMultiplier(player, event.getSource()));
+        float multiplier = RuneOfMelancholiaItem.adaptationMultiplier(player, event.getSource());
+        float adapted = amount * multiplier;
+        event.setAmount(adapted);
+        if (vitals != null && adapted > 0.0F && adapted < amount){
+            // 护甲、附魔或吸收可能挡掉这一击，等伤害确实交给延迟池时再播。
+            vitals.rememberAdaptation(event, multiplier);
+        }
     }
 
     /**
      * 伤害入队：护甲、附魔、吸收都算完之后，入队的就是这一刻真要扣的血。
      */
-    @SubscribeEvent(priority = EventPriority.LOW)
+    @SubscribeEvent(priority = EventPriority.LOW, receiveCanceled = true)
     public static void onLivingDamage(LivingDamageEvent event) {
         LivingEntity victim = event.getEntity();
-        if (victim.level().isClientSide() || event.getAmount() <= 0.0F){
+        if (victim.level().isClientSide()){
+            return;
+        }
+        DelayedVitals vitals = victim instanceof Player ? DelayedVitals.get(victim) : null;
+        float multiplier = vitals == null ? 1.0F
+                : vitals.takeAdaptation(event.getSource(), victim.level().getGameTime());
+        if (event.isCanceled() || event.getAmount() <= 0.0F){
             return;
         }
         // 穿无敌的伤害（/kill、掉出世界）不排队，立即结算，判断与朽骨符文一致。
@@ -71,17 +88,16 @@ public final class DelayedVitalsEvents {
             && attacker.isAlive() && EidolonOfTheHighPriestessItem.hasWoundYetToCome(attacker)){
             attacker.heal(Math.min(event.getAmount(), victim.getHealth()));
         }
-        if (!(victim instanceof Player player) || !usesDelayedVitals(player)){
-            return;
-        }
-        DelayedVitals vitals = DelayedVitals.get(player);
-        if (vitals == null){
+        if (!(victim instanceof Player player) || !usesDelayedVitals(player) || vitals == null){
             return;
         }
         vitals.queueDamage(event.getAmount(), event.getSource());
         // 原版是在 setHealth 那一段里扣饱食度的，入队把那段跳过了，这里补上，免得白吃一份便宜。
         player.causeFoodExhaustion(event.getSource().getFoodExhaustion());
         event.setAmount(0.0F);
+        if (multiplier < 1.0F && player instanceof ServerPlayer wearer){
+            MaledictNetwork.sendMelancholiaAdaptation(wearer, event.getSource(), multiplier);
+        }
     }
 
     /**
@@ -120,6 +136,7 @@ public final class DelayedVitalsEvents {
             return;
         }
 
+        vitals.clearAdaptationHit();
         DelayedVitalsPool pool = vitals.pool();
         if (pool.isEmpty() && !vitals.isDirty()){
             return;

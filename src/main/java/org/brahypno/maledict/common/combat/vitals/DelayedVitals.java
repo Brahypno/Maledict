@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.capabilities.*;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.brahypno.maledict.Maledict;
@@ -50,6 +51,12 @@ public final class DelayedVitals implements ICapabilitySerializable<CompoundTag>
     @Nullable
     private DamageSource earliestSource;
 
+    @Nullable
+    private AdaptationHit adaptationHit;
+
+    private record AdaptationHit(LivingHurtEvent hurt, long tick, float multiplier) {
+    }
+
     /**
      * 符文只对玩家开放，非玩家实体不挂，省掉一堆没用的 capability。
      */
@@ -67,6 +74,24 @@ public final class DelayedVitals implements ICapabilitySerializable<CompoundTag>
 
     public DelayedVitalsPool pool() {
         return pool;
+    }
+
+    void rememberAdaptation(LivingHurtEvent hurt, float multiplier) {
+        adaptationHit = new AdaptationHit(hurt, hurt.getEntity().level().getGameTime(), multiplier);
+    }
+
+    float takeAdaptation(DamageSource source, long tick) {
+        AdaptationHit hit = adaptationHit;
+        clearAdaptationHit();
+        if (hit != null && hit.tick() == tick && hit.hurt().getSource() == source
+            && !hit.hurt().isCanceled() && hit.hurt().getAmount() > 0.0F){
+            return hit.multiplier();
+        }
+        return 1.0F;
+    }
+
+    void clearAdaptationHit() {
+        adaptationHit = null;
     }
 
     /**
@@ -118,6 +143,7 @@ public final class DelayedVitals implements ICapabilitySerializable<CompoundTag>
     public void clear() {
         pool.clear();
         earliestSource = null;
+        clearAdaptationHit();
         dirty = true;
     }
 

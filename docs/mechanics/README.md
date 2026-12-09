@@ -17,6 +17,7 @@
 | [wisdom-sacrifice.md](wisdom-sacrifice.md) | 牺牲仪式与渡鸦取眼：九天九夜的账、一次结清、成就何时到账 |
 | [age-of-enlightenment.md](age-of-enlightenment.md) | 启蒙时代：近战倍率，不是强制暴击 |
 | [emperor-in-the-eggshell.md](emperor-in-the-eggshell.md) | 蛋壳中的皇帝：限伤窗口与受击反馈 |
+| [melancholia-adaptation.md](melancholia-adaptation.md) | 抑郁符文：同类伤害适应与环纹反馈 |
 | [high-priestess.md](high-priestess.md) | 女祭司之灵相的能力阶段与未至之伤的结算 |
 | [vision-curio-recipes.md](vision-curio-recipes.md) | 视界饰品的制作与升级配方 |
 | [transcend-omen.md](transcend-omen.md) | 超越预兆：恶念抵消、反向转化增幅与防御扣除 |
