@@ -23,6 +23,7 @@ import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowItem;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowType;
 import org.brahypno.maledict.common.item.curio.enlightenment.AgeOfEnlightenmentItem;
 import org.brahypno.maledict.common.item.curio.eggshell.EmperorInTheEggshellItem;
+import org.brahypno.maledict.common.item.curio.starwater.StarwaterReflectionItem;
 import org.brahypno.maledict.common.entity.vicissitude.curio.CurioReturnTokenItem;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
 import org.brahypno.maledict.common.item.curio.rune.*;
@@ -37,6 +38,9 @@ import java.util.List;
 
 public final class MaledictItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(BuiltInRegistries.ITEM, Maledict.MODID);
+
+    public static final DeferredHolder<Item, StarwaterReflectionItem> STARWATER_REFLECTION =
+            ITEMS.register("starwater_reflection", StarwaterReflectionItem::new);
 
     public static final DeferredHolder<Item, Item> INVOCATION_SIGIL = ITEMS.register("invocation_sigil", InvocationSigilItem::new);
 

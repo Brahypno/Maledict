@@ -273,6 +273,11 @@ public final class MaledictLanguage extends LanguageProvider {
             addItem(MaledictItems.RUNE_OF_BLISS, "无忧符文");
             addItem(MaledictItems.RUNE_OF_THE_FALLEN, "堕落符文");
             addItem(MaledictItems.EMPEROR_IN_THE_EGGSHELL, "蛋壳中的皇帝");
+            addItem(MaledictItems.STARWATER_REFLECTION, "镜水映星");
+            add("malum.effect.maledict.starwater_reflection.deflection", "佩戴时，第一枚弹射物的发射方向随机偏移。");
+            add("malum.effect.maledict.starwater_reflection.tracking", "第二枚弹射物通常追踪前方的敌对生物，随后循环。");
+            add("tooltip.maledict.starwater_reflection.synergy", "连携：%s");
+            add("tooltip.maledict.starwater_reflection.acceleration", "第二枚弹射物以 1.25 倍初速飞出，随后循环。");
             add("malum.effect.maledict.emperor_in_the_eggshell.window", "受击后获得 %s tick 的特殊无敌帧");
             add("malum.effect.maledict.emperor_in_the_eggshell.guard",
                 "受到的伤害不会超过最大生命的 %s%%");
@@ -702,6 +707,11 @@ public final class MaledictLanguage extends LanguageProvider {
             addItem(MaledictItems.RUNE_OF_BLISS, "Rune of Bliss");
             addItem(MaledictItems.RUNE_OF_THE_FALLEN, "Rune of the Fallen");
             addItem(MaledictItems.EMPEROR_IN_THE_EGGSHELL, "The Emperor within the Eggshell");
+            addItem(MaledictItems.STARWATER_REFLECTION, "Starwater Reflection");
+            add("malum.effect.maledict.starwater_reflection.deflection", "While worn, your first projectile veers off course at launch.");
+            add("malum.effect.maledict.starwater_reflection.tracking", "Your second projectile usually homes in on hostile mobs ahead, then the cycle repeats.");
+            add("tooltip.maledict.starwater_reflection.synergy", "Synergy: %s");
+            add("tooltip.maledict.starwater_reflection.acceleration", "Your second projectile launches at 1.25× speed, then the cycle repeats.");
             add("malum.effect.maledict.emperor_in_the_eggshell.window",
                 "Gain %s ticks of special invulnerability after being hit");
             add("malum.effect.maledict.emperor_in_the_eggshell.guard",

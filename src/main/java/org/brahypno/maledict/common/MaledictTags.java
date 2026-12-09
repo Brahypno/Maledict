@@ -12,6 +12,8 @@ import org.brahypno.maledict.Maledict;
 
 /** Shared tag keys; generated JSON lives under {@code data/maledict/tags/items}. */
 public final class MaledictTags {
+    public static final TagKey<Item> TRACKING_CURIOS = ItemTags.create(
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "tracking_curios"));
     public static final TagKey<Enchantment> VOID_GLINT = TagKey.create(
             Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "void_glint"));
     /** Confiscation-immune curios; the generated tag is empty on purpose, modpacks extend it via a data pack. */

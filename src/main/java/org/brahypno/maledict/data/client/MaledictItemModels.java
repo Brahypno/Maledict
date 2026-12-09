@@ -15,6 +15,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.curio.enlightenment.AgeOfEnlightenmentItem;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
+import org.brahypno.maledict.common.item.curio.starwater.StarwaterReflectionItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowType;
 import org.brahypno.maledict.registry.MaledictItems;
@@ -131,6 +132,10 @@ public final class MaledictItemModels extends ItemModelProvider {
                 .texture("layer0", modLoc("item/runes/rune_of_the_fallen"));
 
         basicItem(MaledictItems.EMPEROR_IN_THE_EGGSHELL.get());
+        ItemModelBuilder tracking = withExistingParent("starwater_reflection_tracking", mcLoc("item/generated"))
+                .texture("layer0", modLoc("item/starwater_reflection_tracking"));
+        basicItem(MaledictItems.STARWATER_REFLECTION.get())
+                .override().predicate(StarwaterReflectionItem.NEXT_TRACKS_PROPERTY, 1.0F).model(tracking).end();
 
         getBuilder("mnemonic_obelisk")
                 .parent(new ModelFile.UncheckedModelFile(

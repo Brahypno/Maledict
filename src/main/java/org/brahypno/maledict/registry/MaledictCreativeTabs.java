@@ -91,6 +91,7 @@ public final class MaledictCreativeTabs {
         output.accept(MaledictItems.AUFHEBEN_LIGHTWARD_LEGGINGS.get());
         output.accept(MaledictItems.AUFHEBEN_LIGHTWARD_BOOTS.get());
 
+        output.accept(MaledictItems.STARWATER_REFLECTION.get());
         output.accept(MaledictItems.RUNE_OF_SATIATION.get());
         output.accept(MaledictItems.RUNE_OF_DECAY.get());
         output.accept(MaledictItems.RUNE_OF_THE_PACK.get());

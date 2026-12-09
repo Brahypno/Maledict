@@ -20,6 +20,8 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.curio.enlightenment.AgeOfEnlightenmentItem;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
+import org.brahypno.maledict.common.item.curio.starwater.StarwaterReflectionItem;
+import org.brahypno.maledict.client.item.curio.starwater.StarwaterRoundClient;
 import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeBlink;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
@@ -38,6 +40,8 @@ public final class MaledictItemProperties {
             registerBowProperties(MaledictItems.ELEGY_BOW.get());
             registerEnlightenedProperty(MaledictItems.AGE_OF_ENLIGHTENMENT.get());
             registerBlinkProperty(MaledictItems.INCURSUS_BLADE.get());
+            ItemProperties.register(MaledictItems.STARWATER_REFLECTION.get(), StarwaterReflectionItem.NEXT_TRACKS_PROPERTY,
+                    (stack, level, holder, seed) -> StarwaterRoundClient.modelProperty(holder));
             ItemProperties.register(MaledictItems.HANGMAN_FOOL.get(), HangmanFoolItem.STAGE_PROPERTY,
                     (stack, level, entity, seed) -> Math.min(2, HangmanFoolItem.stage(stack)) / 2.0F);
         });
