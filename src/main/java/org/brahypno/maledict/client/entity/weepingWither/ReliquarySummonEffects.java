@@ -46,6 +46,7 @@ public final class ReliquarySummonEffects {
     private static final Vec3 BONE_RIDGE = new Vec3(-0.01, 0.07, 0.085);
     private static final Color SOUL_LIGHT = new Color(0xD2A2FF);
     private static final Color SOUL_VIOLET = new Color(0x7535C4);
+    private static final Color EMBER_LIGHT = new Color(0xE9C5FF);
 
     private record Scene(ClientLevel level, long start, Vec3 seal, Vec3 spawn, float phase) {
         float age(float partialTick) {
@@ -88,7 +89,28 @@ public final class ReliquarySummonEffects {
         if (minecraft.isPaused()){
             return;
         }
-        SCENES.forEach(ReliquarySummonEffects::emitSouls);
+        SCENES.forEach((witherId, scene) -> {
+            emitEmber(scene);
+            emitSouls(witherId, scene);
+        });
+    }
+
+    private static void emitEmber(Scene scene) {
+        int age = (int) scene.age(0);
+        if (age < 4 || age > 26 || age % 2 != 0){
+            return;
+        }
+        double angle = scene.phase + age * 2.4;
+        double x = Math.cos(angle);
+        double z = Math.sin(angle);
+        Vec3 origin = scene.seal.add(x * 0.43, -0.55 - (age % 3) * 0.18, z * 0.43);
+        WorldParticleBuilder.create(LodestoneParticleRegistry.SPARKLE_PARTICLE)
+                .setRenderType(LodestoneWorldParticleRenderType.LUMITRANSPARENT).setFullBrightLighting()
+                .setColorData(ColorParticleData.create(EMBER_LIGHT, SOUL_VIOLET).build())
+                .setScaleData(GenericParticleData.create(0.095F, 0.025F, 0).build())
+                .setTransparencyData(GenericParticleData.create(0.92F, 0).build())
+                .setLifetime(9).setFrictionStrength(0.98F).setMotion(x * 0.035, -0.16, z * 0.035)
+                .enableNoClip().spawn(scene.level, origin.x, origin.y, origin.z);
     }
 
     private static void emitSouls(int witherId, Scene scene) {
@@ -162,35 +184,51 @@ public final class ReliquarySummonEffects {
         if (burn <= 0.0F){
             return;
         }
-        for (int i = 0; i < 3; i++){
+        for (int plane = 0; plane < 2; plane++){
             poses.pushPose();
-            poses.mulPose(Axis.YP.rotation(i * Mth.TWO_PI / 3));
-            float height = (2.4F - i * 0.42F) * Mth.lerp(burn, 0.52F, 1.0F);
+            poses.mulPose(Axis.YP.rotation(Mth.PI / 4 + plane * Mth.HALF_PI));
             Matrix4f matrix = poses.last().pose();
-            flameTongue(vertices, matrix, age, height, 0.53F - i * 0.085F, i * 1.8F, argb(0x7134BD, burn * 0.70F));
-            flameTongue(vertices, matrix, age, height * 0.68F, 0.27F - i * 0.04F, i * 1.8F, argb(0xBD75FB, burn * 0.78F));
+            float phase = age + plane * 5.5F;
+            // The branches share one root under the seal but flare and shrink out of phase.
+            flameTongue(vertices, matrix, phase, -0.28F, -0.36F, 0.91F, 0.24F, burn);
+            flameTongue(vertices, matrix, phase + 3.1F, 0.27F, 0.29F, 1.08F, 0.26F, burn);
+            flameTongue(vertices, matrix, phase + 6.8F, -0.015F, 0.04F, 1.44F, 0.32F, burn);
             poses.popPose();
         }
     }
 
-    private record FlameRow(Vec3 left, Vec3 right) {
-        static FlameRow at(float t, float age, float height, float width, float phase) {
-            double spread = width * Math.pow(Math.max(0, Mth.sin(Mth.PI * (0.17F + 0.83F * t))), 0.8);
-            double bend = height * 0.22 * t * Mth.sin(age * 0.32F + phase - t * 3.8F);
-            double y = -height * t;
-            return new FlameRow(new Vec3(bend - spread, y, 0), new Vec3(bend + spread, y, 0));
+    private record FlameRow(Vec3 left, Vec3 right, int color) {
+        FlameRow(float x, float y, float halfWidth, int color) {
+            this(new Vec3(x - halfWidth, y, 0), new Vec3(x + halfWidth, y, 0), color);
         }
     }
 
-    private static void flameTongue(VertexConsumer vertices, Matrix4f matrix, float age, float height,
-                                    float width, float phase, int color) {
-        FlameRow prior = FlameRow.at(0, age, height, width, phase);
-        for (int i = 1; i <= 8; i++){
-            FlameRow next = FlameRow.at(i / 8.0F, age, height, width, phase);
-            triangle(vertices, matrix, color, prior.left, prior.right, next.right);
-            triangle(vertices, matrix, color, prior.left, next.right, next.left);
-            prior = next;
-        }
+    private static void flameTongue(VertexConsumer vertices, Matrix4f matrix, float phase, float root,
+                                    float lean, float length, float width, float burn) {
+        float flicker = Mth.sin(phase * 0.92F) * 0.15F + Mth.sin(phase * 1.63F) * 0.10F;
+        float height = length * Mth.lerp(burn, 0.54F, 1.0F) * (1 + flicker);
+        float kink = Mth.sin(phase * 1.13F) * 0.17F;
+        FlameRow base = new FlameRow(root, 0, width * 0.82F, argb(0xB575FF, burn * 0.93F));
+        FlameRow core = new FlameRow(root + lean * 0.22F, -height * 0.22F, width,
+                                     argb(0xE5C0FF, burn * 0.96F));
+        FlameRow shoulder = new FlameRow(root + lean * 0.69F - kink * 0.35F, -height * 0.53F, width * 0.58F,
+                                         argb(0x9D49ED, burn * 0.89F));
+        FlameRow hook = new FlameRow(root + lean * 0.51F + kink * 0.47F, -height * 0.76F, width * 0.32F,
+                                     argb(0x772CD1, burn * 0.72F));
+        FlameRow tip = new FlameRow(root + lean + kink, -height, 0, argb(0x532082, burn * 0.24F));
+        flameBand(vertices, matrix, base, core);
+        flameBand(vertices, matrix, core, shoulder);
+        flameBand(vertices, matrix, shoulder, hook);
+        flameBand(vertices, matrix, hook, tip);
+    }
+
+    private static void flameBand(VertexConsumer vertices, Matrix4f matrix, FlameRow top, FlameRow bottom) {
+        vertex(vertices, matrix, top.color, top.left);
+        vertex(vertices, matrix, top.color, top.right);
+        vertex(vertices, matrix, bottom.color, bottom.right);
+        vertex(vertices, matrix, top.color, top.left);
+        vertex(vertices, matrix, bottom.color, bottom.right);
+        vertex(vertices, matrix, bottom.color, bottom.left);
     }
 
     private static void drawBones(PoseStack poses, VertexConsumer vertices, float age, float phase) {
