@@ -76,8 +76,11 @@ new RunicWorkbenchRecipeBuilder(MaledictItems.RUNE_OF_MELANCHOLIA.get(), 1)
 
 ### 2.4 反馈
 
-不走自定义 MobEffect，因此没有 HUD 图标。用 Malum 符文的老写法：`addExtraTooltipLines` 里
-一条静态描述（对照 `RuneOfRottenBoneItem` 的 `positiveEffect`）。不加粒子与音效。
+物品说明沿用 `addExtraTooltipLines`。1.21.1 的伤害阶段、环纹与触发条件见
+[抑郁符文的适应与环纹](../../mechanics/melancholia-adaptation.md)。
+
+连续受到五次同类伤害时，第一次无环，第二至第五次逐步合拢。切换伤害类型、吸收生命完全挡住一击、
+延迟池自行释放伤害时均无新环。
 
 ### 2.5 落点
 

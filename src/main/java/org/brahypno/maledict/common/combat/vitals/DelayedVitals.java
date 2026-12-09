@@ -3,6 +3,7 @@ package org.brahypno.maledict.common.combat.vitals;
 import net.minecraft.core.HolderLookup;
 import org.brahypno.maledict.registry.MaledictAttachments;
 import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
@@ -10,6 +11,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.brahypno.maledict.Maledict;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 /**
  * 延迟池由抑郁符文与女祭司的未至之伤共用，挂在玩家身上：装备只是开关，一旦入队就必须还清，
@@ -24,6 +28,7 @@ public final class DelayedVitals implements INBTSerializable<CompoundTag> {
     private static final String POOL_TAG = "Pool";
 
     private final DelayedVitalsPool pool = new DelayedVitalsPool();
+    private final Map<LivingDamageEvent.Pre, Float> adaptedHits = new IdentityHashMap<>();
 
     /** 缓存下来复用：{@code getCapability} 会被问得非常频繁。 */
 
@@ -47,6 +52,15 @@ public final class DelayedVitals implements INBTSerializable<CompoundTag> {
 
     public DelayedVitalsPool pool() {
         return pool;
+    }
+
+    void rememberAdaptation(LivingDamageEvent.Pre hit, float multiplier) {
+        adaptedHits.put(hit, multiplier);
+    }
+
+    float takeAdaptation(LivingDamageEvent.Pre hit) {
+        Float multiplier = adaptedHits.remove(hit);
+        return multiplier == null ? 1.0F : multiplier;
     }
 
     /** 入队一记待扣除；会先把攒着的待治疗抵掉，抵不完的才排队。 */
@@ -89,6 +103,7 @@ public final class DelayedVitals implements INBTSerializable<CompoundTag> {
     /** 死亡清除：两个池子与来源一起清。 */
     public void clear() {
         pool.clear();
+        adaptedHits.clear();
         earliestSource = null;
         dirty = true;
     }

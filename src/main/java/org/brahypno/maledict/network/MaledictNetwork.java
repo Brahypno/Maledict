@@ -2,6 +2,8 @@ package org.brahypno.maledict.network;
 
 import org.brahypno.maledict.network.clientbound.BossBarStylePacket;
 import org.brahypno.maledict.network.clientbound.DelayedVitalsPacket;
+import org.brahypno.maledict.network.clientbound.MelancholiaAdaptationPacket;
+import org.brahypno.maledict.client.item.curio.melancholia.MelancholiaAdaptationEffects;
 import org.brahypno.maledict.network.clientbound.IncursusRiftSkillPacket;
 import org.brahypno.maledict.network.clientbound.IncursusSlashPacket;
 import org.brahypno.maledict.network.serverbound.InfuseSpiritPacket;
@@ -13,6 +15,7 @@ import org.brahypno.maledict.network.clientbound.WisdomBlackoutPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.util.Mth;
@@ -65,8 +68,9 @@ public final class MaledictNetwork {
      * 沿用旧号会让旧客户端解错包。
      *
      * <p>7 -> 8: {@code LoverAxeHitPacket} 携带斧头种类和攻击者的朝向，用于绘制双重斩击。
+     * <p>8 -> 9: 新增抑郁符文的受击环纹报文。
      */
-    private static final String PROTOCOL = "8";
+    private static final String PROTOCOL = "9";
 
     /**
      * 隐藏锋刃裂隙的广播半径；与客户端 {@code IncursusRiftClientManager} 的绘制视距保持一致。
@@ -85,6 +89,11 @@ public final class MaledictNetwork {
         registrar.playToServer(InfuseSpiritPacket.TYPE, InfuseSpiritPacket.STREAM_CODEC, InfuseSpiritPacket::handle);
         registrar.playToClient(VicissitudeEffectPacket.TYPE, VicissitudeEffectPacket.STREAM_CODEC, VicissitudeEffectPacket::handle);
         registrar.playToClient(DelayedVitalsPacket.TYPE, DelayedVitalsPacket.STREAM_CODEC, DelayedVitalsPacket::handle);
+        IPayloadHandler<MelancholiaAdaptationPacket> melancholiaHandler = (packet, context) -> {};
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            melancholiaHandler = (packet, context) -> context.enqueueWork(() -> MelancholiaAdaptationEffects.show(packet));
+        }
+        registrar.playToClient(MelancholiaAdaptationPacket.TYPE, MelancholiaAdaptationPacket.STREAM_CODEC, melancholiaHandler);
         registrar.playToClient(BossBarStylePacket.TYPE, BossBarStylePacket.STREAM_CODEC, BossBarStylePacket::handle);
         registrar.playToClient(ProjectileReflectionPacket.TYPE, ProjectileReflectionPacket.STREAM_CODEC, ProjectileReflectionPacket::handle);
         registrar.playToClient(WisdomBlackoutPacket.TYPE, WisdomBlackoutPacket.STREAM_CODEC, WisdomBlackoutPacket::handle);
@@ -249,6 +258,10 @@ public final class MaledictNetwork {
     public static void sendDelayedVitals(ServerPlayer player, float pendingDamage, float pendingHeal) {
         PacketDistributor.sendToPlayer(player,
                      new DelayedVitalsPacket(pendingDamage, pendingHeal));
+    }
+
+    public static void sendMelancholiaAdaptation(ServerPlayer wearer, DamageSource source, float multiplier) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(wearer, MelancholiaAdaptationPacket.of(wearer, source, multiplier));
     }
 
     /** 血条皮肤：入队补发、阶段切换、离队清映射时各发一次。{@code style} 为 -1 表示删除映射。 */

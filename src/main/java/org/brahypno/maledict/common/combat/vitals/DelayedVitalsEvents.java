@@ -18,8 +18,8 @@ import org.brahypno.maledict.common.item.curio.rune.RuneOfMelancholiaItem;
 import org.brahypno.maledict.network.MaledictNetwork;
 
 /**
- * 抑郁符文与女祭司共用延迟池。只有抑郁符文在 {@code LivingHurtEvent} 上先适应，护甲之后在
- * {@code LivingDamageEvent} 上入队（时间变钝），池子由玩家 tick 结算。
+ * 抑郁符文与女祭司共用延迟池。护甲结算后，抑郁符文在 {@code LivingDamageEvent.Pre} 上先适应，
+ * 延迟池在同一事件的较低优先级结算吸收并入队，池子由玩家 tick 结算。
  *
  * <p>顺序不能反：适应必须在入队之前，否则入队的量和实际掉的血对不上，减伤看起来像失效。
  *
@@ -49,7 +49,13 @@ public final class DelayedVitalsEvents {
         if (!(victim instanceof Player player)) {
             return;
         }
-        event.setNewDamage(event.getNewDamage() * RuneOfMelancholiaItem.adaptationMultiplier(player, event.getSource()));
+        float amount = event.getNewDamage();
+        float multiplier = RuneOfMelancholiaItem.adaptationMultiplier(player, event.getSource());
+        float adapted = amount * multiplier;
+        event.setNewDamage(adapted);
+        if (adapted > 0.0F && adapted < amount) {
+            DelayedVitals.get(player).rememberAdaptation(event, multiplier);
+        }
     }
 
     /**
@@ -62,7 +68,12 @@ public final class DelayedVitalsEvents {
     @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW)
     public static void onLivingDamage(LivingDamageEvent.Pre event) {
         LivingEntity victim = event.getEntity();
-        if (victim.level().isClientSide() || event.getNewDamage() <= 0.0F) {
+        if (victim.level().isClientSide()) {
+            return;
+        }
+        DelayedVitals vitals = DelayedVitals.get(victim);
+        float multiplier = vitals == null ? 1.0F : vitals.takeAdaptation(event);
+        if (event.getNewDamage() <= 0.0F) {
             return;
         }
         // 穿无敌的伤害（/kill、掉出世界）不排队，立即结算，判断与朽骨符文一致。
@@ -77,7 +88,6 @@ public final class DelayedVitalsEvents {
         if (!(victim instanceof Player player) || !usesDelayedVitals(player)) {
             return;
         }
-        DelayedVitals vitals = DelayedVitals.get(player);
         if (vitals == null) {
             return;
         }
@@ -96,7 +106,9 @@ public final class DelayedVitalsEvents {
         vitals.queueDamage(remaining, event.getSource());
         // 原版是在 setHealth 那一段里扣饱食度的，入队把那段跳过了，这里补上，免得白吃一份便宜。
         player.causeFoodExhaustion(event.getSource().getFoodExhaustion());
-        event.setNewDamage(0.0F);
+        if (multiplier < 1.0F && player instanceof ServerPlayer wearer && wearer.connection != null) {
+            MaledictNetwork.sendMelancholiaAdaptation(wearer, event.getSource(), multiplier);
+        }
     }
 
     /** 治疗入队：满血时释放出来的那部分会被夹掉，不囤积。 */
