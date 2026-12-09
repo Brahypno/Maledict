@@ -114,6 +114,9 @@
 - 祭坛方块 ID 是 `maledict:reliquary_altar`，与结构 ID `maledict:inverted_reliquary` 不同。新模板将它放在 `(17, 4, 17)`，凸出中央基座一格，顶面为紫色哭泣黑曜石纹理并发出微光；已生成旧模板的祭坛仍在原位。
 - 自然生成不会调用方块 `onPlace`。使用 Forge `ChunkEvent.Load` 给新旧区块里的未触发祭坛补充计划 Tick。顺序已核对：`ChunkMap` 先注册 Tick 容器，再发出加载事件；处理器只遍历事件区块自身的方块节区并排队，绝不调用 `getChunk`、读取世界方块、等待加载 Future 或立即生成实体。实际召唤在后续正常方块 Tick 执行。
 - 成功生成一只持久化实体后，祭坛变成 Malum 普通符文污秽石砖，不再检查、不重置，不需要方块实体。
+- 同一成功分支向 48 格内的玩家发送一次显现演出。完整结构从棺底封印点燃倒悬紫焰，骨片与精魂
+  向凋灵汇聚。本体约 24 tick 淡入，火焰和碎片于 38 tick 内消散。详见
+  [倒悬灵柩祭坛](../mechanics/inverted-reliquary.md)。
 - Malum Data：`data/maledict/spirit_data/entity/weeping_wither.json`，`registry_name=maledict:weeping_wither`、`primary_type=umbral`、仅一项 `spirit=umbral,count=2`。
 - 尊重 Malum 的灵魂暴露、收集及精魂增产机制，不另写死亡事件生成精魂。原版普通凋灵不受影响。
 

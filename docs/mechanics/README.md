@@ -22,5 +22,6 @@
 | [vision-curio-recipes.md](vision-curio-recipes.md) | 视界饰品的制作与升级配方 |
 | [transcend-omen.md](transcend-omen.md) | 超越预兆：恶念抵消、反向转化增幅与防御扣除 |
 | [soulbinding.md](soulbinding.md) | 拘魂仪式完成与精魂入器时的视觉反馈 |
+| [inverted-reliquary.md](inverted-reliquary.md) | 倒悬灵柩祭坛的一次性召唤与显现演出 |
 
 约定：本目录的数字与代码不一致时**以代码为准并改本页**；改机制时同一次提交内更新对应页面。

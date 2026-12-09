@@ -1,5 +1,7 @@
 package org.brahypno.maledict.client.entity.weepingWither;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.WitherBossModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
@@ -9,6 +11,8 @@ import org.brahypno.maledict.common.entity.wither.WeepingWitherEntity;
  * The vanilla cubes and UVs, with a slightly broader, heavier resting silhouette.
  */
 public final class WeepingWitherModel extends WitherBossModel<WitherBoss> {
+    private float summonOpacity = 1.0F;
+
     public WeepingWitherModel(ModelPart root) {
         super(root);
         root.getChild("shoulders").xScale = 1.12F;
@@ -32,6 +36,7 @@ public final class WeepingWitherModel extends WitherBossModel<WitherBoss> {
             WitherBoss entity, float limbSwing, float limbAmount, float age,
             float yaw, float pitch) {
         super.setupAnim(entity, limbSwing, limbAmount, age, yaw, pitch);
+        summonOpacity = ReliquarySummonEffects.opacity(entity, age - entity.tickCount);
         boolean reforming = entity instanceof WeepingWitherEntity wither && wither.isReforming();
         root().getChild("center_head").xRot += reforming ? 0.28F : 0.15F;
         // prepareMobModel supplies the side heads' independent aiming before this method.
@@ -39,5 +44,15 @@ public final class WeepingWitherModel extends WitherBossModel<WitherBoss> {
         root().getChild("left_head").xRot += reforming ? 0.30F : 0.11F;
         root().getChild("right_head").zRot = -0.09F;
         root().getChild("left_head").zRot = 0.09F;
+    }
+
+    float summonOpacity() {
+        return summonOpacity;
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack pose, VertexConsumer vertices, int light, int overlay,
+                               float red, float green, float blue, float alpha) {
+        super.renderToBuffer(pose, vertices, light, overlay, red, green, blue, alpha * summonOpacity);
     }
 }

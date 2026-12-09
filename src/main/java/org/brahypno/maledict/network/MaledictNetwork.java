@@ -1,5 +1,6 @@
 package org.brahypno.maledict.network;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -54,8 +55,9 @@ public final class MaledictNetwork {
      * <p>22 -> 23: PitchBlackTowerStaffBeamPacket carries contact and channel segment presentation data.
      * <p>23 -> 24: MelancholiaAdaptationPacket presents damage admitted to the delayed pool after adaptation.
      * <p>24 -> 25: MelancholiaAdaptationPacket carries the incoming direction in three dimensions.
+     * <p>25 -> 26: ReliquarySummonPacket presents a successful altar summon.
      */
-    private static final String PROTOCOL = "25";
+    private static final String PROTOCOL = "26";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -147,6 +149,15 @@ public final class MaledictNetwork {
         CHANNEL.registerMessage(19, MelancholiaAdaptationPacket.class,
                                 MelancholiaAdaptationPacket::encode, MelancholiaAdaptationPacket::decode,
                                 MelancholiaAdaptationPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(20, ReliquarySummonPacket.class,
+                                ReliquarySummonPacket::encode, ReliquarySummonPacket::decode,
+                                ReliquarySummonPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void sendReliquarySummon(ServerLevel level, BlockPos altar, int witherId, boolean hasCoffin) {
+        CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(
+                altar.getX() + 0.5, altar.getY() + 2.0, altar.getZ() + 0.5, 48, level.dimension())),
+                new ReliquarySummonPacket(altar, witherId, hasCoffin));
     }
 
     public static void sendSoulbindingRite(ServerLevel level, Vec3 origin, boolean soulwood) {
