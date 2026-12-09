@@ -55,6 +55,14 @@ public final class MaledictItems {
             });
     public static final DeferredHolder<Item, Item> WITHERLIGHT_LAMP = ITEMS.register("witherlight_lamp",
             () -> new BlockItem(MaledictBlocks.WITHERLIGHT_LAMP.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, Item> UMBRAL_SPIRITED_GLASS = ITEMS.register("umbral_spirited_glass",
+            () -> new BlockItem(MaledictBlocks.UMBRAL_SPIRITED_GLASS.get(), new Item.Properties()) {
+                @Override
+                public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+                    tooltip.add(Component.translatable("tooltip.maledict.umbral_spirited_glass.sight"));
+                    tooltip.add(Component.translatable("tooltip.maledict.umbral_spirited_glass.blast"));
+                }
+            });
     public static final DeferredHolder<Item, Item> STRANGE_CRYSTAL_SPIKE = ITEMS.register("strange_crystal_spike",
             () -> new BlockItem(MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get(), new Item.Properties()));
     public static final DeferredHolder<Item, Item> STRANGE_CRYSTAL_BLOCK = ITEMS.register("strange_crystal_block",

@@ -1,0 +1,23 @@
+{
+  "type": "malum:spirit_infusion",
+  "extraInputs": [
+    {
+      "count": 1,
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "input": {
+    "count": 16,
+    "tag": "c:glass_blocks"
+  },
+  "result": {
+    "count": 16,
+    "id": "maledict:umbral_spirited_glass"
+  },
+  "spirits": [
+    {
+      "type": "malum:umbral",
+      "count": 2
+    }
+  ]
+}

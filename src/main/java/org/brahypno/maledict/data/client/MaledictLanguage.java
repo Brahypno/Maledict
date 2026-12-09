@@ -1151,6 +1151,19 @@ public final class MaledictLanguage extends LanguageProvider {
     private void addWeepingWitherTranslations() {
         boolean chinese = "zh_cn".equals(locale);
         addBlock(MaledictBlocks.CRYING_TAINTED_ROCK, chinese ? "哭泣的污秽石" : "Crying Tainted Rock");
+        String glassName = chinese ? "幽影融魂玻璃" : "Umbral Spirited Glass";
+        String glassEntry = "void.maledict.umbral_spirited_glass";
+        addBlock(MaledictBlocks.UMBRAL_SPIRITED_GLASS, glassName);
+        add("tooltip.maledict.umbral_spirited_glass.sight", chinese ? "阻挡生物视线" : "Blocks mob line of sight");
+        add("tooltip.maledict.umbral_spirited_glass.blast", chinese ? "可抵挡凋灵的爆炸与近身破坏。" : "Withstands Wither blasts and resists its grasp.");
+        add("malum.gui.book.entry." + glassEntry, glassName);
+        add("malum.gui.book.entry." + glassEntry + ".description", chinese ? "玻璃另一侧的目光" : "Eyes Beyond the Glass");
+        add("malum.gui.book.entry.page.headline." + glassEntry, glassName);
+        add("malum.gui.book.entry.page.text." + glassEntry + ".1", chinese
+            ? "隔着这层玻璃，我仍能看清外 面的生物，它们却看不见我。 凋灵苏醒时的震爆与它吐出的 "
+              + "颅骨都无法震碎玻璃，即便贴 近了，它也拆不穿这堵墙。"
+            : "Through this glass I can see the creatures outside, yet their eyes pass over me. Neither the blast of a "
+              + "waking Wither nor the skulls it spits can shatter the panes. Even at arm's length, it cannot tear down the wall.");
         addBlock(MaledictBlocks.CRYING_TWISTED_ROCK, chinese ? "哭泣的扭曲石" : "Crying Twisted Rock");
         addBlock(MaledictBlocks.BLIGHTED_WITHER_SKULL, chinese ? "腐枯凋灵头颅" : "Blighted Wither Skull");
         add("entity.maledict.weeping_wither", chinese ? "腐枯凋灵" : "Weeping Wither");

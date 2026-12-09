@@ -176,7 +176,8 @@ public final class MaledictItemTags extends ItemTagsProvider {
         tag(TagKey.create(Registries.ITEM,
                 ResourceLocation.fromNamespaceAndPath("c", "gems/refracted_lead_bismuth_eutectic")))
                 .add(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
-        tag(MalumTags.ItemTags.HIDDEN_UNTIL_VOID).add(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
+        tag(MalumTags.ItemTags.HIDDEN_UNTIL_VOID)
+                .add(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get(), MaledictItems.UMBRAL_SPIRITED_GLASS.get());
         tag(MaledictTags.BLIGHTED_REALM_ORE_ITEMS).add(
                 MaledictItems.TAINTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictItems.TWISTED_MALIGNANT_LEAD_ORE.get(),

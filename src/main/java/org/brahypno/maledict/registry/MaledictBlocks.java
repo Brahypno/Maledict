@@ -19,12 +19,15 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.block.MnemonicObeliskCoreBlock;
 import org.brahypno.maledict.common.block.SoulwoodObeliskCoreBlock;
+import org.brahypno.maledict.common.block.UmbralSpiritedGlassBlock;
 import org.brahypno.maledict.common.entity.wither.BlightedWitherSkullBlock;
 import org.brahypno.maledict.common.realm.reliquary.ReliquaryAltarBlock;
 
 public final class MaledictBlocks {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(BuiltInRegistries.BLOCK, Maledict.MODID);
 
+    public static final DeferredHolder<Block, Block> UMBRAL_SPIRITED_GLASS = BLOCKS.register("umbral_spirited_glass",
+            () -> new UmbralSpiritedGlassBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).explosionResistance(6.0F)));
     public static final DeferredHolder<Block, Block> WITHERED_LEAF_LITTER = BLOCKS.register("withered_leaf_litter",
             () -> new RealmGroundcoverBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.MOSS_CARPET)
                     .noCollission().sound(SoundType.AZALEA_LEAVES), 1));

@@ -37,6 +37,10 @@ public final class MaledictRecipes extends RecipeProvider {
 
     @Override
     protected void buildRecipes(RecipeOutput recipes) {
+        new SpiritInfusionRecipeBuilder(Ingredient.of(Tags.Items.GLASS_BLOCKS), 16, MaledictItems.UMBRAL_SPIRITED_GLASS.get(), 16)
+                .addExtraItem(Items.IRON_INGOT, 1)
+                .addSpirit(MalumSpiritTypes.UMBRAL_SPIRIT, 2)
+                .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "umbral_spirited_glass"));
         new SpiritInfusionRecipeBuilder(MalumItems.CATALYST_LOBBER.get(), 1, MaledictItems.CANKERBRINGER.get(), 1)
                 .addExtraItem(MalumItems.LIVING_FLESH.get(), 6)
                 .addExtraItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get(), 4)

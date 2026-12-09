@@ -6,5 +6,8 @@
       "min_inclusive": 34,
       "max_inclusive": 48
     }
+  },
+  "fusion": {
+    "overrides_folder": "fusion"
   }
 }

@@ -10,12 +10,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
@@ -46,6 +49,7 @@ public final class BlightedDetailsTest {
     // Replaces the former forest-floor smoke case: both suites remain at 50 cases.
     @GameTest(template = "test_empty", batch = "blighted_details", timeoutTicks = 400)
     public static void wellStationHasAnAccessibleStoreroomAndUsableLightingSupplies(GameTestHelper helper) {
+        verifyUmbralGlass(helper);
         ServerLevel level = helper.getLevel().getServer().getLevel(BlightedRealm.LEVEL);
         helper.assertTrue(level != null, "The realm loads on the game-test server");
         verifySwampSoulwood(helper, level);
@@ -135,6 +139,44 @@ public final class BlightedDetailsTest {
         helper.assertTrue(furnace.getItem(2).is(Items.IRON_INGOT) && furnace.getItem(1).isEmpty(),
                 "A real furnace consumes two branches to smelt one iron ingot");
         helper.succeed();
+    }
+
+    private static void verifyUmbralGlass(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos wall = helper.absolutePos(BlockPos.ZERO).atY(level.getMaxBuildHeight() - 12);
+        var previous = level.getBlockState(wall);
+        var glass = MaledictBlocks.UMBRAL_SPIRITED_GLASS.get().defaultBlockState();
+        var observer = EntityType.ZOMBIE.create(level);
+        var target = EntityType.VILLAGER.create(level);
+        observer.setPos(wall.getX() - 0.5, wall.getY() + 0.5 - observer.getEyeHeight(), wall.getZ() + 0.5);
+        target.setPos(wall.getX() + 1.5, wall.getY() + 0.5 - target.getEyeHeight(), wall.getZ() + 0.5);
+        try {
+            level.setBlockAndUpdate(wall, Blocks.AIR.defaultBlockState());
+            helper.assertTrue(observer.hasLineOfSight(target), "The open sight line is clear");
+            level.setBlockAndUpdate(wall, glass);
+            helper.assertTrue(!observer.hasLineOfSight(target), "Umbral glass blocks mob sight");
+            var ordinaryBlast = new Explosion(level, null, wall.getX(), wall.getY(), wall.getZ(), 2,
+                    false, Explosion.BlockInteraction.KEEP);
+            helper.assertTrue(glass.getExplosionResistance(level, wall, ordinaryBlast) == 6.0F,
+                    "Ordinary blasts see stone resistance");
+            var wither = EntityType.WITHER.create(level);
+            helper.assertTrue(!glass.canEntityDestroy(level, wall, wither), "Umbral glass stops direct Wither breaking");
+            var skull = EntityType.WITHER_SKULL.create(level);
+            for (int attack = 0; attack < 3; attack++) {
+                skull.setDangerous(attack == 2);
+                var source = attack == 0 ? wither : skull;
+                float radius = attack == 0 ? 7.0F : 1.0F;
+                for (var material : List.of(Blocks.GLASS.defaultBlockState(), glass)) {
+                    level.setBlockAndUpdate(wall, material);
+                    level.explode(source, wall.getX() + 0.5, wall.getY() + 0.5, wall.getZ() + 0.5,
+                            radius, false, Level.ExplosionInteraction.MOB);
+                    helper.assertTrue(level.getBlockState(wall).isAir() == material.is(Blocks.GLASS),
+                            "Only ordinary glass breaks under Wither attack " + attack);
+                }
+            }
+        } finally {
+            level.setBlockAndUpdate(wall, previous);
+        }
     }
 
     private static void verifySwampSoulwood(GameTestHelper helper, ServerLevel level) {
