@@ -683,7 +683,7 @@ public final class MaledictLanguage extends LanguageProvider {
         add("malum.gui.book.entry.page.headline." + BLEEDING_EYE_ENTRY, "流血之眼", "Bleeding Eye");
         add("malum.gui.book.entry.page.text." + BLEEDING_EYE_ENTRY + ".1",
             "提尔锋干净的切下了我的一只 眼睛。这是预期的牺牲。",
-            "Tyrfing cleanly cut out one of my eyes. It was the sacrifice I had expected.");
+            "Tyrving cleanly cut out one of my eyes. It was the sacrifice I had expected.");
         add("malum.gui.book.entry.page.text." + BLEEDING_EYE_ENTRY + ".2",
             "这留下的眼睛因而被祝圣，\n仍然在源源不断的露出鲜血。\n 一片鲜红。但是值得。",
             "The eye that remained was consecrated by it,\nand still bleeds without end.\nEverything is "
