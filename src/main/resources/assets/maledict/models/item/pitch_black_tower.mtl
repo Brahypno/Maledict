@@ -1,0 +1,5 @@
+newmtl pitch_black_tower
+Kd 1 1 1
+Ka 0 0 0
+forge_TintIndex -1
+map_Kd #surface

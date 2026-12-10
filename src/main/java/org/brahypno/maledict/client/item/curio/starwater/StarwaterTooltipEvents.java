@@ -32,6 +32,10 @@ public final class StarwaterTooltipEvents {
                         .withStyle(ChatFormatting.GRAY));
             }
         }
+        var tower = MaledictItems.PITCH_BLACK_TOWER.get();
+        boolean towerActive = wearingReflection && (player.getMainHandItem().is(tower) || player.getOffhandItem().is(tower));
+        tooltip.add(Component.translatable(SYNERGY, tower.getDescription())
+                .withStyle(towerActive ? ChatFormatting.BLUE : ChatFormatting.GRAY));
 
     }
 

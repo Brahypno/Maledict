@@ -22,6 +22,7 @@ uniform float RiftTime;
 uniform float RiftWiden;
 uniform float RiftStars;
 uniform vec3 RiftCam;
+uniform float RiftRimLight;
 
 in vec2 texCoord0;
 in vec4 vertexColor;
@@ -115,7 +116,8 @@ void main() {
     }
 
     float stroke = maskAt(uv);
-    float body = woundBody(uv, max(RiftWiden, 0.0) * (0.8 + 0.4 * variant));
+    float width = RiftWiden * (0.8 + 0.4 * variant);
+    float body = width > 0.0 ? woundBody(uv, width) : stroke;
 
     // Hard cut. A wide smoothstep here turns the mark into smoke; the texture is only 64 px
     // spread over roughly seven blocks, so its own edge is already blurry and needs a
@@ -153,6 +155,7 @@ void main() {
     float slit = smoothstep(0.40, 0.80, stroke);
     vec3 gap = vec3(0.002, 0.003, 0.008);
     vec3 color = mix(gap, sky, slit);
+    color += vec3(0.14, 0.13, 0.18) * (vertexColor.g * RiftRimLight);
 
     fragColor = vec4(color, bodyMask * alpha);
 }

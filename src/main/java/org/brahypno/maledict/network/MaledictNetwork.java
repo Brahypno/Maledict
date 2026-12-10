@@ -8,6 +8,8 @@ import org.brahypno.maledict.client.entity.weepingWither.ReliquarySummonEffects;
 import org.brahypno.maledict.network.clientbound.ReliquarySummonPacket;
 import org.brahypno.maledict.network.clientbound.RottenBoneEscapePacket;
 import org.brahypno.maledict.network.clientbound.StarwaterRoundPacket;
+import org.brahypno.maledict.network.clientbound.PitchBlackTowerStaffBeamPacket;
+import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffEffects;
 import org.brahypno.maledict.common.item.curio.starwater.StarwaterTracking;
 import org.brahypno.maledict.client.item.curio.rottenbone.RottenBoneVortex;
 import net.minecraft.core.BlockPos;
@@ -80,8 +82,9 @@ public final class MaledictNetwork {
      * <p>9 -> 10: 新增倒置圣物匣祭坛的召唤演出报文。
      * <p>10 -> 11: 新增朽骨符文的脱险特效报文。
      * <p>11 -> 12: 新增镜水映星的下一发轮次同步。
+     * <p>12 -> 13: 新增漆黑之塔的分段光束状态、交点与停止报文。
      */
-    private static final String PROTOCOL = "12";
+    private static final String PROTOCOL = "13";
 
     /**
      * 隐藏锋刃裂隙的广播半径；与客户端 {@code IncursusRiftClientManager} 的绘制视距保持一致。
@@ -102,6 +105,11 @@ public final class MaledictNetwork {
         registrar.playToClient(DelayedVitalsPacket.TYPE, DelayedVitalsPacket.STREAM_CODEC, DelayedVitalsPacket::handle);
         registrar.playToClient(StarwaterRoundPacket.TYPE, StarwaterRoundPacket.STREAM_CODEC,
                 (packet, context) -> context.enqueueWork(() -> StarwaterTracking.setNextTracks(context.player(), packet.nextTracks())));
+        IPayloadHandler<PitchBlackTowerStaffBeamPacket> towerHandler = (packet, context) -> {};
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            towerHandler = (packet, context) -> context.enqueueWork(() -> PitchBlackTowerStaffEffects.accept(packet));
+        }
+        registrar.playToClient(PitchBlackTowerStaffBeamPacket.TYPE, PitchBlackTowerStaffBeamPacket.STREAM_CODEC, towerHandler);
         IPayloadHandler<MelancholiaAdaptationPacket> melancholiaHandler = (packet, context) -> {};
         if (FMLEnvironment.dist == Dist.CLIENT) {
             melancholiaHandler = (packet, context) -> context.enqueueWork(() -> MelancholiaAdaptationEffects.show(packet));
@@ -299,6 +307,12 @@ public final class MaledictNetwork {
 
     public static void sendStarwaterRound(ServerPlayer player, boolean nextTracks) {
         PacketDistributor.sendToPlayer(player, new StarwaterRoundPacket(nextTracks));
+    }
+
+    public static void sendPitchBlackTowerStaffBeam(ServerPlayer caster, PitchBlackTowerStaffBeamPacket packet) {
+        if (caster.connection != null) {
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, packet);
+        }
     }
 
     /** 血条皮肤：入队补发、阶段切换、离队清映射时各发一次。{@code style} 为 -1 表示删除映射。 */

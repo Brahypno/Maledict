@@ -94,7 +94,11 @@ public final class MaledictItemTags extends ItemTagsProvider {
                      MaledictItems.MELTFALL_AXE.get(), MaledictItems.YEARNING_SWORD.get());
         tag(MalumTags.ItemTags.MAGIC_CAPABLE_WEAPON).add(MaledictItems.INCURSUS_BLADE.get(),
                 MaledictItems.LOVER_AXE.get(), MaledictItems.MELTFALL_AXE.get(),
-                MaledictItems.FORSAKEN_VOW.get());
+                MaledictItems.FORSAKEN_VOW.get(), MaledictItems.PITCH_BLACK_TOWER.get());
+        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("malum", "staff")))
+                .add(MaledictItems.PITCH_BLACK_TOWER.get());
+        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "tools/staff")))
+                .add(MaledictItems.PITCH_BLACK_TOWER.get());
         tag(MalumTags.ItemTags.HIDDEN_UNTIL_VOID).add(MaledictItems.INCURSUS_BLADE.get());
         tag(MalumTags.ItemTags.HIDDEN_UNTIL_VOID).add(MaledictItems.ELEGY_BOW.get());
         // 哭泣石与腐枯头颅是腐枯凋灵的召唤材料；照 1.20.1 一并藏到虚空阶段之后。

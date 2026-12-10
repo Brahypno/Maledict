@@ -6,6 +6,7 @@ public final class MaledictConfig {
     public static final ModConfigSpec COMMON_SPEC;
     public static final ModConfigSpec CLIENT_SPEC;
     public static final StarwaterTrackingConfig STARWATER_REFLECTION;
+    public static final ModConfigSpec.DoubleValue PITCH_BLACK_TOWER_STAFF_DAMAGE_MULTIPLIER;
     public static final ModConfigSpec.DoubleValue SCREENSHAKE_INTENSITY;
     public static final ModConfigSpec.BooleanValue VICISSITUDE_BOSS_MUSIC;
     public static final ModConfigSpec.DoubleValue VICISSITUDE_BOSS_MUSIC_VOLUME;
@@ -67,6 +68,10 @@ public final class MaledictConfig {
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         STARWATER_REFLECTION = new StarwaterTrackingConfig(builder);
+        builder.push("pitchBlackTower");
+        PITCH_BLACK_TOWER_STAFF_DAMAGE_MULTIPLIER = builder.comment("Fraction of the caster's Magic Damage applied per beam tick.")
+                .defineInRange("damageMultiplier", 0.20D, 0.0D, 100.0D);
+        builder.pop();
         builder.push("hangmanFool");
         HANGMAN_REFLECTION_BASE = builder.comment("Base reflection chance, plus lost health fraction, capped at 100%.")
                 .defineInRange("reflectionBaseChance", 0.25D, 0.0D, 1.0D);

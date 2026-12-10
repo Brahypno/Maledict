@@ -14,9 +14,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.client.combat.vitals.DelayedVitalsOverlay;
@@ -35,6 +37,10 @@ import org.brahypno.maledict.client.item.curio.enlightenment.AgeOfEnlightenmentC
 import org.brahypno.maledict.client.item.curio.enlightenment.AgeOfEnlightenmentModel;
 import org.brahypno.maledict.client.item.curio.hangman.HangmanTrapRenderer;
 import org.brahypno.maledict.client.item.curio.priestess.SoulEchoRenderer;
+import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffCircle;
+import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffCore;
+import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffMirrors;
+import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffModel;
 import org.brahypno.maledict.client.item.weapon.remembrance.SpiritArrowRenderer;
 import org.brahypno.maledict.client.item.weapon.scythe.DiplopiaScytheBoomerangRenderer;
 import org.brahypno.maledict.client.realm.BlightedRealmEffects;
@@ -49,11 +55,28 @@ import team.lodestar.lodestone.systems.particle.screen.ScreenParticleHolder;
 import team.lodestar.lodestone.systems.postprocess.PostProcessHandler;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 
+import java.io.IOException;
+
 /**
  * 客户端 MOD 总线注册入口：实体与图层、饰品、HUD、物品颜色与粒子、后处理器。
  */
 @EventBusSubscriber(modid = Maledict.MODID, value = Dist.CLIENT)
 public final class MaledictClientSetup {
+    @SubscribeEvent
+    public static void registerStaffShaders(RegisterShadersEvent event) throws IOException {
+        PitchBlackTowerStaffCircle.registerShader(event);
+        PitchBlackTowerStaffCore.registerShader(event);
+    }
+
+    @SubscribeEvent
+    public static void registerStaffModels(ModelEvent.RegisterAdditional event) {
+        PitchBlackTowerStaffModel.registerModels(event);
+    }
+
+    @SubscribeEvent
+    public static void animateStaffModel(ModelEvent.ModifyBakingResult event) {
+        PitchBlackTowerStaffModel.wrapModel(event);
+    }
 
     @SubscribeEvent
     public static void registerDimensionEffects(RegisterDimensionSpecialEffectsEvent event) {
@@ -179,6 +202,7 @@ public final class MaledictClientSetup {
             PlayerRenderer renderer = event.getSkin(skin);
             if (renderer != null){
                 renderer.addLayer(new RavenShoulderLayer(renderer, event.getEntityModels()));
+                renderer.addLayer(new PitchBlackTowerStaffMirrors(renderer));
             }
         }
     }

@@ -40,6 +40,7 @@ public final class MaledictItemModels extends ItemModelProvider {
         registerSeparateBowModel("elegy_bow");
 
         registerIncursusBladeModels();
+        registerPitchBlackTowerModels();
         registerAxeModel("lover_axe");
         registerAxeModel("meltfall_axe");
 
@@ -352,5 +353,33 @@ public final class MaledictItemModels extends ItemModelProvider {
                 .perspective(ItemDisplayContext.GUI, inventory)
                 .perspective(ItemDisplayContext.FIXED, inventory);
         return model;
+    }
+
+    private void registerPitchBlackTowerModels() {
+        ItemModelBuilder handheld = getBuilder("pitch_black_tower_handheld")
+                .guiLight(BlockModel.GuiLight.FRONT)
+                .texture("surface", modLoc("item/pitch_black_tower_materials"))
+                .texture("particle", "#surface");
+        handheld.customLoader(ObjModelBuilder::begin)
+                .modelLocation(modLoc("models/item/pitch_black_tower.obj"))
+                .automaticCulling(false)
+                .flipV(true)
+                .emissiveAmbient(false);
+        handheld.transforms()
+                .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND).rotation(-12, -28, -12).scale(0.78F).end()
+                .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND).rotation(-12, -28, -12).scale(0.78F).end()
+                .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).rotation(0, -28, 8).scale(0.69F).end()
+                .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND).rotation(0, -28, 8).scale(0.69F).end()
+                .transform(ItemDisplayContext.GROUND).rotation(0, 0, -62).translation(0, 3.5F, 0).scale(0.36F).end()
+                .transform(ItemDisplayContext.HEAD).rotation(0, 180, 30).translation(0, 12, 7).scale(0.60F).end()
+                .end();
+        ItemModelBuilder inventory = withExistingParent("pitch_black_tower_gui", mcLoc("item/handheld"))
+                .texture("layer0", modLoc("item/pitch_black_tower"));
+        withExistingParent("pitch_black_tower", mcLoc("item/handheld"))
+                .texture("particle", modLoc("item/pitch_black_tower"))
+                .customLoader(SeparateTransformsModelBuilder::begin)
+                .base(handheld)
+                .perspective(ItemDisplayContext.GUI, inventory)
+                .perspective(ItemDisplayContext.FIXED, inventory);
     }
 }

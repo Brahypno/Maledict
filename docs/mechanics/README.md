@@ -16,6 +16,7 @@ AI 保护、启蒙时代、奥术通道、附魔增幅等）记在仓库根的 `
 | [melancholia-adaptation.md](melancholia-adaptation.md) | 抑郁符文的适应、延迟池与环纹反馈 |
 | [rotten-bone-escape.md](rotten-bone-escape.md) | 朽骨符文脱险落点、风险与特效 |
 | [starwater-reflection.md](starwater-reflection.md) | 镜水映星的偏射、追猎与饰品连携 |
+| [pitch-black-tower.md](pitch-black-tower.md) | 漆黑之塔的持续施法、充能与镜水映星连携 |
 | [inverted-reliquary.md](inverted-reliquary.md) | 倒悬灵柩祭坛的召唤条件与演出 |
 | [wisdom-sacrifice.md](wisdom-sacrifice.md) | 渡鸦取眼和献祭结清 |
 | [transcend-omen.md](transcend-omen.md) | 超越预兆：恶念抵消、饱和后的反向增幅与防御扣除 |

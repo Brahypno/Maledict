@@ -1,0 +1,43 @@
+{
+  "type": "malum:spirit_infusion",
+  "extraInputs": [
+    {
+      "count": 1,
+      "item": "maledict:mnemonic_obelisk"
+    },
+    {
+      "count": 24,
+      "item": "maledict:umbral_spirited_glass"
+    },
+    {
+      "count": 6,
+      "item": "maledict:lumenfall_bismuth_ingot"
+    },
+    {
+      "count": 1,
+      "item": "maledict:blighted_star"
+    }
+  ],
+  "input": {
+    "count": 1,
+    "item": "malum:unwinding_chaos"
+  },
+  "result": {
+    "count": 1,
+    "id": "maledict:pitch_black_tower"
+  },
+  "spirits": [
+    {
+      "type": "malum:arcane",
+      "count": 64
+    },
+    {
+      "type": "malum:eldritch",
+      "count": 32
+    },
+    {
+      "type": "malum:umbral",
+      "count": 4
+    }
+  ]
+}

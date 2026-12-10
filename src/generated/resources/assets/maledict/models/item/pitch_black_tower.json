@@ -1,0 +1,117 @@
+{
+  "parent": "minecraft:item/handheld",
+  "base": {
+    "automatic_culling": false,
+    "display": {
+      "firstperson_lefthand": {
+        "rotation": [
+          -12,
+          -28,
+          -12
+        ],
+        "scale": [
+          0.78,
+          0.78,
+          0.78
+        ]
+      },
+      "firstperson_righthand": {
+        "rotation": [
+          -12,
+          -28,
+          -12
+        ],
+        "scale": [
+          0.78,
+          0.78,
+          0.78
+        ]
+      },
+      "ground": {
+        "rotation": [
+          0,
+          0,
+          -62
+        ],
+        "scale": [
+          0.36,
+          0.36,
+          0.36
+        ],
+        "translation": [
+          0,
+          3.5,
+          0
+        ]
+      },
+      "head": {
+        "rotation": [
+          0,
+          180,
+          30
+        ],
+        "scale": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "translation": [
+          0,
+          12,
+          7
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          0,
+          -28,
+          8
+        ],
+        "scale": [
+          0.69,
+          0.69,
+          0.69
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          0,
+          -28,
+          8
+        ],
+        "scale": [
+          0.69,
+          0.69,
+          0.69
+        ]
+      }
+    },
+    "emissive_ambient": false,
+    "flip_v": true,
+    "gui_light": "front",
+    "loader": "neoforge:obj",
+    "model": "maledict:models/item/pitch_black_tower.obj",
+    "textures": {
+      "particle": "#surface",
+      "surface": "maledict:item/pitch_black_tower_materials"
+    }
+  },
+  "loader": "neoforge:separate_transforms",
+  "perspectives": {
+    "fixed": {
+      "parent": "minecraft:item/handheld",
+      "textures": {
+        "layer0": "maledict:item/pitch_black_tower"
+      }
+    },
+    "gui": {
+      "parent": "minecraft:item/handheld",
+      "textures": {
+        "layer0": "maledict:item/pitch_black_tower"
+      }
+    }
+  },
+  "textures": {
+    "particle": "maledict:item/pitch_black_tower"
+  }
+}

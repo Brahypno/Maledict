@@ -29,6 +29,7 @@ import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
 import org.brahypno.maledict.common.item.curio.rune.*;
 import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPriestessItem;
 import org.brahypno.maledict.common.item.weapon.lover.LoverAxeItem;
+import org.brahypno.maledict.common.item.weapon.pitchblacktower.PitchBlackTowerStaffItem;
 import org.brahypno.maledict.common.item.weapon.remembrance.RemembranceBowItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
 import team.lodestar.lodestone.registry.common.LodestoneAttributes;
@@ -41,6 +42,8 @@ public final class MaledictItems {
 
     public static final DeferredHolder<Item, StarwaterReflectionItem> STARWATER_REFLECTION =
             ITEMS.register("starwater_reflection", StarwaterReflectionItem::new);
+    public static final DeferredHolder<Item, PitchBlackTowerStaffItem> PITCH_BLACK_TOWER =
+            ITEMS.register("pitch_black_tower", PitchBlackTowerStaffItem::new);
 
     public static final DeferredHolder<Item, Item> INVOCATION_SIGIL = ITEMS.register("invocation_sigil", InvocationSigilItem::new);
 

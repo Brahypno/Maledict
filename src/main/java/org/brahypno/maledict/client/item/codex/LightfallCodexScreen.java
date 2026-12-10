@@ -121,6 +121,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
     public void setupEntries() {
         // 这里只能碰基类的 entries 字段：此刻子类的实例字段还没初始化。
         entries.add(buildWeepingWither());
+        entries.add(buildPitchBlackTower());
         entries.add(buildSoulbindingRite());
         entries.add(buildAufhebenArmor());
         entries.add(buildLumenfallBismuth());
@@ -173,6 +174,18 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
                 MaledictRites.holder(MaledictRites.SOULBINDING.get())));
         builder.addPage(new SpiritRiteRecipePage(
                 MaledictRites.holder(MaledictRites.SOULBINDING.get())));
+        return builder.build();
+    }
+
+    private PlacedBookEntry buildPitchBlackTower() {
+        String entry = "void.maledict.pitch_black_tower";
+        var tower = MaledictItems.PITCH_BLACK_TOWER;
+        PlacedBookEntryBuilder builder = BookEntry.create(entry, -1, 12);
+        builder.configureWidget(soulwood().andThen(widget -> widget.setIcon(tower)));
+        builder.addPage(new HeadlineTextPage(entry, entry + ".1"));
+        builder.addPage(new TextPage(entry + ".2"));
+        builder.addPage(new TextPage(entry + ".3"));
+        builder.addPage(SpiritInfusionPage.fromOutput(tower.get()));
         return builder.build();
     }
 

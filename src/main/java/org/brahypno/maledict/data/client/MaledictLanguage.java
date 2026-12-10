@@ -1161,6 +1161,7 @@ public final class MaledictLanguage extends LanguageProvider {
     private void addWeepingWitherTranslations() {
         boolean chinese = "zh_cn".equals(locale);
         addBlock(MaledictBlocks.CRYING_TAINTED_ROCK, chinese ? "哭泣的污秽石" : "Crying Tainted Rock");
+        addPitchBlackTowerTranslations();
         String glassName = chinese ? "幽影融魂玻璃" : "Umbral Spirited Glass";
         String glassEntry = "void.maledict.umbral_spirited_glass";
         addBlock(MaledictBlocks.UMBRAL_SPIRITED_GLASS, glassName);
@@ -1333,6 +1334,34 @@ public final class MaledictLanguage extends LanguageProvider {
     private static final String RUNE_OF_RIPENING_ENTRY = "maledict.rune_of_ripening";
     private static final String VOID_RUNEWORKING_ENTRY = "void.maledict.runeworking";
     private static final String RUNE_OF_STAGNANT_EVOLUTION_ENTRY = "void.maledict.rune_of_stagnant_evolution";
+    private void addPitchBlackTowerTranslations() {
+        boolean chinese = "zh_cn".equals(locale);
+        String name = chinese ? "漆黑之塔" : "The Pitch-Black Tower";
+        String entry = "void.maledict.pitch_black_tower";
+        addItem(MaledictItems.PITCH_BLACK_TOWER, name);
+        add("malum.gui.book.entry." + entry, name);
+        add("malum.gui.book.entry." + entry + ".description", chinese ? "囚禁在黑镜中的光" : "Light Held in Black Mirrors");
+        add("malum.gui.book.entry.page.headline." + entry, name);
+        add("malum.gui.book.entry.page.text." + entry + ".1", chinese
+            ? "沉辉铋既能与光相合，又能否 与光的缺失相合？\n"
+              + "我以沉辉铋镶嵌幽影融魂玻璃 ，意外地发现，原本应当穿过 玻璃的光竟滞留在了两者之间 ，就像镜子一样。"
+            : "Lumenfall Bismuth binds to light. Can it bind to light's absence?\n"
+              + "I set Umbral Spirited Glass in Lumenfall Bismuth. To my surprise, light that should pass "
+              + "through the glass lingered between the two, as in a mirror.");
+        add("malum.gui.book.entry.page.text." + entry + ".2", chinese
+            ? "光并未消逝，而是在一面又一 面黑镜间往复，愈发凝练。\n"
+              + "于是，我仿照回忆方尖碑，将 这些黑镜层叠而置，使其中积 聚的力量能够沿同一方向倾泻 。"
+            : "The light did not fade. It bounced from one black mirror to the next, growing more concentrated.\n"
+              + "So I stacked the black mirrors after the fashion of the Mnemonic Obelisk, "
+              + "letting the power within pour out in a single direction.");
+        add("malum.gui.book.entry.page.text." + entry + ".3", chinese
+            ? "与寻常咒术不同，它并不将力 量凝成一枚弹体，而是容许力 量持续地流出。\n"
+              + "漆黑的塔中囚禁着光，而光终 于寻得了离开此处的道路。"
+            : "Unlike ordinary sorcery, it does not gather that power into a projectile. "
+              + "It lets the power flow without pause.\n"
+              + "The pitch-black tower held light captive. At last, the light found its way out.");
+    }
+
     private static final String RUNE_OF_ROTTEN_BONE_ENTRY = "void.maledict.rune_of_rotten_bone";
     private static final String UMBRAL_EXPERIMENT_ENTRY = "void.maledict.umbral_experiment";
     private static final String RUNE_OF_MELANCHOLIA_ENTRY = "void.maledict.rune_of_melancholia";

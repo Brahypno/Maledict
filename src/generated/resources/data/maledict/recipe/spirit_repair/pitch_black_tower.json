@@ -1,0 +1,21 @@
+{
+  "type": "malum:spirit_repair",
+  "durabilityPercentage": 1.0,
+  "repairMaterial": {
+    "count": 1,
+    "item": "maledict:lumenfall_bismuth_ingot"
+  },
+  "spirits": [
+    {
+      "type": "malum:arcane",
+      "count": 64
+    },
+    {
+      "type": "malum:eldritch",
+      "count": 32
+    }
+  ],
+  "validItems": [
+    "maledict:pitch_black_tower"
+  ]
+}

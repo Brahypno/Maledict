@@ -90,6 +90,11 @@ public final class MaledictSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CANKERBRINGER_LOCK =
             register("item.cankerbringer.lock");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> TOWER_OPEN = register("item.pitch_black_tower.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TOWER_CHANNEL = register("item.pitch_black_tower.channel");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TOWER_CONTACT = register("item.pitch_black_tower.contact");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TOWER_RELEASE = register("item.pitch_black_tower.release");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(
                 ResourceLocation.fromNamespaceAndPath(Maledict.MODID, name)));

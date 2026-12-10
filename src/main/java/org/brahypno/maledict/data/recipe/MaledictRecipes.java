@@ -37,6 +37,20 @@ public final class MaledictRecipes extends RecipeProvider {
 
     @Override
     protected void buildRecipes(RecipeOutput recipes) {
+        new SpiritInfusionRecipeBuilder(MalumItems.UNWINDING_CHAOS.get(), 1, MaledictItems.PITCH_BLACK_TOWER.get(), 1)
+                .addExtraItem(MaledictItems.MNEMONIC_OBELISK.get(), 1)
+                .addExtraItem(MaledictItems.UMBRAL_SPIRITED_GLASS.get(), 24)
+                .addExtraItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get(), 6)
+                .addExtraItem(MaledictItems.BLIGHTED_STAR.get(), 1)
+                .addSpirit(MalumSpiritTypes.ARCANE_SPIRIT, 64)
+                .addSpirit(MalumSpiritTypes.ELDRITCH_SPIRIT, 32)
+                .addSpirit(MalumSpiritTypes.UMBRAL_SPIRIT, 4)
+                .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "pitch_black_tower"));
+        new SpiritRepairRecipeBuilder(new SizedIngredient(Ingredient.of(MaledictItems.LUMENFALL_BISMUTH_INGOT.get()), 1), 1.0F)
+                .withValidItem(MaledictItems.PITCH_BLACK_TOWER.get())
+                .addSpirit(MalumSpiritTypes.ARCANE_SPIRIT, 64)
+                .addSpirit(MalumSpiritTypes.ELDRITCH_SPIRIT, 32)
+                .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "pitch_black_tower"));
         new SpiritInfusionRecipeBuilder(Ingredient.of(Tags.Items.GLASS_BLOCKS), 16, MaledictItems.UMBRAL_SPIRITED_GLASS.get(), 16)
                 .addExtraItem(Items.IRON_INGOT, 1)
                 .addSpirit(MalumSpiritTypes.UMBRAL_SPIRIT, 2)

@@ -1,0 +1,6 @@
+{
+  "parent": "maledict:item/pitch_black_tower_handheld",
+  "visibility": {
+    "Continuous_Silver_Stream": false
+  }
+}

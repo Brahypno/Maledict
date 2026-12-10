@@ -110,6 +110,9 @@ const PAGE_TYPES = {
 
 // page text key -> page type, as wired up in client/codex/MaledictCodexEntries.java
 const PAGES = {
+  "malum.gui.book.entry.page.text.void.maledict.pitch_black_tower.1": "headline",
+  "malum.gui.book.entry.page.text.void.maledict.pitch_black_tower.2": "text",
+  "malum.gui.book.entry.page.text.void.maledict.pitch_black_tower.3": "text",
   "malum.gui.book.entry.page.text.void.maledict.umbral_spirited_glass.1": "headline",
   "malum.gui.book.entry.page.text.void.maledict.right_to_fall.1": "text",
   "malum.gui.book.entry.page.text.void.maledict.lumenfall_bismuth_study.1": "headlineItem",
