@@ -28,6 +28,7 @@ import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
+import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPriestessItem;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowType;
 import org.brahypno.maledict.registry.MaledictItems;
 
@@ -243,13 +244,15 @@ public final class MaledictRecipes extends RecipeProvider {
         }
 
         new SpiritInfusionRecipeBuilder(MaledictItems.BLEEDING_EYE.get(), 1, MaledictItems.HANGMAN_FOOL.get(), 1)
-                .addExtraItem(MalumItems.HEX_ASH.get(), 4)
-                .addExtraItem(MalumItems.FUSED_CONSCIOUSNESS.get(), 3)
-                .addSpirit(MalumSpiritTypes.ELDRITCH_SPIRIT, 6)
+                .addExtraItem(MalumItems.HEX_ASH.get(), 16)
+                .addExtraItem(MalumItems.FUSED_CONSCIOUSNESS.get(), 8)
+                .addExtraItem(MalumItems.VOID_SALTS.get(), 8)
+                .addSpirit(MalumSpiritTypes.ELDRITCH_SPIRIT, 32)
+                .addSpirit(MalumSpiritTypes.ARCANE_SPIRIT, 32)
                 .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "hangman_fool"));
 
         new SpiritInfusionRecipeBuilder(MaledictItems.BLEEDING_EYE.get(), 1,
-                                       MaledictItems.EIDOLON_OF_THE_HIGH_PRIESTESS.get(), 1)
+                                        MaledictItems.EIDOLON_OF_THE_HIGH_PRIESTESS.get(), 1)
                 .addExtraItem(MalumItems.SOULWOVEN_SILK.get(), 16)
                 .addExtraItem(MalumItems.ASTRAL_WEAVE.get(), 16)
                 .addExtraItem(MalumItems.RAW_BRILLIANCE.get(), 8)
@@ -257,7 +260,7 @@ public final class MaledictRecipes extends RecipeProvider {
                 .addSpirit(MalumSpiritTypes.AERIAL_SPIRIT, 32)
                 .addSpirit(MalumSpiritTypes.ARCANE_SPIRIT, 32)
                 .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID,
-                                                                    "eidolon_of_the_high_priestess"));
+                                                                      "eidolon_of_the_high_priestess"));
 
         // 蛋壳中的皇帝：一块光屑灌五槽各 4 枚蛋（1.20.1 那条配方也是五条同样的蛋条目，原样保留），
         // 三种后期精魂各 16。1.21 的 addExtraItem 收 TagKey，所以蛋照旧按标签写。
@@ -276,19 +279,72 @@ public final class MaledictRecipes extends RecipeProvider {
                 .save(recipes, ResourceLocation.fromNamespaceAndPath(
                         Maledict.MODID, "emperor_in_the_eggshell"));
 
-        new VoidFavorRecipeBuilder(
-                DataComponentIngredient.of(true, new ItemStack(MaledictItems.HANGMAN_FOOL.get())), HangmanFoolItem.create(1))
+        new SpiritInfusionRecipeBuilder(
+                DataComponentIngredient.of(true, EidolonOfTheHighPriestessItem.create(0)), EidolonOfTheHighPriestessItem.create(1))
+                .addExtraItem(Items.NETHER_STAR, 2)
+                .addExtraItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get(), 4)
+                .addExtraItem(Items.AMETHYST_SHARD, 32)
+                .addExtraItem(MalumItems.MNEMONIC_FRAGMENT.get(), 8)
+                .addSpirit(MalumSpiritTypes.SACRED_SPIRIT, 32)
+                .addSpirit(MalumSpiritTypes.ARCANE_SPIRIT, 32)
+                .save(recipes, ResourceLocation.fromNamespaceAndPath(
+                        Maledict.MODID, "eidolon_of_the_high_priestess_stage_1"));
+
+        new SpiritInfusionRecipeBuilder(
+                DataComponentIngredient.of(true, HangmanFoolItem.create(0)), HangmanFoolItem.create(1))
+                .addExtraItem(MaledictItems.BLIGHTED_STAR.get(), 1)
+                .addExtraItem(MaledictItems.GLOAM_ANTIMONY.get(), 8)
+                .addExtraItem(MalumItems.MALIGNANT_LEAD.get(), 8)
+                .addExtraItem(MalumItems.FUSED_CONSCIOUSNESS.get(), 8)
+                .addSpirit(MalumSpiritTypes.ELDRITCH_SPIRIT, 32)
+                .addSpirit(MalumSpiritTypes.ARCANE_SPIRIT, 32)
                 .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "hangman_fool_stage_1"));
 
         new SpiritInfusionRecipeBuilder(DataComponentIngredient.of(true, HangmanFoolItem.create(1)),
-                HangmanFoolItem.create(2))
-                .addExtraItem(MalumItems.MNEMONIC_FRAGMENT.get(), 6)
-                .addExtraItem(MalumItems.AURIC_EMBERS.get(), 6)
-                .addExtraItem(MalumItems.VOID_SALTS.get(), 6)
+                                           HangmanFoolItem.create(2))
                 .addExtraItem(MaledictItems.AGE_OF_ENLIGHTENMENT.get(), 1)
-                .addSpirit(MalumSpiritTypes.ELDRITCH_SPIRIT, 16)
-                .addSpirit(MalumSpiritTypes.ARCANE_SPIRIT, 8)
+                .addExtraItem(MaledictItems.GLOAM_ANTIMONY_BLOCK.get(), 1)
+                .addExtraItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get(), 2)
+                .addExtraItem(MalumItems.MNEMONIC_FRAGMENT.get(), 8)
+                .addExtraItem(MalumItems.VOID_SALTS.get(), 16)
+                .addSpirit(MalumSpiritTypes.ELDRITCH_SPIRIT, 64)
+                .addSpirit(MalumSpiritTypes.ARCANE_SPIRIT, 32)
                 .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "hangman_fool_stage_2"));
+
+        new SpiritInfusionRecipeBuilder(
+                DataComponentIngredient.of(true, HangmanFoolItem.create(2)), HangmanFoolItem.create(3))
+                .addExtraItem(MaledictItems.BLIGHTED_STAR.get(), 4)
+                .addExtraItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get(), 6)
+                .addExtraItem(MalumItems.FUSED_CONSCIOUSNESS.get(), 16)
+                .addExtraItem(MalumItems.VOID_SALTS.get(), 16)
+                .addSpirit(MalumSpiritTypes.ELDRITCH_SPIRIT, 64)
+                .addSpirit(MalumSpiritTypes.ARCANE_SPIRIT, 64)
+                .addSpirit(MalumSpiritTypes.UMBRAL_SPIRIT, 8)
+                .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "hangman_fool_stage_3"));
+
+        new SpiritInfusionRecipeBuilder(
+                DataComponentIngredient.of(true, EidolonOfTheHighPriestessItem.create(1)), EidolonOfTheHighPriestessItem.create(2))
+                .addExtraItem(MaledictItems.BLIGHTED_BEACON.get(), 1)
+                .addExtraItem(MaledictItems.GLOAM_ANTIMONY_BLOCK.get(), 1)
+                .addExtraItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get(), 2)
+                .addExtraItem(MalumItems.ASTRAL_WEAVE.get(), 16)
+                .addExtraItem(MalumItems.AURIC_EMBERS.get(), 8)
+                .addSpirit(MalumSpiritTypes.SACRED_SPIRIT, 64)
+                .addSpirit(MalumSpiritTypes.WICKED_SPIRIT, 64)
+                .save(recipes, ResourceLocation.fromNamespaceAndPath(
+                        Maledict.MODID, "eidolon_of_the_high_priestess_stage_2"));
+
+        new SpiritInfusionRecipeBuilder(
+                DataComponentIngredient.of(true, EidolonOfTheHighPriestessItem.create(2)), EidolonOfTheHighPriestessItem.create(3))
+                .addExtraItem(MaledictItems.BLIGHTED_STAR.get(), 3)
+                .addExtraItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get(), 6)
+                .addExtraItem(MalumItems.MNEMONIC_FRAGMENT.get(), 16)
+                .addExtraItem(MalumItems.ASTRAL_WEAVE.get(), 16)
+                .addSpirit(MalumSpiritTypes.SACRED_SPIRIT, 64)
+                .addSpirit(MalumSpiritTypes.ARCANE_SPIRIT, 64)
+                .addSpirit(MalumSpiritTypes.UMBRAL_SPIRIT, 8)
+                .save(recipes, ResourceLocation.fromNamespaceAndPath(
+                        Maledict.MODID, "eidolon_of_the_high_priestess_stage_3"));
 
         new SpiritInfusionRecipeBuilder(MalumItems.EDGE_OF_DELIVERANCE.get(), 1, MaledictItems.INCURSUS_BLADE.get(), 1)
                 .addExtraItem(Items.NETHER_STAR, 6)

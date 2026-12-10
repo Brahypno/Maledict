@@ -1,5 +1,23 @@
 {
-  "type": "malum:void_favor",
+  "type": "malum:spirit_infusion",
+  "extraInputs": [
+    {
+      "count": 1,
+      "item": "maledict:blighted_star"
+    },
+    {
+      "count": 8,
+      "item": "maledict:gloam_antimony"
+    },
+    {
+      "count": 8,
+      "item": "malum:malignant_lead"
+    },
+    {
+      "count": 8,
+      "item": "malum:fused_consciousness"
+    }
+  ],
   "input": {
     "type": "neoforge:components",
     "components": {
@@ -14,6 +32,7 @@
       "minecraft:rarity": "epic",
       "minecraft:repair_cost": 0
     },
+    "count": 1,
     "items": "maledict:hangman_fool",
     "strict": true
   },
@@ -27,5 +46,15 @@
     },
     "count": 1,
     "id": "maledict:hangman_fool"
-  }
+  },
+  "spirits": [
+    {
+      "type": "malum:eldritch",
+      "count": 32
+    },
+    {
+      "type": "malum:arcane",
+      "count": 32
+    }
+  ]
 }

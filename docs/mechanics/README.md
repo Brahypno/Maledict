@@ -24,6 +24,8 @@ AI 保护、启蒙时代、奥术通道、附魔增幅等）记在仓库根的 `
 | [gloam-antimony.md](gloam-antimony.md) | 黯辉锑矿脉、装备及随命中与生命变化的增益 |
 | [inverted-reliquary.md](inverted-reliquary.md) | 倒悬灵柩祭坛的召唤条件与演出 |
 | [wisdom-sacrifice.md](wisdom-sacrifice.md) | 渡鸦取眼和献祭结清 |
+| [high-priestess.md](high-priestess.md) | 女祭司的能力阶段与未至之伤 |
+| [vision-curio-recipes.md](vision-curio-recipes.md) | 视界饰品从流血之眼到第三阶段的灌注 |
 | [transcend-omen.md](transcend-omen.md) | 超越预兆：恶念抵消、饱和后的反向增幅与防御扣除 |
 
 约定：本目录的数字与代码不一致时**以代码为准并改本页**；改机制时同一次提交内更新对应页面。

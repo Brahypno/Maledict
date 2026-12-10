@@ -1,13 +1,13 @@
 # 倒吊人的愚见 / hangman·sfool
 
-物品 ID：`maledict:hangman_fool`，仅使用 `delusion`（视界）槽位。暂不添加配方。
+物品 ID：`maledict:hangman_fool`，仅使用 `delusion`（视界）槽位。见[精魂灌注配方](../mechanics/vision-curio-recipes.md)。
 即使通过其他模组或指令强行装进其他饰品槽位，也不提供属性、战斗能力或负面限制。
 
 ## 已确认的阶段模型
 
 物品无阶段 NBT 时为 0 阶段，自带攻击力惩罚和生成陷阱法阵的能力。共五个状态：0 → 1 → 2 → 3 → 4。
-升级依次在 `HangmanFoolStages` 下添加布尔标记 `stage_1`、`stage_2`、`stage_3`、`stage_4`，
-保留名称、附魔及其他 NBT。必须连续具有前阶段标记才会解锁后阶段：仅有 `stage_2` 的物品仍为 0 阶段。
+饰品在 `minecraft:custom_data` 的 `HangmanFoolStages` 下保存布尔标记 `stage_1`、`stage_2`、`stage_3`、`stage_4`。
+标记连续才会解锁后阶段，仅有 `stage_2` 的饰品仍为 0 阶段。
 
 - 0 阶段：攻击力 ×0.5，使用 `MULTIPLY_TOTAL`，不需要额外 NBT。
   自己拥有的弹射物撞到方块时，取消原撞击，保存弹射物并留下陷阱。

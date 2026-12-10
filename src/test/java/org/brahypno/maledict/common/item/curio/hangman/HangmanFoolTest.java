@@ -1,5 +1,12 @@
 package org.brahypno.maledict.common.item.curio.hangman;
 
+import com.sammy.malum.common.recipe.SpiritInfusionRecipe;
+import net.minecraft.resources.ResourceLocation;
+import org.brahypno.maledict.common.item.curio.AbstractVisionCurioItem;
+import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPriestessItem;
+
+import java.util.function.IntFunction;
+
 import com.mojang.authlib.GameProfile;
 import com.sammy.malum.common.recipe.VoidFavorRecipe;
 import net.minecraft.core.BlockPos;
@@ -46,6 +53,11 @@ public final class HangmanFoolTest {
 
     @GameTest(template = "test_empty", batch = "hangman_fool")
     public static void stageSequencePreservesNbtAndRequiresEveryPreviousMarker(GameTestHelper helper) {
+        checkInfusionStages(helper, "hangman_fool", HangmanFoolItem::create);
+        checkInfusionStages(helper, "eidolon_of_the_high_priestess", EidolonOfTheHighPriestessItem::create);
+        helper.assertTrue(helper.getLevel().getRecipeManager().byKey(ResourceLocation
+                        .fromNamespaceAndPath("maledict", "void_favor/hangman_fool_stage_1")).isEmpty(),
+                "The old Well recipe must retire when the infusion replaces it");
         ItemStack stack = new ItemStack(MaledictItems.HANGMAN_FOOL.get());
         helper.assertTrue(!stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) && HangmanFoolItem.stage(stack) == 0,
                 "A completely untagged item must already be stage zero");
@@ -67,6 +79,23 @@ public final class HangmanFoolTest {
         });
         helper.assertTrue(HangmanFoolItem.stage(stack) == 0, "Stage two cannot skip stage one");
         helper.succeed();
+    }
+
+    private static void checkInfusionStages(GameTestHelper helper, String recipePath,
+                                            IntFunction<ItemStack> stages) {
+        var level = helper.getLevel();
+        for (int stage = 1; stage <= 3; stage++) {
+            var id = ResourceLocation.fromNamespaceAndPath("maledict",
+                    "spirit_infusion/" + recipePath + "_stage_" + stage);
+            var recipe = (SpiritInfusionRecipe) level.getRecipeManager().byKey(id).orElseThrow().value();
+            for (int input = 0; input <= 4; input++) {
+                helper.assertTrue(recipe.input.test(stages.apply(input)) == (input == stage - 1),
+                        id + " must accept only its immediate predecessor, checked stage " + input);
+            }
+            ItemStack output = recipe.getOutput(level, stages.apply(stage - 1));
+            helper.assertTrue(output.getItem() instanceof AbstractVisionCurioItem item && item.getStage(output) == stage,
+                    id + " must produce stage " + stage);
+        }
     }
 
     @GameTest(template = "test_empty", batch = "hangman_fool")

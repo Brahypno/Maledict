@@ -1,0 +1,72 @@
+{
+  "type": "malum:spirit_infusion",
+  "extraInputs": [
+    {
+      "count": 4,
+      "item": "maledict:blighted_star"
+    },
+    {
+      "count": 6,
+      "item": "maledict:refracted_lead_bismuth_eutectic"
+    },
+    {
+      "count": 16,
+      "item": "malum:fused_consciousness"
+    },
+    {
+      "count": 16,
+      "item": "malum:void_salts"
+    }
+  ],
+  "input": {
+    "type": "neoforge:components",
+    "components": {
+      "minecraft:attribute_modifiers": {
+        "modifiers": []
+      },
+      "minecraft:custom_data": {
+        "HangmanFoolStages": {
+          "stage_1": 1,
+          "stage_2": 1
+        }
+      },
+      "minecraft:enchantments": {
+        "levels": {}
+      },
+      "minecraft:lore": [],
+      "minecraft:max_stack_size": 1,
+      "minecraft:rarity": "epic",
+      "minecraft:repair_cost": 0
+    },
+    "count": 1,
+    "items": "maledict:hangman_fool",
+    "strict": true
+  },
+  "result": {
+    "components": {
+      "minecraft:custom_data": {
+        "HangmanFoolStages": {
+          "stage_1": 1,
+          "stage_2": 1,
+          "stage_3": 1
+        }
+      }
+    },
+    "count": 1,
+    "id": "maledict:hangman_fool"
+  },
+  "spirits": [
+    {
+      "type": "malum:eldritch",
+      "count": 64
+    },
+    {
+      "type": "malum:arcane",
+      "count": 64
+    },
+    {
+      "type": "malum:umbral",
+      "count": 8
+    }
+  ]
+}

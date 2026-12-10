@@ -31,7 +31,10 @@ public final class HighPriestessTest {
 
     @GameTest(template = "test_empty", batch = "high_priestess")
     public static void incomingDamageUsesTheExistingPoolAfterArmorAndAbsorptionWithoutAdaptation(GameTestHelper helper) {
-        try (Fixture f = new Fixture(helper, 2); Fixture attacker = new Fixture(helper, 0)) {
+        try (Fixture f = new Fixture(helper, 1); Fixture attacker = new Fixture(helper, 0)) {
+            attacker.player.setHealth(18);
+            attacker.player.heal(2);
+            equal(helper, 20, attacker.player.getHealth(), "Stage zero still heals immediately");
             f.player.getAttribute(Attributes.ARMOR).setBaseValue(20);
             for (int hit = 1; hit <= 2; hit++) {
                 f.player.invulnerableTime = 0;
@@ -43,13 +46,18 @@ public final class HighPriestessTest {
             }
             equal(helper, 20 * DelayedVitalsPool.DAMAGE_RELEASE_PER_TICK + DelayedVitalsPool.RELEASE_FLOOR,
                     f.pool().releaseDamage(), "The original gradual release formula is reused");
+            float pendingDamage = f.pool().pendingDamage();
+            f.player.setHealth(18);
+            f.player.heal(2);
+            equal(helper, pendingDamage - 2, f.pool().pendingDamage(), "Stage one healing offsets pending damage");
+            equal(helper, 18, f.player.getHealth(), "Stage one does not restore health immediately");
         }
         helper.succeed();
     }
 
     @GameTest(template = "test_empty", batch = "high_priestess")
     public static void confirmedCounterDamageCancelsDebtFirstAndOnlyExcessBecomesGradualHealing(GameTestHelper helper) {
-        try (Fixture f = new Fixture(helper, 2)) {
+        try (Fixture f = new Fixture(helper, 1)) {
             // The confirmed sequence: 10 damage, 2 already paid, 8 pending, then deal 3.
             f.player.setHealth(18);
             DelayedVitals.get(f.player).queueDamage(8, f.player.damageSources().generic());

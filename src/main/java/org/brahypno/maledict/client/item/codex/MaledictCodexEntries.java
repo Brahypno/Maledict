@@ -328,17 +328,19 @@ public final class MaledictCodexEntries {
         builder.addPage(new HeadlineTextItemPage(
                 HANGMAN_FOOL_PAGE, HANGMAN_FOOL_PAGE + ".1", MaledictItems.HANGMAN_FOOL.get()));
         builder.addPage(new TextPage(HANGMAN_FOOL_PAGE + ".2"));
-        // 0、2 阶段共用物品 ID，按配方 ID 选择；1 阶段的井配方仍保持隐藏。
-        builder.addPage(SpiritInfusionPage.fromId(ResourceLocation.fromNamespaceAndPath(
-                Maledict.MODID, "hangman_fool")));
-        builder.addPage(SpiritInfusionPage.fromId(ResourceLocation.fromNamespaceAndPath(
-                Maledict.MODID, "hangman_fool_stage_2")));
+        addVisionInfusionPages(builder, "hangman_fool");
         builder.addPage(new HeadlineTextItemPage(
                 HIGH_PRIESTESS_PAGE, HIGH_PRIESTESS_PAGE + ".1", MaledictItems.EIDOLON_OF_THE_HIGH_PRIESTESS.get()));
-        builder.addPage(SpiritInfusionPage.fromId(ResourceLocation.fromNamespaceAndPath(
-                Maledict.MODID, "eidolon_of_the_high_priestess")));
+        addVisionInfusionPages(builder, "eidolon_of_the_high_priestess");
 
         entries.add(builder.build());
+    }
+
+    private static void addVisionInfusionPages(PlacedBookEntryBuilder builder, String recipe) {
+        builder.addPage(SpiritInfusionPage.fromId(ResourceLocation.fromNamespaceAndPath(Maledict.MODID, recipe)));
+        for (int stage = 1; stage <= 3; stage++) {
+            builder.addPage(SpiritInfusionPage.fromId(ResourceLocation.fromNamespaceAndPath(Maledict.MODID, recipe + "_stage_" + stage)));
+        }
     }
 
     private void addRightToFallEntry() {

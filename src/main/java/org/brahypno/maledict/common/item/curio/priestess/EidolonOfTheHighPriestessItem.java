@@ -20,6 +20,7 @@ import java.util.List;
 public final class EidolonOfTheHighPriestessItem extends AbstractVisionCurioItem {
     public static final String STAGES_TAG = "HighPriestessStages";
     public static final int MAX_STAGE = 4;
+    private static final int WOUND_UNLOCK_STAGE = 1;
     private static final String WOUND_EFFECT = "maledict.high_priestess.wound_yet_to_come";
 
     public EidolonOfTheHighPriestessItem() {
@@ -39,7 +40,7 @@ public final class EidolonOfTheHighPriestessItem extends AbstractVisionCurioItem
     }
 
     public static boolean hasWoundYetToCome(LivingEntity entity) {
-        return equippedStage(entity) >= 2;
+        return equippedStage(entity) >= WOUND_UNLOCK_STAGE;
     }
 
     public static int equippedStage(LivingEntity entity) {
@@ -60,13 +61,14 @@ public final class EidolonOfTheHighPriestessItem extends AbstractVisionCurioItem
     @Override
     public List<Component> getAttributesTooltip(List<Component> tooltip, TooltipContext context, ItemStack stack) {
         List<Component> lines = super.getAttributesTooltip(tooltip, context, stack);
-        if (stage(stack) >= 1) {
+        int stage = stage(stack);
+        if (stage >= 1) {
             lines.add(positiveEffect("maledict.high_priestess.life_manifestation"));
         }
-        if (stage(stack) >= 2) {
+        if (stage >= WOUND_UNLOCK_STAGE) {
             lines.add(positiveEffect(WOUND_EFFECT));
         }
-        if (stage(stack) >= 3) {
+        if (stage >= 3) {
             lines.add(positiveEffect("maledict.high_priestess.soul_displacement"));
         }
         return lines;
