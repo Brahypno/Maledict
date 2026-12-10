@@ -19,8 +19,12 @@ public final class MaledictConfig {
     public static final ModConfigSpec.DoubleValue VICISSITUDE_ENGAGEMENT_RANGE;
     public static final ModConfigSpec.DoubleValue VICISSITUDE_DAMAGE_RANGE;
     public static final ModConfigSpec.IntValue VICISSITUDE_ADAPTATION_LEVEL;
-    public static final ModConfigSpec.BooleanValue SUMMONING_RITE;
-    public static final ModConfigSpec.ConfigValue<String> SUMMONING_RITE_ENTITY;
+    public static final ModConfigSpec.DoubleValue VICISSITUDE_BASE_MAX_HEALTH;
+    public static final ModConfigSpec.DoubleValue VICISSITUDE_BASE_DAMAGE_CAP;
+    public static final BossDamageLimitConfig VICISSITUDE_INCOMING_DAMAGE;
+    public static final ModConfigSpec.DoubleValue DEMIURGE_BASE_MAX_HEALTH;
+    public static final ModConfigSpec.DoubleValue DEMIURGE_BASE_DAMAGE_CAP;
+    public static final BossDamageLimitConfig DEMIURGE_INCOMING_DAMAGE;
     public static final ModConfigSpec.BooleanValue AERIAL_POTION_EFFECTS_ONLY;
     public static final ModConfigSpec.DoubleValue EARTHEN_UPGRADE_COST_COEFFICIENT;
     public static final ModConfigSpec.DoubleValue AQUEOUS_UPGRADE_COST_COEFFICIENT;
@@ -145,6 +149,14 @@ public final class MaledictConfig {
                 .defineInRange("meleeDamageMultiplier", 2.0D, 1.0D, 100.0D);
         builder.pop();
         builder.push("firstVicissitude");
+        VICISSITUDE_BASE_MAX_HEALTH = builder
+                .comment("Minimum max HP for new spawns. Simple x1, Difficult x1.5, Complete x2, Extreme x3.")
+                .defineInRange("baseMaxHealth", 500.0D, 1.0D, 1_000_000.0D);
+        VICISSITUDE_BASE_DAMAGE_CAP = builder
+                .comment("Per-hit cap as a fraction of max HP (0.01 = 1%), before hit location and armor.",
+                        "Simple x5, Difficult x3, Complete/Extreme x1.")
+                .defineInRange("baseDamageCapFraction", 0.01D, 0.0D, 1.0D);
+        VICISSITUDE_INCOMING_DAMAGE = new BossDamageLimitConfig(builder);
         VICISSITUDE_ENGAGEMENT_RANGE = builder
                 .comment("How far, in blocks, the First Vicissitude picks up and keeps a target.",
                          "This is the boss' real follow range: beyond it the encounter lets you go,",
@@ -173,19 +185,15 @@ public final class MaledictConfig {
                          "through three or more damage types stays at full damage. 0 turns the whole",
                          "adaptation off.")
                 .defineInRange("adaptationLevel", 2, 0, 16);
-        SUMMONING_RITE = builder
-                .comment("When true, the Vicissitude Rites - spirit recipes no other totemic rite",
-                         "uses - do what their page promises and create something above the totem.",
-                         "Both are one time effects, so a soulwood totem fires them once as well and",
-                         "never spawns a crowd. The recipe decides the difficulty of what answers:",
-                         "three arcane spirits bring the standard encounter, and the eldritch",
-                         "recipe (two eldritch over two arcane) brings the extreme one.")
-                .define("summoningRite", true);
-        SUMMONING_RITE_ENTITY = builder
-                .comment("Registry name of the entity the Vicissitude Rites create.")
-                .define("summoningRiteEntity", "maledict:first_vicissitude");
         builder.pop();
         builder.push("demiurge");
+        DEMIURGE_BASE_MAX_HEALTH = builder
+                .comment("Minimum max HP for new spawns. Peaceful/Easy x1, Normal x1.5, Hard x2.")
+                .defineInRange("baseMaxHealth", 400.0D, 1.0D, 1_000_000.0D);
+        DEMIURGE_BASE_DAMAGE_CAP = builder
+                .comment("Per-hit cap before armor, as a fraction of max HP. 0.03 means 3%.")
+                .defineInRange("baseDamageCapFraction", 0.03D, 0.0D, 1.0D);
+        DEMIURGE_INCOMING_DAMAGE = new BossDamageLimitConfig(builder);
         DEMIURGE_CHARGE_DAMAGE = builder.comment("Base charge damage before the world difficulty multiplier.")
                                         .defineInRange("chargeDamage", 7.0D, 0.0D, 10000.0D);
         DEMIURGE_LASER_DAMAGE = builder.comment("Base damage per laser pulse before the world difficulty multiplier.")

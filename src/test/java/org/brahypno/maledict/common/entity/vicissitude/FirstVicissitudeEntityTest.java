@@ -16,6 +16,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
+import com.electronwill.nightconfig.core.UnmodifiableConfig;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.phys.EntityHitResult;
@@ -28,6 +30,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.brahypno.changelib.protection.ai.AiProtection;
 import org.brahypno.maledict.common.combat.DamageAdaptation;
+import org.brahypno.maledict.config.MaledictConfig;
 import org.brahypno.maledict.registry.MaledictEntities;
 import org.brahypno.maledict.common.entity.vicissitude.rig.VicissitudeRig;
 
@@ -154,6 +157,30 @@ public final class FirstVicissitudeEntityTest {
         FirstVicissitudeBossEntity boss = spawn(helper, setup);
         helper.assertTrue(boss.getHealth() == 1500 && boss.getVitalityMaximum() == 1500,
                 "New registered extreme boss must actually initialize 1500 authoritative health");
+        UnmodifiableConfig incoming = MaledictConfig.COMMON_SPEC.getValues()
+                .get("incursusBlade.firstVicissitude.incomingDamage");
+        ModConfigSpec.BooleanValue scaling = incoming.get("scaleWithWorldDifficulty");
+        ModConfigSpec.DoubleValue worldMultiplier = incoming.get(helper.getLevel().getDifficulty().getKey() + "Multiplier");
+        var maximum = MaledictConfig.VICISSITUDE_BASE_MAX_HEALTH;
+        var cap = MaledictConfig.VICISSITUDE_BASE_DAMAGE_CAP;
+        double originalMaximum = maximum.get();
+        double originalCap = cap.get();
+        double originalMultiplier = worldMultiplier.get();
+        boolean originalScaling = scaling.get();
+        try {
+            maximum.set(600.0);
+            cap.set(0.02);
+            worldMultiplier.set(0.25);
+            scaling.set(true);
+            helper.assertTrue(FirstVicissitudeBossEntity.BossDifficulty.EXTREME.maxHealth() == 1800
+                            && boss.getVitalityMaximum() == 1500 && boss.getVitalityDamageLimit() == 7.5F,
+                    "The health floor applies to new spawns, while caps use the saved pool and current world difficulty");
+        } finally {
+            maximum.set(originalMaximum);
+            cap.set(originalCap);
+            worldMultiplier.set(originalMultiplier);
+            scaling.set(originalScaling);
+        }
         boss.getAttribute(Attributes.ARMOR).setBaseValue(0);
         var attacker = helper.spawn(EntityType.ZOMBIE, new BlockPos(3, 2, 3));
         attacker.setNoAi(true);

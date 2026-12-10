@@ -29,6 +29,7 @@ public final class MaledictLanguage extends LanguageProvider {
         addMaidBondTranslations();
         addOwnDamageDeathMessages();
         addGloamAntimonyTranslations();
+        addConfigTranslations();
         if ("zh_cn".equals(locale)){
             add("maledict.codex.arrow_index", "精魂箭目录");
             add("maledict.codex.rune_index", "符文目录");
@@ -1502,20 +1503,20 @@ public final class MaledictLanguage extends LanguageProvider {
 
     private void addGloamAntimonyTranslations() {
         String entry = "void.maledict.gloam_antimony";
-        addAntimonyText("maledict.config.group.gloamAntimony", "黯辉锑", "Gloam Antimony");
-        addAntimonyText("maledict.config.option.bestialObsessionDamagePerHit", "兽性的执迷每次连击伤害增幅（%）", "Bestial Obsession Damage per Repeat Hit (%)");
-        addAntimonyText("maledict.config.option.stubbornFleshAttackSpeed", "顽抗的血肉攻速增幅（%）", "Stubborn Flesh Attack Speed Bonus (%)");
-        addAntimonyText("maledict.config.option.stubbornFleshToughness", "顽抗的血肉韧性增量", "Stubborn Flesh Armor Toughness Bonus");
+        addLocalized("maledict.config.group.gloamAntimony", "黯辉锑", "Gloam Antimony");
+        addLocalized("maledict.config.option.bestialObsessionDamagePerHit", "兽性的执迷每次连击伤害增幅（%）", "Bestial Obsession Damage per Repeat Hit (%)");
+        addLocalized("maledict.config.option.stubbornFleshAttackSpeed", "顽抗的血肉攻速增幅（%）", "Stubborn Flesh Attack Speed Bonus (%)");
+        addLocalized("maledict.config.option.stubbornFleshToughness", "顽抗的血肉韧性增量", "Stubborn Flesh Armor Toughness Bonus");
         addAntimonyItem(MaledictItems.GLOAM_ANTIMONY, "黯辉锑", "Gloam Antimony");
         addAntimonyBlock(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE, "污秽石黯辉锑矿", "Tainted Gloam Antimony Ore");
         addAntimonyBlock(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE, "扭曲石黯辉锑矿", "Twisted Gloam Antimony Ore");
-        addAntimonyText("malum.gui.book.entry." + entry, "黯辉锑", "Gloam Antimony");
-        addAntimonyText("malum.gui.book.entry." + entry + ".description", "盲目且执迷", "Blind and Obsessed");
-        addAntimonyText("malum.gui.book.entry.page.headline." + entry, "黯辉锑", "Gloam Antimony");
-        addAntimonyText("malum.gui.book.entry.page.text." + entry + ".1",
+        addLocalized("malum.gui.book.entry." + entry, "黯辉锑", "Gloam Antimony");
+        addLocalized("malum.gui.book.entry." + entry + ".description", "盲目且执迷", "Blind and Obsessed");
+        addLocalized("malum.gui.book.entry.page.headline." + entry, "黯辉锑", "Gloam Antimony");
+        addLocalized("malum.gui.book.entry.page.text." + entry + ".1",
             "血肉为混沌愚盲之物，兽性乃 未经纯化的尘世自性。",
             "Flesh is a thing of blind, witless chaos. Bestiality is the unpurified nature of the mortal world.");
-        addAntimonyText("malum.gui.book.entry.page.text." + entry + ".2",
+        addLocalized("malum.gui.book.entry.page.text." + entry + ".2",
             "于腐枯之地析出的黯辉锑，便 是此般自性的物质显现。其结 晶彼此倾轧、撕扯，虽无光辉 ，却仍顽固地维系着自身的形 体。愈是迫近毁灭，愈是执迷 于存续。然兽不知何谓自由， 亦不知自身便是牢笼。",
             "In the blight, Gloam Antimony crystallizes as that nature made matter. Its crystals press and tear at one another. "
             + "Though lusterless, they stubbornly hold their shape. "
@@ -1532,29 +1533,150 @@ public final class MaledictLanguage extends LanguageProvider {
         addAntimonyItem(MaledictItems.GLOAM_ANTIMONY_CHESTPLATE, "黯辉锑胸甲", "Gloam Antimony Chestplate");
         addAntimonyItem(MaledictItems.GLOAM_ANTIMONY_LEGGINGS, "黯辉锑护腿", "Gloam Antimony Leggings");
         addAntimonyItem(MaledictItems.GLOAM_ANTIMONY_BOOTS, "黯辉锑靴子", "Gloam Antimony Boots");
-        addAntimonyText("item.maledict.gloam_antimony_knife", "黯辉锑小刀", "Gloam Antimony Knife");
-        addAntimonyText("tooltip.maledict.bestial_obsession", "兽性的执迷", "Bestial Obsession");
-        addAntimonyText("tooltip.maledict.gloam_antimony.hold_shift", "按住 Shift 查看效果", "Hold Shift for effect details");
-        addAntimonyText("tooltip.maledict.bestial_obsession.damage", "重复命中同一目标，每次增加 %s%% 伤害，最高 %s%%。",
+        addLocalized("item.maledict.gloam_antimony_knife", "黯辉锑小刀", "Gloam Antimony Knife");
+        addLocalized("tooltip.maledict.bestial_obsession", "兽性的执迷", "Bestial Obsession");
+        addLocalized("tooltip.maledict.gloam_antimony.hold_shift", "按住 Shift 查看效果", "Hold Shift for effect details");
+        addLocalized("tooltip.maledict.bestial_obsession.damage", "重复命中同一目标，每次增加 %s%% 伤害，最高 %s%%。",
             "Each repeat hit on the same target adds %s%% damage, up to %s%%.");
-        addAntimonyText("tooltip.maledict.stubborn_flesh", "顽抗的血肉", "Stubborn Flesh");
-        addAntimonyText("tooltip.maledict.stubborn_flesh.attack_speed", "已损失 %s%% 生命，增加 %s%% 攻速。",
+        addLocalized("tooltip.maledict.stubborn_flesh", "顽抗的血肉", "Stubborn Flesh");
+        addLocalized("tooltip.maledict.stubborn_flesh.attack_speed", "已损失 %s%% 生命，增加 %s%% 攻速。",
             "With %s%% health missing, gain %s%% attack speed.");
-        addAntimonyText("tooltip.maledict.stubborn_flesh.toughness", "已损失 %s%% 生命，增加 %s 点韧性。",
+        addLocalized("tooltip.maledict.stubborn_flesh.toughness", "已损失 %s%% 生命，增加 %s 点韧性。",
             "With %s%% health missing, gain %s armor toughness.");
     }
 
-    private void addAntimonyText(String key, String chinese, String english) {
+    private void addLocalized(String key, String chinese, String english) {
         add(key, "zh_cn".equals(locale) ? chinese : english);
     }
 
     private void addAntimonyItem(java.util.function.Supplier<? extends net.minecraft.world.item.Item> item,
                                  String chinese, String english) {
-        addAntimonyText(item.get().getDescriptionId(), chinese, english);
+        addLocalized(item.get().getDescriptionId(), chinese, english);
     }
 
     private void addAntimonyBlock(java.util.function.Supplier<? extends net.minecraft.world.level.block.Block> block,
                                   String chinese, String english) {
-        addAntimonyText(block.get().getDescriptionId(), chinese, english);
+        addLocalized(block.get().getDescriptionId(), chinese, english);
+    }
+
+    private void addConfigTranslations() {
+        addLocalized("maledict.config.title", "咒邪配置", "Maledict Settings");
+        addLocalized("maledict.config.category.items", "物品", "Items");
+        addLocalized("maledict.config.category.creatures", "生物", "Creatures");
+        addLocalized("maledict.config.category.client", "客户端设置", "Client Settings");
+        addLocalized("maledict.config.local", "这些设置适用于本地世界。多人服务器使用自己的配置。", "Local worlds only. Multiplayer servers use their own settings.");
+        addLocalized("maledict.config.current", "当前值：%s", "Current value: %s");
+        addLocalized("maledict.config.previous", "上一页", "Previous");
+        addLocalized("maledict.config.next", "下一页", "Next");
+        addLocalized("maledict.config.save", "保存", "Save");
+        addLocalized("maledict.config.reset", "恢复默认", "Reset");
+        addLocalized("maledict.config.unavailable", "配置尚未加载", "Config not loaded");
+        addLocalized("maledict.config.error.invalid", "数值或格式无效", "Invalid value or format");
+        addLocalized("maledict.config.error.save", "无法保存配置", "Could not save settings");
+        addLocalized("maledict.config.timing.worldRestart", "重新进入世界后生效。", "Takes effect after reopening the world.");
+        addLocalized("maledict.config.timing.spawn", "只对新生成的个体生效。", "Applies to newly spawned entities.");
+        addLocalized("maledict.config.timing.reequip", "重新拿起礼杖后生效。", "Applies after re-equipping the staff.");
+        addLocalized("maledict.config.input.range", "范围：%s 至 %s", "Range: %s to %s");
+        addLocalized("maledict.config.hint.demiurgeHealth", "和平和简单 ×1，普通 ×1.5，困难 ×2。", "Peaceful/Easy ×1, Normal ×1.5, Hard ×2.");
+        addLocalized("maledict.config.hint.vicissitudeHealth", "四个召唤档依次 ×1、×1.5、×2、×3。", "Simple ×1, Difficult ×1.5, Complete ×2, Extreme ×3.");
+        addLocalized("maledict.config.hint.vicissitudeCap", "0.01 代表 1%。四个召唤档依次 ×5、×3、×1、×1。", "0.01 means 1%. Simple ×5, Difficult ×3, Complete/Extreme ×1.");
+        addLocalized("maledict.config.hint.capFraction", "0.03 代表最大生命的 3%。", "0.03 means 3% of max HP.");
+        addLocalized("maledict.config.hint.capDifficulty", "按命中时的世界难度调整单击受伤上限。", "Changes the per-hit cap using the world difficulty at the time of the hit.");
+        addLocalized("maledict.config.input.exponent", "输入 1–100 的指数，或 [指数, 分界等级, 后段指数]。分界等级至少为 7。", "Enter an exponent from 1 to 100, or [exponent, level, late exponent]. The level must be at least 7.");
+        addLocalized("maledict.config.input.projectiles", "按实体指定追踪方式和强度，例如 [\"minecraft:arrow=CONSTANT_SPEED,15\"]。", "Set tracking mode and strength by entity, e.g. [\"minecraft:arrow=CONSTANT_SPEED,15\"].");
+        addLocalized("maledict.config.mode.CONSTANT_SPEED", "保速转向", "Constant-Speed Turning");
+        addLocalized("maledict.config.mode.VELOCITY_INTERPOLATION", "速度插值", "Velocity Interpolation");
+        addLocalized("maledict.config.mode.ACCELERATED_STEERING", "加速转向", "Accelerated Steering");
+        addLocalized("maledict.config.group.hangmanFool", "倒吊人的愚见", "Hangman's Fool");
+        addLocalized("maledict.config.group.starwaterReflection", "镜水映星", "Starwater Reflection");
+        addLocalized("maledict.config.group.pitchBlackTower", "漆黑之塔", "The Pitch-Black Tower");
+        addLocalized("maledict.config.group.incursusBlade", "神侵恶刃", "The Incursus Blade");
+        addLocalized("maledict.config.group.ageOfEnlightenment", "启蒙之年", "Age of Enlightenment");
+        addLocalized("maledict.config.group.aufhebenLightward", "扬弃逐光", "Aufheben Lightward");
+        addLocalized("maledict.config.group.baronCeremonialStaff", "男爵的礼杖", "Ceremonial Staff of the Baron");
+        addLocalized("maledict.config.group.emperorInTheEggshell", "蛋壳中的皇帝", "The Emperor within the Eggshell");
+        addLocalized("maledict.config.group.lumenfall", "沉辉", "Lumenfall");
+        addLocalized("maledict.config.group.soulbinding", "拘魂", "Soulbinding");
+        addLocalized("maledict.config.group.demiurge", "亚大伯斯之石像", "Yaldabaoth Statue");
+        addLocalized("maledict.config.group.firstVicissitude", "无常", "Vicissitude");
+        addLocalized("maledict.config.group.incomingDamage", "受伤难度倍率", "Incoming Damage by Difficulty");
+        addLocalized("maledict.config.group.incursusRift", "神侵恶刃挥砍裂隙", "Incursus Blade Swing Rift");
+        addLocalized("maledict.config.group.infrared", "微光视觉", "Low-Light Vision");
+        addLocalized("maledict.config.spirit.earthen", "大地", "Earthen");
+        addLocalized("maledict.config.spirit.aqueous", "碧水", "Aqueous");
+        addLocalized("maledict.config.spirit.arcane", "奥术", "Arcane");
+        addLocalized("maledict.config.spirit.aerial", "澄空", "Aerial");
+        addLocalized("maledict.config.spirit.sacred", "神圣", "Sacred");
+        addLocalized("maledict.config.spirit.infernal", "狱火", "Infernal");
+        addLocalized("maledict.config.spirit.eldritch", "邪术", "Eldritch");
+        addLocalized("maledict.config.spirit.wicked", "邪恶", "Wicked");
+        addLocalized("maledict.config.option.upgradeCostCoefficients", "%s精魂升级费用系数", "%s Upgrade Cost Coefficient");
+        addLocalized("maledict.config.option.upgradeCostExponents", "%s精魂升级费用指数", "%s Upgrade Cost Exponent");
+        addLocalized("maledict.config.option.aerialPotionEffectsOnly", "澄空效果限于药水效果", "Aerial Effects from Potions Only");
+        addLocalized("maledict.config.option.reflectionBaseChance", "基础反弹概率", "Base Reflection Chance");
+        addLocalized("maledict.config.option.trapLifetime", "陷阱持续时间（刻）", "Trap Lifetime (Ticks)");
+        addLocalized("maledict.config.option.trapRadius", "陷阱触发半径（格）", "Trap Trigger Radius (Blocks)");
+        addLocalized("maledict.config.option.deflectionMinDegrees", "最小偏射角度", "Minimum Deflection Angle");
+        addLocalized("maledict.config.option.deflectionMaxDegrees", "最大偏射角度", "Maximum Deflection Angle");
+        addLocalized("maledict.config.option.initialSearchRadius", "发射时寻敌半径（格）", "Launch Search Radius (Blocks)");
+        addLocalized("maledict.config.option.initialSearchHalfAngle", "发射时寻敌半角", "Launch Search Half-Angle");
+        addLocalized("maledict.config.option.flightSearchRadius", "飞行中寻敌半径（格）", "In-Flight Search Radius (Blocks)");
+        addLocalized("maledict.config.option.flightSearchHalfAngle", "飞行中寻敌半角", "In-Flight Search Half-Angle");
+        addLocalized("maledict.config.option.defaultMode", "默认追踪方式", "Default Tracking Mode");
+        addLocalized("maledict.config.option.constantSpeedStrength", "保速转向速度（度／刻）", "Constant-Speed Turn Rate (Degrees/Tick)");
+        addLocalized("maledict.config.option.interpolationStrength", "速度插值强度", "Interpolation Strength");
+        addLocalized("maledict.config.option.accelerationStrength", "转向加速度", "Steering Acceleration");
+        addLocalized("maledict.config.option.projectileOverrides", "各弹射物的追踪设置", "Per-Projectile Tracking Overrides");
+        addLocalized("maledict.config.option.damageMultiplier", "每刻光束伤害占法术伤害的比例", "Magic Damage Fraction per Beam Tick");
+        addLocalized("maledict.config.option.cooldownSpeed", "物品冷却恢复速度倍率", "Item Cooldown Recovery Multiplier");
+        addLocalized("maledict.config.option.meleeDamageMultiplier", "近战伤害倍率", "Melee Damage Multiplier");
+        addLocalized("maledict.config.option.abnegationReduction", "三件套额外吸收比例", "Extra Damage Absorption (3 Pieces)");
+        addLocalized("maledict.config.option.visibilityMultiplier", "持杖时被发现的距离倍率", "Mob Detection Range While Held");
+        addLocalized("maledict.config.option.speedBonus", "每持一根礼杖的移速加成比例", "Movement Speed Bonus per Held Staff");
+        addLocalized("maledict.config.option.windowTicks", "受伤后减伤衰减时长（刻）", "Damage Recovery Window (Ticks)");
+        addLocalized("maledict.config.option.guardPercentage", "单击受伤上限占生命的比例", "Per-Hit Cap as a Fraction of Max HP");
+        addLocalized("maledict.config.option.spreadRadiance", "扩散时显示大型光爆", "Show Large Spread Burst");
+        addLocalized("maledict.config.option.spreadRadianceCooldownTicks", "大型光爆最短间隔（刻）", "Minimum Large Burst Interval (Ticks)");
+        addLocalized("maledict.config.option.spreadRadianceStrength", "大型光爆强度", "Large Burst Strength");
+        addLocalized("maledict.config.option.releaseRadianceStrength", "单体释放光爆强度", "Single-Target Release Burst Strength");
+        addLocalized("maledict.config.option.releaseRadianceRadius", "单体光爆半径相对大型光爆的比例", "Single-Target Burst Radius Fraction");
+        addLocalized("maledict.config.option.spiritSoundCooldown", "命中音效最短间隔（刻）", "Minimum Hit Sound Interval (Ticks)");
+        addLocalized("maledict.config.option.chargeDamage", "冲撞基础伤害", "Base Charge Damage");
+        addLocalized("maledict.config.option.laserDamage", "每次激光脉冲基础伤害", "Base Damage per Laser Pulse");
+        addLocalized("maledict.config.option.rainDamage", "每滴泪雨基础伤害", "Base Damage per Tear");
+        addLocalized("maledict.config.option.sweepDamage", "横扫基础伤害", "Base Sweep Damage");
+        addLocalized("maledict.config.option.pillarRiseDamage", "石柱升起基础伤害", "Base Pillar Rise Damage");
+        addLocalized("maledict.config.option.pillarExplosionDamage", "石柱爆炸基础伤害", "Base Pillar Explosion Damage");
+        addLocalized("maledict.config.option.pillarEmpoweredDamage", "强化石柱爆炸基础伤害", "Base Empowered Pillar Damage");
+        addLocalized("maledict.config.option.pillarHealth", "石柱生命值", "Pillar Health");
+        addLocalized("maledict.config.option.baseMaxHealth", "基础最大生命值", "Base Max HP");
+        addLocalized("maledict.config.option.baseDamageCapFraction", "基础单击限伤比例", "Base Per-Hit Cap Fraction");
+        addLocalized("maledict.config.option.scaleWithWorldDifficulty", "单击限伤随世界难度变化", "Scale the Per-Hit Cap by World Difficulty");
+        addLocalized("maledict.config.option.peacefulMultiplier", "和平难度限伤倍率", "Peaceful Cap Multiplier");
+        addLocalized("maledict.config.option.easyMultiplier", "简单难度限伤倍率", "Easy Cap Multiplier");
+        addLocalized("maledict.config.option.normalMultiplier", "普通难度限伤倍率", "Normal Cap Multiplier");
+        addLocalized("maledict.config.option.hardMultiplier", "困难难度限伤倍率", "Hard Cap Multiplier");
+        addLocalized("maledict.config.option.engagementRange", "交战半径（格）", "Engagement Range (Blocks)");
+        addLocalized("maledict.config.option.damageRange", "满伤半径（格）", "Full Damage Range (Blocks)");
+        addLocalized("maledict.config.option.adaptationLevel", "可适应的近期伤害类型数（0 关闭）", "Recent Damage Types to Adapt To (0 Disables It)");
+        addLocalized("maledict.config.option.incursusRift.enabled", "启用挥砍裂隙", "Enable Swing Rift");
+        addLocalized("maledict.config.option.incursusRift.shader", "使用裂隙着色器", "Use Rift Shader");
+        addLocalized("maledict.config.option.incursusRift.lifetimeTicks", "裂隙持续时间（刻）", "Rift Lifetime (Ticks)");
+        addLocalized("maledict.config.option.incursusRift.fadeStart", "开始淡出时已过的时长比例", "Fade Start as a Fraction of Lifetime");
+        addLocalized("maledict.config.option.incursusRift.intensity", "裂隙不透明度倍率", "Rift Opacity Multiplier");
+        addLocalized("maledict.config.option.incursusRift.petalSize", "裂隙笔触半宽（格）", "Rift Stroke Half-Width (Blocks)");
+        addLocalized("maledict.config.option.incursusRift.radialSpeed", "笔触扩散速度（格／刻）", "Stroke Expansion Speed (Blocks/Tick)");
+        addLocalized("maledict.config.option.incursusRift.petals", "裂隙笔触数量", "Rift Stroke Count");
+        addLocalized("maledict.config.option.incursusRift.maxInstances", "同时显示的裂隙数量上限", "Maximum Active Rifts");
+        addLocalized("maledict.config.option.incursusRift.widen", "裂口额外宽度（纹理坐标）", "Extra Slit Width (Texture Coordinates)");
+        addLocalized("maledict.config.option.incursusRift.stars", "裂隙星光亮度", "Rift Star Brightness");
+        addLocalized("maledict.config.option.incursusRift.respectWorldDepth", "允许场景遮挡裂隙", "Hide Rift Behind World Geometry");
+        addLocalized("maledict.config.option.infrared.enabled", "启用微光视觉", "Enable Low-Light Vision");
+        addLocalized("maledict.config.option.infrared.intensity", "微光视觉最大不透明度", "Maximum Low-Light Opacity");
+        addLocalized("maledict.config.option.infrared.grayscaleThreshold", "转为灰度的亮度阈值", "Grayscale Brightness Threshold");
+        addLocalized("maledict.config.option.infrared.grayscaleSoftness", "灰度与色彩间的过渡宽度", "Grayscale Transition Width");
+        addLocalized("maledict.config.option.screenshakeIntensity", "屏幕震动强度", "Screen Shake Intensity");
+        addLocalized("maledict.config.option.bossMusic", "启用无常战斗音乐", "Enable Vicissitude Battle Music");
+        addLocalized("maledict.config.option.bossMusicVolume", "无常战斗音乐音量", "Vicissitude Battle Music Volume");
     }
 }

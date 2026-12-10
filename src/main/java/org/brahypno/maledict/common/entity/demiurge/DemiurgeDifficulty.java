@@ -5,6 +5,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import org.brahypno.changelib.DamageHelper.DamageOptions;
 import org.brahypno.changelib.DamageHelper.DamageProbe;
+import org.brahypno.maledict.config.MaledictConfig;
 
 /**
  * 造物主的血量与出手强度。
@@ -24,11 +25,12 @@ import org.brahypno.changelib.DamageHelper.DamageProbe;
  */
 public final class DemiurgeDifficulty {
     public static float maxHealth(Difficulty difficulty) {
-        return switch (difficulty) {
-            case PEACEFUL, EASY -> 400;
-            case NORMAL -> 600;
-            case HARD -> 800;
+        double multiplier = switch (difficulty) {
+            case PEACEFUL, EASY -> 1.0;
+            case NORMAL -> 1.5;
+            case HARD -> 2.0;
         };
+        return (float) (MaledictConfig.DEMIURGE_BASE_MAX_HEALTH.get() * multiplier);
     }
 
     public static boolean hurt(LivingEntity victim, DamageSource source, double amount) {

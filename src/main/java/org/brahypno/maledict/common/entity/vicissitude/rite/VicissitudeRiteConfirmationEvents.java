@@ -24,7 +24,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import org.brahypno.maledict.Maledict;
-import org.brahypno.maledict.config.MaledictConfig;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,7 +37,7 @@ public final class VicissitudeRiteConfirmationEvents {
     public static void onRightClick(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (player.getMainHandItem().getItem() instanceof org.brahypno.maledict.common.ritual.invocation.InvocationSigilItem) return;
-        if (!MaledictConfig.SUMMONING_RITE.get() || player.isSpectator()
+        if (player.isSpectator()
                 || event.getUseBlock() == TriState.FALSE) return;
         // Match vanilla's crouching bypass of block use, including item sneak-bypass hooks.
         if (event.getUseBlock() != TriState.TRUE && player.isSecondaryUseActive()

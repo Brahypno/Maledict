@@ -1,0 +1,10 @@
+{
+  "homepage": "https://www.curseforge.com/minecraft/mc-mods/maledict/files/all?version=1.21.1",
+  "1.21.1": {
+    "21.0.50-SNAPSHOT": "https://www.curseforge.com/minecraft/mc-mods/maledict/files/9839593"
+  },
+  "promos": {
+    "1.21.1-latest": "21.0.50-SNAPSHOT",
+    "1.21.1-recommended": "21.0.50-SNAPSHOT"
+  }
+}

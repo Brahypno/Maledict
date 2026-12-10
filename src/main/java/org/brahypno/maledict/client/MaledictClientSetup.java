@@ -2,6 +2,9 @@ package org.brahypno.maledict.client;
 
 import org.brahypno.maledict.client.item.equipment.GloamAntimonyArmorModel;
 import org.brahypno.maledict.client.item.weapon.antimony.BestialObsessionOverlay;
+import org.brahypno.maledict.client.config.MaledictConfigScreen;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 import com.sammy.malum.common.item.IVoidItem;
 import com.sammy.malum.visual_effects.ScreenParticleEffects;
@@ -255,6 +258,12 @@ public final class MaledictClientSetup {
     @SubscribeEvent
     public static void registerNetworkedParticleEffects(FMLClientSetupEvent event) {
         event.enqueueWork(LumenfallRadianceEffect::register);
+    }
+
+    @SubscribeEvent
+    public static void registerConfigScreen(FMLClientSetupEvent event) {
+        var container = ModList.get().getModContainerById(Maledict.MODID).orElseThrow();
+        container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> new MaledictConfigScreen(parent));
     }
 
     /**

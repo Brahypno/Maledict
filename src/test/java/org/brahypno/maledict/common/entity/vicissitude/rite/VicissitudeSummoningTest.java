@@ -44,15 +44,14 @@ public class VicissitudeSummoningTest {
     public static void fullEntranceRequiresClearCeilingWingsAndRift(GameTestHelper helper) {
         var base = totem(helper);
         BlockPos pos = base.getBlockPos();
-        var type = MaledictEntities.FIRST_VICISSITUDE.get();
-        helper.assertTrue(pos.above(3).equals(SummoningRite.findLanding(helper.getLevel(), pos, type)),
+        helper.assertTrue(pos.above(3).equals(SummoningRite.findLanding(helper.getLevel(), pos)),
                 "Open terrain must allow the original preferred landing, ignoring consumed poles/logs");
-        var space = SummoningRite.clearance(pos.above(3), type);
+        var space = SummoningRite.clearance(pos.above(3));
         helper.assertTrue(space.getXsize() >= 9 && space.getYsize() >= 14.5 && space.minY < pos.getY() + 3,
                 "Clearance must include the full nine-block entrance and the visual wings");
         for (BlockPos obstacle : List.of(pos.above(10), pos.offset(4, 9, 0), pos.offset(4, 12, 0))) {
             helper.getLevel().setBlockAndUpdate(obstacle, Blocks.STONE.defaultBlockState());
-            helper.assertTrue(SummoningRite.findLanding(helper.getLevel(), pos, type) == null,
+            helper.assertTrue(SummoningRite.findLanding(helper.getLevel(), pos) == null,
                     "Ceiling, wing or rift obstruction must reject every landing, never shorten the animation");
             helper.getLevel().setBlockAndUpdate(obstacle, Blocks.AIR.defaultBlockState());
         }

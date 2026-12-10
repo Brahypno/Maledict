@@ -8,25 +8,18 @@ import org.brahypno.maledict.registry.MaledictEntities;
 import org.jetbrains.annotations.Nullable;
 import java.util.Set;
 import java.util.HashSet;
-import com.sammy.malum.registry.common.MalumSoundEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.core.registries.BuiltInRegistries;
 import org.brahypno.maledict.common.MaledictChunks;
 import org.brahypno.maledict.common.entity.vicissitude.FirstVicissitudeBossEntity;
 import org.brahypno.maledict.common.entity.vicissitude.FirstVicissitudeBossEntity.BossDifficulty;
-import org.brahypno.maledict.config.MaledictConfig;
 
 
 /**
- * Creates the configured encounters for the registered Vicissitude rites.
+ * Summons the corresponding Vicissitude encounter.
  */
 public final class SummoningRite {
     /** Never stack creations: one is already a boss encounter. */
@@ -38,69 +31,42 @@ public final class SummoningRite {
         return org.brahypno.maledict.registry.MaledictRites.summoning(difficulty);
     }
 
-    /** Creates the configured entity; Vicissitude enters through a suspended rift. */
+    /** Summons Vicissitude through a suspended rift. */
     public static void summon(TotemBaseBlockEntity totem, ServerLevel level, BossDifficulty difficulty) {
         // Peaceful never spawns the encounter, so the rite must not consume the totem there either; the
         // click handler refuses the same way. VicissitudeSpawnEvents would drop the boss after assembly.
-        if (!MaledictConfig.SUMMONING_RITE.get() || level.getDifficulty() == Difficulty.PEACEFUL) {
-            return;
-        }
-        EntityType<?> type = resolveType();
-        if (type == null) {
-            return;
-        }
+        if (level.getDifficulty() == Difficulty.PEACEFUL) return;
         BlockPos base = totem.getBlockPos();
         double x = base.getX() + 0.5D;
         double z = base.getZ() + 0.5D;
-        if (hasNearbySummon(level, base, type)) return;
-        BlockPos landing = findLanding(level, base, type);
+        if (hasNearbySummon(level, base)) return;
+        BlockPos landing = findLanding(level, base);
         if (landing == null) return;
-        Entity created = type.create(level);
-        if (created == null) {
-            return;
-        }
-        if (created instanceof FirstVicissitudeBossEntity boss) {
-            boss.setBossDifficulty(difficulty);
-        }
-        float yaw = totem.getTotemDirection().toYRot();
-        created.moveTo(x, landing.getY(), z, yaw, 0.0F);
-        if (created instanceof FirstVicissitudeBossEntity boss) {
-            boss.beginRiteSummoning(totem);
-            level.addFreshEntity(boss);
-            return;
-        }
-        level.addFreshEntity(created);
-        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, created.getX(),
-                created.getY() + created.getBbHeight() * 0.5D, created.getZ(), 64, 1.2D, 1.6D, 1.2D,
-                0.02D);
-        level.playSound(null, x, base.getY(), z, MalumSoundEvents.SOUL_SHATTER.get(),
-                SoundSource.HOSTILE, 1.2F, 0.7F);
+        FirstVicissitudeBossEntity boss = MaledictEntities.FIRST_VICISSITUDE.get().create(level);
+        if (boss == null) return;
+        boss.setBossDifficulty(difficulty);
+        boss.moveTo(x, landing.getY(), z, totem.getTotemDirection().toYRot(), 0.0F);
+        boss.beginRiteSummoning(totem);
+        level.addFreshEntity(boss);
     }
 
     /** Same exclusion check before confirmation and immediately before entity creation. */
     static boolean hasNearbySummon(ServerLevel level, BlockPos base) {
-        EntityType<?> type = resolveType();
-        return type != null && hasNearbySummon(level, base, type);
-    }
-
-    private static boolean hasNearbySummon(ServerLevel level, BlockPos base, EntityType<?> type) {
         AABB guard = new AABB(base).inflate(SUMMON_GUARD_RADIUS);
-        return !level.getEntitiesOfClass(Entity.class, guard, entity -> entity.getType() == type).isEmpty();
+        return !level.getEntities(MaledictEntities.FIRST_VICISSITUDE.get(), guard, entity -> true).isEmpty();
     }
 
     static boolean hasSummoningSpace(ServerLevel level, BlockPos base) {
-        EntityType<?> type = resolveType();
-        // Invalid configuration is handled by summon, rather than reported as cramped terrain.
-        return type == null || findLanding(level, base, type) != null;
+        return findLanding(level, base) != null;
     }
 
     /** Search uses exactly the same clearance before confirmation and before entity creation. */
     @Nullable
-    static BlockPos findLanding(ServerLevel level, BlockPos base, EntityType<?> type) {
+    static BlockPos findLanding(ServerLevel level, BlockPos base) {
         Set<BlockPos> consumed = consumedBlocks(level, base);
         for (int height : SUMMON_HEIGHTS) {
             BlockPos landing = base.above(height);
-            AABB space = clearance(landing, type);
+            AABB space = clearance(landing);
             if (space.minY < level.getMinBuildHeight() || space.maxY > level.getMaxBuildHeight()
                     || !level.getWorldBorder().isWithinBounds(space)) continue;
             if (!MaledictChunks.loaded(level, BlockPos.containing(space.minX, space.minY, space.minZ),
@@ -123,15 +89,11 @@ public final class SummoningRite {
         return null;
     }
 
-    static AABB clearance(BlockPos landing, EntityType<?> type) {
-        double radius = type.getWidth() * 0.5D;
-        double height = type.getHeight();
-        double below = 0;
-        if (type == MaledictEntities.FIRST_VICISSITUDE.get()) {
-            radius = Math.max(radius, VicissitudeSummoning.CLEARANCE_RADIUS);
-            height = VicissitudeSummoning.RISE + Math.max(height, VicissitudeSummoning.CLEARANCE_HEIGHT);
-            below = VicissitudeSummoning.CLEARANCE_BELOW;
-        }
+    static AABB clearance(BlockPos landing) {
+        EntityType<?> type = MaledictEntities.FIRST_VICISSITUDE.get();
+        double radius = Math.max(type.getWidth() * 0.5D, VicissitudeSummoning.CLEARANCE_RADIUS);
+        double height = VicissitudeSummoning.RISE + Math.max(type.getHeight(), VicissitudeSummoning.CLEARANCE_HEIGHT);
+        double below = VicissitudeSummoning.CLEARANCE_BELOW;
         double x = landing.getX() + 0.5D, z = landing.getZ() + 0.5D;
         return new AABB(x - radius, landing.getY() - below, z - radius,
                 x + radius, landing.getY() + height, z + radius);
@@ -154,15 +116,6 @@ public final class SummoningRite {
             consumed.add(top.atY(y));
         }
         return consumed;
-    }
-
-    private static EntityType<?> resolveType() {
-        String name = MaledictConfig.SUMMONING_RITE_ENTITY.get();
-        ResourceLocation identity = ResourceLocation.tryParse(name);
-        if (identity == null) {
-            return null;
-        }
-        return BuiltInRegistries.ENTITY_TYPE.get(identity);
     }
 
     private SummoningRite() {

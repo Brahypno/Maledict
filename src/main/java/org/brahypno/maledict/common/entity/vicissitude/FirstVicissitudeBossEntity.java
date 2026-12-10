@@ -2394,12 +2394,8 @@ public final class FirstVicissitudeBossEntity extends VicissitudeBossEntity {
 
     @Override
     protected float getVitalityDamageLimit() {
-        float ratio = switch (bossDifficulty) {
-            case SIMPLE -> 0.05F;
-            case DIFFICULT -> 0.03F;
-            case COMPLETE, EXTREME -> 0.01F;
-        };
-        return getVitalityMaximum() * ratio;
+        return MaledictConfig.VICISSITUDE_INCOMING_DAMAGE.limit(getVitalityMaximum(), bossDifficulty.damageCapFraction(),
+                level().getDifficulty());
     }
 
     /**
@@ -3170,24 +3166,26 @@ public final class FirstVicissitudeBossEntity extends VicissitudeBossEntity {
 
     public enum BossDifficulty {
         /**
-         * Args: phase one ticks, max health, phase-two damage press, loot table path, enlightenment level.
+         * Phase one duration, health and cap multipliers, phase-two damage tier, loot and enlightenment.
          */
-        SIMPLE(1800, 500.0D, DamagePress.LIGHT, "entities/first_vicissitude", 0),
-        DIFFICULT(1400, 750.0D, DamagePress.LIGHT, "entities/first_vicissitude_difficult", 1),
-        COMPLETE(1000, 1000.0D, DamagePress.MEDIUM, "entities/first_vicissitude_complete", 2),
-        EXTREME(750, 1500.0D, DamagePress.MEDIUM, "entities/first_vicissitude_extreme", 3);
+        SIMPLE(1800, 1.0, 5, DamagePress.LIGHT, "entities/first_vicissitude", 0),
+        DIFFICULT(1400, 1.5, 3, DamagePress.LIGHT, "entities/first_vicissitude_difficult", 1),
+        COMPLETE(1000, 2.0, 1, DamagePress.MEDIUM, "entities/first_vicissitude_complete", 2),
+        EXTREME(750, 3.0, 1, DamagePress.MEDIUM, "entities/first_vicissitude_extreme", 3);
 
         private final int phaseOneDurationTicks;
-        private final double maxHealth;
+        private final double healthMultiplier;
+        private final int damageCapMultiplier;
         private final DamagePress damagePress;
         private final ResourceLocation lootTable;
         private final int enlightenmentLevel;
 
         BossDifficulty(
-                int phaseOneDurationTicks, double maxHealth, DamagePress damagePress,
+                int phaseOneDurationTicks, double healthMultiplier, int damageCapMultiplier, DamagePress damagePress,
                 String lootTablePath, int enlightenmentLevel) {
             this.phaseOneDurationTicks = phaseOneDurationTicks;
-            this.maxHealth = maxHealth;
+            this.healthMultiplier = healthMultiplier;
+            this.damageCapMultiplier = damageCapMultiplier;
             this.damagePress = damagePress;
             this.lootTable = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, lootTablePath);
             this.enlightenmentLevel = enlightenmentLevel;
@@ -3198,7 +3196,11 @@ public final class FirstVicissitudeBossEntity extends VicissitudeBossEntity {
         }
 
         public double maxHealth() {
-            return maxHealth;
+            return MaledictConfig.VICISSITUDE_BASE_MAX_HEALTH.get() * healthMultiplier;
+        }
+
+        private double damageCapFraction() {
+            return MaledictConfig.VICISSITUDE_BASE_DAMAGE_CAP.get() * damageCapMultiplier;
         }
 
         public DamagePress damagePress() {

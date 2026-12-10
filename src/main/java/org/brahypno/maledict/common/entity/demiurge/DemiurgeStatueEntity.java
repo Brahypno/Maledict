@@ -164,14 +164,10 @@ public final class DemiurgeStatueEntity extends VicissitudeBossEntity {
         return initialVitalityMaximum(DemiurgeDifficulty.maxHealth(Difficulty.byId(combatDifficulty)));
     }
 
-    /**
-     * 3% of the authoritative pool per hit, before the 10 armour. A normal 7-9 damage sword stays
-     * below this cap, so armour is the only cut it sees; a high-damage weapon is held at
-     * 12/18/24 (easy/normal/hard) and loses 10.1/16.6/22.1 after armour.
-     */
     @Override
     protected float getVitalityDamageLimit() {
-        return getVitalityMaximum() * 0.03F;
+        return MaledictConfig.DEMIURGE_INCOMING_DAMAGE.limit(getVitalityMaximum(),
+                MaledictConfig.DEMIURGE_BASE_DAMAGE_CAP.get(), level().getDifficulty());
     }
 
     @Override
