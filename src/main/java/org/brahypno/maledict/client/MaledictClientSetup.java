@@ -188,6 +188,9 @@ public final class MaledictClientSetup {
     public static void registerClientExtensions(
             net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
         event.registerItem(
+                org.brahypno.maledict.client.item.weapon.cankerbringer.CankerbringerFoxItemRenderer.EXTENSIONS,
+                MaledictItems.CANKERBRINGER.get());
+        event.registerItem(
                 org.brahypno.maledict.client.item.equipment.lightward.LightwardArmorClientExtensions.INSTANCE,
                 MaledictItems.AUFHEBEN_LIGHTWARD_HELMET.get(),
                 MaledictItems.AUFHEBEN_LIGHTWARD_CHESTPLATE.get(),

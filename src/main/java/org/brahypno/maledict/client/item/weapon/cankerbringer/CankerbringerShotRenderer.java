@@ -8,7 +8,7 @@ import com.sammy.malum.client.renderer.entity.FloatingItemEntityRenderer;
 import com.sammy.malum.client.renderer.entity.nitrate.AbstractNitrateEntityRenderer;
 import com.sammy.malum.common.entity.nitrate.VividNitrateEntity;
 import com.sammy.malum.registry.client.MalumRenderTypeTokens;
-import net.minecraft.client.model.FoxModel;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -52,8 +52,6 @@ public final class CankerbringerShotRenderer extends AbstractNitrateEntityRender
     private static final float FOX_COLOR_SPEED = 0.06F;
     private static final float FOX_GRADIENT = 0.6F;
     private static final float FOX_GLOW_ALPHA = 0.55F;
-    private static final ResourceLocation FOX_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/fox/fox.png");
     /** 纯白遮罩：用来给整只狐狸铺一层加法发光，颜色完全交给顶点色。 */
     private static final ResourceLocation FOX_GLOW_MASK =
             ResourceLocation.fromNamespaceAndPath("minecraft", "textures/misc/white.png");
@@ -71,12 +69,12 @@ public final class CankerbringerShotRenderer extends AbstractNitrateEntityRender
     private static final Function<Float, Color> RAINBOW_TRAILING =
             progress -> rainbow(progress + SECONDARY_OFFSET + framePhase);
 
-    private final FoxModel<Fox> foxModel;
+    private final CankerbringerFoxModel foxModel;
     private Fox poseFox;
 
     public CankerbringerShotRenderer(EntityRendererProvider.Context context) {
         super(context, RAINBOW, RAINBOW_TRAILING);
-        this.foxModel = new FoxModel<>(FoxModel.createBodyLayer().bakeRoot());
+        this.foxModel = new CankerbringerFoxModel(context.bakeLayer(ModelLayers.FOX));
     }
 
     @Override
@@ -130,23 +128,23 @@ public final class CankerbringerShotRenderer extends AbstractNitrateEntityRender
         float yaw = horizontal < MIN_SPEED
                 ? entityYaw
                 : (float) Math.toDegrees(Math.atan2(-motion.x, motion.z));
-        float pitch = horizontal < MIN_SPEED && Math.abs(motion.y) < MIN_SPEED
+        float elevation = horizontal < MIN_SPEED && Math.abs(motion.y) < MIN_SPEED
                 ? 0.0F
-                : (float) Math.toDegrees(Math.atan2(-motion.y, Math.max(horizontal, MIN_SPEED)));
+                : (float) Math.toDegrees(Math.atan2(motion.y, horizontal));
 
         Fox pose = foxOf(entity);
         foxModel.prepareMobModel(pose, 0.0F, 0.0F, partialTick);
-        foxModel.setupAnim(pose, 0.0F, 0.0F, entity.tickCount + partialTick, 0.0F, pitch);
+        foxModel.setupAnim(pose, 0.0F, 0.0F, entity.tickCount + partialTick, 0.0F, 0.0F);
 
         poseStack.pushPose();
         poseStack.translate(0.0D, FOX_VERTICAL_OFFSET, 0.0D);
         // 先按速度方向摆偏航，再在局部坐标里俯仰，最后套原版生物模型的那两条变换。
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
-        poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
+        poseStack.mulPose(Axis.XP.rotationDegrees(elevation));
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0D, -1.501D, 0.0D);
 
-        RenderType bodyType = RenderType.entityCutoutNoCull(FOX_TEXTURE);
+        RenderType bodyType = CankerbringerFoxModel.FUR;
         float foxPhase = (entity.tickCount + partialTick) * FOX_COLOR_SPEED;
         foxModel.renderToBuffer(
                 poseStack, new IridescentVertexConsumer(bufferSource.getBuffer(bodyType), foxPhase, FOX_GRADIENT),
@@ -154,11 +152,19 @@ public final class CankerbringerShotRenderer extends AbstractNitrateEntityRender
         if (bufferSource instanceof MultiBufferSource.BufferSource batch) {
             batch.endBatch(bodyType);
         }
+        RenderType jawType = CankerbringerFoxModel.JAW;
+        foxModel.renderJaw(poseStack,
+                new IridescentVertexConsumer(bufferSource.getBuffer(jawType), foxPhase, FOX_GRADIENT),
+                packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        if (bufferSource instanceof MultiBufferSource.BufferSource batch) {
+            batch.endBatch(jawType);
+        }
         // 纯白遮罩 + 加法混合：整只狐狸再罩一层跑色的光，读起来就是廉价 LED 彩灯。
         RenderType glowType = RenderType.eyes(FOX_GLOW_MASK);
-        foxModel.renderToBuffer(
-                poseStack, new IridescentVertexConsumer(bufferSource.getBuffer(glowType), foxPhase, 0.0F),
-                packedLight, OverlayTexture.NO_OVERLAY, ((int) (FOX_GLOW_ALPHA * 255) << 24) | 0xFFFFFF);
+        var glow = new IridescentVertexConsumer(bufferSource.getBuffer(glowType), foxPhase, 0.0F);
+        int glowColor = ((int) (FOX_GLOW_ALPHA * 255) << 24) | 0xFFFFFF;
+        foxModel.renderToBuffer(poseStack, glow, packedLight, OverlayTexture.NO_OVERLAY, glowColor);
+        foxModel.renderJaw(poseStack, glow, packedLight, OverlayTexture.NO_OVERLAY, glowColor);
         if (bufferSource instanceof MultiBufferSource.BufferSource batch) {
             batch.endBatch(glowType);
         }
@@ -166,7 +172,7 @@ public final class CankerbringerShotRenderer extends AbstractNitrateEntityRender
     }
 
     /**
-     * 客户端临时狐狸：只给 {@link FoxModel} 摆姿势用，从不进世界。
+     * 客户端临时狐狸：只给模型摆姿势用，从不进世界。
      */
     private Fox foxOf(CankerbringerShotEntity entity) {
         Level level = entity.level();

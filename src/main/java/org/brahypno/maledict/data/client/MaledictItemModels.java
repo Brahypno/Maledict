@@ -16,6 +16,7 @@ import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.curio.enlightenment.AgeOfEnlightenmentItem;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
 import org.brahypno.maledict.common.item.curio.starwater.StarwaterReflectionItem;
+import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowType;
 import org.brahypno.maledict.registry.MaledictItems;
@@ -66,14 +67,7 @@ public final class MaledictItemModels extends ItemModelProvider {
         basicItem(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get());
         basicItem(MaledictItems.LIGHTFALL_CODEX.get());
         basicItem(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get());
-        var loaded = withExistingParent("cankerbringer_loaded", mcLoc("item/generated"))
-                .texture("layer0", modLoc("item/cankerbringer_loaded"));
-        var unlocked = withExistingParent("cankerbringer_unlocked", mcLoc("item/generated"))
-                .texture("layer0", modLoc("item/cankerbringer_unlocked"));
-        var cankerbringer = basicItem(MaledictItems.CANKERBRINGER.get());
-        var state = org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem.STATE_PROPERTY;
-        cankerbringer.override().predicate(state, 0.5F).model(unlocked).end();
-        cankerbringer.override().predicate(state, 1.0F).model(loaded).end();
+        registerCankerbringerModels();
         basicItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get());
         basicItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
 
@@ -232,6 +226,32 @@ public final class MaledictItemModels extends ItemModelProvider {
         sword.customLoader(SeparateTransformsModelBuilder::begin)
              .base(held)
              .perspective(ItemDisplayContext.GUI, gui);
+    }
+
+    private void registerCankerbringerModels() {
+        var unlocked = withExistingParent("cankerbringer_unlocked", mcLoc("item/handheld"))
+                .texture("layer0", modLoc("item/cankerbringer_unlocked"));
+        var loaded = withExistingParent("cankerbringer_loaded", mcLoc("item/handheld"))
+                .texture("layer0", modLoc("item/cankerbringer_loaded"));
+        var fox = getBuilder("cankerbringer_fox")
+                .parent(new ModelFile.UncheckedModelFile(mcLoc("builtin/entity")))
+                .texture("particle", modLoc("item/cankerbringer"))
+                .transforms()
+                .transform(ItemDisplayContext.GUI).rotation(15, 132, 0).scale(1.42F).end()
+                .transform(ItemDisplayContext.FIXED).rotation(0, 110, 0).scale(0.74F).end()
+                .transform(ItemDisplayContext.GROUND).translation(0, 2, 0).scale(0.36F).end()
+                .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
+                    .rotation(-CankerbringerItem.LAUNCH_PITCH_OFFSET, 0, 0)
+                    .translation(-2.8F, 4.4F, -1.5F).scale(0.50F).end()
+                .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                    .rotation(90.0F - CankerbringerItem.LAUNCH_PITCH_OFFSET, 0, 0)
+                    .translation(0.8F, 2, 0.75F).scale(0.64F).end()
+                .end();
+        withExistingParent("cankerbringer", mcLoc("item/handheld"))
+                .texture("layer0", modLoc("item/cankerbringer"))
+                .override().predicate(CankerbringerItem.STATE_PROPERTY, 0.5F).model(unlocked).end()
+                .override().predicate(CankerbringerItem.STATE_PROPERTY, 1.0F).model(loaded).end()
+                .override().predicate(CankerbringerItem.FOX_PROPERTY, 1.0F).model(fox).end();
     }
 
     private void registerHangmanFoolModels() {

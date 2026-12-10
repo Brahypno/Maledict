@@ -36,6 +36,8 @@ public final class MaledictItemProperties {
         event.enqueueWork(() -> {
             ItemProperties.register(MaledictItems.CANKERBRINGER.get(), CankerbringerItem.STATE_PROPERTY,
                                     (stack, level, entity, seed) -> CankerbringerItem.modelState(stack) * 0.5F);
+            ItemProperties.register(MaledictItems.CANKERBRINGER.get(), CankerbringerItem.FOX_PROPERTY,
+                                    (stack, level, entity, seed) -> CankerbringerItem.isFoxPounce(stack) ? 1.0F : 0.0F);
             registerBowProperties(MaledictItems.REMEMBRANCE_BOW.get());
             registerBowProperties(MaledictItems.ELEGY_BOW.get());
             registerEnlightenedProperty(MaledictItems.AGE_OF_ENLIGHTENMENT.get());

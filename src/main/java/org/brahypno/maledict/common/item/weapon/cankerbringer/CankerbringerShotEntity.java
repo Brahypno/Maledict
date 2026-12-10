@@ -26,7 +26,6 @@ import team.lodestar.lodestone.helpers.RandomHelper;
 import team.lodestar.lodestone.systems.easing.Easing;
 import team.lodestar.lodestone.systems.particle.ParticleEffectSpawner;
 import team.lodestar.lodestone.systems.particle.SimpleParticleOptions.ParticleSpritePicker;
-import team.lodestar.lodestone.systems.particle.builder.AbstractParticleBuilder;
 import team.lodestar.lodestone.systems.particle.builder.WorldParticleBuilder;
 import team.lodestar.lodestone.systems.particle.data.GenericParticleData;
 import team.lodestar.lodestone.systems.particle.data.color.ColorParticleData;
@@ -191,11 +190,11 @@ public final class CankerbringerShotEntity extends AbstractNitrateEntity {
         lightSpecs.getBuilder()
                 .multiplyLifetime(1.5F)
                 .setMotion(norm)
-                .modifyData(AbstractParticleBuilder::getScaleData, data -> data.multiplyValue(LIGHT_SCALE));
+                .modifyScaleData(data -> data.multiplyValue(LIGHT_SCALE));
         lightSpecs.getBloomBuilder()
                 .multiplyLifetime(1.5F)
                 .setMotion(norm)
-                .modifyData(AbstractParticleBuilder::getScaleData, data -> data.multiplyValue(LIGHT_SCALE));
+                .modifyScaleData(data -> data.multiplyValue(LIGHT_SCALE));
         lightSpecs.spawnParticles();
 
         float scalar = this.age > 1190 ? 1.0F - (float) (this.age - 1200 + 10) / 10.0F : 1.0F;

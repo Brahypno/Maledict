@@ -43,6 +43,9 @@ public class CankerbringerItem extends Item {
      */
     public static final ResourceLocation STATE_PROPERTY =
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "cankerbringer_state");
+    public static final ResourceLocation FOX_PROPERTY =
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "cankerbringer_fox");
+    public static final float LAUNCH_PITCH_OFFSET = -10.0F;
 
     private static final int UNLOCK_COOLDOWN = 100;
     private static final int PRIME_COOLDOWN = 20;
@@ -61,7 +64,7 @@ public class CankerbringerItem extends Item {
     }
 
     /**
-     * 彩蛋判定：这件工具被铁砧改名为「飞狐」或「Fox Pounce」时，射出的弹药换成狐狸外观。
+     * 彩蛋判定：这件工具被铁砧改名为「飞狐」或「Fox Pounce」时，物品和射弹都换成狐狸外观。
      * 只影响客户端外观，弹药消耗、耐久、爆炸次数、伤害与嬗变一律照旧。
      */
     public static boolean isFoxPounce(ItemStack stack) {
@@ -149,7 +152,7 @@ public class CankerbringerItem extends Item {
                             .add(0.5 * Math.sin(Math.toRadians((float) angle - player.yHeadRot)),
                                  player.getBbHeight() * 2.0F / 3.0F,
                                  0.5 * Math.cos(Math.toRadians((float) angle - player.yHeadRot)));
-                    shot.shootFromRotation(player, player.getXRot(), player.getYRot(), -10.0F, 1.25F, 0.9F);
+                    shot.shootFromRotation(player, player.getXRot(), player.getYRot(), LAUNCH_PITCH_OFFSET, 1.25F, 0.9F);
                     shot.setPos(spawn);
                     level.addFreshEntity(shot);
                 }

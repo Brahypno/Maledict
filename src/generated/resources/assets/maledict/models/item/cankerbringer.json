@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "minecraft:item/handheld",
   "overrides": [
     {
       "model": "maledict:item/cankerbringer_unlocked",
@@ -11,6 +11,12 @@
       "model": "maledict:item/cankerbringer_loaded",
       "predicate": {
         "maledict:cankerbringer_state": 1.0
+      }
+    },
+    {
+      "model": "maledict:item/cankerbringer_fox",
+      "predicate": {
+        "maledict:cankerbringer_fox": 1.0
       }
     }
   ],

@@ -30,6 +30,10 @@ public final class MaledictLanguage extends LanguageProvider {
         addOwnDamageDeathMessages();
         addGloamAntimonyTranslations();
         addConfigTranslations();
+        addLocalized("sounds.maledict.item.cankerbringer.unlock", "孳疮者：解扣", "Cankerbringer: Unlatched");
+        addLocalized("sounds.maledict.item.cankerbringer.prime", "孳疮者：装药", "Cankerbringer: Charged");
+        addLocalized("sounds.maledict.item.cankerbringer.fire", "孳疮者：开火", "Cankerbringer: Fired");
+        addLocalized("sounds.maledict.item.cankerbringer.lock", "孳疮者：合扣", "Cankerbringer: Latched");
         if ("zh_cn".equals(locale)){
             add("maledict.codex.arrow_index", "精魂箭目录");
             add("maledict.codex.rune_index", "符文目录");

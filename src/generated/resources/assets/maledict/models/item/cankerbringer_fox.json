@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:builtin/entity",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        10,
+        0,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "translation": [
+        -2.8,
+        4.4,
+        -1.5
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        110,
+        0
+      ],
+      "scale": [
+        0.74,
+        0.74,
+        0.74
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.36,
+        0.36,
+        0.36
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ]
+    },
+    "gui": {
+      "rotation": [
+        15,
+        132,
+        0
+      ],
+      "scale": [
+        1.42,
+        1.42,
+        1.42
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        100,
+        0,
+        0
+      ],
+      "scale": [
+        0.64,
+        0.64,
+        0.64
+      ],
+      "translation": [
+        0.8,
+        2,
+        0.75
+      ]
+    }
+  },
+  "textures": {
+    "particle": "maledict:item/cankerbringer"
+  }
+}
