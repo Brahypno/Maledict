@@ -122,9 +122,7 @@ public final class FirstVicissitudeBossModel
         float partialTick = net.minecraft.util.Mth.clamp(ageInTicks - entity.tickCount, 0.0F, 1.0F);
         renderAge = entity.level().getGameTime() + partialTick;
         renderWingFold = entity.getWingFold(partialTick);
-        float blend = entity.getPhaseTwoBlend();
-        sheddingTicks = blend * FirstVicissitudeBossEntity.TRANSITION_TICKS;
-        if (blend > 0 && blend < 1) sheddingTicks += partialTick;
+        sheddingTicks = entity.getPhaseTwoBlend(partialTick) * FirstVicissitudeBossEntity.TRANSITION_TICKS;
         pose.copyFrom(entity.poseForRender(partialTick));
         applyPose(pose);
         matrices.update(pose);

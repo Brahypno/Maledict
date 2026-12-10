@@ -239,11 +239,45 @@ public final class VicissitudeRig {
         pose.bareWings = phaseTwo || phaseTwoBlend >= 1.0F;
         applyStage(pose, phaseTwoBlend);
         applyIdle(pose, idleTicks, phaseTwoBlend);
+        relaxForearms(pose, action, actionTicks, idleTicks, deathTicks);
         applyAction(pose, action, actionTicks, actionLeft);
         applyFold(pose, wingFold);
         applyHurt(pose, hurtTicks);
         applyDeath(pose, deathTicks);
+        seatWingHands(pose, phaseTwoBlend);
         solve(pose);
+    }
+
+    private static final Joint[] LEFT_QUILLS = {Joint.WING_LEFT_FEATHER_1, Joint.WING_LEFT_FEATHER_2,
+            Joint.WING_LEFT_FEATHER_3, Joint.WING_LEFT_FEATHER_4};
+    private static final Joint[] RIGHT_QUILLS = {Joint.WING_RIGHT_FEATHER_1, Joint.WING_RIGHT_FEATHER_2,
+            Joint.WING_RIGHT_FEATHER_3, Joint.WING_RIGHT_FEATHER_4};
+
+    // The feathers let go from the shoulder outwards. Their release pose is
+    // sampled on this same clock, so the hand can move on underneath them.
+    private static void seatWingHands(Pose pose, float phase) {
+        if (phase <= .30F) return;
+        float arm = smooth((phase - .30F) / .43F);
+        float hand = smooth((phase - .40F) / .40F);
+        for (int side = -1; side <= 1; side += 2) {
+            boolean left = side > 0;
+            Joint elbow = left ? Joint.WING_LEFT_OUTER : Joint.WING_RIGHT_OUTER;
+            // Seat the hinge in the proximal curve of the upper crescent.
+            pose.addOffset(elbow, 0, -6.0F * arm, 1.1F * arm);
+            settle(pose, elbow, -16.0F * side, arm);
+            settle(pose, left ? Joint.WING_LEFT_LOWER : Joint.WING_RIGHT_LOWER, -3.0F * side, hand);
+            settle(pose, left ? Joint.WING_LEFT_FEATHERS : Joint.WING_RIGHT_FEATHERS, 2.0F * side, hand);
+            for (int i = 0; i < 4; i++) {
+                Joint finger = (left ? LEFT_QUILLS : RIGHT_QUILLS)[i];
+                float curl = smooth((phase - .40F - i * .035F) / .34F);
+                settle(pose, finger, (-3.0F - i * 2.0F) * side, curl);
+            }
+        }
+    }
+
+    private static void settle(Pose pose, Joint joint, float roll, float weight) {
+        pose.setRotation(joint, pose.rotX(joint) * (1 - weight), pose.rotY(joint) * (1 - weight),
+                lerp(pose.rotZ(joint), roll, weight));
     }
 
     private static void applyStage(Pose pose, float blend) {
@@ -268,6 +302,21 @@ public final class VicissitudeRig {
         pose.setRotation(Joint.HALO_FRAGMENT_2, 0.0F, 0.0F, 99.0F);
         pose.setRotation(Joint.HALO_FRAGMENT_3, 0.0F, 0.0F, 163.0F);
         pose.setRotation(Joint.HALO_FRAGMENT_4, 0.0F, 0.0F, -108.0F);
+    }
+
+    private static void relaxForearms(Pose pose, Action action, float t, float age, float deathTicks) {
+        float rest = 1;
+        if (action != null && action != Action.NONE) {
+            float last = action.duration() - 1;
+            rest -= heldPose(t, 0, 4, last - 4, last);
+        }
+        if (deathTicks >= 0) rest *= 1 - smooth(deathTicks / 8);
+        // Only the scythe hand rolls into an attack grip. The free hand's
+        // knuckles face outward in the mesh, independently of elbow flexion.
+        float breath = (float) Math.sin(age * Math.PI / 56);
+        pose.addRotation(Joint.FOREARM_RIGHT, -4 * rest, 94 * rest, 0);
+        pose.addRotation(Joint.ARM_LEFT, (2 + 3 * breath) * rest, 0, -2 * breath * rest);
+        pose.addRotation(Joint.FOREARM_LEFT, (-10 + 4 * breath) * rest, 0, 0);
     }
 
     private static void applyIdle(Pose pose, float ticks, float phaseTwoBlend) {
@@ -426,23 +475,7 @@ public final class VicissitudeRig {
                 pose.addRotation(Joint.FOREARM_LEFT, -14.0F * wind, 0.0F, 0.0F);
                 dragWingsYaw(pose, 12.0F * (swing - swingLag));
             }
-            case SLASH_HORIZONTAL -> {
-                float bodyYaw = 30.0F * wind - 62.0F * swing;
-                pose.addRotation(Joint.BODY, 0.0F, bodyYaw, 0.0F);
-                pose.addRotation(Joint.TORSO, 0.0F, 16.0F * wind - 36.0F * swing, 0.0F);
-                pose.addRotation(Joint.ARM_RIGHT, 44.0F * wind - 104.0F * swing, 0.0F, 26.0F * wind);
-                pose.addRotation(Joint.FOREARM_RIGHT, 52.0F * wind - 78.0F * swing, 0.0F, 0.0F);
-                pose.addRotation(Joint.ARM_LEFT, 34.0F * windLag - 52.0F * swingLag, 0.0F,
-                                 -20.0F * wind + 30.0F * swing);
-                pose.addRotation(Joint.FOREARM_LEFT, 20.0F * windLag - 30.0F * swingLag, 0.0F, 0.0F);
-                dragWingsYaw(pose, bodyYaw - (30.0F * windLag - 62.0F * swingLag));
-                pose.addRotation(Joint.LOWER_ROOT, 0.0F, -bodyYaw * 0.22F, 0.0F);
-                pose.addRotation(Joint.SPINE_TAIL_1, 0.0F, -bodyYaw * 0.10F, 0.0F);
-                pose.addRotation(Joint.SPINE_TAIL_2, 0.0F, -bodyYaw * 0.14F, 0.0F);
-                pose.addRotation(Joint.SPINE_TAIL_3, 0.0F, -bodyYaw * 0.18F, 0.0F);
-                lowerWeaponArmForMelee(pose, action.bladeLoweringDegrees(), loweringFade);
-                guardWeaponArm(pose, recovery);
-            }
+            case SLASH_HORIZONTAL -> horizontalSlash(pose, t, lead, loweringFade, recovery);
             case SLASH_VERTICAL -> {
                 float chop = -12.0F * wind + 28.0F * swing;
                 pose.addRotation(Joint.BODY, chop, 0.0F, 0.0F);
@@ -462,28 +495,7 @@ public final class VicissitudeRig {
                 lowerWeaponArmForMelee(pose, action.bladeLoweringDegrees(), loweringFade);
                 guardWeaponArm(pose, recovery);
             }
-            case HEAVY_ATTACK -> {
-                float slam = -20.0F * wind + 36.0F * swing;
-                pose.addRotation(Joint.BODY, slam, 0.0F, 0.0F);
-                pose.addRotation(Joint.TORSO, -14.0F * wind + 28.0F * swing, 0.0F, 0.0F);
-                pose.addRotation(Joint.ARM_RIGHT, 152.0F * wind - 208.0F * swing, 0.0F, 18.0F * wind);
-                pose.addRotation(Joint.FOREARM_RIGHT, 72.0F * wind - 92.0F * swing, 0.0F, 0.0F);
-                pose.addRotation(Joint.HEAD_ROOT, -14.0F * wind + 26.0F * swing, 0.0F, 0.0F);
-                pose.addRotation(Joint.WING_LEFT_ROOT, 0.0F, 0.0F, -24.0F * wind + 36.0F * swing);
-                pose.addRotation(Joint.WING_RIGHT_ROOT, 0.0F, 0.0F, 24.0F * wind - 36.0F * swing);
-                pose.addRotation(Joint.ARM_LEFT, 44.0F * windLag - 78.0F * swingLag, 0.0F,
-                                 -26.0F * wind - 12.0F * swing);
-                pose.addRotation(Joint.FOREARM_LEFT, 30.0F * windLag - 44.0F * swingLag, 0.0F, 0.0F);
-                dragWingsPitch(pose, slam - (-20.0F * windLag + 36.0F * swingLag));
-                pose.addRotation(Joint.WING_LEFT_OUTER, 0.0F, 0.0F, -14.0F * swing);
-                pose.addRotation(Joint.WING_RIGHT_OUTER, 0.0F, 0.0F, 14.0F * swing);
-                pose.addRotation(Joint.LOWER_ROOT, 18.0F * windLag - 30.0F * swingLag, 0.0F, 0.0F);
-                pose.addRotation(Joint.SPINE_TAIL_1, 12.0F * trail + 6.0F * wind, 0.0F, 0.0F);
-                pose.addRotation(Joint.SPINE_TAIL_2, 15.0F * trail + 7.0F * wind, 0.0F, 0.0F);
-                pose.addRotation(Joint.SPINE_TAIL_3, 18.0F * trail + 8.0F * wind, 0.0F, 0.0F);
-                lowerWeaponArmForMelee(pose, action.bladeLoweringDegrees(), loweringFade);
-                guardWeaponArm(pose, recovery);
-            }
+            case HEAVY_ATTACK -> heavyAttack(pose, t, lead, recovery);
             case DASH -> {
                 float taper = power(clamp((total - 1.0F - t) / DASH_SETTLE_TICKS), 1.0F);
                 float lunge = clamp((t - 20.0F) / 12.0F) * taper;
@@ -542,6 +554,95 @@ public final class VicissitudeRig {
             default -> {
             }
         }
+    }
+
+    private static float heldPose(float t, float start, float raised, float leave, float end) {
+        return smooth((t - start) / (raised - start)) * (1 - smooth((t - leave) / (end - leave)));
+    }
+
+    private static void horizontalSlash(Pose pose, float t, ActionSample lead, float lowering, float recovery) {
+        // Turn the breastplate first; the shoulder opens outboard before the
+        // elbow unfolds. The grip passes the original strike pose on tick 8.
+        float chest = heldPose(t, 0, 3, 3.5F, 7.5F);
+        float shoulder = heldPose(t, .5F, 4, 4.5F, 8);
+        float elbow = heldPose(t, 1.5F, 4.5F, 5.5F, 8);
+        float carry = heldPose(t, 8, 10.5F, 11, 16);
+        float catchUp = heldPose(t, 9, 12, 13, 18);
+        float turnBack = 1 - smooth((t - 12) / 7);
+        float wind = lead.wind();
+        float swing = lead.swing() * (1 - smooth((t - 16) / 3));
+        float yaw = lerp(30 * wind - 62 * swing, 10, .50F * chest) * turnBack - 15 * carry;
+        pose.addRotation(Joint.BODY, 0, yaw, -3 * chest + 3 * catchUp);
+        pose.addRotation(Joint.TORSO, 0, lerp(16 * wind - 36 * swing, 23, chest) * turnBack - 7 * carry, 0);
+        pose.addRotation(Joint.HEAD_ROOT, 0, -19 * chest + 7 * carry, 0);
+
+        pose.addOffset(Joint.ARM_RIGHT, 0, -.8F * shoulder, 1.8F * shoulder - 1.5F * carry);
+        pose.addRotation(Joint.ARM_RIGHT, lerp(44 * wind - 104 * swing, -46, shoulder),
+                40 * shoulder - 9 * carry, lerp(26 * wind, 48, shoulder));
+        pose.addRotation(Joint.FOREARM_RIGHT, lerp(52 * wind - 78 * swing, -45, elbow) - 8 * carry,
+                12 * elbow, 0);
+        lowerWeaponArmForMelee(pose, Action.SLASH_HORIZONTAL.bladeLoweringDegrees(), lowering);
+        guardWeaponArm(pose, recovery);
+
+        // The free elbow draws in on the gather, clears the sweep, then
+        // bends once more while the hanging lower body absorbs the turn.
+        float open = heldPose(t, 4, 8.5F, 10.5F, 16);
+        pose.addOffset(Joint.ARM_LEFT, 0, -.6F * chest, -1.3F * chest + 1.2F * open);
+        pose.addRotation(Joint.ARM_LEFT, -24 * chest + 18 * open - 9 * catchUp,
+                -12 * chest - 20 * open, 9 * chest - 38 * open);
+        pose.addRotation(Joint.FOREARM_LEFT, -39 * shoulder - 12 * open - 21 * catchUp,
+                -20 * chest + 26 * open, 0);
+        dragWingsYaw(pose, ((30 * wind - 62 * swing) - (30 * lead.windLag() - 62 * lead.swingLag())) * turnBack);
+        pose.addRotation(Joint.LOWER_ROOT, 0, -yaw * .22F + 8 * catchUp, 0);
+        pose.addRotation(Joint.SPINE_TAIL_1, 0, -yaw * .10F, 0);
+        pose.addRotation(Joint.SPINE_TAIL_2, 0, -yaw * .14F + 4 * catchUp, 0);
+        pose.addRotation(Joint.SPINE_TAIL_3, 0, -yaw * .18F + 6 * catchUp, 0);
+    }
+
+    private static void heavyAttack(Pose pose, float t, ActionSample lead, float recovery) {
+        // The hovering body turns under the weapon first. The cuff catches up
+        // last, then stays raised briefly while the chest starts its descent.
+        float chest = heldPose(t, 0, 12, 16, 23);
+        float shoulder = heldPose(t, 3, 15, 18, 24);
+        float elbow = heldPose(t, 6, 17, 20, 24);
+        float weight = heldPose(t, 28, 32, 34, 44);
+        float trailingCloth = heldPose(t, 23, 29, 33, 48);
+        float finish = 1 - smooth((t - 45) / 4);
+        float wind = lead.wind();
+        float swing = lead.swing() * finish;
+        float windLag = lead.windLag();
+        float swingLag = lead.swingLag() * finish;
+
+        // The existing weapon-side pose drives the blade throughout ticks 24–28.
+        float bodyPitch = -20 * wind + 36 * swing;
+        float chestReturn = 1 - smooth((t - 32) / 13);
+        pose.addRotation(Joint.BODY, lerp(bodyPitch, -9, chest) * chestReturn + 5 * weight,
+                -13 * chest, 4 * chest);
+        pose.addRotation(Joint.TORSO, lerp(-14 * wind + 28 * swing, -12, chest) * chestReturn,
+                -19 * chest + 6 * weight, 7 * chest);
+        pose.addOffset(Joint.BODY, 0, -1.6F * chest + 2.1F * weight, 0);
+        pose.addOffset(Joint.ARM_RIGHT, 0, -1.8F * shoulder + 1.4F * weight, 1.4F * shoulder);
+        pose.addRotation(Joint.ARM_RIGHT, lerp(152 * wind - 208 * swing, -105, shoulder),
+                -12 * shoulder, lerp(18 * wind, 32, shoulder));
+        pose.addRotation(Joint.FOREARM_RIGHT, lerp(72 * wind - 92 * swing, -56, elbow), 0, 0);
+        guardWeaponArm(pose, recovery);
+
+        // The free hand hangs below its shoulder. The head keeps the target
+        // while the breastplate turns, then the lower vestments swing through.
+        pose.addRotation(Joint.HEAD_ROOT, (-14 * wind + 26 * swing) * chestReturn - 5 * chest,
+                12 * chest, -3 * chest);
+        pose.addRotation(Joint.ARM_LEFT, -13 * chest + 9 * weight, 4 * chest, -9 * chest - 4 * weight);
+        pose.addRotation(Joint.FOREARM_LEFT, -12 * shoulder - 7 * weight, 0, 0);
+        pose.addRotation(Joint.WING_LEFT_ROOT, 0, 0, -24 * wind + 36 * swing);
+        pose.addRotation(Joint.WING_RIGHT_ROOT, 0, 0, 24 * wind - 36 * swing);
+        dragWingsPitch(pose, bodyPitch - (-20 * windLag + 36 * swingLag));
+        pose.addRotation(Joint.WING_LEFT_OUTER, 0, 0, -14 * swing);
+        pose.addRotation(Joint.WING_RIGHT_OUTER, 0, 0, 14 * swing);
+        pose.addRotation(Joint.LOWER_ROOT, 18 * windLag - 30 * swingLag - 7 * trailingCloth,
+                10 * chest - 6 * trailingCloth, 0);
+        pose.addRotation(Joint.SPINE_TAIL_1, 12 * lead.trail() + 6 * wind, 0, 0);
+        pose.addRotation(Joint.SPINE_TAIL_2, 15 * lead.trail() + 7 * wind, 5 * trailingCloth, 0);
+        pose.addRotation(Joint.SPINE_TAIL_3, 18 * lead.trail() + 8 * wind, 9 * trailingCloth, 0);
     }
 
     /**
