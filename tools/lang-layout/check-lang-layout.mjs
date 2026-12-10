@@ -16,8 +16,8 @@
 //
 // PAGE_BOTTOM is 182, not the page texture's 172: the book texture is 312x200 and its parchment
 // runs lower than the page texture drawn on top of it, so the text can use one more 10px line.
-// Verified in-game on void.maledict.right_to_fall.1, which holds 17 TextPage lines with the last
-// one short and clear of the frame; the wrapping below reproduced that page line for line.
+// Verified in-game on the former single-page Right to Fall entry. The wrapping below
+// reproduced its 17 TextPage lines, including the short final line, line for line.
 //
 // Usage: node tools/lang-layout/check-lang-layout.mjs
 import { readFileSync, existsSync } from "node:fs";
@@ -118,6 +118,7 @@ const PAGES = {
   "malum.gui.book.entry.page.text.void.maledict.pitch_black_tower.3": "text",
   "malum.gui.book.entry.page.text.void.maledict.umbral_spirited_glass.1": "headline",
   "malum.gui.book.entry.page.text.void.maledict.right_to_fall.1": "text",
+  "malum.gui.book.entry.page.text.void.maledict.right_to_fall.2": "text",
   "malum.gui.book.entry.page.text.void.maledict.lumenfall_bismuth_study.1": "headlineItem",
   "malum.gui.book.entry.page.text.void.maledict.lumenfall_bismuth_study.2": "text",
   "malum.gui.book.entry.page.text.void.maledict.cankerbringer.1": "headlineItem",

@@ -915,7 +915,7 @@ public final class MaledictLanguage extends LanguageProvider {
             add("malum.gui.book.entry." + BLEEDING_EYE_ENTRY + ".description", "The left of Door");
             add("malum.gui.book.entry.page.headline." + BLEEDING_EYE_ENTRY, "Bleeding Eye");
             add("malum.gui.book.entry.page.text." + BLEEDING_EYE_ENTRY + ".1",
-                "Tyrfing cleanly cut out one of my eyes. It was the sacrifice I had expected.");
+                "Tyrving cleanly cut out one of my eyes. It was the sacrifice I had expected.");
             add("malum.gui.book.entry.page.text." + BLEEDING_EYE_ENTRY + ".2",
                 "The eye that remained was consecrated by it,\nand still bleeds without end.\n"
                 + "Everything is stained crimson. But it was worth it.");
@@ -1489,15 +1489,16 @@ public final class MaledictLanguage extends LanguageProvider {
             "唯有鲜血得以见证",
             "Only Blood May Bear Witness");
         add("malum.gui.book.entry.page.text.void.maledict.right_to_fall.1",
-            "并非所有坠入哭泣之井的人， 都有资格抵达它的彼岸。 \n"
-            + "那些仅凭凡俗之眼窥探深渊的 人，终究只会遭到拒绝。 \n"
-            + "或许，唯有抛却凡造的肉眼， 以鲜血铸就新的视界，才能看 见井底真正的道路。 \n"
-            + "届时，便不必再畏惧坠落。",
+            "并非所有坠入哭泣之井的人， 都有资格抵达它的彼岸。\n"
+            + "那些仅凭凡俗之眼窥探深渊的 人，终究只会遭到拒绝。",
             "Not all who descend into the Weeping Well are worthy of reaching the realm beyond.\n"
-            + "Those who gaze into the abyss with naught but mortal eyes shall find themselves rejected.\n"
-            + "Perhaps only by forsaking the eyes of flesh and forging a new vision in blood can one behold "
+            + "Those who gaze into the abyss with naught but mortal eyes shall find themselves rejected.");
+        add("malum.gui.book.entry.page.text.void.maledict.right_to_fall.2",
+            "或许，唯有抛却凡造的肉眼， 以鲜血铸就新的视界，才能看 见井底真正的道路。\n"
+            + "届时，请不必畏惧坠落。",
+            "Perhaps only by forsaking the eyes of flesh and forging a new vision in blood can one behold "
             + "the true path at the bottom of the well.\n"
-            + "Only then shall there be no reason to fear the fall.");
+            + "Only then, fear not the fall.");
     }
 
 

@@ -118,7 +118,7 @@ public final class MaledictCodexEntries {
     private static final int BLEEDING_EYE_Y = SACRIFICE_RITE_Y - 10;
     /**
      * 「坠落的资格」：流血之眼正下方第十格 (0,-30)，同样占 x=0 那条竖列。
-     * 图标借 {@code buildLightfallLink()} 那张哭泣之井按钮，正文只有四段、没有标题页。
+     * 图标借 {@code buildLightfallLink()} 那张哭泣之井按钮，四段正文分为两页。
      */
     private static final String RIGHT_TO_FALL_ENTRY = "void.maledict.right_to_fall";
     private static final int RIGHT_TO_FALL_X = BLEEDING_EYE_X;
@@ -352,6 +352,7 @@ public final class MaledictCodexEntries {
         builder.configureWidget(widget -> widget.setDesign(
                 WidgetDesignType.GRAND.createDesign(WidgetDesignType.FrameType.SOULWOOD, WidgetDesignType.FillingType.DARK)));
         builder.addPage(new TextPage(RIGHT_TO_FALL_ENTRY + ".1"));
+        builder.addPage(new TextPage(RIGHT_TO_FALL_ENTRY + ".2"));
         builder.afterUmbralCrystal();
         entries.add(builder.build());
     }
