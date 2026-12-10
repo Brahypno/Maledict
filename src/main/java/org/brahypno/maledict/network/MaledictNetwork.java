@@ -7,7 +7,9 @@ import org.brahypno.maledict.network.clientbound.DelayedVitalsPacket;
 import org.brahypno.maledict.network.clientbound.MelancholiaAdaptationPacket;
 import org.brahypno.maledict.client.item.curio.melancholia.MelancholiaAdaptationEffects;
 import org.brahypno.maledict.client.entity.weepingWither.ReliquarySummonEffects;
+import org.brahypno.maledict.client.ritual.soulbinding.SoulbindingEffects;
 import org.brahypno.maledict.network.clientbound.ReliquarySummonPacket;
+import org.brahypno.maledict.network.clientbound.SoulbindingEffectPacket;
 import org.brahypno.maledict.network.clientbound.RottenBoneEscapePacket;
 import org.brahypno.maledict.network.clientbound.StarwaterRoundPacket;
 import org.brahypno.maledict.network.clientbound.PitchBlackTowerStaffBeamPacket;
@@ -86,8 +88,9 @@ public final class MaledictNetwork {
      * <p>11 -> 12: 新增镜水映星的下一发轮次同步。
      * <p>12 -> 13: 新增漆黑之塔的分段光束状态、交点与停止报文。
      * <p>13 -> 14: 新增腐枯信标余辉留存速度同步。
+     * <p>14 -> 15: 新增拘魂仪式完成和精魂入器的特效报文。
      */
-    private static final String PROTOCOL = "14";
+    private static final String PROTOCOL = "15";
 
     /**
      * 隐藏锋刃裂隙的广播半径；与客户端 {@code IncursusRiftClientManager} 的绘制视距保持一致。
@@ -131,6 +134,11 @@ public final class MaledictNetwork {
             rottenBoneHandler = (packet, context) -> context.enqueueWork(() -> RottenBoneVortex.spawn(packet));
         }
         registrar.playToClient(RottenBoneEscapePacket.TYPE, RottenBoneEscapePacket.STREAM_CODEC, rottenBoneHandler);
+        IPayloadHandler<SoulbindingEffectPacket> soulbindingHandler = (packet, context) -> {};
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            soulbindingHandler = (packet, context) -> context.enqueueWork(() -> SoulbindingEffects.spawn(packet));
+        }
+        registrar.playToClient(SoulbindingEffectPacket.TYPE, SoulbindingEffectPacket.STREAM_CODEC, soulbindingHandler);
         registrar.playToClient(BossBarStylePacket.TYPE, BossBarStylePacket.STREAM_CODEC, BossBarStylePacket::handle);
         registrar.playToClient(ProjectileReflectionPacket.TYPE, ProjectileReflectionPacket.STREAM_CODEC, ProjectileReflectionPacket::handle);
         registrar.playToClient(WisdomBlackoutPacket.TYPE, WisdomBlackoutPacket.STREAM_CODEC, WisdomBlackoutPacket::handle);
@@ -309,6 +317,21 @@ public final class MaledictNetwork {
     public static void sendRottenBoneEscape(LivingEntity wearer, Vec3 origin) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(wearer,
                 new RottenBoneEscapePacket(wearer.getId(), origin, wearer.position()));
+    }
+
+    public static void sendSoulbindingRite(ServerLevel level, Vec3 crown, boolean soulwood) {
+        sendSoulbindingEffect(level, crown, new SoulbindingEffectPacket(crown, soulwood, null));
+    }
+
+    public static void sendSoulbindingCapture(ServerPlayer player, LivingEntity target) {
+        var capture = new SoulbindingEffectPacket.Capture(target.getId(), player.getId(), target.getType(),
+                target.getBbHeight(), target.yBodyRot, player.position());
+        sendSoulbindingEffect(player.serverLevel(), player.position(),
+                new SoulbindingEffectPacket(target.position(), true, capture));
+    }
+
+    private static void sendSoulbindingEffect(ServerLevel level, Vec3 center, SoulbindingEffectPacket packet) {
+        PacketDistributor.sendToPlayersNear(level, null, center.x, center.y, center.z, 48, packet);
     }
 
     public static void sendStarwaterRound(ServerPlayer player, boolean nextTracks) {

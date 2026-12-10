@@ -8,15 +8,19 @@ import com.sammy.malum.core.systems.rite.SpiritRiteType;
 import com.sammy.malum.core.systems.rite.effect.SpiritRiteEffect;
 import com.sammy.malum.core.systems.spirit.type.SpiritArcanaType;
 import com.sammy.malum.registry.common.magic.MalumSpiritTypes;
+import com.sammy.malum.registry.common.magic.rite.MalumSpiritRiteTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.network.MaledictNetwork;
 import org.brahypno.maledict.registry.MaledictRites;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,9 +32,8 @@ import java.util.List;
  * corrupted (Soulwood) effect, so both halves live here instead of being two separate rites.
  *
  * <p>The rite's actual work is performed by {@link SoulbindingRitual} when the totem base is
- * activated: that is the only place Malum exposes the player who started the rite. The two effects
- * are therefore deliberately empty (a {@code OneShotRiteEffect} that only lets the totem reset);
- * the totem still assembles, lights up and resets as a normal one-time rite.
+ * activated: that is the only place Malum exposes the player who started the rite. The two variants
+ * share a one-time visual effect that runs when the totem finishes assembling.
  *
  * <p>Spirit order is bottom-to-top: Eldritch, Wicked, Arcane. 1.20.1 用 {@code SpiritRiteRegistry}
  * 手工放进静态表并自己查重；1.8.2 换成 {@code DeferredRiteTypes}，所以注册落在
@@ -49,6 +52,11 @@ public final class SoulbindingRite extends SpiritRiteType {
 
     public SoulbindingRite(RiteEffectHolder<? extends SpiritRiteEffect> effect, boolean corrupted) {
         super(effect, corrupted, SPIRITS);
+    }
+
+    public static void showCompletion(TotemBaseBlockEntity totem, ServerLevel level) {
+        Vec3 crown = Vec3.atBottomCenterOf(totem.getBlockPos().above(SPIRITS.size() + 1));
+        MaledictNetwork.sendSoulbindingRite(level, crown, totem.corrupted);
     }
 
     @SubscribeEvent
@@ -112,8 +120,8 @@ public final class SoulbindingRite extends SpiritRiteType {
 
     @Override
     public ResourceLocation getIcon() {
-        // The identifying spirit is the top one (Arcane); Malum's own rite icons are per spirit.
-        return ResourceLocation.fromNamespaceAndPath("malum", "textures/vfx/rite/arcane.png");
+        // Use Malum's native Arcane rite icon for the identifying spirit at the top.
+        return MalumSpiritRiteTypes.UNDIRECTED_RITE.value().getIcon();
     }
 
     @Override

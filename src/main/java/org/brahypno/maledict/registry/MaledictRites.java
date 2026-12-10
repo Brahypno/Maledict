@@ -13,6 +13,7 @@ import org.brahypno.maledict.common.entity.vicissitude.rite.*;
 import org.brahypno.maledict.common.ritual.OneShotRiteEffect;
 import org.brahypno.maledict.common.ritual.invocation.InvocationLedger;
 import org.brahypno.maledict.common.ritual.invocation.InvocationRite;
+import org.brahypno.maledict.common.ritual.soulbinding.SoulbindingRite;
 import org.brahypno.maledict.common.ritual.wisdom.SacrificeRite;
 import org.brahypno.maledict.common.ritual.wisdom.SacrificeRiteType;
 
@@ -47,11 +48,9 @@ public final class MaledictRites {
     public static final RiteHolder<SacrificeRiteType> CORRUPTED_SACRIFICE = RITES.register("corrupted_sacrifice_rite", () ->
             new SacrificeRiteType(SACRIFICE_CORRUPTED, true, sacrificeSpirits()));
 
-    // 拘魂仪式的两个木头变体都不在仪式结束时做事：状态改动发生在激活那一刻（SoulbindingRitual），
-    // 所以这里的 effect 只负责让一次性仪式照常收尾。
+    // 状态改动发生在激活时。图腾组装完成后，两种木头共用同一个演出效果。
     private static final com.sammy.malum.core.systems.registry.rite.RiteEffectHolder<OneShotRiteEffect> SOULBINDING_EFFECT =
-            EFFECTS.register("soulbinding", () -> new OneShotRiteEffect((totem, level) -> {
-            }));
+            EFFECTS.register("soulbinding", () -> new OneShotRiteEffect(SoulbindingRite::showCompletion));
     public static final RiteHolder<org.brahypno.maledict.common.ritual.soulbinding.SoulbindingRite> SOULBINDING =
             RITES.register(org.brahypno.maledict.common.ritual.soulbinding.SoulbindingRite.IDENTIFIER,
                            () -> new org.brahypno.maledict.common.ritual.soulbinding.SoulbindingRite(

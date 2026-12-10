@@ -60,8 +60,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
     private static final String AUFHEBEN_ARMOR_ENTRY = "void.maledict.aufheben_lightward";
 
     /**
-     * 拘魂仪式：**只在学会之后出现**，坐标 (1,8) 在腐枯凋灵 (0,10) 右边一格。
-     * 两半仪式都给：灵魂木附加、符文木解除，各配一页配方。
+     * 拘魂仪式位于腐枯凋灵条目的右上方。首页始终可读，配方与仪式细节在习得拘魂后解锁。
      *
      * <p>1.8.2 里两半是两条独立注册的仪式（{@code corrupted_maledict_soulbinding_rite} /
      * {@code maledict_soulbinding_rite}），1.20.1 那条「一条仪式两套木头」的写法不存在了；
@@ -92,6 +91,8 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
     private static final ResourceLocation VOID_ICON =
             MalumMod.malumPath("textures/gui/book/icons/void_button.png");
 
+    private boolean showingSoulbindingDetails = LightfallCodex.knowsSoulbinding();
+
     private LightfallCodexScreen() {
         super(MalumSoundEvents.ARCANA_SWEETENER_NORMAL, 1024, 2560);
     }
@@ -104,6 +105,18 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         LightfallCodex.rememberView(LightfallCodex.View.LIGHTFALL);
         // false：这一页不是虚空之书，1.20.1 也没给它设 isVoidTouched。
         LightfallCodex.withoutBecomingMalumsMostRecent(() -> SCREEN.openCodexViaItem(false));
+    }
+
+    @Override
+    public void init() {
+        super.init();
+        boolean knowsSoulbinding = LightfallCodex.knowsSoulbinding();
+        if (showingSoulbindingDetails != knowsSoulbinding) {
+            entries.replaceAll(entry -> SOULBINDING_RITE_ENTRY.equals(entry.identifier)
+                    ? buildSoulbindingRite() : entry);
+            setupObjects();
+            showingSoulbindingDetails = knowsSoulbinding;
+        }
     }
 
     @Override
@@ -162,8 +175,10 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         PlacedBookEntryBuilder builder = BookEntry.create(
                 SOULBINDING_RITE_ENTRY, SOULBINDING_RITE_X, SOULBINDING_RITE_Y);
         builder.configureWidget(soulwood().andThen(widget -> widget.setIcon(MaledictItems.SOULBINDING_SEAL)));
-        builder.setEntryCondition(LightfallCodex::knowsSoulbinding);
         builder.addPage(new HeadlineTextPage(SOULBINDING_RITE_ENTRY, SOULBINDING_RITE_ENTRY + ".1"));
+        if (!LightfallCodex.knowsSoulbinding()) {
+            return builder.build();
+        }
         builder.addPage(SpiritInfusionPage.fromOutput(MaledictItems.SOULBINDING_SEAL.get()));
         // 灵魂木（腐化）半：附加封印。仪式页正文与配方页的辉光都取自这项仪式本身。
         builder.addPage(new SpiritRiteTextPage(

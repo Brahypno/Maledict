@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -14,6 +15,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.MaledictTags;
 import org.brahypno.maledict.compat.maid.MaidBondData;
+import org.brahypno.maledict.network.MaledictNetwork;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -100,7 +102,7 @@ public final class SoulbindingKill {
                                                  player.level().getGameTime(), stack.copy()));
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity().level().isClientSide){
             return;
@@ -145,6 +147,7 @@ public final class SoulbindingKill {
         if (SoulbindingData.bind(current, event.getEntity(), event.getSource())){
             player.getInventory().setChanged();
             player.containerMenu.broadcastChanges();
+            MaledictNetwork.sendSoulbindingCapture(player, event.getEntity());
         }
     }
 

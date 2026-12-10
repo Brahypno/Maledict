@@ -17,6 +17,7 @@ AI 保护、启蒙时代、奥术通道、附魔增幅等）记在仓库根的 `
 | [rotten-bone-escape.md](rotten-bone-escape.md) | 朽骨符文脱险落点、风险与特效 |
 | [starwater-reflection.md](starwater-reflection.md) | 镜水映星的偏射、追猎与饰品连携 |
 | [pitch-black-tower.md](pitch-black-tower.md) | 漆黑之塔的持续施法、充能与镜水映星连携 |
+| [soulbinding.md](soulbinding.md) | 拘魂仪式完成与精魂入器的特效 |
 | [blighted-beacon.md](blighted-beacon.md) | 腐枯信标的基座、悲伤储量与五项权能 |
 | [blighted-desert-and-salt-flats.md](blighted-desert-and-salt-flats.md) | 腐枯沙漠、腐枯盐原与各自的地貌 |
 | [inverted-reliquary.md](inverted-reliquary.md) | 倒悬灵柩祭坛的召唤条件与演出 |

@@ -23,6 +23,7 @@
     "GameRendererMixin",
     "MinecraftOutlineMixin",
     "ItemRendererVoidGlintMixin",
+    "ItemRendererSoulbindingMixin",
     "LevelRendererVoidGlintMixin"
   ],
   "injectors": {

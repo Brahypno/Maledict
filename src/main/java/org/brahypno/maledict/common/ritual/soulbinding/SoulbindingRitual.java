@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>Malum activates a totem when a player right-clicks its base, and that click is the only point
  * where the initiating player is exposed to a rite. The checks therefore run here, before Malum
  * starts assembling: Soulwood arms the main-hand tool, Runewood releases it. The rite itself is
- * still registered as one rite with both wood variants; its effects are intentionally dormant.
+ * still has both wood variants, which play their visual effect when the totem assembles.
  *
  * <p>Every failure is reported with a short message and leaves both hands untouched. On success the
  * base is activated through its normal {@code onUseWithItem} path, so the totem assembles and lights
