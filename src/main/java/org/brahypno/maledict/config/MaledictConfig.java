@@ -1,5 +1,6 @@
 package org.brahypno.maledict.config;
 
+import net.neoforged.fml.config.IConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusUpgradeCurve;
 
@@ -7,6 +8,7 @@ import java.util.List;
 
 public final class MaledictConfig {
     public static final ModConfigSpec COMMON_SPEC;
+    public static final IConfigSpec COMMON_FILE_SPEC;
     public static final ModConfigSpec CLIENT_SPEC;
     public static final StarwaterTrackingConfig STARWATER_REFLECTION;
     public static final ModConfigSpec.DoubleValue PITCH_BLACK_TOWER_STAFF_DAMAGE_MULTIPLIER;
@@ -129,6 +131,7 @@ public final class MaledictConfig {
         INFERNAL_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "infernal", List.of(2.2, 20, 3.0));
         ELDRITCH_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "eldritch", List.of(1.85, 30, 4.0));
         WICKED_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "wicked", List.of(1.35, 65, 3.75));
+        builder.pop();
         builder.push("ageOfEnlightenment");
         ENLIGHTENMENT_COOLDOWN_SPEED = builder
                 .comment("How much faster item cooldowns recover while the Age of Enlightenment is worn.",
@@ -147,72 +150,6 @@ public final class MaledictConfig {
                          "vanilla critical hit (the falling attack) still multiplies by 1.5 first",
                          "and is then doubled by this. 1.0 turns the bonus off.")
                 .defineInRange("meleeDamageMultiplier", 2.0D, 1.0D, 100.0D);
-        builder.pop();
-        builder.push("firstVicissitude");
-        VICISSITUDE_BASE_MAX_HEALTH = builder
-                .comment("Minimum max HP for new spawns. Simple x1, Difficult x1.5, Complete x2, Extreme x3.")
-                .defineInRange("baseMaxHealth", 500.0D, 1.0D, 1_000_000.0D);
-        VICISSITUDE_BASE_DAMAGE_CAP = builder
-                .comment("Per-hit cap as a fraction of max HP (0.01 = 1%), before hit location and armor.",
-                        "Simple x5, Difficult x3, Complete/Extreme x1.")
-                .defineInRange("baseDamageCapFraction", 0.01D, 0.0D, 1.0D);
-        VICISSITUDE_INCOMING_DAMAGE = new BossDamageLimitConfig(builder);
-        VICISSITUDE_ENGAGEMENT_RANGE = builder
-                .comment("How far, in blocks, the First Vicissitude picks up and keeps a target.",
-                         "This is the boss' real follow range: beyond it the encounter lets you go,",
-                         "which is the vanilla style death forgiveness behaviour. It has to stay",
-                         "above the 64 block no-fire range, otherwise the boss would drop the target",
-                         "before the approach-without-firing behaviour it is built around can happen.",
-                         "Lower it to make the boss less willing to cross the arena towards you.")
-                .defineInRange("engagementRange", 96.0D, 4.0D, 256.0D);
-        VICISSITUDE_DAMAGE_RANGE = builder
-                .comment("How far, in blocks, the First Vicissitude takes damage at full strength.",
-                         "Beyond it damage falls off linearly and reaches zero at 1.5 times this",
-                         "value, so 48 means full damage to 48 blocks and nothing to hit it with",
-                         "past 72. Damage with no living attacker - environment, commands, falls -",
-                         "ignores this. Keep it above the 7 block distance the boss likes to hold,",
-                         "otherwise its own spacing would blunt every melee hit it takes.")
-                .defineInRange("damageRange", 48.0D, 4.0D, 128.0D);
-        VICISSITUDE_ADAPTATION_LEVEL = builder
-                .comment("Which adaptation this boss is - the number of damage messages it can",
-                         "record at once. 2 is the authored 'adaptation two'. The boss records the",
-                         "damage message (the id behind the death message, such as 'player',",
-                         "'arrow' or 'scythe_sweep') of every hit it takes, and a message it has",
-                         "already recorded deals exponentially less damage - the second hit is",
-                         "e^-1, the third e^-2 and so on. The record has no timer: it is per",
-                         "encounter and only wiped when the boss goes back to being dormant. Once",
-                         "every slot is full, a new message replaces the oldest record, so rotating",
-                         "through three or more damage types stays at full damage. 0 turns the whole",
-                         "adaptation off.")
-                .defineInRange("adaptationLevel", 2, 0, 16);
-        builder.pop();
-        builder.push("demiurge");
-        DEMIURGE_BASE_MAX_HEALTH = builder
-                .comment("Minimum max HP for new spawns. Peaceful/Easy x1, Normal x1.5, Hard x2.")
-                .defineInRange("baseMaxHealth", 400.0D, 1.0D, 1_000_000.0D);
-        DEMIURGE_BASE_DAMAGE_CAP = builder
-                .comment("Per-hit cap before armor, as a fraction of max HP. 0.03 means 3%.")
-                .defineInRange("baseDamageCapFraction", 0.03D, 0.0D, 1.0D);
-        DEMIURGE_INCOMING_DAMAGE = new BossDamageLimitConfig(builder);
-        DEMIURGE_CHARGE_DAMAGE = builder.comment("Base charge damage before the world difficulty multiplier.")
-                                        .defineInRange("chargeDamage", 7.0D, 0.0D, 10000.0D);
-        DEMIURGE_LASER_DAMAGE = builder.comment("Base damage per laser pulse before the world difficulty multiplier.")
-                                       .defineInRange("laserDamage", 6.0D, 0.0D, 10000.0D);
-        DEMIURGE_RAIN_DAMAGE = builder.comment("Base damage per tear before the world difficulty multiplier.")
-                                      .defineInRange("rainDamage", 8.0D, 0.0D, 10000.0D);
-        DEMIURGE_SWEEP_DAMAGE = builder.comment("Base damage of one serpent sweep before the world difficulty multiplier.")
-                                       .defineInRange("sweepDamage", 10.0D, 0.0D, 10000.0D);
-        DEMIURGE_PILLAR_RISE_DAMAGE = builder.comment("Base damage when a False Creation pillar rises through a target.")
-                                             .defineInRange("pillarRiseDamage", 8.0D, 0.0D, 10000.0D);
-        DEMIURGE_PILLAR_EXPLOSION_DAMAGE = builder.comment("Base damage of a pillar's normal timed explosion.")
-                                                  .defineInRange("pillarExplosionDamage", 8.0D, 0.0D, 10000.0D);
-        DEMIURGE_PILLAR_EMPOWERED_DAMAGE = builder.comment("Base damage of a sweep-triggered empowered pillar explosion.")
-                                                  .defineInRange("pillarEmpoweredDamage", 12.0D, 0.0D, 10000.0D);
-        // Durability was left open in the design. 24 lets an iron sword break a
-        // pillar in four full hits and a netherite sword in three, so clearing a
-        // pillar is a real but affordable alternative to using it as cover.
-        DEMIURGE_PILLAR_HEALTH = builder.comment("Health of one False Creation pillar; destroyed by player damage only.")
-                                        .defineInRange("pillarHealth", 24, 1, 10000);
         builder.pop();
         builder.push("soulbinding");
         SOULBINDING_SPIRIT_SOUND_COOLDOWN = builder
@@ -310,8 +247,74 @@ public final class MaledictConfig {
                          "belong to the full-size burst).")
                 .defineInRange("releaseRadianceRadius", 0.35D, 0.1D, 1.0D);
         builder.pop();
+        builder.push("firstVicissitude");
+        VICISSITUDE_BASE_MAX_HEALTH = builder
+                .comment("Minimum max HP for new spawns. Simple x1, Difficult x1.5, Complete x2, Extreme x3.")
+                .defineInRange("baseMaxHealth", 500.0D, 1.0D, 1_000_000.0D);
+        VICISSITUDE_BASE_DAMAGE_CAP = builder
+                .comment("Per-hit cap as a fraction of max HP (0.01 = 1%), before hit location and armor.",
+                        "Simple x5, Difficult x3, Complete/Extreme x1.")
+                .defineInRange("baseDamageCapFraction", 0.01D, 0.0D, 1.0D);
+        VICISSITUDE_INCOMING_DAMAGE = new BossDamageLimitConfig(builder);
+        VICISSITUDE_ENGAGEMENT_RANGE = builder
+                .comment("How far, in blocks, the First Vicissitude picks up and keeps a target.",
+                         "This is the boss' real follow range: beyond it the encounter lets you go,",
+                         "which is the vanilla style death forgiveness behaviour. It has to stay",
+                         "above the 64 block no-fire range, otherwise the boss would drop the target",
+                         "before the approach-without-firing behaviour it is built around can happen.",
+                         "Lower it to make the boss less willing to cross the arena towards you.")
+                .defineInRange("engagementRange", 96.0D, 4.0D, 256.0D);
+        VICISSITUDE_DAMAGE_RANGE = builder
+                .comment("How far, in blocks, the First Vicissitude takes damage at full strength.",
+                         "Beyond it damage falls off linearly and reaches zero at 1.5 times this",
+                         "value, so 48 means full damage to 48 blocks and nothing to hit it with",
+                         "past 72. Damage with no living attacker - environment, commands, falls -",
+                         "ignores this. Keep it above the 7 block distance the boss likes to hold,",
+                         "otherwise its own spacing would blunt every melee hit it takes.")
+                .defineInRange("damageRange", 48.0D, 4.0D, 128.0D);
+        VICISSITUDE_ADAPTATION_LEVEL = builder
+                .comment("Which adaptation this boss is - the number of damage messages it can",
+                         "record at once. 2 is the authored 'adaptation two'. The boss records the",
+                         "damage message (the id behind the death message, such as 'player',",
+                         "'arrow' or 'scythe_sweep') of every hit it takes, and a message it has",
+                         "already recorded deals exponentially less damage - the second hit is",
+                         "e^-1, the third e^-2 and so on. The record has no timer: it is per",
+                         "encounter and only wiped when the boss goes back to being dormant. Once",
+                         "every slot is full, a new message replaces the oldest record, so rotating",
+                         "through three or more damage types stays at full damage. 0 turns the whole",
+                         "adaptation off.")
+                .defineInRange("adaptationLevel", 2, 0, 16);
+        builder.pop();
+        builder.push("demiurge");
+        DEMIURGE_BASE_MAX_HEALTH = builder
+                .comment("Minimum max HP for new spawns. Peaceful/Easy x1, Normal x1.5, Hard x2.")
+                .defineInRange("baseMaxHealth", 400.0D, 1.0D, 1_000_000.0D);
+        DEMIURGE_BASE_DAMAGE_CAP = builder
+                .comment("Per-hit cap before armor, as a fraction of max HP. 0.03 means 3%.")
+                .defineInRange("baseDamageCapFraction", 0.03D, 0.0D, 1.0D);
+        DEMIURGE_INCOMING_DAMAGE = new BossDamageLimitConfig(builder);
+        DEMIURGE_CHARGE_DAMAGE = builder.comment("Base charge damage before the world difficulty multiplier.")
+                                        .defineInRange("chargeDamage", 7.0D, 0.0D, 10000.0D);
+        DEMIURGE_LASER_DAMAGE = builder.comment("Base damage per laser pulse before the world difficulty multiplier.")
+                                       .defineInRange("laserDamage", 6.0D, 0.0D, 10000.0D);
+        DEMIURGE_RAIN_DAMAGE = builder.comment("Base damage per tear before the world difficulty multiplier.")
+                                      .defineInRange("rainDamage", 8.0D, 0.0D, 10000.0D);
+        DEMIURGE_SWEEP_DAMAGE = builder.comment("Base damage of one serpent sweep before the world difficulty multiplier.")
+                                       .defineInRange("sweepDamage", 10.0D, 0.0D, 10000.0D);
+        DEMIURGE_PILLAR_RISE_DAMAGE = builder.comment("Base damage when a False Creation pillar rises through a target.")
+                                             .defineInRange("pillarRiseDamage", 8.0D, 0.0D, 10000.0D);
+        DEMIURGE_PILLAR_EXPLOSION_DAMAGE = builder.comment("Base damage of a pillar's normal timed explosion.")
+                                                  .defineInRange("pillarExplosionDamage", 8.0D, 0.0D, 10000.0D);
+        DEMIURGE_PILLAR_EMPOWERED_DAMAGE = builder.comment("Base damage of a sweep-triggered empowered pillar explosion.")
+                                                  .defineInRange("pillarEmpoweredDamage", 12.0D, 0.0D, 10000.0D);
+        // Durability was left open in the design. 24 lets an iron sword break a
+        // pillar in four full hits and a netherite sword in three, so clearing a
+        // pillar is a real but affordable alternative to using it as cover.
+        DEMIURGE_PILLAR_HEALTH = builder.comment("Health of one False Creation pillar; destroyed by player damage only.")
+                                        .defineInRange("pillarHealth", 24, 1, 10000);
         builder.pop();
         COMMON_SPEC = builder.build();
+        COMMON_FILE_SPEC = new IncursusConfigMigration(COMMON_SPEC);
 
         ModConfigSpec.Builder clientBuilder = new ModConfigSpec.Builder();
         clientBuilder.push("firstVicissitude");

@@ -56,3 +56,18 @@
 默认支持 Malum 的织魂袋和精魂罐。整合包可以将其他便携容器加入物品标签 `maledict:incursus_spirit_containers`，前提是容器通过 NeoForge 物品存储能力支持提取。只读取被点中容器的直接槽位，按实际取出的精魂结算。成功一次播放一次声音，背包上方显示消耗数量和升了几级。关掉背包后，尚未消失的提示显示在操作栏。
 
 一次点击每种精魂最多吸收 1,000,000 个，一个容器最多执行 16,384 次成功提取。多余精魂留在来源中，可再次点击。若调低成本后已有大量积存进度，每次最多为每项结算 4,096 级，余量留在刀上。下一级成本超出 64 位进度范围，或已有等级精确到无法再表示加 1 时，该项显示「超出数值范围」，并停止吞噬该类精魂。
+
+## 配置节迁移
+
+`config/maledict-common.toml` 的 `[incursusBlade]` 下保留 `aerialPotionEffectsOnly`、`[incursusBlade.upgradeCostCoefficients]` 和 `[incursusBlade.upgradeCostExponents]`。以下功能的配置节已移到根级。加载时会自动迁移旧节及其子节，根级已有的键优先，旧值补齐缺失的键。
+
+| 旧节 | 根级节 |
+| --- | --- |
+| `[incursusBlade.ageOfEnlightenment]` | `[ageOfEnlightenment]` |
+| `[incursusBlade.soulbinding]` | `[soulbinding]` |
+| `[incursusBlade.aufhebenLightward]` | `[aufhebenLightward]` |
+| `[incursusBlade.baronCeremonialStaff]` | `[baronCeremonialStaff]` |
+| `[incursusBlade.emperorInTheEggshell]` | `[emperorInTheEggshell]` |
+| `[incursusBlade.lumenfall]` | `[lumenfall]` |
+| `[incursusBlade.firstVicissitude]` | `[firstVicissitude]` |
+| `[incursusBlade.demiurge]` | `[demiurge]` |

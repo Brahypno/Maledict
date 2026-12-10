@@ -23,7 +23,7 @@ public final class Maledict {
 
     public Maledict(IEventBus modBus, ModContainer container) {
 
-        container.registerConfig(ModConfig.Type.COMMON, MaledictConfig.COMMON_SPEC);
+        container.registerConfig(ModConfig.Type.COMMON, MaledictConfig.COMMON_FILE_SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, MaledictConfig.CLIENT_SPEC);
         org.brahypno.maledict.registry.MaledictAttachments.TYPES.register(modBus);
         org.brahypno.maledict.registry.MaledictRites.EFFECTS.register(modBus);

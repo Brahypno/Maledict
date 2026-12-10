@@ -71,7 +71,7 @@ public record ItemTooltipConfigPacket(Map<String, IncursusUpgradeCurve> curves, 
     @SubscribeEvent
     public static void onConfigReload(ModConfigEvent.Reloading event) {
         var server = ServerLifecycleHooks.getCurrentServer();
-        if (event.getConfig().getSpec() == MaledictConfig.COMMON_SPEC && server != null) {
+        if (event.getConfig().getSpec() == MaledictConfig.COMMON_FILE_SPEC && server != null) {
             server.execute(() -> {
                 var packet = current();
                 for (var player : server.getPlayerList().getPlayers()) PacketDistributor.sendToPlayer(player, packet);

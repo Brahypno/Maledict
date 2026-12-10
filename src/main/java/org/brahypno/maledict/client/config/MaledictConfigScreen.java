@@ -31,10 +31,9 @@ public final class MaledictConfigScreen extends Screen {
         this(parent, text("title"), List.of(
                 category("items", MaledictConfig.COMMON_SPEC,
                         "hangmanFool", "starwaterReflection", "pitchBlackTower", "incursusBlade",
-                        "incursusBlade.ageOfEnlightenment", "incursusBlade.aufhebenLightward",
-                        "incursusBlade.baronCeremonialStaff", "incursusBlade.emperorInTheEggshell",
-                        "incursusBlade.lumenfall", "incursusBlade.soulbinding", "gloamAntimony"),
-                category("creatures", MaledictConfig.COMMON_SPEC, "incursusBlade.demiurge", "incursusBlade.firstVicissitude"),
+                        "ageOfEnlightenment", "aufhebenLightward", "baronCeremonialStaff",
+                        "emperorInTheEggshell", "lumenfall", "soulbinding", "gloamAntimony"),
+                category("creatures", MaledictConfig.COMMON_SPEC, "demiurge", "firstVicissitude"),
                 category("client", MaledictConfig.CLIENT_SPEC, "firstVicissitude", "incursusRift", "infrared")), false);
     }
 
@@ -53,12 +52,11 @@ public final class MaledictConfigScreen extends Screen {
         });
     }
 
-    private static Row group(ModConfigSpec spec, String path) {
-        List<String> segments = List.of(path.split("\\."));
-        Component title = groupName(segments.get(segments.size() - 1));
+    private static Row group(ModConfigSpec spec, String key) {
+        Component title = groupName(key);
         return new Row(title, screen -> {
-            UnmodifiableConfig values = spec.getValues().get(segments);
-            var entries = path.equals("incursusBlade") ? incursusRows(spec, values) : rows(spec, values);
+            UnmodifiableConfig values = spec.getValues().get(key);
+            var entries = key.equals("incursusBlade") ? incursusRows(spec, values) : rows(spec, values);
             screen.minecraft.setScreen(new MaledictConfigScreen(screen, title, entries, false));
         });
     }

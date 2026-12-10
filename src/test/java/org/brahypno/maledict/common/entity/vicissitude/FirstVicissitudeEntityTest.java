@@ -158,7 +158,7 @@ public final class FirstVicissitudeEntityTest {
         helper.assertTrue(boss.getHealth() == 1500 && boss.getVitalityMaximum() == 1500,
                 "New registered extreme boss must actually initialize 1500 authoritative health");
         UnmodifiableConfig incoming = MaledictConfig.COMMON_SPEC.getValues()
-                .get("incursusBlade.firstVicissitude.incomingDamage");
+                .get("firstVicissitude.incomingDamage");
         ModConfigSpec.BooleanValue scaling = incoming.get("scaleWithWorldDifficulty");
         ModConfigSpec.DoubleValue worldMultiplier = incoming.get(helper.getLevel().getDifficulty().getKey() + "Multiplier");
         var maximum = MaledictConfig.VICISSITUDE_BASE_MAX_HEALTH;

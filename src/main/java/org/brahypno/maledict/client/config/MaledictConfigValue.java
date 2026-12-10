@@ -35,21 +35,21 @@ record MaledictConfigValue(ModConfigSpec spec, ModConfigSpec.ConfigValue<?> valu
             return text("timing.worldRestart");
         }
         return switch (String.join(".", value.getPath())) {
-            case "incursusBlade.demiurge.baseMaxHealth", "incursusBlade.firstVicissitude.baseMaxHealth",
-                    "incursusBlade.demiurge.pillarHealth" -> text("timing.spawn");
-            case "incursusBlade.baronCeremonialStaff.speedBonus" -> text("timing.reequip");
+            case "demiurge.baseMaxHealth", "firstVicissitude.baseMaxHealth",
+                    "demiurge.pillarHealth" -> text("timing.spawn");
+            case "baronCeremonialStaff.speedBonus" -> text("timing.reequip");
             default -> Component.empty();
         };
     }
 
     Component description() {
         return switch (String.join(".", value.getPath())) {
-            case "incursusBlade.demiurge.baseMaxHealth" -> text("hint.demiurgeHealth");
-            case "incursusBlade.firstVicissitude.baseMaxHealth" -> text("hint.vicissitudeHealth");
-            case "incursusBlade.firstVicissitude.baseDamageCapFraction" -> text("hint.vicissitudeCap");
-            case "incursusBlade.demiurge.baseDamageCapFraction" -> text("hint.capFraction");
-            case "incursusBlade.demiurge.incomingDamage.scaleWithWorldDifficulty",
-                    "incursusBlade.firstVicissitude.incomingDamage.scaleWithWorldDifficulty" -> text("hint.capDifficulty");
+            case "demiurge.baseMaxHealth" -> text("hint.demiurgeHealth");
+            case "firstVicissitude.baseMaxHealth" -> text("hint.vicissitudeHealth");
+            case "firstVicissitude.baseDamageCapFraction" -> text("hint.vicissitudeCap");
+            case "demiurge.baseDamageCapFraction" -> text("hint.capFraction");
+            case "demiurge.incomingDamage.scaleWithWorldDifficulty",
+                    "firstVicissitude.incomingDamage.scaleWithWorldDifficulty" -> text("hint.capDifficulty");
             default -> Component.empty();
         };
     }
