@@ -3,6 +3,7 @@ package org.brahypno.maledict.common.entity.vicissitude;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.brahypno.changelib.mixin.HealthDataAccess;
 import net.minecraft.gametest.framework.GameTest;
@@ -37,6 +38,7 @@ public final class VicissitudeVitalityTest {
         };
         withListener(listener, () -> boss.hurt(boss.damageSources().generic(), 2));
         equal(helper, initial - 10, boss.getHealth(), "Outer 2 and nested 10 must total 10");
+        boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
         helper.succeed();
     }
 
@@ -50,8 +52,12 @@ public final class VicissitudeVitalityTest {
         withListener(listener, () -> boss.hurt(boss.damageSources().generic(), 10));
         equal(helper, 1, boss.getHealth(), "Canceled death must restore one health");
         helper.runAtTickTime(25, () -> {
-            helper.assertTrue(!boss.isRemoved() && boss.isAlive(), "Canceled death must survive removal deadline");
-            helper.assertTrue(boss.finalDeaths == 0 && boss.lootDrops == 0, "No death callbacks or rewards");
+            try {
+                helper.assertTrue(!boss.isRemoved() && boss.isAlive(), "Canceled death must survive removal deadline");
+                helper.assertTrue(boss.finalDeaths == 0 && boss.lootDrops == 0, "No death callbacks or rewards");
+            } finally {
+                boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            }
             helper.succeed();
         });
     }
@@ -90,6 +96,7 @@ public final class VicissitudeVitalityTest {
         boss.hurt(boss.damageSources().mobAttack(boss), 28);
         equal(helper, initial - Math.max(first, second), boss.getHealth(), "Batch must maximize reduced health loss");
         equal(helper, 0, boss.getAbsorptionAmount(), "Absorption must be consumed once available");
+        boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
         helper.succeed();
     }
 

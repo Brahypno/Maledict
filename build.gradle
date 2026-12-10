@@ -168,6 +168,16 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('test', Test).configure { useJUnitPlatform() }
 
+def gameTestWorlds = layout.buildDirectory.dir('tests/worlds')
+tasks.named('runGameTestServer').configure {
+    doFirst {
+        def worlds = java.nio.file.Files.createDirectories(gameTestWorlds.get().asFile.toPath())
+        def universe = java.nio.file.Files.createTempDirectory(worlds, 'run-')
+        args '--universe', universe.toString(), '--world', 'world'
+        logger.lifecycle("GameTest world: ${universe.resolve('world')}")
+    }
+}
+
 tasks.named('processResources', ProcessResources).configure {
     exclude '.cache/**'
     exclude 'META-INF/mods.toml'

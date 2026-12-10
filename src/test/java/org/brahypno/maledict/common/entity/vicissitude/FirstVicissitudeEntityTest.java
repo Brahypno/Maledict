@@ -236,6 +236,8 @@ public final class FirstVicissitudeEntityTest {
         CompoundTag afterHit = boss.saveWithoutId(new CompoundTag());
         helper.assertTrue(afterHit.getList("DamageAdaptation", Tag.TAG_COMPOUND).getCompound(0).getInt("Hits") == 4,
                 "Real hurt must continue the remembered counter");
+        attacker.discard();
+        boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
         helper.succeed();
     }
 
@@ -253,6 +255,7 @@ public final class FirstVicissitudeEntityTest {
         NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(arrow, new EntityHitResult(boss, collision)));
         helper.assertTrue(boss.incomingHitWeight(boss.damageSources().arrow(arrow, null)) == 1.25F,
                 "Recorded head impact must take the head cap even when the arrow origin is elsewhere");
+        boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
         helper.succeed();
     }
 
@@ -288,6 +291,7 @@ public final class FirstVicissitudeEntityTest {
         player.setYRot(180);
         helper.assertTrue(boss.incomingHitWeight(boss.damageSources().playerAttack(player)) == 1.0F,
                 "The same attacker position looking away must fall back to body");
+        boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
         helper.succeed();
     }
 
@@ -315,6 +319,10 @@ public final class FirstVicissitudeEntityTest {
         helper.assertTrue(normal.getHealth() < normalHealth, "Real swing must hit a standing target in front");
         helper.assertTrue(above.getHealth() == aboveHealth && below.getHealth() == belowHealth,
                 "Same horizontal coordinates on different floors must stay outside the real attack");
+        normal.discard();
+        above.discard();
+        below.discard();
+        boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
         helper.succeed();
     }
 
@@ -342,6 +350,7 @@ public final class FirstVicissitudeEntityTest {
             helper.assertTrue(helper.getLevel().noCollision(boss), "Escape position must be collision free");
         } finally {
             restore.forEach((position, state) -> helper.getLevel().setBlockAndUpdate(position, state));
+            boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
         }
         helper.succeed();
     }
