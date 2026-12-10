@@ -1,5 +1,8 @@
 package org.brahypno.maledict.client;
 
+import org.brahypno.maledict.client.item.equipment.GloamAntimonyArmorModel;
+import org.brahypno.maledict.client.item.weapon.antimony.BestialObsessionOverlay;
+
 import com.sammy.malum.common.item.IVoidItem;
 import com.sammy.malum.visual_effects.ScreenParticleEffects;
 import net.minecraft.client.Minecraft;
@@ -158,6 +161,8 @@ public final class MaledictClientSetup {
         event.registerLayerDefinition(AgeOfEnlightenmentModel.LAYER,
                                       AgeOfEnlightenmentModel::createBodyLayer);
         event.registerLayerDefinition(RavenModel.LAYER, RavenModel::createBodyLayer);
+        event.registerLayerDefinition(GloamAntimonyArmorModel.HELMET, GloamAntimonyArmorModel::createHelmetLayer);
+        event.registerLayerDefinition(GloamAntimonyArmorModel.CHESTPLATE, GloamAntimonyArmorModel::createChestplateLayer);
         event.registerLayerDefinition(org.brahypno.maledict.client.item.equipment.lightward.LightwardArmorModel.HELMET_LAYER,
                                       () -> org.brahypno.maledict.client.item.equipment.lightward.LightwardArmorModel
                                               .createHelmetLayer(Minecraft.getInstance().getResourceManager()));
@@ -185,6 +190,9 @@ public final class MaledictClientSetup {
                 MaledictItems.AUFHEBEN_LIGHTWARD_CHESTPLATE.get(),
                 MaledictItems.AUFHEBEN_LIGHTWARD_LEGGINGS.get(),
                 MaledictItems.AUFHEBEN_LIGHTWARD_BOOTS.get());
+        event.registerItem(GloamAntimonyArmorModel.INSTANCE, MaledictItems.GLOAM_ANTIMONY_HELMET.get(),
+                MaledictItems.GLOAM_ANTIMONY_CHESTPLATE.get(), MaledictItems.GLOAM_ANTIMONY_LEGGINGS.get(),
+                MaledictItems.GLOAM_ANTIMONY_BOOTS.get());
         event.registerItem(
                 org.brahypno.maledict.client.item.weapon.baron.BaronStaffClientExtensions.INSTANCE,
                 MaledictItems.BARON_CEREMONIAL_STAFF.get());
@@ -206,6 +214,7 @@ public final class MaledictClientSetup {
                 event.getEntityModels().bakeLayer(AgeOfEnlightenmentModel.LAYER));
         org.brahypno.maledict.client.item.equipment.lightward.LightwardArmorClientExtensions
                 .bake(event.getEntityModels());
+        GloamAntimonyArmorModel.bake(event.getEntityModels());
         for (var skin : event.getSkins()) {
             PlayerRenderer renderer = event.getSkin(skin);
             if (renderer != null){
@@ -253,6 +262,8 @@ public final class MaledictClientSetup {
      */
     @SubscribeEvent
     public static void registerGuiOverlays(RegisterGuiLayersEvent event) {
+        event.registerAbove(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "bestial_obsession"),
+                BestialObsessionOverlay::render);
         event.registerBelow(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "eggshell_ward"),
                 org.brahypno.maledict.client.item.curio.eggshell.EggshellWardOverlay::render);
         event.registerAbove(VanillaGuiLayers.PLAYER_HEALTH, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "delayed_vitals_heal"),

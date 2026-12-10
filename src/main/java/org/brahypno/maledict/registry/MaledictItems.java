@@ -5,13 +5,18 @@ import javax.annotation.Nullable;
 import com.sammy.malum.registry.common.magic.MalumSpiritTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.*;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.weapon.incursus.MaledictItemTiers;
+import org.brahypno.maledict.common.item.equipment.GloamAntimonyArmor;
+import org.brahypno.maledict.common.item.weapon.antimony.GloamAntimonyWeapons;
+import org.brahypno.maledict.compat.farmersdelight.GloamAntimonyKnife;
 import org.brahypno.maledict.common.ritual.invocation.InvocationSigilItem;
 import org.brahypno.maledict.common.block.MnemonicObeliskBlockEntity;
 import org.brahypno.maledict.common.block.SoulwoodObeliskBlockEntity;
@@ -49,6 +54,38 @@ public final class MaledictItems {
     public static final DeferredHolder<Item, BlockItem> PALE_SALT_CRUST = ITEMS.register("pale_salt_crust",
             () -> new BlockItem(MaledictBlocks.PALE_SALT_CRUST.get(), new Item.Properties()));
     public static final DeferredHolder<Item, Item> SALT = ITEMS.register("salt", () -> new Item(new Item.Properties()));
+
+    private static final Tier ANTIMONY_TIER = MaledictItemTiers.GLOAM_ANTIMONY;
+    public static final DeferredHolder<Item, Item> GLOAM_ANTIMONY = ITEMS.register("gloam_antimony", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> TAINTED_GLOAM_ANTIMONY_ORE = ITEMS.register("tainted_gloam_antimony_ore",
+            () -> new BlockItem(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> TWISTED_GLOAM_ANTIMONY_ORE = ITEMS.register("twisted_gloam_antimony_ore",
+            () -> new BlockItem(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> GLOAM_ANTIMONY_BLOCK = ITEMS.register("gloam_antimony_block",
+            () -> new BlockItem(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> GLOAM_ANTIMONY_CLUSTER = ITEMS.register("gloam_antimony_cluster",
+            () -> new BlockItem(MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, GloamAntimonyWeapons.Sword> GLOAM_ANTIMONY_SWORD = ITEMS.register("gloam_antimony_sword",
+            () -> new GloamAntimonyWeapons.Sword(new Item.Properties()));
+    public static final DeferredHolder<Item, GloamAntimonyWeapons.Axe> GLOAM_ANTIMONY_AXE = ITEMS.register("gloam_antimony_axe",
+            () -> new GloamAntimonyWeapons.Axe(new Item.Properties()));
+    public static final DeferredHolder<Item, Item> GLOAM_ANTIMONY_PICKAXE = ITEMS.register("gloam_antimony_pickaxe",
+            () -> new PickaxeItem(ANTIMONY_TIER, new Item.Properties().attributes(DiggerItem.createAttributes(ANTIMONY_TIER, 1, -2.8F))));
+    public static final DeferredHolder<Item, Item> GLOAM_ANTIMONY_SHOVEL = ITEMS.register("gloam_antimony_shovel",
+            () -> new ShovelItem(ANTIMONY_TIER, new Item.Properties().attributes(DiggerItem.createAttributes(ANTIMONY_TIER, 1.5F, -3.0F))));
+    public static final DeferredHolder<Item, Item> GLOAM_ANTIMONY_HOE = ITEMS.register("gloam_antimony_hoe",
+            () -> new HoeItem(ANTIMONY_TIER, new Item.Properties().attributes(DiggerItem.createAttributes(ANTIMONY_TIER, -3, 0))));
+    public static final DeferredHolder<Item, GloamAntimonyArmor> GLOAM_ANTIMONY_HELMET = ITEMS.register("gloam_antimony_helmet",
+            () -> new GloamAntimonyArmor(ArmorItem.Type.HELMET));
+    public static final DeferredHolder<Item, GloamAntimonyArmor> GLOAM_ANTIMONY_CHESTPLATE = ITEMS.register("gloam_antimony_chestplate",
+            () -> new GloamAntimonyArmor(ArmorItem.Type.CHESTPLATE));
+    public static final DeferredHolder<Item, GloamAntimonyArmor> GLOAM_ANTIMONY_LEGGINGS = ITEMS.register("gloam_antimony_leggings",
+            () -> new GloamAntimonyArmor(ArmorItem.Type.LEGGINGS));
+    public static final DeferredHolder<Item, GloamAntimonyArmor> GLOAM_ANTIMONY_BOOTS = ITEMS.register("gloam_antimony_boots",
+            () -> new GloamAntimonyArmor(ArmorItem.Type.BOOTS));
+    public static final DeferredHolder<Item, Item> GLOAM_ANTIMONY_KNIFE = ModList.get().isLoaded("farmersdelight")
+            ? ITEMS.register("gloam_antimony_knife", () -> GloamAntimonyKnife.create(ANTIMONY_TIER, new Item.Properties()))
+            : DeferredHolder.create(BuiltInRegistries.ITEM.key(), ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "gloam_antimony_knife"));
 
     public static final DeferredHolder<Item, BlockItem> BLIGHTED_BEACON = ITEMS.register("blighted_beacon",
             () -> new BlockItem(MaledictBlocks.BLIGHTED_BEACON.get(), new Item.Properties()));

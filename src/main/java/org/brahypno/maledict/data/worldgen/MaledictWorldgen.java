@@ -85,6 +85,18 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
     public static final ResourceKey<StructureSet> RELIQUARIES = ResourceKey.create(Registries.STRUCTURE_SET, id("inverted_reliquaries"));
     private static final ResourceLocation TREES_ID = id("blighted_soulwood");
     private static final ResourceLocation GROWTH_ID = id("blighted_growth");
+    private static final ResourceKey<ConfiguredFeature<?, ?>> ANTIMONY_SMALL = antimonyFeature("small");
+    private static final ResourceKey<ConfiguredFeature<?, ?>> ANTIMONY_MEDIUM = antimonyFeature("medium");
+    private static final ResourceKey<ConfiguredFeature<?, ?>> ANTIMONY_LARGE = antimonyFeature("large");
+    private static final ResourceKey<ConfiguredFeature<?, ?>> ANTIMONY_BURIED = antimonyFeature("buried");
+    private static final ResourceKey<ConfiguredFeature<?, ?>> ANTIMONY_SHALLOW = antimonyFeature("shallow");
+    private static final ResourceKey<ConfiguredFeature<?, ?>> ANTIMONY_OUTCROP = antimonyFeature("outcrop");
+    private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_SMALL = antimonyPlacement(ANTIMONY_SMALL);
+    private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_MEDIUM = antimonyPlacement(ANTIMONY_MEDIUM);
+    private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_LARGE = antimonyPlacement(ANTIMONY_LARGE);
+    private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_BURIED = antimonyPlacement(ANTIMONY_BURIED);
+    private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_SHALLOW = antimonyPlacement(ANTIMONY_SHALLOW);
+    private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_OUTCROP = antimonyPlacement(ANTIMONY_OUTCROP);
     public static final ResourceKey<ConfiguredFeature<?, ?>> TREES = ResourceKey.create(Registries.CONFIGURED_FEATURE, TREES_ID);
     public static final ResourceKey<ConfiguredFeature<?, ?>> GROWTH = ResourceKey.create(Registries.CONFIGURED_FEATURE, GROWTH_ID);
     public static final ResourceKey<PlacedFeature> PLACED_TREES = ResourceKey.create(Registries.PLACED_FEATURE, TREES_ID);
@@ -197,6 +209,12 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         context.register(WEATHERED_PILLAR, new ConfiguredFeature<>(MaledictRealmFeatures.WEATHERED_PILLAR.get(), NoneFeatureConfiguration.INSTANCE));
         context.register(SALT_PILLAR, new ConfiguredFeature<>(MaledictRealmFeatures.SALT_PILLAR.get(), NoneFeatureConfiguration.INSTANCE));
         context.register(MUSHROOM_ROCK, new ConfiguredFeature<>(MaledictRealmFeatures.MUSHROOM_ROCK.get(), NoneFeatureConfiguration.INSTANCE));
+        context.register(ANTIMONY_SMALL, antimonyVein(4, 0.5F));
+        context.register(ANTIMONY_MEDIUM, antimonyVein(8, 0.5F));
+        context.register(ANTIMONY_LARGE, antimonyVein(12, 0.7F));
+        context.register(ANTIMONY_BURIED, antimonyVein(8, 1.0F));
+        context.register(ANTIMONY_SHALLOW, new ConfiguredFeature<>(MaledictRealmFeatures.ANTIMONY_SHALLOW.get(), NoneFeatureConfiguration.INSTANCE));
+        context.register(ANTIMONY_OUTCROP, new ConfiguredFeature<>(MaledictRealmFeatures.ANTIMONY_OUTCROP.get(), NoneFeatureConfiguration.INSTANCE));
         // Match vanilla ORE_GOLD_BURIED; registry holders cannot be dereferenced during this bootstrap.
         context.register(LEAD_ORE, new ConfiguredFeature<>(Feature.ORE, new OreConfiguration(List.of(
                 OreConfiguration.target(new BlockMatchTest(MalumBlocks.TAINTED_ROCK.get()),
@@ -226,6 +244,22 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
                 trunk, BlockStateProvider.simple(MalumBlocks.SOULWOOD_LEAVES.get()),
                 new RandomSpreadFoliagePlacer(ConstantInt.of(3), ConstantInt.of(1), ConstantInt.of(2), 65),
                 Optional.of(rootPlacer), new TwoLayersFeatureSize(2, 0, 2)).build();
+    }
+
+    private static ResourceKey<ConfiguredFeature<?, ?>> antimonyFeature(String suffix) {
+        return ResourceKey.create(Registries.CONFIGURED_FEATURE, id("ore_gloam_antimony_" + suffix));
+    }
+
+    private static ResourceKey<PlacedFeature> antimonyPlacement(ResourceKey<ConfiguredFeature<?, ?>> configured) {
+        return ResourceKey.create(Registries.PLACED_FEATURE, configured.location());
+    }
+
+    private static ConfiguredFeature<?, ?> antimonyVein(int size, float exposedDiscard) {
+        return new ConfiguredFeature<>(Feature.ORE, new OreConfiguration(List.of(
+                OreConfiguration.target(new BlockMatchTest(MalumBlocks.TAINTED_ROCK.get()),
+                        MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get().defaultBlockState()),
+                OreConfiguration.target(new BlockMatchTest(MalumBlocks.TWISTED_ROCK.get()),
+                        MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get().defaultBlockState())), size, exposedDiscard));
     }
 
     private static void placements(BootstrapContext<PlacedFeature> context) {
@@ -273,6 +307,19 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         context.register(PLACED_WEATHERED_PILLAR, new PlacedFeature(features.getOrThrow(WEATHERED_PILLAR), aridRockPlacement(20)));
         context.register(PLACED_SALT_PILLAR, new PlacedFeature(features.getOrThrow(SALT_PILLAR), aridRockPlacement(12)));
         context.register(PLACED_MUSHROOM_ROCK, new PlacedFeature(features.getOrThrow(MUSHROOM_ROCK), aridRockPlacement(36)));
+        var diamondHeight = HeightRangePlacement.triangle(VerticalAnchor.aboveBottom(-80), VerticalAnchor.aboveBottom(80));
+        var mediumHeight = HeightRangePlacement.uniform(VerticalAnchor.absolute(-64), VerticalAnchor.absolute(-4));
+        context.register(PLACED_ANTIMONY_SMALL, new PlacedFeature(features.getOrThrow(ANTIMONY_SMALL),
+                List.of(CountPlacement.of(7), InSquarePlacement.spread(), diamondHeight, BiomeFilter.biome())));
+        context.register(PLACED_ANTIMONY_MEDIUM, new PlacedFeature(features.getOrThrow(ANTIMONY_MEDIUM),
+                List.of(CountPlacement.of(2), InSquarePlacement.spread(), mediumHeight, BiomeFilter.biome())));
+        context.register(PLACED_ANTIMONY_LARGE, new PlacedFeature(features.getOrThrow(ANTIMONY_LARGE),
+                List.of(RarityFilter.onAverageOnceEvery(9), InSquarePlacement.spread(), diamondHeight, BiomeFilter.biome())));
+        context.register(PLACED_ANTIMONY_BURIED, new PlacedFeature(features.getOrThrow(ANTIMONY_BURIED),
+                List.of(CountPlacement.of(4), InSquarePlacement.spread(), diamondHeight, BiomeFilter.biome())));
+        context.register(PLACED_ANTIMONY_SHALLOW, new PlacedFeature(features.getOrThrow(ANTIMONY_SHALLOW),
+                List.of(InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG), BiomeFilter.biome())));
+        context.register(PLACED_ANTIMONY_OUTCROP, new PlacedFeature(features.getOrThrow(ANTIMONY_OUTCROP), aridRockPlacement(24)));
         context.register(PLACED_GROWTH, new PlacedFeature(features.getOrThrow(GROWTH), List.of(
                 CountPlacement.of(24), InSquarePlacement.spread(),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG), BiomeFilter.biome())));
@@ -309,16 +356,22 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         generation.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, OrePlacements.ORE_GRAVEL);
         generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, CavePlacements.GLOW_LICHEN);
         BiomeDefaultFeatures.addDefaultSprings(generation);
-        // Retain the complete default ore list, substituting only its two gold placements in this biome.
+        // Preserve vanilla 1.21 placement frequencies and replace gold and diamond ore in the realm only.
         var defaultOres = new BiomeGenerationSettings.Builder(context.lookup(Registries.PLACED_FEATURE),
                 context.lookup(Registries.CONFIGURED_CARVER));
         BiomeDefaultFeatures.addDefaultOres(defaultOres);
         var oreSteps = defaultOres.build().features();
         var placements = context.lookup(Registries.PLACED_FEATURE);
+        var replacements = Map.of(OrePlacements.ORE_GOLD, PLACED_LEAD_ORE,
+                OrePlacements.ORE_GOLD_LOWER, PLACED_LEAD_ORE_LOWER,
+                OrePlacements.ORE_DIAMOND, PLACED_ANTIMONY_SMALL,
+                OrePlacements.ORE_DIAMOND_MEDIUM, PLACED_ANTIMONY_MEDIUM,
+                OrePlacements.ORE_DIAMOND_LARGE, PLACED_ANTIMONY_LARGE,
+                OrePlacements.ORE_DIAMOND_BURIED, PLACED_ANTIMONY_BURIED);
         for (int step = 0; step < oreSteps.size(); step++) {
             for (var feature : oreSteps.get(step)) {
-                generation.addFeature(step, feature.is(OrePlacements.ORE_GOLD) ? placements.getOrThrow(PLACED_LEAD_ORE)
-                        : feature.is(OrePlacements.ORE_GOLD_LOWER) ? placements.getOrThrow(PLACED_LEAD_ORE_LOWER) : feature);
+                var replacement = feature.unwrapKey().map(replacements::get).orElse(null);
+                generation.addFeature(step, replacement == null ? feature : placements.getOrThrow(replacement));
             }
         }
         generation.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, PLACED_LUMENFALL_BISMUTH_ORE_LARGE);
@@ -389,6 +442,8 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
             generation.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, PLACED_WEATHERED_PILLAR);
             generation.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, PLACED_MUSHROOM_ROCK);
             generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_FALLEN_TREE);
+            generation.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, PLACED_ANTIMONY_SHALLOW);
+            generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_ANTIMONY_OUTCROP);
         }
         var mobs = new MobSpawnSettings.Builder();
         BiomeDefaultFeatures.commonSpawns(mobs);

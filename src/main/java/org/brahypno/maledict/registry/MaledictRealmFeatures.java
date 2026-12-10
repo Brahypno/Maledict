@@ -9,6 +9,7 @@ import org.brahypno.maledict.common.realm.BlightedDetailsFeature;
 import org.brahypno.maledict.common.realm.BlightedRemnantFeature;
 import org.brahypno.maledict.common.realm.FallenSoulwoodFeature;
 import org.brahypno.maledict.common.realm.AbandonedWellStationFeature;
+import org.brahypno.maledict.common.realm.GloamAntimonyDesertFeature;
 import org.brahypno.maledict.common.realm.AridPillarFeature;
 import org.brahypno.maledict.common.realm.MushroomRockFeature;
 import org.brahypno.maledict.common.realm.ScarstoneFormationFeature;
@@ -25,6 +26,10 @@ public final class MaledictRealmFeatures {
             FEATURES.register("salt_pillar", () -> new AridPillarFeature(true));
     public static final DeferredHolder<Feature<?>, MushroomRockFeature> MUSHROOM_ROCK =
             FEATURES.register("mushroom_rock", MushroomRockFeature::new);
+    public static final DeferredHolder<Feature<?>, GloamAntimonyDesertFeature> ANTIMONY_SHALLOW =
+            FEATURES.register("gloam_antimony_shallow", () -> new GloamAntimonyDesertFeature(false));
+    public static final DeferredHolder<Feature<?>, GloamAntimonyDesertFeature> ANTIMONY_OUTCROP =
+            FEATURES.register("gloam_antimony_outcrop", () -> new GloamAntimonyDesertFeature(true));
     public static final DeferredHolder<Feature<?>, BlightedDetailsFeature> DETAILS = FEATURES.register("blighted_details", BlightedDetailsFeature::new);
     public static final DeferredHolder<Feature<?>, SwampMushroomPatchFeature> SWAMP_MUSHROOMS =
             FEATURES.register("swamp_mushrooms", SwampMushroomPatchFeature::new);

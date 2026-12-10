@@ -43,6 +43,21 @@ public final class MaledictBlockStates extends BlockStateProvider {
                 modLoc("block/umbral_spirited_glass")).renderType("translucent"));
         leadOre(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(), "tainted/tainted_rock");
         leadOre(MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get(), "twisted/twisted_rock");
+        simpleBlockWithItem(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), cubeAll(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get()));
+        simpleBlockWithItem(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(), cubeAll(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get()));
+        simpleBlockWithItem(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get(), cubeAll(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get()));
+        var cluster = MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get();
+        var clusterModel = models().cross("gloam_antimony_cluster", modLoc("block/gloam_antimony_cluster")).renderType("cutout");
+        getVariantBuilder(cluster).forAllStates(state -> {
+            var face = state.getValue(net.minecraft.world.level.block.AmethystClusterBlock.FACING);
+            int x = switch (face) {
+                case UP -> 0;
+                case DOWN -> 180;
+                default -> 90;
+            };
+            int y = face.getAxis().isHorizontal() ? ((int) face.toYRot() + 180) % 360 : 0;
+            return ConfiguredModel.builder().modelFile(clusterModel).rotationX(x).rotationY(y).build();
+        });
         simpleBlockWithItem(MaledictBlocks.LUMENFALL_BISMUTH_ORE.get(),
                 cubeAll(MaledictBlocks.LUMENFALL_BISMUTH_ORE.get()));
         simpleBlockWithItem(MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get(),

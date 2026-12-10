@@ -3,6 +3,10 @@
     "maledict:aufheben_lightward_helmet",
     "maledict:aufheben_lightward_chestplate",
     "maledict:aufheben_lightward_leggings",
-    "maledict:aufheben_lightward_boots"
+    "maledict:aufheben_lightward_boots",
+    "maledict:gloam_antimony_helmet",
+    "maledict:gloam_antimony_chestplate",
+    "maledict:gloam_antimony_leggings",
+    "maledict:gloam_antimony_boots"
   ]
 }

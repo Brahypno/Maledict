@@ -1,0 +1,28 @@
+{
+  "type": "malum:spirit_repair",
+  "repairMaterial": {
+    "count": 2,
+    "item": "maledict:gloam_antimony"
+  },
+  "spirits": [
+    {
+      "type": "malum:arcane",
+      "count": 16
+    },
+    {
+      "type": "malum:earthen",
+      "count": 16
+    }
+  ],
+  "validItems": [
+    "maledict:gloam_antimony_sword",
+    "maledict:gloam_antimony_pickaxe",
+    "maledict:gloam_antimony_axe",
+    "maledict:gloam_antimony_shovel",
+    "maledict:gloam_antimony_hoe",
+    "maledict:gloam_antimony_helmet",
+    "maledict:gloam_antimony_chestplate",
+    "maledict:gloam_antimony_leggings",
+    "maledict:gloam_antimony_boots"
+  ]
+}

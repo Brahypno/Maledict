@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_gloam_antimony": {
+      "conditions": {
+        "items": [
+          {
+            "items": "maledict:gloam_antimony"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "maledict:gloam_antimony_block"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_gloam_antimony"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "maledict:gloam_antimony_block"
+    ]
+  }
+}

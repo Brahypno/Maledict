@@ -47,6 +47,7 @@ import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICurio;
 import top.theillusivec4.curios.common.inventory.CurioStacksHandler;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -77,12 +78,14 @@ public final class BlightedRealmTest {
         check(helper, !realm.dimensionType().respawnAnchorWorks(), "Respawn anchors must not bind a spawn");
         check(helper, realm.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator,
                 "Terrain uses the overworld-style noise generator");
+        MalignantLeadOreScenario.checkLeadDropsAndCrafting(helper);
         BlightedAridScenario.saltCrustLootAndDesertTags(helper);
         BlightedAridScenario.bothDryBiomesExposeSaltAndGenerateTheirOwnLandforms(helper);
         BlightedAridScenario.nativeClimateProducesAllRealmBiomes(helper);
         BlockPos sample = new BlockPos(512, 64, 512);
         realm.getChunk(sample);
         var biome = realm.getBiome(sample);
+        checkAntimonyWorldgen(helper, realm);
         check(helper, biome.is(BiomeTags.IS_OVERWORLD),
                 "The realm biomes expose the overworld generation tag");
         check(helper, biome.is(BiomeTags.HAS_STRONGHOLD),
@@ -139,6 +142,27 @@ public final class BlightedRealmTest {
                 || state.is(MalumBlocks.SCARSTONE.get()) || state.is(MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get())
                 || state.is(MalumBlocks.BLIGHTED_SOULWOOD.get()) || state.is(MalumBlocks.SOULWOOD_LOG.get())
                 || state.is(BlockTags.LEAVES);
+    }
+
+    private static void checkAntimonyWorldgen(GameTestHelper helper, ServerLevel realm) {
+        var biomes = realm.registryAccess().registryOrThrow(Registries.BIOME);
+        for (var key : List.of(BlightedRealm.WASTES, BlightedRealm.SWAMP, BlightedRealm.MANGROVE_SWAMP,
+                BlightedRealm.DESERT, BlightedRealm.SALT_FLATS, BlightedRealm.SCARSTONE_PEAKS, BlightedRealm.SCARSTONE_CAVERNS)) {
+            var placed = biomes.getOrThrow(key).getGenerationSettings().features().stream()
+                    .flatMap(net.minecraft.core.HolderSet::stream).flatMap(holder -> holder.unwrapKey().stream())
+                    .map(net.minecraft.resources.ResourceKey::location).toList();
+            for (String kind : List.of("small", "medium", "large", "buried")) {
+                check(helper, placed.contains(ResourceLocation.fromNamespaceAndPath("maledict", "ore_gloam_antimony_" + kind)),
+                        key.location() + " must load the " + kind + " antimony deposit");
+            }
+            check(helper, placed.stream().noneMatch(id -> id.getNamespace().equals("minecraft") && id.getPath().startsWith("ore_diamond")),
+                    key.location() + " must replace every vanilla diamond placement");
+            for (String kind : List.of("shallow", "outcrop")) {
+                check(helper, placed.contains(ResourceLocation.fromNamespaceAndPath("maledict", "ore_gloam_antimony_" + kind))
+                                == key.equals(BlightedRealm.DESERT),
+                        "Only the Blighted Desert should have antimony " + kind);
+            }
+        }
     }
 
     private static void checkScarstoneGeneration(GameTestHelper helper, ServerLevel realm, BlockPos cave) {

@@ -189,6 +189,35 @@ public final class MaledictItemTags extends ItemTagsProvider {
                 .add(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
         tag(MalumTags.ItemTags.HIDDEN_UNTIL_VOID)
                 .add(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get(), MaledictItems.UMBRAL_SPIRITED_GLASS.get());
+        var antimonyOre = MaledictItems.TAINTED_GLOAM_ANTIMONY_ORE.get();
+        var deepAntimonyOre = MaledictItems.TWISTED_GLOAM_ANTIMONY_ORE.get();
+        var antimonyBlock = MaledictItems.GLOAM_ANTIMONY_BLOCK.get();
+        var antimony = MaledictItems.GLOAM_ANTIMONY.get();
+        tag(Tags.Items.ORES).add(antimonyOre, deepAntimonyOre);
+        tag(Tags.Items.STORAGE_BLOCKS).add(antimonyBlock);
+        tag(Tags.Items.GEMS).add(antimony);
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "ores/gloam_antimony")))
+                .add(antimonyOre, deepAntimonyOre);
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "storage_blocks/gloam_antimony")))
+                .add(antimonyBlock);
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "gems/gloam_antimony")))
+                .add(antimony);
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "tools/knife")))
+                .addOptional(MaledictItems.GLOAM_ANTIMONY_KNIFE.getId());
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("farmersdelight", "tools/knives")))
+                .addOptional(MaledictItems.GLOAM_ANTIMONY_KNIFE.getId());
+        tag(ItemTags.SWORDS).add(MaledictItems.GLOAM_ANTIMONY_SWORD.get());
+        tag(ItemTags.AXES).add(MaledictItems.GLOAM_ANTIMONY_AXE.get());
+        tag(ItemTags.PICKAXES).add(MaledictItems.GLOAM_ANTIMONY_PICKAXE.get());
+        tag(ItemTags.SHOVELS).add(MaledictItems.GLOAM_ANTIMONY_SHOVEL.get());
+        tag(ItemTags.HOES).add(MaledictItems.GLOAM_ANTIMONY_HOE.get());
+        tag(ItemTags.HEAD_ARMOR).add(MaledictItems.GLOAM_ANTIMONY_HELMET.get());
+        tag(ItemTags.CHEST_ARMOR).add(MaledictItems.GLOAM_ANTIMONY_CHESTPLATE.get());
+        tag(ItemTags.LEG_ARMOR).add(MaledictItems.GLOAM_ANTIMONY_LEGGINGS.get());
+        tag(ItemTags.FOOT_ARMOR).add(MaledictItems.GLOAM_ANTIMONY_BOOTS.get());
+        tag(Tags.Items.ARMORS).add(MaledictItems.GLOAM_ANTIMONY_HELMET.get(), MaledictItems.GLOAM_ANTIMONY_CHESTPLATE.get(),
+                MaledictItems.GLOAM_ANTIMONY_LEGGINGS.get(), MaledictItems.GLOAM_ANTIMONY_BOOTS.get());
+        tag(MaledictTags.BLIGHTED_REALM_ORE_ITEMS).add(antimonyOre, deepAntimonyOre);
         tag(MaledictTags.BLIGHTED_REALM_ORE_ITEMS).add(
                 MaledictItems.TAINTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictItems.TWISTED_MALIGNANT_LEAD_ORE.get(),

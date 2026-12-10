@@ -10,6 +10,9 @@ public final class MaledictConfig {
     public static final ModConfigSpec CLIENT_SPEC;
     public static final StarwaterTrackingConfig STARWATER_REFLECTION;
     public static final ModConfigSpec.DoubleValue PITCH_BLACK_TOWER_STAFF_DAMAGE_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue BESTIAL_OBSESSION_DAMAGE_PER_HIT;
+    public static final ModConfigSpec.DoubleValue STUBBORN_FLESH_ATTACK_SPEED;
+    public static final ModConfigSpec.DoubleValue STUBBORN_FLESH_TOUGHNESS;
     public static final ModConfigSpec.DoubleValue SCREENSHAKE_INTENSITY;
     public static final ModConfigSpec.BooleanValue VICISSITUDE_BOSS_MUSIC;
     public static final ModConfigSpec.DoubleValue VICISSITUDE_BOSS_MUSIC_VOLUME;
@@ -82,6 +85,14 @@ public final class MaledictConfig {
         builder.push("pitchBlackTower");
         PITCH_BLACK_TOWER_STAFF_DAMAGE_MULTIPLIER = builder.comment("Fraction of the caster's Magic Damage applied per beam tick.")
                 .defineInRange("damageMultiplier", 0.20D, 0.0D, 100.0D);
+        builder.pop();
+        builder.push("gloamAntimony");
+        BESTIAL_OBSESSION_DAMAGE_PER_HIT = builder.comment("Extra damage in percent per repeat hit, up to five increments.")
+                .defineInRange("bestialObsessionDamagePerHit", 5.0, 0.0, 1000.0);
+        STUBBORN_FLESH_ATTACK_SPEED = builder.comment("Attack speed bonus in percent per piece at 5% missing health; scales linearly.")
+                .defineInRange("stubbornFleshAttackSpeed", 1.0, 0.0, 100.0);
+        STUBBORN_FLESH_TOUGHNESS = builder.comment("Armor toughness bonus per piece at 25% missing health; scales linearly.")
+                .defineInRange("stubbornFleshToughness", 1.5, 0.0, 100.0);
         builder.pop();
         builder.push("hangmanFool");
         HANGMAN_REFLECTION_BASE = builder.comment("Base reflection chance, plus lost health fraction, capped at 100%.")

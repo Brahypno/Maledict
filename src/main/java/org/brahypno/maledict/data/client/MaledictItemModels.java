@@ -28,6 +28,17 @@ public final class MaledictItemModels extends ItemModelProvider {
     @Override
     protected void registerModels() {
         basicItem(MaledictItems.SALT.get());
+        basicItem(MaledictItems.GLOAM_ANTIMONY.get());
+        for (String tool : new String[]{"sword", "pickaxe", "axe", "shovel", "hoe", "knife"}) {
+            String name = "gloam_antimony_" + tool;
+            withExistingParent(name, mcLoc("item/handheld")).texture("layer0", modLoc("item/" + name));
+        }
+        basicItem(MaledictItems.GLOAM_ANTIMONY_HELMET.get());
+        basicItem(MaledictItems.GLOAM_ANTIMONY_CHESTPLATE.get());
+        basicItem(MaledictItems.GLOAM_ANTIMONY_LEGGINGS.get());
+        basicItem(MaledictItems.GLOAM_ANTIMONY_BOOTS.get());
+        withExistingParent("gloam_antimony_cluster", mcLoc("item/generated"))
+                .texture("layer0", modLoc("block/gloam_antimony_cluster"));
         getBuilder("invocation_sigil")
                 .parent(new ModelFile.UncheckedModelFile(mcLoc("item/generated")))
                 .texture("layer0", modLoc("item/invocation_sigil"));

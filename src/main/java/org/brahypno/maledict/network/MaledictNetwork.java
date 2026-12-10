@@ -11,6 +11,9 @@ import org.brahypno.maledict.client.ritual.soulbinding.SoulbindingEffects;
 import org.brahypno.maledict.network.clientbound.ReliquarySummonPacket;
 import org.brahypno.maledict.network.clientbound.SoulbindingEffectPacket;
 import org.brahypno.maledict.network.clientbound.ItemTooltipConfigPacket;
+import org.brahypno.maledict.network.clientbound.BestialObsessionPacket;
+import org.brahypno.maledict.client.item.weapon.antimony.BestialObsessionOverlay;
+import org.brahypno.maledict.client.item.weapon.antimony.GloamAntimonyTooltip;
 import org.brahypno.maledict.network.clientbound.RottenBoneEscapePacket;
 import org.brahypno.maledict.network.clientbound.StarwaterRoundPacket;
 import org.brahypno.maledict.network.clientbound.PitchBlackTowerStaffBeamPacket;
@@ -92,8 +95,9 @@ public final class MaledictNetwork {
      * <p>13 -> 14: 新增腐枯信标余辉留存速度同步。
      * <p>14 -> 15: 新增拘魂仪式完成和精魂入器的特效报文。
      * <p>15 -> 16: 灌注请求只携带菜单修订、槽位及操作，另同步服务端成长价格。
+     * <p>16 -> 17: 同步黯辉锑配置与兽性的执迷当前连击。
      */
-    private static final String PROTOCOL = "16";
+    private static final String PROTOCOL = "17";
 
     /**
      * 隐藏锋刃裂隙的广播半径；与客户端 {@code IncursusRiftClientManager} 的绘制视距保持一致。
@@ -111,11 +115,16 @@ public final class MaledictNetwork {
         registrar.playToServer(RadialAttackPacket.TYPE, RadialAttackPacket.STREAM_CODEC, RadialAttackPacket::handle);
         registrar.playToServer(InfuseSpiritPacket.TYPE, InfuseSpiritPacket.STREAM_CODEC, InfuseSpiritPacket::handle);
         IPayloadHandler<ItemTooltipConfigPacket> tooltipConfigHandler = (packet, context) -> {};
+        IPayloadHandler<BestialObsessionPacket> obsessionHandler = (packet, context) -> {};
         if (FMLEnvironment.dist == Dist.CLIENT) {
-            tooltipConfigHandler = (packet, context) -> context.enqueueWork(() ->
-                    IncursusBladeClientEvents.setServerCurves(packet.curves()));
+            tooltipConfigHandler = (packet, context) -> context.enqueueWork(() -> {
+                IncursusBladeClientEvents.setServerCurves(packet.curves());
+                GloamAntimonyTooltip.setServerSettings(packet.antimony());
+            });
+            obsessionHandler = (packet, context) -> context.enqueueWork(() -> BestialObsessionOverlay.accept(packet.step()));
         }
         registrar.playToClient(ItemTooltipConfigPacket.TYPE, ItemTooltipConfigPacket.STREAM_CODEC, tooltipConfigHandler);
+        registrar.playToClient(BestialObsessionPacket.TYPE, BestialObsessionPacket.STREAM_CODEC, obsessionHandler);
         registrar.playToClient(VicissitudeEffectPacket.TYPE, VicissitudeEffectPacket.STREAM_CODEC, VicissitudeEffectPacket::handle);
         registrar.playToClient(DelayedVitalsPacket.TYPE, DelayedVitalsPacket.STREAM_CODEC, DelayedVitalsPacket::handle);
         registrar.playToClient(AfterglowPacket.TYPE, AfterglowPacket.STREAM_CODEC,
@@ -301,6 +310,10 @@ public final class MaledictNetwork {
 
     public static void sendInfuseSpirit(InfuseSpiritPacket packet) {
         PacketDistributor.sendToServer(packet);
+    }
+
+    public static void sendBestialObsession(ServerPlayer player, int step) {
+        PacketDistributor.sendToPlayer(player, new BestialObsessionPacket(step));
     }
 
     /** One shot boss presentation event for a single tracking player. */

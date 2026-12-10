@@ -28,6 +28,7 @@ public final class MaledictLanguage extends LanguageProvider {
         addRightToFallTranslations();
         addMaidBondTranslations();
         addOwnDamageDeathMessages();
+        addGloamAntimonyTranslations();
         if ("zh_cn".equals(locale)){
             add("maledict.codex.arrow_index", "精魂箭目录");
             add("maledict.codex.rune_index", "符文目录");
@@ -1498,4 +1499,62 @@ public final class MaledictLanguage extends LanguageProvider {
             + "Only then shall there be no reason to fear the fall.");
     }
 
+
+    private void addGloamAntimonyTranslations() {
+        String entry = "void.maledict.gloam_antimony";
+        addAntimonyText("maledict.config.group.gloamAntimony", "黯辉锑", "Gloam Antimony");
+        addAntimonyText("maledict.config.option.bestialObsessionDamagePerHit", "兽性的执迷每次连击伤害增幅（%）", "Bestial Obsession Damage per Repeat Hit (%)");
+        addAntimonyText("maledict.config.option.stubbornFleshAttackSpeed", "顽抗的血肉攻速增幅（%）", "Stubborn Flesh Attack Speed Bonus (%)");
+        addAntimonyText("maledict.config.option.stubbornFleshToughness", "顽抗的血肉韧性增量", "Stubborn Flesh Armor Toughness Bonus");
+        addAntimonyItem(MaledictItems.GLOAM_ANTIMONY, "黯辉锑", "Gloam Antimony");
+        addAntimonyBlock(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE, "污秽石黯辉锑矿", "Tainted Gloam Antimony Ore");
+        addAntimonyBlock(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE, "扭曲石黯辉锑矿", "Twisted Gloam Antimony Ore");
+        addAntimonyText("malum.gui.book.entry." + entry, "黯辉锑", "Gloam Antimony");
+        addAntimonyText("malum.gui.book.entry." + entry + ".description", "盲目且执迷", "Blind and Obsessed");
+        addAntimonyText("malum.gui.book.entry.page.headline." + entry, "黯辉锑", "Gloam Antimony");
+        addAntimonyText("malum.gui.book.entry.page.text." + entry + ".1",
+            "血肉为混沌愚盲之物，兽性乃 未经纯化的尘世自性。",
+            "Flesh is a thing of blind, witless chaos. Bestiality is the unpurified nature of the mortal world.");
+        addAntimonyText("malum.gui.book.entry.page.text." + entry + ".2",
+            "于腐枯之地析出的黯辉锑，便 是此般自性的物质显现。其结 晶彼此倾轧、撕扯，虽无光辉 ，却仍顽固地维系着自身的形 体。愈是迫近毁灭，愈是执迷 于存续。然兽不知何谓自由， 亦不知自身便是牢笼。",
+            "In the blight, Gloam Antimony crystallizes as that nature made matter. Its crystals press and tear at one another. "
+            + "Though lusterless, they stubbornly hold their shape. "
+            + "The closer ruin draws, the more fiercely they cling to survival. "
+            + "Yet the beast knows nothing of freedom, or that it is itself the cage.");
+        addAntimonyBlock(MaledictBlocks.GLOAM_ANTIMONY_BLOCK, "黯辉锑块", "Block of Gloam Antimony");
+        addAntimonyBlock(MaledictBlocks.GLOAM_ANTIMONY_CLUSTER, "黯辉锑晶簇", "Gloam Antimony Cluster");
+        addAntimonyItem(MaledictItems.GLOAM_ANTIMONY_SWORD, "黯辉锑剑", "Gloam Antimony Sword");
+        addAntimonyItem(MaledictItems.GLOAM_ANTIMONY_PICKAXE, "黯辉锑镐", "Gloam Antimony Pickaxe");
+        addAntimonyItem(MaledictItems.GLOAM_ANTIMONY_AXE, "黯辉锑斧", "Gloam Antimony Axe");
+        addAntimonyItem(MaledictItems.GLOAM_ANTIMONY_SHOVEL, "黯辉锑铲", "Gloam Antimony Shovel");
+        addAntimonyItem(MaledictItems.GLOAM_ANTIMONY_HOE, "黯辉锑锄", "Gloam Antimony Hoe");
+        addAntimonyItem(MaledictItems.GLOAM_ANTIMONY_HELMET, "黯辉锑头盔", "Gloam Antimony Helmet");
+        addAntimonyItem(MaledictItems.GLOAM_ANTIMONY_CHESTPLATE, "黯辉锑胸甲", "Gloam Antimony Chestplate");
+        addAntimonyItem(MaledictItems.GLOAM_ANTIMONY_LEGGINGS, "黯辉锑护腿", "Gloam Antimony Leggings");
+        addAntimonyItem(MaledictItems.GLOAM_ANTIMONY_BOOTS, "黯辉锑靴子", "Gloam Antimony Boots");
+        addAntimonyText("item.maledict.gloam_antimony_knife", "黯辉锑小刀", "Gloam Antimony Knife");
+        addAntimonyText("tooltip.maledict.bestial_obsession", "兽性的执迷", "Bestial Obsession");
+        addAntimonyText("tooltip.maledict.gloam_antimony.hold_shift", "按住 Shift 查看效果", "Hold Shift for effect details");
+        addAntimonyText("tooltip.maledict.bestial_obsession.damage", "重复命中同一目标，每次增加 %s%% 伤害，最高 %s%%。",
+            "Each repeat hit on the same target adds %s%% damage, up to %s%%.");
+        addAntimonyText("tooltip.maledict.stubborn_flesh", "顽抗的血肉", "Stubborn Flesh");
+        addAntimonyText("tooltip.maledict.stubborn_flesh.attack_speed", "已损失 %s%% 生命，增加 %s%% 攻速。",
+            "With %s%% health missing, gain %s%% attack speed.");
+        addAntimonyText("tooltip.maledict.stubborn_flesh.toughness", "已损失 %s%% 生命，增加 %s 点韧性。",
+            "With %s%% health missing, gain %s armor toughness.");
+    }
+
+    private void addAntimonyText(String key, String chinese, String english) {
+        add(key, "zh_cn".equals(locale) ? chinese : english);
+    }
+
+    private void addAntimonyItem(java.util.function.Supplier<? extends net.minecraft.world.item.Item> item,
+                                 String chinese, String english) {
+        addAntimonyText(item.get().getDescriptionId(), chinese, english);
+    }
+
+    private void addAntimonyBlock(java.util.function.Supplier<? extends net.minecraft.world.level.block.Block> block,
+                                  String chinese, String english) {
+        addAntimonyText(block.get().getDescriptionId(), chinese, english);
+    }
 }

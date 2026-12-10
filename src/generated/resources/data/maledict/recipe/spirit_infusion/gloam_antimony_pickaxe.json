@@ -1,0 +1,27 @@
+{
+  "type": "malum:spirit_infusion",
+  "extraInputs": [
+    {
+      "count": 3,
+      "item": "maledict:gloam_antimony"
+    }
+  ],
+  "input": {
+    "count": 1,
+    "item": "minecraft:iron_pickaxe"
+  },
+  "result": {
+    "count": 1,
+    "id": "maledict:gloam_antimony_pickaxe"
+  },
+  "spirits": [
+    {
+      "type": "malum:earthen",
+      "count": 6
+    },
+    {
+      "type": "malum:wicked",
+      "count": 6
+    }
+  ]
+}

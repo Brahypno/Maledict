@@ -21,7 +21,13 @@ import java.util.Map;
 
 /** Sends common configuration values that the client displays in item tooltips. */
 @EventBusSubscriber(modid = Maledict.MODID)
-public record ItemTooltipConfigPacket(Map<String, IncursusUpgradeCurve> curves) implements CustomPacketPayload {
+public record ItemTooltipConfigPacket(Map<String, IncursusUpgradeCurve> curves, Antimony antimony) implements CustomPacketPayload {
+    public record Antimony(double damagePerHit, double attackSpeed, double toughness) {
+        public static Antimony current() {
+            return new Antimony(MaledictConfig.BESTIAL_OBSESSION_DAMAGE_PER_HIT.get(),
+                    MaledictConfig.STUBBORN_FLESH_ATTACK_SPEED.get(), MaledictConfig.STUBBORN_FLESH_TOUGHNESS.get());
+        }
+    }
     public static final Type<ItemTooltipConfigPacket> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "item_tooltip_config"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemTooltipConfigPacket> STREAM_CODEC =
@@ -33,13 +39,17 @@ public record ItemTooltipConfigPacket(Map<String, IncursusUpgradeCurve> curves) 
                     buffer.writeVarInt(curve.lateBreakpoint());
                     buffer.writeDouble(curve.lateExponent());
                 }
+                buffer.writeDouble(packet.antimony.damagePerHit);
+                buffer.writeDouble(packet.antimony.attackSpeed);
+                buffer.writeDouble(packet.antimony.toughness);
             }, buffer -> {
                 Map<String, IncursusUpgradeCurve> curves = new HashMap<>();
                 for (String key : IncursusBladeItem.STAT_KEYS) {
                     curves.put(key, new IncursusUpgradeCurve(buffer.readDouble(), buffer.readDouble(),
                             buffer.readVarInt(), buffer.readDouble()));
                 }
-                return new ItemTooltipConfigPacket(Map.copyOf(curves));
+                return new ItemTooltipConfigPacket(Map.copyOf(curves),
+                        new Antimony(buffer.readDouble(), buffer.readDouble(), buffer.readDouble()));
             });
 
     @Override
@@ -50,7 +60,7 @@ public record ItemTooltipConfigPacket(Map<String, IncursusUpgradeCurve> curves) 
     private static ItemTooltipConfigPacket current() {
         Map<String, IncursusUpgradeCurve> curves = new HashMap<>();
         for (String key : IncursusBladeItem.STAT_KEYS) curves.put(key, IncursusBladeItem.configuredUpgradeCurve(key));
-        return new ItemTooltipConfigPacket(Map.copyOf(curves));
+        return new ItemTooltipConfigPacket(Map.copyOf(curves), Antimony.current());
     }
 
     @SubscribeEvent

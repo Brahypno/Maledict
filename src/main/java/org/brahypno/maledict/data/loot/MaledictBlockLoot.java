@@ -44,6 +44,10 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
         dropSelf(MaledictBlocks.WITHERLIGHT_LAMP.get());
         dropSelf(MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get());
         dropSelf(MaledictBlocks.STRANGE_CRYSTAL_BLOCK.get());
+        add(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), ore -> createOreDrop(ore, MaledictItems.GLOAM_ANTIMONY.get()));
+        add(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(), ore -> createOreDrop(ore, MaledictItems.GLOAM_ANTIMONY.get()));
+        add(MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get(), ore -> createOreDrop(ore, MaledictItems.GLOAM_ANTIMONY.get()));
+        dropSelf(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get());
         malignantLeadOre(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get());
         malignantLeadOre(MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get());
         dropSelf(MaledictBlocks.LUMENFALL_BISMUTH_ORE.get());
@@ -84,6 +88,10 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
                 MaledictBlocks.WITHERLIGHT_LAMP.get(),
                 MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get(),
                 MaledictBlocks.STRANGE_CRYSTAL_BLOCK.get(),
+                MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(),
+                MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(),
+                MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get(),
+                MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get(),
                 MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictBlocks.LUMENFALL_BISMUTH_ORE.get(),

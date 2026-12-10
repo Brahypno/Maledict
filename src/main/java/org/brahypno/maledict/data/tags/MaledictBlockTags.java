@@ -48,6 +48,19 @@ public final class MaledictBlockTags extends BlockTagsProvider {
         tag(BlockTags.STONE_ORE_REPLACEABLES).add(MalumBlocks.TAINTED_ROCK.get());
         tag(BlockTags.DEEPSLATE_ORE_REPLACEABLES).add(MalumBlocks.TWISTED_ROCK.get());
         tag(BlockTags.BASE_STONE_OVERWORLD).add(MalumBlocks.TAINTED_ROCK.get(), MalumBlocks.TWISTED_ROCK.get());
+        var antimonyOre = MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get();
+        var deepAntimonyOre = MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get();
+        var antimonyCluster = MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get();
+        var antimonyBlock = MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get();
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(antimonyOre, deepAntimonyOre, antimonyCluster, antimonyBlock);
+        tag(BlockTags.NEEDS_IRON_TOOL).add(antimonyOre, deepAntimonyOre, antimonyCluster);
+        tag(Tags.Blocks.ORES).add(antimonyOre, deepAntimonyOre);
+        tag(Tags.Blocks.STORAGE_BLOCKS).add(antimonyBlock);
+        tag(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores/gloam_antimony")))
+                .add(antimonyOre, deepAntimonyOre);
+        tag(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "storage_blocks/gloam_antimony")))
+                .add(antimonyBlock);
+        tag(MaledictTags.BLIGHTED_REALM_ORES).add(antimonyOre, deepAntimonyOre);
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get());
         tag(BlockTags.NEEDS_IRON_TOOL).add(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(),

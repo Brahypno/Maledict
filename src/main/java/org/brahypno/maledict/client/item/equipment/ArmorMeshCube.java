@@ -1,4 +1,4 @@
-package org.brahypno.maledict.client.item.equipment.lightward;
+package org.brahypno.maledict.client.item.equipment;
 
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -22,15 +22,20 @@ import java.util.Set;
  *
  * <p>面按 QUADS 提交：顶点数不足四个的面重复最后一个顶点把它补成四边形，与 1.20.1 同码。
  */
-final class LightwardMeshCube extends ModelPart.Cube {
+public final class ArmorMeshCube extends ModelPart.Cube {
     private record Face(int[] vertices, float[][] uv, Vector3f normal) {}
 
     private final float[][] vertices;
     private final List<Face> faces;
 
-    LightwardMeshCube(JsonObject mesh) {
+    public ArmorMeshCube(JsonObject mesh) {
+        this(mesh, 128, 128, -4, 5, -4, 8, 9, 8);
+    }
+
+    public ArmorMeshCube(JsonObject mesh, int textureWidth, int textureHeight,
+                         float x, float y, float z, float width, float height, float depth) {
         // 只用姿态与包围盒：真正的三角形在 compile 里逐顶点提交，盒子本身不画。
-        super(0, 0, -4, 5, -4, 8, 9, 8, 0, 0, 0, false, 128, 128, Set.of());
+        super(0, 0, x, y, z, width, height, depth, 0, 0, 0, false, textureWidth, textureHeight, Set.of());
         var points = mesh.getAsJsonArray("vertices");
         vertices = new float[points.size()][3];
         for (int i = 0; i < points.size(); i++) {
@@ -49,8 +54,8 @@ final class LightwardMeshCube extends ModelPart.Cube {
             for (int i = 0; i < corners.length; i++) {
                 corners[i] = indices.get(i).getAsInt();
                 var pair = coordinates.get(i).getAsJsonArray();
-                uv[i][0] = pair.get(0).getAsFloat() / 128;
-                uv[i][1] = pair.get(1).getAsFloat() / 128;
+                uv[i][0] = pair.get(0).getAsFloat() / textureWidth;
+                uv[i][1] = pair.get(1).getAsFloat() / textureHeight;
             }
             var normal = face.getAsJsonArray("normal");
             faces.add(new Face(corners, uv, new Vector3f(normal.get(0).getAsFloat(),

@@ -1,5 +1,6 @@
 package org.brahypno.maledict.client.item.equipment.lightward;
 
+import org.brahypno.maledict.client.item.equipment.ArmorMeshCube;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
 import com.sammy.malum.client.model.MalignantStrongholdArmorModel;
@@ -147,7 +148,7 @@ public final class LightwardArmorModel extends LodestoneArmorModel {
     }
 
     /**
-     * 靴子模型：把烘焙层里除脚以外的部件原样搬过来，两只脚换成由 {@link LightwardMeshCube} 组成的
+     * 靴子模型：把烘焙层里除脚以外的部件原样搬过来，两只脚换成由 {@link ArmorMeshCube} 组成的
      * 连续曲面。
      *
      * <p>Lodestone 的 {@code copyFromDefault} 会把 {@code leftFoot}/{@code rightFoot} 的变换同步成腿的，
@@ -166,7 +167,7 @@ public final class LightwardArmorModel extends LodestoneArmorModel {
                 var meshes = parts.getAsJsonObject("boot_core_" + side).getAsJsonArray("meshes");
                 List<ModelPart.Cube> cubes = new ArrayList<>();
                 for (var mesh : meshes) {
-                    cubes.add(new LightwardMeshCube(mesh.getAsJsonObject()));
+                    cubes.add(new ArmorMeshCube(mesh.getAsJsonObject()));
                 }
                 var core = new ModelPart(cubes, Map.of());
                 children.put(side + "_foot", new ModelPart(List.of(), Map.of("boot_core_" + side, core)));

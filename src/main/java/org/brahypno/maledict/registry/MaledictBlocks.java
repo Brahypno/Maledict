@@ -9,6 +9,7 @@ import com.sammy.malum.registry.common.block.MalumBlocks;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.ColorRGBA;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CryingObsidianBlock;
 import net.minecraft.world.level.block.ColoredFallingBlock;
@@ -42,6 +43,15 @@ public final class MaledictBlocks {
 
     public static final DeferredHolder<Block, BlightedBeaconBlock> BLIGHTED_BEACON =
             BLOCKS.register("blighted_beacon", BlightedBeaconBlock::new);
+    public static final DeferredHolder<Block, Block> TAINTED_GLOAM_ANTIMONY_ORE = BLOCKS.register("tainted_gloam_antimony_ore",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DIAMOND_ORE)));
+    public static final DeferredHolder<Block, Block> TWISTED_GLOAM_ANTIMONY_ORE = BLOCKS.register("twisted_gloam_antimony_ore",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_DIAMOND_ORE)));
+    public static final DeferredHolder<Block, Block> GLOAM_ANTIMONY_BLOCK = BLOCKS.register("gloam_antimony_block",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DIAMOND_BLOCK)));
+    public static final DeferredHolder<Block, AmethystClusterBlock> GLOAM_ANTIMONY_CLUSTER = BLOCKS.register("gloam_antimony_cluster",
+            () -> new AmethystClusterBlock(8, 3, BlockBehaviour.Properties.ofFullCopy(Blocks.DIAMOND_ORE)
+                    .noOcclusion().noCollission()));
 
     public static final DeferredHolder<Block, Block> UMBRAL_SPIRITED_GLASS = BLOCKS.register("umbral_spirited_glass",
             () -> new UmbralSpiritedGlassBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).explosionResistance(6.0F)));

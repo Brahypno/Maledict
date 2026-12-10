@@ -57,3 +57,10 @@ type="required"
 versionRange="[21.1.5-SNAPSHOT,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.maledict]]
+modId="farmersdelight"
+type="optional"
+versionRange="[1.2.11,)"
+ordering="AFTER"
+side="BOTH"
