@@ -1162,6 +1162,7 @@ public final class MaledictLanguage extends LanguageProvider {
         boolean chinese = "zh_cn".equals(locale);
         addBlock(MaledictBlocks.CRYING_TAINTED_ROCK, chinese ? "哭泣的污秽石" : "Crying Tainted Rock");
         addPitchBlackTowerTranslations();
+        addBlightedBeaconTranslations(chinese);
         String glassName = chinese ? "幽影融魂玻璃" : "Umbral Spirited Glass";
         String glassEntry = "void.maledict.umbral_spirited_glass";
         addBlock(MaledictBlocks.UMBRAL_SPIRITED_GLASS, glassName);
@@ -1334,6 +1335,34 @@ public final class MaledictLanguage extends LanguageProvider {
     private static final String RUNE_OF_RIPENING_ENTRY = "maledict.rune_of_ripening";
     private static final String VOID_RUNEWORKING_ENTRY = "void.maledict.runeworking";
     private static final String RUNE_OF_STAGNANT_EVOLUTION_ENTRY = "void.maledict.rune_of_stagnant_evolution";
+    private void addBlightedBeaconTranslations(boolean chinese) {
+        add("malum.gui.book.entry.void.maledict.blighted_beacon", chinese ? "腐枯信标" : "Blighted Beacon");
+        add("malum.gui.book.entry.void.maledict.blighted_beacon.description", chinese ? "以悲恸维系的光辉" : "Light sustained by grief");
+        add("malum.gui.book.entry.page.headline.void.maledict.blighted_beacon", chinese ? "腐枯信标" : "Blighted Beacon");
+        add("malum.gui.book.entry.page.text.void.maledict.blighted_beacon.1",
+            chinese ? "每层中央埋入恶念之铅块，以 哭泣之石围住边缘，再用污秽 石或扭曲石填满其间。自上而 下，依次铺成三、五、七、九 格宽的方阵。" : "Set a block of malignant lead at the centre of each layer. Rim it with crying rock and fill the space between with tainted or twisted rock. Build squares three, five, seven and nine blocks wide, working downwards.");
+        add("malum.gui.book.entry.page.text.void.maledict.blighted_beacon.2",
+            chinese ? "在天光不及之处，附近生灵每 失去一点生命，星中便积下一 点悲伤。积满八十点，余辉长 明。在腐枯界，露天亦可点亮 它。" : "Where skylight cannot reach, the star gathers one point of grief for each point of life lost nearby. At eighty, its light endures. In the Blighted Realm even the open sky permits it to shine.");
+        add("malum.gui.book.entry.page.text.void.maledict.blighted_beacon.3",
+            chinese ? "轻触信标，选定权能后按下对 勾。三层基座可维系两项权能 ，四层可维系三项。众生之恸 可用悲伤滋养灵魂护盾，或强 化同座信标的另一项权能。" : "Open the beacon, choose its powers and confirm. Three layers sustain two powers, four layers sustain three. Collective Grief spends stored grief to restore Soul Ward or strengthen another power of this beacon.");
+        addBlock(MaledictBlocks.BLIGHTED_BEACON, chinese ? "腐枯信标" : "Blighted Beacon");
+        add("gui.maledict.beacon.tip.0", chinese ? "延缓限时正面效果消退，保留其触发频率。" : "Timed beneficial effects last longer and keep their usual pulse rate.");
+        add("gui.maledict.beacon.tip.1", chinese ? "生命越低，承受的伤害越少。" : "The more health you have lost, the less damage you take.");
+        add("gui.maledict.beacon.tip.2", chinese ? "积存附近的损血。点击右下方选项切换补盾或强化目标。" : "Store nearby health loss. Use the mode button to restore Soul Ward or amplify a selected power.");
+        add("gui.maledict.beacon.tip.3", chinese ? "减缓掉落物老化，并降低装备耐久损耗。" : "Loose items age more slowly and equipment loses less durability.");
+        add("gui.maledict.beacon.tip.4", chinese ? "由信标承受部分伤害。范围内玩家共享承载余量。" : "The beacon takes a share of incoming damage. Nearby players share its capacity.");
+        add("gui.maledict.beacon.0", chinese ? "余辉留存" : "Afterglow");
+        add("gui.maledict.beacon.1", chinese ? "枯而不亡" : "Hold Fast");
+        add("gui.maledict.beacon.2", chinese ? "众生之恸" : "Collective Grief");
+        add("gui.maledict.beacon.3", chinese ? "衰亡静止" : "Stay Decay");
+        add("gui.maledict.beacon.4", chinese ? "悲伤共鸣" : "Resonance");
+        add("gui.maledict.beacon.5", chinese ? "补充灵魂护盾" : "Restore Soul Ward");
+        add("gui.maledict.beacon.6", chinese ? "强化：%s" : "Amplify: %s");
+        add("gui.maledict.beacon.7", chinese ? "基座 %s  ·  名额 %s" : "Tier %s  ·  Slots %s");
+        add("gui.maledict.beacon.8", chinese ? "悲伤 %s/80  ·  储量 %s" : "Grief %s/80  ·  Stored %s");
+        add("gui.maledict.beacon.9", chinese ? "承载余量 %s/40" : "Capacity %s/40");
+    }
+
     private void addPitchBlackTowerTranslations() {
         boolean chinese = "zh_cn".equals(locale);
         String name = chinese ? "漆黑之塔" : "The Pitch-Black Tower";

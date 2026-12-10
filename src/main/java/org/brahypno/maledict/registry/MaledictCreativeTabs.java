@@ -36,6 +36,7 @@ public final class MaledictCreativeTabs {
                                output.accept(MaledictItems.WITHERLIGHT_MUSHROOM.get());
                                output.accept(MaledictItems.WITHERLIGHT_LAMP.get());
                                output.accept(MaledictItems.UMBRAL_SPIRITED_GLASS.get());
+                               output.accept(MaledictItems.BLIGHTED_BEACON.get());
                                output.accept(MaledictItems.STRANGE_CRYSTAL_SPIKE.get());
                                output.accept(MaledictItems.STRANGE_CRYSTAL_BLOCK.get());
                            })

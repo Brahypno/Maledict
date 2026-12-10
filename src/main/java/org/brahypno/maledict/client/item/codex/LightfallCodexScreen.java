@@ -127,6 +127,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         entries.add(buildLumenfallBismuth());
         entries.add(buildEutectic());
         entries.add(buildUmbralGlass());
+        entries.add(buildBlightedBeacon());
         entries.add(buildLoverAxe());
         entries.add(buildLumenfallBismuthStudy());
         entries.add(buildCankerbringer());
@@ -272,6 +273,21 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         builder.configureWidget(soulwood().andThen(widget -> widget.setIcon(glass)));
         builder.addPage(new HeadlineTextPage(entry, entry + ".1"));
         builder.addPage(SpiritInfusionPage.fromOutput(glass.get()));
+        return builder.build();
+    }
+
+    private PlacedBookEntry buildBlightedBeacon() {
+        String entry = "void.maledict.blighted_beacon";
+        var beacon = MaledictItems.BLIGHTED_BEACON;
+        PlacedBookEntryBuilder builder = BookEntry.create(entry, -6, 12);
+        builder.configureWidget(soulwood().andThen(widget -> widget.setIcon(beacon)));
+        builder.addPage(new HeadlineTextPage(entry, entry + ".1"));
+        builder.addPage(new TextPage(entry + ".2"));
+        builder.addPage(new TextPage(entry + ".3"));
+        var glass = MaledictItems.UMBRAL_SPIRITED_GLASS.get();
+        var obsidian = net.minecraft.world.item.Items.CRYING_OBSIDIAN;
+        builder.addPage(new CraftingPage(beacon.get(), glass, glass, glass,
+                glass, MaledictItems.BLIGHTED_STAR.get(), glass, obsidian, obsidian, obsidian));
         return builder.build();
     }
 

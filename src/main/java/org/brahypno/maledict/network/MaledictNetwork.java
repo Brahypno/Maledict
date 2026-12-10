@@ -1,6 +1,8 @@
 package org.brahypno.maledict.network;
 
 import org.brahypno.maledict.network.clientbound.BossBarStylePacket;
+import org.brahypno.maledict.network.clientbound.AfterglowPacket;
+import org.brahypno.maledict.common.beacon.BeaconPowers;
 import org.brahypno.maledict.network.clientbound.DelayedVitalsPacket;
 import org.brahypno.maledict.network.clientbound.MelancholiaAdaptationPacket;
 import org.brahypno.maledict.client.item.curio.melancholia.MelancholiaAdaptationEffects;
@@ -83,8 +85,9 @@ public final class MaledictNetwork {
      * <p>10 -> 11: 新增朽骨符文的脱险特效报文。
      * <p>11 -> 12: 新增镜水映星的下一发轮次同步。
      * <p>12 -> 13: 新增漆黑之塔的分段光束状态、交点与停止报文。
+     * <p>13 -> 14: 新增腐枯信标余辉留存速度同步。
      */
-    private static final String PROTOCOL = "13";
+    private static final String PROTOCOL = "14";
 
     /**
      * 隐藏锋刃裂隙的广播半径；与客户端 {@code IncursusRiftClientManager} 的绘制视距保持一致。
@@ -103,6 +106,9 @@ public final class MaledictNetwork {
         registrar.playToServer(InfuseSpiritPacket.TYPE, InfuseSpiritPacket.STREAM_CODEC, InfuseSpiritPacket::handle);
         registrar.playToClient(VicissitudeEffectPacket.TYPE, VicissitudeEffectPacket.STREAM_CODEC, VicissitudeEffectPacket::handle);
         registrar.playToClient(DelayedVitalsPacket.TYPE, DelayedVitalsPacket.STREAM_CODEC, DelayedVitalsPacket::handle);
+        registrar.playToClient(AfterglowPacket.TYPE, AfterglowPacket.STREAM_CODEC,
+                (packet, context) -> context.enqueueWork(() -> context.player().getPersistentData()
+                        .putInt(BeaconPowers.AFTERGLOW_RATE, packet.rate())));
         registrar.playToClient(StarwaterRoundPacket.TYPE, StarwaterRoundPacket.STREAM_CODEC,
                 (packet, context) -> context.enqueueWork(() -> StarwaterTracking.setNextTracks(context.player(), packet.nextTracks())));
         IPayloadHandler<PitchBlackTowerStaffBeamPacket> towerHandler = (packet, context) -> {};
@@ -307,6 +313,10 @@ public final class MaledictNetwork {
 
     public static void sendStarwaterRound(ServerPlayer player, boolean nextTracks) {
         PacketDistributor.sendToPlayer(player, new StarwaterRoundPacket(nextTracks));
+    }
+
+    public static void sendAfterglow(ServerPlayer player, int rate) {
+        PacketDistributor.sendToPlayer(player, new AfterglowPacket(rate));
     }
 
     public static void sendPitchBlackTowerStaffBeam(ServerPlayer caster, PitchBlackTowerStaffBeamPacket packet) {

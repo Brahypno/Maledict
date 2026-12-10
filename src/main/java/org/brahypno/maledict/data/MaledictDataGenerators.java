@@ -16,6 +16,10 @@ import org.brahypno.maledict.data.recipe.MaledictRecipes;
 import org.brahypno.maledict.data.worldgen.MaledictWorldgen;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
+import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -28,6 +32,7 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.beacon.BeaconPowers;
 import org.brahypno.maledict.registry.MaledictItems;
 
 import java.util.List;
@@ -85,6 +90,13 @@ public final class MaledictDataGenerators {
                 output, event.getLookupProvider(), existingFiles));
         generator.addProvider(event.includeServer(), new MaledictEnchantmentTags(
                 output, event.getLookupProvider(), existingFiles));
+        generator.addProvider(event.includeServer(), new TagsProvider<MobEffect>(
+                output, Registries.MOB_EFFECT, event.getLookupProvider(), Maledict.MODID, existingFiles) {
+            @Override
+            protected void addTags(HolderLookup.Provider registries) {
+                tag(BeaconPowers.BLACKLIST);
+            }
+        });
     }
 
     private MaledictDataGenerators() {

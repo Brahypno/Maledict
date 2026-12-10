@@ -23,6 +23,7 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
     protected void generate() {
         dropSelf(MaledictBlocks.CRYING_TAINTED_ROCK.get());
         dropSelf(MaledictBlocks.UMBRAL_SPIRITED_GLASS.get());
+        dropSelf(MaledictBlocks.BLIGHTED_BEACON.get());
         dropSelf(MaledictBlocks.CRYING_TWISTED_ROCK.get());
         dropSelf(MaledictBlocks.BLIGHTED_WITHER_SKULL.get());
         // 祭坛本身没有方块物品：用掉或挖掉之后掉的是 Malum 的符文污秽石砖，与 1.20.1 一致。
@@ -59,6 +60,7 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
         return List.of(
                 MaledictBlocks.CRYING_TAINTED_ROCK.get(),
                 MaledictBlocks.UMBRAL_SPIRITED_GLASS.get(),
+                MaledictBlocks.BLIGHTED_BEACON.get(),
                 MaledictBlocks.CRYING_TWISTED_ROCK.get(),
                 MaledictBlocks.BLIGHTED_WITHER_SKULL.get(),
                 MaledictBlocks.RELIQUARY_ALTAR.get(),

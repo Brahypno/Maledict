@@ -40,6 +40,9 @@ import java.util.List;
 public final class MaledictItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(BuiltInRegistries.ITEM, Maledict.MODID);
 
+    public static final DeferredHolder<Item, BlockItem> BLIGHTED_BEACON = ITEMS.register("blighted_beacon",
+            () -> new BlockItem(MaledictBlocks.BLIGHTED_BEACON.get(), new Item.Properties()));
+
     public static final DeferredHolder<Item, StarwaterReflectionItem> STARWATER_REFLECTION =
             ITEMS.register("starwater_reflection", StarwaterReflectionItem::new);
     public static final DeferredHolder<Item, PitchBlackTowerStaffItem> PITCH_BLACK_TOWER =

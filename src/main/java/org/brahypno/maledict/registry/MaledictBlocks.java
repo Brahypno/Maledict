@@ -17,6 +17,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.beacon.BlightedBeaconBlock;
 import org.brahypno.maledict.common.block.MnemonicObeliskCoreBlock;
 import org.brahypno.maledict.common.block.SoulwoodObeliskCoreBlock;
 import org.brahypno.maledict.common.block.UmbralSpiritedGlassBlock;
@@ -25,6 +26,9 @@ import org.brahypno.maledict.common.realm.reliquary.ReliquaryAltarBlock;
 
 public final class MaledictBlocks {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(BuiltInRegistries.BLOCK, Maledict.MODID);
+
+    public static final DeferredHolder<Block, BlightedBeaconBlock> BLIGHTED_BEACON =
+            BLOCKS.register("blighted_beacon", BlightedBeaconBlock::new);
 
     public static final DeferredHolder<Block, Block> UMBRAL_SPIRITED_GLASS = BLOCKS.register("umbral_spirited_glass",
             () -> new UmbralSpiritedGlassBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).explosionResistance(6.0F)));

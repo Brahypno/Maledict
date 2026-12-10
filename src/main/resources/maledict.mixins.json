@@ -4,6 +4,10 @@
   "package": "org.brahypno.maledict.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "BeaconDurabilityMixin",
+    "BeaconDurationMixin",
+    "BeaconHealthMixin",
+    "BeaconItemAgeMixin",
     "FoodDataMixin",
     "IncursusAbsorptionMixin",
     "PlayerRavenShoulderMixin",

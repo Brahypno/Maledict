@@ -30,6 +30,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.brahypno.maledict.data.worldgen.MaledictWorldgen;
+import org.brahypno.maledict.common.beacon.BeaconScenario;
 import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictItems;
 
@@ -52,6 +53,8 @@ public final class BlightedDetailsTest {
         verifyUmbralGlass(helper);
         ServerLevel level = helper.getLevel().getServer().getLevel(BlightedRealm.LEVEL);
         helper.assertTrue(level != null, "The realm loads on the game-test server");
+        BeaconScenario.verify(helper, helper.getLevel());
+        BeaconScenario.verify(helper, level);
         verifySwampSoulwood(helper, level);
         verifySwampMushrooms(helper, level);
         BlockPos center = new BlockPos(24150, 280, 24000);

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_star": {
+      "conditions": {
+        "items": [
+          {
+            "items": "maledict:blighted_star"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "maledict:blighted_beacon"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_star"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "maledict:blighted_beacon"
+    ]
+  }
+}

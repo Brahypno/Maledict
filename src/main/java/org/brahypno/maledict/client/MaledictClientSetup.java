@@ -18,9 +18,11 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.client.beacon.BeaconClient;
 import org.brahypno.maledict.client.combat.vitals.DelayedVitalsOverlay;
 import org.brahypno.maledict.client.entity.raven.RavenFeatherRenderer;
 import org.brahypno.maledict.client.entity.raven.RavenModel;
@@ -99,6 +101,7 @@ public final class MaledictClientSetup {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        BeaconClient.registerRenderer(event);
         event.registerEntityRenderer(MaledictEntities.SOUL_ECHO.get(), SoulEchoRenderer::new);
         event.registerEntityRenderer(MaledictEntities.HANGMAN_TRAP.get(), HangmanTrapRenderer::new);
         event.registerEntityRenderer(MaledictEntities.SPIRIT_ARROW.get(), SpiritArrowRenderer::new);
@@ -130,6 +133,11 @@ public final class MaledictClientSetup {
         // 靠物品堆叠上的标记区分；未标记的镰刀由渲染器原样转调 Malum 的实现。
         event.registerEntityRenderer(com.sammy.malum.registry.common.entity.MalumEntities.SCYTHE_BOOMERANG.get(),
                                      DiplopiaScytheBoomerangRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerMenuScreens(RegisterMenuScreensEvent event) {
+        BeaconClient.registerScreen(event);
     }
 
     /**

@@ -4,6 +4,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import org.brahypno.maledict.common.beacon.BeaconMenu;
 import org.brahypno.maledict.config.MaledictConfig;
 import org.brahypno.maledict.network.MaledictNetwork;
 import org.brahypno.maledict.registry.MaledictCreativeTabs;
@@ -33,6 +34,7 @@ public final class Maledict {
         org.brahypno.maledict.registry.MaledictStructures.TYPES.register(modBus);
         org.brahypno.maledict.registry.MaledictStructures.PIECES.register(modBus);
         MaledictBlockEntities.BLOCK_ENTITY_TYPES.register(modBus);
+        BeaconMenu.TYPES.register(modBus);
         MaledictItems.ITEMS.register(modBus);
         org.brahypno.maledict.registry.MaledictArmorMaterials.ARMOR_MATERIALS.register(modBus);
         MaledictRecipeTypes.SERIALIZERS.register(modBus);
