@@ -7,9 +7,11 @@ import org.brahypno.maledict.common.realm.WitherlightMushroomBlock;
 import com.sammy.malum.common.block.curiosities.obelisk.ObeliskComponentBlock;
 import com.sammy.malum.registry.common.block.MalumBlocks;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.ColorRGBA;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CryingObsidianBlock;
+import net.minecraft.world.level.block.ColoredFallingBlock;
 import net.minecraft.world.level.block.MangroveRootsBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -26,6 +28,17 @@ import org.brahypno.maledict.common.realm.reliquary.ReliquaryAltarBlock;
 
 public final class MaledictBlocks {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(BuiltInRegistries.BLOCK, Maledict.MODID);
+
+    public static final DeferredHolder<Block, Block> BLIGHTED_SAND = BLOCKS.register("blighted_sand",
+            () -> new ColoredFallingBlock(new ColorRGBA(0xFF655D6A),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_PURPLE)));
+    public static final DeferredHolder<Block, Block> BLIGHTED_SANDSTONE = BLOCKS.register("blighted_sandstone",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.SANDSTONE).mapColor(MapColor.TERRACOTTA_PURPLE)));
+    public static final DeferredHolder<Block, Block> CRACKED_BLIGHTED_SOIL = BLOCKS.register("cracked_blighted_soil",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).mapColor(MapColor.TERRACOTTA_GRAY)));
+    public static final DeferredHolder<Block, Block> PALE_SALT_CRUST = BLOCKS.register("pale_salt_crust",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).mapColor(MapColor.TERRACOTTA_WHITE)
+                    .strength(0.7F).sound(SoundType.CALCITE)));
 
     public static final DeferredHolder<Block, BlightedBeaconBlock> BLIGHTED_BEACON =
             BLOCKS.register("blighted_beacon", BlightedBeaconBlock::new);

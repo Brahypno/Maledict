@@ -37,6 +37,12 @@ public final class MaledictRecipes extends RecipeProvider {
 
     @Override
     protected void buildRecipes(RecipeOutput recipes) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, MaledictItems.PALE_SALT_CRUST.get())
+                .define('#', MaledictItems.SALT.get()).pattern("##").pattern("##")
+                .unlockedBy("has_salt", has(MaledictItems.SALT.get())).save(recipes);
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, MaledictItems.BLIGHTED_SANDSTONE.get())
+                .define('#', MaledictItems.BLIGHTED_SAND.get()).pattern("##").pattern("##")
+                .unlockedBy("has_blighted_sand", has(MaledictItems.BLIGHTED_SAND.get())).save(recipes);
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MaledictItems.BLIGHTED_BEACON.get())
                 .pattern("GGG").pattern("GSG").pattern("OOO")
                 .define('G', MaledictItems.UMBRAL_SPIRITED_GLASS.get()).define('S', MaledictItems.BLIGHTED_STAR.get())

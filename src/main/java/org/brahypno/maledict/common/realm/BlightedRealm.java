@@ -28,6 +28,10 @@ public final class BlightedRealm {
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_swamp"));
     public static final ResourceKey<Biome> MANGROVE_SWAMP = ResourceKey.create(Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_mangrove_swamp"));
+    public static final ResourceKey<Biome> DESERT = ResourceKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_desert"));
+    public static final ResourceKey<Biome> SALT_FLATS = ResourceKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_salt_flats"));
     public static final ResourceKey<ConfiguredFeature<?, ?>> SWAMP_SOULWOOD = ResourceKey.create(Registries.CONFIGURED_FEATURE,
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "swamp_soulwood"));
     public static final int SHALLOW_WATER_DEPTH = 2;
@@ -39,6 +43,10 @@ public final class BlightedRealm {
 
     public static boolean isSwamp(Holder<Biome> biome) {
         return biome.is(SWAMP) || biome.is(MANGROVE_SWAMP);
+    }
+
+    public static boolean isArid(Holder<Biome> biome) {
+        return biome.is(DESERT) || biome.is(SALT_FLATS);
     }
 
     private BlightedRealm() {

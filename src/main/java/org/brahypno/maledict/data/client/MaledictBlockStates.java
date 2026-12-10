@@ -30,6 +30,11 @@ public final class MaledictBlockStates extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
+        simpleBlockWithItem(MaledictBlocks.BLIGHTED_SAND.get(), cubeAll(MaledictBlocks.BLIGHTED_SAND.get()));
+        simpleBlockWithItem(MaledictBlocks.BLIGHTED_SANDSTONE.get(), models().cubeColumn("blighted_sandstone",
+                modLoc("block/blighted_sandstone"), modLoc("block/blighted_sandstone_top")));
+        simpleBlockWithItem(MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(), cubeAll(MaledictBlocks.CRACKED_BLIGHTED_SOIL.get()));
+        simpleBlockWithItem(MaledictBlocks.PALE_SALT_CRUST.get(), cubeAll(MaledictBlocks.PALE_SALT_CRUST.get()));
         simpleBlockWithItem(MaledictBlocks.BLIGHTED_BEACON.get(), models().withExistingParent("blighted_beacon", mcLoc("block/beacon"))
                 .texture("glass", modLoc("block/umbral_spirited_glass")).texture("particle", modLoc("block/umbral_spirited_glass"))
                 .texture("obsidian", mcLoc("block/crying_obsidian")).texture("beacon", modLoc("block/blighted_beacon_core"))

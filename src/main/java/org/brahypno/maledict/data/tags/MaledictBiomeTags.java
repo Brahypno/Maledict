@@ -7,6 +7,7 @@ import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.biome.Biome;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.common.Tags;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.realm.BlightedRealm;
 
@@ -21,6 +22,12 @@ public final class MaledictBiomeTags extends TagsProvider<Biome> {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         tag(BiomeTags.IS_OVERWORLD).add(BlightedRealm.WASTES, BlightedRealm.SCARSTONE_PEAKS, BlightedRealm.SCARSTONE_CAVERNS,
-                BlightedRealm.SWAMP, BlightedRealm.MANGROVE_SWAMP);
+                BlightedRealm.SWAMP, BlightedRealm.MANGROVE_SWAMP, BlightedRealm.DESERT, BlightedRealm.SALT_FLATS);
+        tag(Tags.Biomes.IS_DESERT).add(BlightedRealm.DESERT, BlightedRealm.SALT_FLATS);
+        tag(Tags.Biomes.IS_DRY_OVERWORLD).add(BlightedRealm.DESERT, BlightedRealm.SALT_FLATS);
+        tag(Tags.Biomes.IS_HOT_OVERWORLD).add(BlightedRealm.DESERT, BlightedRealm.SALT_FLATS, BlightedRealm.MANGROVE_SWAMP);
+        tag(Tags.Biomes.IS_SANDY).add(BlightedRealm.DESERT);
+        tag(Tags.Biomes.IS_SWAMP).add(BlightedRealm.SWAMP, BlightedRealm.MANGROVE_SWAMP);
+        tag(Tags.Biomes.IS_WET_OVERWORLD).add(BlightedRealm.SWAMP, BlightedRealm.MANGROVE_SWAMP);
     }
 }

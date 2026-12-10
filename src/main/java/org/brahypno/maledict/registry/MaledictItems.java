@@ -40,6 +40,16 @@ import java.util.List;
 public final class MaledictItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(BuiltInRegistries.ITEM, Maledict.MODID);
 
+    public static final DeferredHolder<Item, BlockItem> BLIGHTED_SAND = ITEMS.register("blighted_sand",
+            () -> new BlockItem(MaledictBlocks.BLIGHTED_SAND.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> BLIGHTED_SANDSTONE = ITEMS.register("blighted_sandstone",
+            () -> new BlockItem(MaledictBlocks.BLIGHTED_SANDSTONE.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> CRACKED_BLIGHTED_SOIL = ITEMS.register("cracked_blighted_soil",
+            () -> new BlockItem(MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> PALE_SALT_CRUST = ITEMS.register("pale_salt_crust",
+            () -> new BlockItem(MaledictBlocks.PALE_SALT_CRUST.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, Item> SALT = ITEMS.register("salt", () -> new Item(new Item.Properties()));
+
     public static final DeferredHolder<Item, BlockItem> BLIGHTED_BEACON = ITEMS.register("blighted_beacon",
             () -> new BlockItem(MaledictBlocks.BLIGHTED_BEACON.get(), new Item.Properties()));
 

@@ -152,6 +152,7 @@ final class WellPlacement {
         // BLIGHTED_SOIL 不再列：Malum 1.8.2 已删掉这个方块。
         return state.isAir() || state.canBeReplaced() || !state.getFluidState().isEmpty()
                 || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.DIRT) || state.is(BlockTags.SAND)
+                || state.is(org.brahypno.maledict.common.MaledictTags.BLIGHTED_ARID_GROUND)
                 || state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.is(Blocks.GRAVEL)
                 || state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES)
                 || state.is(Blocks.CLAY) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.ICE)

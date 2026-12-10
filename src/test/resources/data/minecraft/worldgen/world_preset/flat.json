@@ -60,6 +60,42 @@
         },
         "settings": "maledict:blighted_realm"
       }
+    },
+    "maledict:arid_test": {
+      "type": "maledict:blighted_realm",
+      "generator": {
+        "type": "minecraft:noise",
+        "biome_source": {
+          "type": "minecraft:multi_noise",
+          "biomes": [
+            {
+              "biome": "maledict:blighted_desert",
+              "parameters": {
+                "temperature": [-2, 0],
+                "humidity": [-2, 2],
+                "continentalness": [-2, 2],
+                "erosion": [-2, 2],
+                "depth": [-2, 2],
+                "weirdness": [-2, 2],
+                "offset": 0
+              }
+            },
+            {
+              "biome": "maledict:blighted_salt_flats",
+              "parameters": {
+                "temperature": [0, 2],
+                "humidity": [-2, 2],
+                "continentalness": [-2, 2],
+                "erosion": [-2, 2],
+                "depth": [-2, 2],
+                "weirdness": [-2, 2],
+                "offset": 0
+              }
+            }
+          ]
+        },
+        "settings": "maledict:blighted_realm"
+      }
     }
   }
 }

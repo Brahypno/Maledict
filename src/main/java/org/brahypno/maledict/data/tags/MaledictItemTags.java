@@ -48,6 +48,8 @@ public final class MaledictItemTags extends ItemTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
+        copy(net.minecraft.tags.BlockTags.SAND, ItemTags.SAND);
+        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "salt"))).add(MaledictItems.SALT.get());
         tag(CURIOS_HANDS).add(MaledictItems.STARWATER_REFLECTION.get());
         tag(MaledictTags.TRACKING_CURIOS).addOptional(ResourceLocation.fromNamespaceAndPath("eidolon", "angels_sight"));
         tag(ItemTags.AXES).add(MaledictItems.LOVER_AXE.get(), MaledictItems.MELTFALL_AXE.get());

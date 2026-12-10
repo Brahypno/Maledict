@@ -77,6 +77,9 @@ public final class BlightedRealmTest {
         check(helper, !realm.dimensionType().respawnAnchorWorks(), "Respawn anchors must not bind a spawn");
         check(helper, realm.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator,
                 "Terrain uses the overworld-style noise generator");
+        BlightedAridScenario.saltCrustLootAndDesertTags(helper);
+        BlightedAridScenario.bothDryBiomesExposeSaltAndGenerateTheirOwnLandforms(helper);
+        BlightedAridScenario.nativeClimateProducesAllRealmBiomes(helper);
         BlockPos sample = new BlockPos(512, 64, 512);
         realm.getChunk(sample);
         var biome = realm.getBiome(sample);
@@ -131,6 +134,8 @@ public final class BlightedRealmTest {
 
     private static boolean blightedGround(BlockState state) {
         return state.is(MalumBlocks.BLIGHTED_EARTH.get()) || state.is(MalumBlocks.TAINTED_ROCK.get())
+                || state.is(MalumBlocks.TWISTED_ROCK.get()) || state.is(org.brahypno.maledict.common.MaledictTags.BLIGHTED_ARID_GROUND)
+                || state.is(Blocks.MUD)
                 || state.is(MalumBlocks.SCARSTONE.get()) || state.is(MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get())
                 || state.is(MalumBlocks.BLIGHTED_SOULWOOD.get()) || state.is(MalumBlocks.SOULWOOD_LOG.get())
                 || state.is(BlockTags.LEAVES);

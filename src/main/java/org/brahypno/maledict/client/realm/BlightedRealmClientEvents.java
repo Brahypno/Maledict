@@ -10,16 +10,21 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.MaledictTags;
 import org.brahypno.maledict.common.realm.BlightedRealm;
+import org.joml.Vector3f;
 
 @EventBusSubscriber(modid = Maledict.MODID, value = Dist.CLIENT)
 public final class BlightedRealmClientEvents {
+    private static final DustParticleOptions DESERT_DUST = new DustParticleOptions(new Vector3f(0.45F, 0.40F, 0.47F), 0.65F);
+    private static final DustParticleOptions SALT_DUST = new DustParticleOptions(new Vector3f(0.67F, 0.63F, 0.70F), 0.55F);
     private static ClientLevel ambientLevel;
     private static SimpleSoundInstance ambientSound;
     private static int ambientDelay = 100;
@@ -46,7 +51,11 @@ public final class BlightedRealmClientEvents {
         if (level == null || !BlightedRealm.is(level) || minecraft.player == null || minecraft.isPaused()) return;
         var random = level.random;
         BlockPos origin = minecraft.player.blockPosition();
-        if (level.getGameTime() % 8 == 0) {
+        var biome = level.getBiome(origin);
+        boolean saltFlats = biome.is(BlightedRealm.SALT_FLATS);
+        if (BlightedRealm.isArid(biome)) {
+            if (level.getGameTime() % (saltFlats ? 48 : 16) == 0) spawnGroundDust(level, origin, saltFlats);
+        } else if (level.getGameTime() % 8 == 0) {
             BlockPos leaf = origin.offset(random.nextInt(17) - 8, random.nextInt(9), random.nextInt(17) - 8);
             if (level.isLoaded(leaf) && level.getBlockState(leaf).is(BlockTags.LEAVES) && level.isEmptyBlock(leaf.below())) {
                 level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, level.getBlockState(leaf)),
@@ -72,9 +81,19 @@ public final class BlightedRealmClientEvents {
         }
         if (level.canSeeSky(origin)) {
             // Quiet wind, reusing an existing vanilla recording; silence remains between passages.
-            ambientSound = SimpleSoundInstance.forLocalAmbience(SoundEvents.ELYTRA_FLYING, 0.65F, 0.035F);
+            ambientSound = SimpleSoundInstance.forLocalAmbience(SoundEvents.ELYTRA_FLYING, 0.65F, saltFlats ? 0.015F : 0.035F);
             minecraft.getSoundManager().play(ambientSound);
         }
+    }
+
+    private static void spawnGroundDust(ClientLevel level, BlockPos origin, boolean saltFlats) {
+        var random = level.random;
+        BlockPos ground = origin.offset(random.nextInt(11) - 5, -1 + random.nextInt(3), random.nextInt(11) - 5);
+        if (!level.isLoaded(ground) || !level.getBlockState(ground).is(MaledictTags.BLIGHTED_ARID_GROUND)
+                || !level.isEmptyBlock(ground.above()) || !level.canSeeSky(ground.above())) return;
+        level.addParticle(saltFlats ? SALT_DUST : DESERT_DUST,
+                ground.getX() + random.nextDouble(), ground.getY() + 1.12, ground.getZ() + random.nextDouble(),
+                0.05, 0, 0.015);
     }
 
     private BlightedRealmClientEvents() {

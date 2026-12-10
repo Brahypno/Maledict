@@ -56,6 +56,13 @@ public final class MaledictLanguage extends LanguageProvider {
             add("biome.maledict.blighted_wastes", "腐枯荒原");
             add("biome.maledict.blighted_mangrove_swamp", "腐枯红树林沼泽");
             add("biome.maledict.blighted_swamp", "腐枯沼泽");
+            add("biome.maledict.blighted_desert", "腐枯沙漠");
+            add("biome.maledict.blighted_salt_flats", "腐枯盐原");
+            addBlock(MaledictBlocks.BLIGHTED_SAND, "腐枯沙");
+            addBlock(MaledictBlocks.BLIGHTED_SANDSTONE, "腐枯砂岩");
+            addBlock(MaledictBlocks.CRACKED_BLIGHTED_SOIL, "龟裂腐枯土");
+            addBlock(MaledictBlocks.PALE_SALT_CRUST, "苍白盐壳");
+            addItem(MaledictItems.SALT, "盐");
             add("biome.maledict.scarstone_peaks", "怪异晶峰");
             add("biome.maledict.scarstone_caverns", "怪异晶溶洞");
             addBlock(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE, "污秽石恶念之铅矿石");
@@ -455,6 +462,13 @@ public final class MaledictLanguage extends LanguageProvider {
             add("biome.maledict.blighted_wastes", "Blighted Wastes");
             add("biome.maledict.blighted_mangrove_swamp", "Blighted Mangrove Swamp");
             add("biome.maledict.blighted_swamp", "Blighted Swamp");
+            add("biome.maledict.blighted_desert", "Blighted Desert");
+            add("biome.maledict.blighted_salt_flats", "Blighted Salt Flats");
+            addBlock(MaledictBlocks.BLIGHTED_SAND, "Blighted Sand");
+            addBlock(MaledictBlocks.BLIGHTED_SANDSTONE, "Blighted Sandstone");
+            addBlock(MaledictBlocks.CRACKED_BLIGHTED_SOIL, "Cracked Blighted Soil");
+            addBlock(MaledictBlocks.PALE_SALT_CRUST, "Pale Salt Crust");
+            addItem(MaledictItems.SALT, "Salt");
             add("biome.maledict.scarstone_peaks", "Scarstone Peaks");
             add("biome.maledict.scarstone_caverns", "Scarstone Caverns");
             addBlock(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE, "Tainted Malignant Lead Ore");
