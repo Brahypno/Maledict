@@ -44,10 +44,15 @@ public final class IncursusBladeEffects {
         ItemStack weapon = event.getStack();
         if (!(weapon.getItem() instanceof IncursusBladeItem))
             return;
-        int bonus = Math.max(0, (int) Math.floor(IncursusBladeItem.getStat(
-                weapon, IncursusBladeItem.INFERNAL_POWER)));
+        int bonus = infernalLootingBonus(IncursusBladeItem.getStat(weapon, IncursusBladeItem.INFERNAL_POWER));
         event.getHolder(Enchantments.LOOTING).ifPresent(looting ->
-                                                                event.getEnchantments().set(looting, event.getEnchantments().getLevel(looting) + bonus));
+                event.getEnchantments().set(looting, event.getEnchantments().getLevel(looting) + bonus));
+    }
+
+    public static int infernalLootingBonus(double level) {
+        if (level <= 20.0) return Math.max(0, (int) level);
+        // The 1.21 enchantment component caps the effective level at 255.
+        return Math.min(255, (int) (16.0 + 2.0 * Math.sqrt(level - 16.0)));
     }
 
     /**

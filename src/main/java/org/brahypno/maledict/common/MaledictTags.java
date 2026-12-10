@@ -48,6 +48,9 @@ public final class MaledictTags {
     public static final TagKey<Item> LODESTONE_MAGIC_TAKEOVER = ItemTags.create(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "lodestone_magic_takeover"));
 
+    public static final TagKey<Item> INCURSUS_SPIRIT_CONTAINERS = ItemTags.create(
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "incursus_spirit_containers"));
+
     /**
      * 拘魂仪式可用的工具：原版四类工具 + Malum 的镰刀与灵魂锈钢制品等。
      */

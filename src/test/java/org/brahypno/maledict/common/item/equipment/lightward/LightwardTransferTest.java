@@ -2,6 +2,7 @@ package org.brahypno.maledict.common.item.equipment.lightward;
 
 import com.mojang.authlib.GameProfile;
 import com.sammy.malum.registry.common.MalumDamageTypes;
+import com.sammy.malum.registry.common.magic.MalumSpiritTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -23,6 +24,8 @@ import org.brahypno.changelib.DamageHelper.DamageRequestEvent;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeAttack;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusSwingReach;
+import org.brahypno.maledict.common.item.weapon.incursus.IncursusInfusionScenario;
+import org.brahypno.maledict.common.item.MaledictItemData;
 import org.brahypno.maledict.registry.MaledictAttributes;
 import org.brahypno.maledict.registry.MaledictItems;
 
@@ -48,6 +51,7 @@ public final class LightwardTransferTest {
 
     @GameTest(template = "test_empty", batch = "lightward_transfer")
     public static void theFifthPieceCarriesOneSwingToTheMaster(GameTestHelper helper) {
+        IncursusInfusionScenario.exercise(helper, new SwingPlayer(helper.getLevel()));
         Vec3 arena = freeArena(helper);
 
         Fixture bare = fixture(helper, arena, false);
@@ -221,8 +225,19 @@ public final class LightwardTransferTest {
         player.setXRot(0);
         ItemStack blade = new ItemStack(MaledictItems.INCURSUS_BLADE.get());
         IncursusBladeItem.setStat(blade, IncursusBladeItem.ATTACK_DAMAGE, 19);
-        // 喂一点精魂，让刀上的两条属性通道也真的会派发 —— 它们必须跟着同一记主伤害走。
-        IncursusBladeItem.setStat(blade, IncursusBladeItem.MAGIC_DAMAGE, 8);
+        String arcane = IncursusBladeItem.MAGIC_DAMAGE;
+        IncursusBladeItem.setStat(blade, arcane, 6);
+        MaledictItemData.update(blade, root -> {
+            var progress = root.getCompound(IncursusBladeItem.UPGRADE_PROGRESS_TAG);
+            progress.putInt(arcane, 20);
+            root.put(IncursusBladeItem.UPGRADE_PROGRESS_TAG, progress);
+        });
+        ItemStack spirits = new ItemStack(MalumSpiritTypes.ARCANE_SPIRIT.getSpiritShard(), 30);
+        helper.assertTrue(IncursusBladeItem.absorbSpiritStack(blade, spirits) && spirits.isEmpty(),
+                "The blade must consume the arcane stack");
+        helper.assertTrue(IncursusBladeItem.getStat(blade, arcane) == 8
+                        && IncursusBladeItem.getUpgradeProgress(blade, arcane) == 2,
+                "20 saved + 30 new spirits must pay 21 for level 7 and 27 for level 8");
         IncursusBladeItem.setStat(blade, IncursusBladeItem.POWDER_SNOW_DAMAGE, 8);
         player.setItemSlot(EquipmentSlot.MAINHAND, blade);
         // 1.21 的属性在组件里：把主手那一组直接挂成临时修饰符，玩家的攻击力才会是这把刀的。

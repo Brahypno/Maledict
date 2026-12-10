@@ -360,13 +360,18 @@ public final class MaledictLanguage extends LanguageProvider {
             add("tooltip.maledict.incursus_blade.description", "吞噬精魂成长，向周身挥出锋刃的凶邪镰刀。");
             add("tooltip.maledict.incursus_blade.unlock_hint", "精魂之力到达神圣之数会解锁更本征的力量");
             add("tooltip.maledict.incursus_blade.hold_shift", "按住 Shift 查看精魂详情");
-            add("tooltip.maledict.incursus_blade.infusion", "在背包中拿精魂右键此物品以永久注入：");
+            add("tooltip.maledict.incursus_blade.infusion", "拿起恶刃右键精魂或织魂袋，也可拿起精魂或织魂袋右键恶刃。");
+            add("tooltip.maledict.incursus_blade.infuse_jar", "用恶刃右键背包里或地上的精魂罐。");
+            add("tooltip.maledict.incursus_blade.infuse_matching", "在自己的背包中，拿起恶刃 Ctrl + 右键精魂，吞噬全部同类散装精魂。");
+            add("tooltip.maledict.incursus_blade.cost_out_of_range", "超出数值范围");
+            add("message.maledict.incursus_blade.infused_single", "已吞噬 %1$s 个%2$s，强化 +%3$s 级");
+            add("message.maledict.incursus_blade.infused_many", "已吞噬 %1$s 个精魂，强化共 +%2$s 级");
             add("tooltip.maledict.incursus_blade.spirit.earthen", "大地 %s（%s/%s）：攻击力");
             add("tooltip.maledict.incursus_blade.spirit.aqueous", "碧水 %s（%s/%s）：冻结伤害");
             add("tooltip.maledict.incursus_blade.spirit.arcane", "奥术 %s（%s/%s）：魔法伤害");
             add("tooltip.maledict.incursus_blade.spirit.aerial", "澄空 %s%%（%s/%s）：净化随机负面并获得随机正面效果");
             add("tooltip.maledict.incursus_blade.spirit.sacred", "神圣 %s%%（%s/%s）：缩短敌方正面效果，延长或施加负面效果");
-            add("tooltip.maledict.incursus_blade.spirit.infernal", "狱火 %s（%s/%s）：额外抢夺等级");
+            add("tooltip.maledict.incursus_blade.spirit.infernal", "狱火 %s（%s/%s）：抢夺 +%s");
             add("tooltip.maledict.incursus_blade.spirit.eldritch", "邪术 %s%%（%s/%s）：将部分伤害转化为伤害吸收值（有上限），并立即恢复灵魂护盾");
             add("tooltip.maledict.incursus_blade.spirit.wicked", "邪恶 %s%%（%s/%s）：暴击伤害");
             add("malum.gui.book.entry.void.maledict.incursus_blade", "神侵恶刃");
@@ -827,7 +832,12 @@ public final class MaledictLanguage extends LanguageProvider {
             add("tooltip.maledict.incursus_blade.unlock_hint",
                 "When spirit power reaches the sacred number, a more intrinsic power is unlocked.");
             add("tooltip.maledict.incursus_blade.hold_shift", "Hold Shift for spirit details");
-            add("tooltip.maledict.incursus_blade.infusion", "Right-click this item with spirits in the inventory to infuse them permanently:");
+            add("tooltip.maledict.incursus_blade.infusion", "Right-click spirits or a Soulwoven Pouch with the blade, or right-click the blade with either.");
+            add("tooltip.maledict.incursus_blade.infuse_jar", "Right-click a spirit jar with the blade in your inventory or in the world.");
+            add("tooltip.maledict.incursus_blade.infuse_matching", "In your inventory, Ctrl + right-click a spirit with the blade to consume all loose spirits of that type.");
+            add("tooltip.maledict.incursus_blade.cost_out_of_range", "Out of range");
+            add("message.maledict.incursus_blade.infused_single", "Consumed %1$s %2$s. Gained %3$s levels.");
+            add("message.maledict.incursus_blade.infused_many", "Consumed %1$s spirits. Gained %2$s levels in total.");
             add("tooltip.maledict.incursus_blade.spirit.earthen", "Earthen %s (%s/%s): Attack damage");
             add("tooltip.maledict.incursus_blade.spirit.aqueous", "Aqueous %s (%s/%s): Freezing damage");
             add("tooltip.maledict.incursus_blade.spirit.arcane", "Arcane %s (%s/%s): Magic damage");
@@ -835,7 +845,7 @@ public final class MaledictLanguage extends LanguageProvider {
                 "Aerial %s%% (%s/%s): Remove random harmful effects and gain random beneficial effects");
             add("tooltip.maledict.incursus_blade.spirit.sacred",
                 "Sacred %s%% (%s/%s): Shorten enemies' beneficial effects; extend or inflict harmful effects");
-            add("tooltip.maledict.incursus_blade.spirit.infernal", "Infernal %s (%s/%s): Additional looting level");
+            add("tooltip.maledict.incursus_blade.spirit.infernal", "Infernal %s (%s/%s): Looting +%s");
             add("tooltip.maledict.incursus_blade.spirit.eldritch",
                 "Eldritch %s%% (%s/%s): Convert a portion of damage into absorption up to a cap, and immediately restore "
                 + "Soul Ward");

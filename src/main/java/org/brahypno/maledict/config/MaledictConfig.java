@@ -1,6 +1,9 @@
 package org.brahypno.maledict.config;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
+import org.brahypno.maledict.common.item.weapon.incursus.IncursusUpgradeCurve;
+
+import java.util.List;
 
 public final class MaledictConfig {
     public static final ModConfigSpec COMMON_SPEC;
@@ -24,6 +27,14 @@ public final class MaledictConfig {
     public static final ModConfigSpec.DoubleValue INFERNAL_UPGRADE_COST_COEFFICIENT;
     public static final ModConfigSpec.DoubleValue ELDRITCH_UPGRADE_COST_COEFFICIENT;
     public static final ModConfigSpec.DoubleValue WICKED_UPGRADE_COST_COEFFICIENT;
+    public static final ModConfigSpec.ConfigValue<Object> EARTHEN_UPGRADE_COST_EXPONENT;
+    public static final ModConfigSpec.ConfigValue<Object> AQUEOUS_UPGRADE_COST_EXPONENT;
+    public static final ModConfigSpec.ConfigValue<Object> ARCANE_UPGRADE_COST_EXPONENT;
+    public static final ModConfigSpec.ConfigValue<Object> AERIAL_UPGRADE_COST_EXPONENT;
+    public static final ModConfigSpec.ConfigValue<Object> SACRED_UPGRADE_COST_EXPONENT;
+    public static final ModConfigSpec.ConfigValue<Object> INFERNAL_UPGRADE_COST_EXPONENT;
+    public static final ModConfigSpec.ConfigValue<Object> ELDRITCH_UPGRADE_COST_EXPONENT;
+    public static final ModConfigSpec.ConfigValue<Object> WICKED_UPGRADE_COST_EXPONENT;
     public static final ModConfigSpec.DoubleValue ENLIGHTENMENT_COOLDOWN_SPEED;
     public static final ModConfigSpec.DoubleValue ENLIGHTENMENT_MELEE_DAMAGE_MULTIPLIER;
     public static final ModConfigSpec.BooleanValue INFRARED_ENABLED;
@@ -94,6 +105,15 @@ public final class MaledictConfig {
         ELDRITCH_UPGRADE_COST_COEFFICIENT = defineUpgradeCostCoefficient(builder, "eldritch", 1);
         WICKED_UPGRADE_COST_COEFFICIENT = defineUpgradeCostCoefficient(builder, "wicked", 0.5);
         builder.pop();
+        var damageCurve = List.of(1.75, 30, 3.5);
+        EARTHEN_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "earthen", damageCurve);
+        AQUEOUS_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "aqueous", damageCurve);
+        ARCANE_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "arcane", damageCurve);
+        AERIAL_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "aerial", List.of(1.35, 100, 5.0));
+        SACRED_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "sacred", List.of(1.6, 90, 4.5));
+        INFERNAL_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "infernal", List.of(2.2, 20, 3.0));
+        ELDRITCH_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "eldritch", List.of(1.85, 30, 4.0));
+        WICKED_UPGRADE_COST_EXPONENT = defineUpgradeCostExponent(builder, "wicked", List.of(1.35, 65, 3.75));
         builder.push("ageOfEnlightenment");
         ENLIGHTENMENT_COOLDOWN_SPEED = builder
                 .comment("How much faster item cooldowns recover while the Age of Enlightenment is worn.",
@@ -402,6 +422,11 @@ public final class MaledictConfig {
         return builder
                 .comment("Upgrade cost coefficient for the " + spirit + " spirit. Must be at least 1.")
                 .defineInRange(spirit, defaultValue, 0.5, Integer.MAX_VALUE);
+    }
+
+    private static ModConfigSpec.ConfigValue<Object> defineUpgradeCostExponent(
+            ModConfigSpec.Builder builder, String spirit, Object defaultValue) {
+        return builder.define(List.of("upgradeCostExponents", spirit), defaultValue, IncursusUpgradeCurve::isValidConfig);
     }
 
     private MaledictConfig() {

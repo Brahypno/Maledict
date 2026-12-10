@@ -10,6 +10,7 @@ import org.brahypno.maledict.client.entity.weepingWither.ReliquarySummonEffects;
 import org.brahypno.maledict.client.ritual.soulbinding.SoulbindingEffects;
 import org.brahypno.maledict.network.clientbound.ReliquarySummonPacket;
 import org.brahypno.maledict.network.clientbound.SoulbindingEffectPacket;
+import org.brahypno.maledict.network.clientbound.ItemTooltipConfigPacket;
 import org.brahypno.maledict.network.clientbound.RottenBoneEscapePacket;
 import org.brahypno.maledict.network.clientbound.StarwaterRoundPacket;
 import org.brahypno.maledict.network.clientbound.PitchBlackTowerStaffBeamPacket;
@@ -54,6 +55,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import org.brahypno.maledict.client.item.weapon.incursus.IncursusBladeSlashEffects;
+import org.brahypno.maledict.client.item.weapon.incursus.IncursusBladeClientEvents;
 import org.brahypno.maledict.client.item.weapon.incursus.rift.IncursusRiftClientManager;
 
 import java.util.UUID;
@@ -89,8 +91,9 @@ public final class MaledictNetwork {
      * <p>12 -> 13: 新增漆黑之塔的分段光束状态、交点与停止报文。
      * <p>13 -> 14: 新增腐枯信标余辉留存速度同步。
      * <p>14 -> 15: 新增拘魂仪式完成和精魂入器的特效报文。
+     * <p>15 -> 16: 灌注请求只携带菜单修订、槽位及操作，另同步服务端成长价格。
      */
-    private static final String PROTOCOL = "15";
+    private static final String PROTOCOL = "16";
 
     /**
      * 隐藏锋刃裂隙的广播半径；与客户端 {@code IncursusRiftClientManager} 的绘制视距保持一致。
@@ -107,6 +110,12 @@ public final class MaledictNetwork {
         registrar.playToClient(WellTravelPacket.TYPE, WellTravelPacket.STREAM_CODEC, WellTravelPacket::handle);
         registrar.playToServer(RadialAttackPacket.TYPE, RadialAttackPacket.STREAM_CODEC, RadialAttackPacket::handle);
         registrar.playToServer(InfuseSpiritPacket.TYPE, InfuseSpiritPacket.STREAM_CODEC, InfuseSpiritPacket::handle);
+        IPayloadHandler<ItemTooltipConfigPacket> tooltipConfigHandler = (packet, context) -> {};
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            tooltipConfigHandler = (packet, context) -> context.enqueueWork(() ->
+                    IncursusBladeClientEvents.setServerCurves(packet.curves()));
+        }
+        registrar.playToClient(ItemTooltipConfigPacket.TYPE, ItemTooltipConfigPacket.STREAM_CODEC, tooltipConfigHandler);
         registrar.playToClient(VicissitudeEffectPacket.TYPE, VicissitudeEffectPacket.STREAM_CODEC, VicissitudeEffectPacket::handle);
         registrar.playToClient(DelayedVitalsPacket.TYPE, DelayedVitalsPacket.STREAM_CODEC, DelayedVitalsPacket::handle);
         registrar.playToClient(AfterglowPacket.TYPE, AfterglowPacket.STREAM_CODEC,
@@ -290,8 +299,8 @@ public final class MaledictNetwork {
     }
 
 
-    public static void sendInfuseSpirit(int containerId, int inventorySlot, ItemStack spiritStack) {
-        PacketDistributor.sendToServer(new InfuseSpiritPacket(containerId, inventorySlot, spiritStack));
+    public static void sendInfuseSpirit(InfuseSpiritPacket packet) {
+        PacketDistributor.sendToServer(packet);
     }
 
     /** One shot boss presentation event for a single tracking player. */
