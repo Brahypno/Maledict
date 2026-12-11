@@ -25,6 +25,9 @@ import java.util.List;
 
 @EventBusSubscriber(modid = Maledict.MODID)
 public final class InvocationRite extends SpiritRiteType {
+    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(Maledict.MODID,
+            "textures/vfx/rite/invocation.png");
+
     public InvocationRite(RiteEffectHolder<? extends SpiritRiteEffect> effect, boolean corrupted) {
         super(effect, corrupted, List.of(MalumSpiritTypes.ARCANE_SPIRIT, MalumSpiritTypes.EARTHEN_SPIRIT,
                 MalumSpiritTypes.SACRED_SPIRIT, MalumSpiritTypes.AERIAL_SPIRIT));
@@ -83,7 +86,7 @@ public final class InvocationRite extends SpiritRiteType {
 
     @Override
     public ResourceLocation getIcon() {
-        return ResourceLocation.fromNamespaceAndPath("malum", "textures/vfx/rite/aerial.png");
+        return ICON;
     }
 
     @Override

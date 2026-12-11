@@ -4,6 +4,7 @@ import com.sammy.malum.client.screen.codex.BookEntry;
 import com.sammy.malum.client.screen.codex.PlacedBookEntry;
 import com.sammy.malum.client.screen.codex.PlacedBookEntryBuilder;
 import com.sammy.malum.client.screen.codex.WidgetDesignType;
+import com.sammy.malum.client.screen.codex.helper.CodexRenderHelper;
 import com.sammy.malum.client.screen.codex.objects.progression.IconObject;
 import com.sammy.malum.client.screen.codex.objects.progression.RiteEntryObject;
 import com.sammy.malum.client.screen.codex.pages.EntryReference;
@@ -15,10 +16,13 @@ import com.sammy.malum.client.screen.codex.pages.text.HeadlineTextItemPage;
 import com.sammy.malum.client.screen.codex.pages.text.HeadlineTextPage;
 import com.sammy.malum.client.screen.codex.pages.text.SpiritRiteTextPage;
 import com.sammy.malum.client.screen.codex.pages.text.TextPage;
+import com.sammy.malum.client.screen.codex.screens.CodexEntryScreen;
 import com.sammy.malum.client.screen.codex.screens.progression.ArcanaProgressionScreen;
 import com.sammy.malum.client.screen.codex.screens.progression.VoidProgressionScreen;
 import com.sammy.malum.core.systems.events.SetupMalumCodexEntriesEvent;
 import com.sammy.malum.registry.common.item.MalumItems;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -29,6 +33,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.entity.vicissitude.FirstVicissitudeBossEntity.BossDifficulty;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowType;
+import org.brahypno.maledict.common.ritual.invocation.InvocationRite;
 import org.brahypno.maledict.common.ritual.wisdom.SacrificeRite;
 import org.brahypno.maledict.common.ritual.wisdom.SacrificeRiteType;
 import org.brahypno.maledict.common.entity.vicissitude.rite.SummoningRite;
@@ -183,9 +188,27 @@ public final class MaledictCodexEntries {
         builder.addPage(new HeadlineTextPage(identifier, identifier + ".1"));
         builder.addPage(new TextPage(identifier + ".2"));
         builder.addPage(new TextPage(identifier + ".3"));
-        builder.addPage(new SpiritRiteRecipePage(MaledictRites.holder(MaledictRites.INVOCATION.get())));
-        builder.addPage(new SpiritRiteRecipePage(MaledictRites.holder(MaledictRites.CORRUPTED_INVOCATION.get())));
+        builder.addPage(invocationRecipePage(MaledictRites.INVOCATION.get()));
+        builder.addPage(invocationRecipePage(MaledictRites.CORRUPTED_INVOCATION.get()));
         entries.add(builder.build());
+    }
+
+    private static SpiritRiteRecipePage invocationRecipePage(InvocationRite rite) {
+        return new SpiritRiteRecipePage(MaledictRites.holder(rite)) {
+            @Override
+            public void render(CodexEntryScreen screen, GuiGraphics graphics,
+                               int x, int y, int mouseX, int mouseY, float partialTick, boolean rightPage) {
+                super.render(screen, graphics, x, y, mouseX, mouseY, partialTick, rightPage);
+                // Malum's additive glow needs the dark panel above the four carved spirits.
+                int iconX = x + 63;
+                int iconY = y + 38;
+                CodexRenderHelper.renderRiteIcon(rite, graphics.pose(), iconX, iconY);
+                if (screen.isHovering(mouseX, mouseY, iconX, iconY, 16, 16)) {
+                    screen.renderLater(() -> graphics.renderComponentTooltip(Minecraft.getInstance().font,
+                            rite.getDetailedDescription(), mouseX, mouseY));
+                }
+            }
+        };
     }
 
     private EntryReference spiritArrowEntry(SpiritArrowType type) {
