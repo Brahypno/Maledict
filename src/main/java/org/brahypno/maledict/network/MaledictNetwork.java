@@ -23,6 +23,7 @@ import org.brahypno.maledict.client.item.curio.rottenbone.RottenBoneVortex;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import org.brahypno.maledict.network.clientbound.IncursusRiftSkillPacket;
+import org.brahypno.maledict.network.clientbound.IncursusAltarPacket;
 import org.brahypno.maledict.network.clientbound.IncursusSlashPacket;
 import org.brahypno.maledict.network.serverbound.InfuseSpiritPacket;
 import org.brahypno.maledict.network.clientbound.ProjectileReflectionPacket;
@@ -59,6 +60,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import org.brahypno.maledict.client.item.weapon.incursus.IncursusBladeSlashEffects;
 import org.brahypno.maledict.client.item.weapon.incursus.IncursusBladeClientEvents;
+import org.brahypno.maledict.client.item.weapon.incursus.altar.IncursusAltarEffects;
 import org.brahypno.maledict.client.item.weapon.incursus.rift.IncursusRiftClientManager;
 
 import java.util.UUID;
@@ -96,8 +98,9 @@ public final class MaledictNetwork {
      * <p>14 -> 15: 新增拘魂仪式完成和精魂入器的特效报文。
      * <p>15 -> 16: 灌注请求只携带菜单修订、槽位及操作，另同步服务端成长价格。
      * <p>16 -> 17: 同步黯辉锑配置与兽性的执迷当前连击。
+     * <p>17 -> 18: 新增神侵恶刃精魂祭坛的演出报文。
      */
-    private static final String PROTOCOL = "17";
+    private static final String PROTOCOL = "18";
 
     /**
      * 隐藏锋刃裂隙的广播半径；与客户端 {@code IncursusRiftClientManager} 的绘制视距保持一致。
@@ -166,6 +169,11 @@ public final class MaledictNetwork {
             slashHandler = (packet, context) -> context.enqueueWork(() -> IncursusBladeSlashEffects.spawn(packet));
         }
         registrar.playToClient(IncursusSlashPacket.TYPE, IncursusSlashPacket.STREAM_CODEC, slashHandler);
+        IPayloadHandler<IncursusAltarPacket> altarHandler = (packet, context) -> {};
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            altarHandler = (packet, context) -> context.enqueueWork(() -> IncursusAltarEffects.receive(packet));
+        }
+        registrar.playToClient(IncursusAltarPacket.TYPE, IncursusAltarPacket.STREAM_CODEC, altarHandler);
         IPayloadHandler<LoverAxeHitPacket> loverAxeHandler = (packet, context) -> {};
         if (FMLEnvironment.dist == Dist.CLIENT) {
             loverAxeHandler = (packet, context) -> context.enqueueWork(() -> LoverAxeHitEffects.spawn(packet));
@@ -329,6 +337,11 @@ public final class MaledictNetwork {
 
     public static void sendMelancholiaAdaptation(ServerPlayer wearer, DamageSource source, float multiplier) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(wearer, MelancholiaAdaptationPacket.of(wearer, source, multiplier));
+    }
+
+    public static void sendIncursusAltar(ServerLevel level, IncursusAltarPacket packet) {
+        Vec3 center = Vec3.atCenterOf(packet.altar());
+        PacketDistributor.sendToPlayersNear(level, null, center.x, center.y, center.z, 48, packet);
     }
 
     public static void sendReliquarySummon(ServerLevel level, BlockPos altar, int witherId, boolean hasCoffin) {

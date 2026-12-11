@@ -13,6 +13,7 @@ AI 保护、启蒙时代、奥术通道、附魔增幅等）记在仓库根的 `
 | [boss-combat-numbers.md](boss-combat-numbers.md) | Boss 战斗数值和同 tick 结算 |
 | [incursus-blade-channels.md](incursus-blade-channels.md) | 恶刃的主伤害、奥术和冻结通道 |
 | [incursus-blade-growth.md](incursus-blade-growth.md) | 恶刃的精魂价格曲线与批量灌注 |
+| [incursus-altar.md](incursus-altar.md) | 恶刃在精魂祭坛合成时的四阶段演出 |
 | [emperor-in-the-eggshell.md](emperor-in-the-eggshell.md) | 蛋壳护盾的结算反馈与表现 |
 | [melancholia-adaptation.md](melancholia-adaptation.md) | 抑郁符文的适应、延迟池与环纹反馈 |
 | [rotten-bone-escape.md](rotten-bone-escape.md) | 朽骨符文脱险落点、风险与特效 |

@@ -10,6 +10,7 @@
     "BeaconItemAgeMixin",
     "FoodDataMixin",
     "IncursusAbsorptionMixin",
+    "SpiritAltarPresentationMixin",
     "PlayerRavenShoulderMixin",
     "ProjectileAccess",
     "WeepingWellRejectionHandlerMixin",
@@ -24,6 +25,8 @@
     "MinecraftOutlineMixin",
     "ItemRendererVoidGlintMixin",
     "ItemRendererSoulbindingMixin",
+    "client.IncursusAltarParticlesMixin",
+    "client.IncursusAltarRendererMixin",
     "LevelRendererVoidGlintMixin"
   ],
   "injectors": {
