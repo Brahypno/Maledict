@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -27,6 +28,20 @@ public final class BlightedRealmClientEvents {
     private static ClientLevel ambientLevel;
     private static SimpleSoundInstance ambientSound;
     private static int ambientDelay = 100;
+    private static boolean yaldabaothSky;
+
+    public static void setYaldabaothSky(boolean enabled) {
+        yaldabaothSky = enabled;
+    }
+
+    static boolean showYaldabaothSky() {
+        return yaldabaothSky;
+    }
+
+    @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        yaldabaothSky = false;
+    }
 
     @SubscribeEvent
     public static void weather(TickEvent.ClientTickEvent event) {

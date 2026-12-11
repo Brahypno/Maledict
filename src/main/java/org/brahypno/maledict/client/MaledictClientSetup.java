@@ -58,6 +58,7 @@ import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerS
 import org.brahypno.maledict.client.item.weapon.remembrance.SpiritArrowRenderer;
 import org.brahypno.maledict.client.item.weapon.scythe.DiplopiaScytheBoomerangRenderer;
 import org.brahypno.maledict.client.realm.BlightedRealmEffects;
+import org.brahypno.maledict.client.realm.YaldabaothSky;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowItem;
 import org.brahypno.maledict.common.realm.BlightedRealm;
 import org.brahypno.maledict.common.ritual.invocation.InvocationDefinition;
@@ -88,6 +89,7 @@ public final class MaledictClientSetup {
     public static void registerShaders(RegisterShadersEvent event) throws IOException {
         PitchBlackTowerStaffCircle.registerShader(event);
         PitchBlackTowerStaffCore.registerShader(event);
+        YaldabaothSky.registerShader(event);
     }
 
     @SubscribeEvent

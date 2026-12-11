@@ -57,8 +57,9 @@ public final class MaledictNetwork {
      * <p>24 -> 25: MelancholiaAdaptationPacket carries the incoming direction in three dimensions.
      * <p>25 -> 26: ReliquarySummonPacket presents a successful altar summon.
      * <p>26 -> 27: IncursusAltarPacket presents the Incursus Blade infusion.
+     * <p>27 -> 28: YaldabaothSkyPacket synchronizes the full-form sky state.
      */
-    private static final String PROTOCOL = "27";
+    private static final String PROTOCOL = "28";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -156,6 +157,13 @@ public final class MaledictNetwork {
         CHANNEL.registerMessage(21, IncursusAltarPacket.class,
                                 IncursusAltarPacket::encode, IncursusAltarPacket::decode,
                                 IncursusAltarPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(22, YaldabaothSkyPacket.class,
+                                YaldabaothSkyPacket::encode, YaldabaothSkyPacket::decode,
+                                YaldabaothSkyPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void sendYaldabaothSky(ServerPlayer player, boolean enabled) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new YaldabaothSkyPacket(enabled));
     }
 
     public static void sendIncursusAltar(ServerLevel level, IncursusAltarPacket packet) {
