@@ -79,6 +79,7 @@ public final class BlightedRealmTest {
         check(helper, realm.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator,
                 "Terrain uses the overworld-style noise generator");
         MalignantLeadOreScenario.checkLeadDropsAndCrafting(helper);
+        StrangeCrystalScenario.verify(helper);
         BlightedAridScenario.saltCrustLootAndDesertTags(helper);
         BlightedAridScenario.bothDryBiomesExposeSaltAndGenerateTheirOwnLandforms(helper);
         BlightedAridScenario.nativeClimateProducesAllRealmBiomes(helper);

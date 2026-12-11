@@ -18,12 +18,16 @@ import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
+import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.brahypno.maledict.Maledict;
@@ -31,6 +35,8 @@ import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
 import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPriestessItem;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowType;
 import org.brahypno.maledict.registry.MaledictItems;
+import vectorwing.farmersdelight.common.crafting.ingredient.ItemAbilityIngredient;
+import vectorwing.farmersdelight.data.builder.CuttingBoardRecipeBuilder;
 
 
 public final class MaledictRecipes extends RecipeProvider {
@@ -102,6 +108,14 @@ public final class MaledictRecipes extends RecipeProvider {
                 .define('#', MalumBlocks.STRANGE_CRYSTAL.get())
                 .unlockedBy("has_strange_crystal", has(MalumBlocks.STRANGE_CRYSTAL.get()))
                 .save(recipes);
+        if (ModList.get().isLoaded("farmersdelight")) {
+            var pickaxes = CompoundIngredient.of(new ItemAbilityIngredient(ItemAbilities.PICKAXE_DIG).toVanilla(),
+                    Ingredient.of(ItemTags.PICKAXES));
+            CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(MaledictItems.STRANGE_CRYSTAL_BLOCK.get()),
+                    pickaxes, MalumBlocks.STRANGE_CRYSTAL.get(), 4)
+                    .save(recipes.withConditions(new ModLoadedCondition("farmersdelight")),
+                            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "cutting/strange_crystal_block"));
+        }
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.STICK, 2)
                 .requires(MaledictItems.FALLEN_SOULWOOD_BRANCHES.get())
                 .unlockedBy("has_fallen_branches", has(MaledictItems.FALLEN_SOULWOOD_BRANCHES.get()))

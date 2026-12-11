@@ -42,7 +42,8 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
         dropSelf(MaledictBlocks.FALLEN_SOULWOOD_BRANCHES.get());
         dropSelf(MaledictBlocks.WITHERLIGHT_MUSHROOM.get());
         dropSelf(MaledictBlocks.WITHERLIGHT_LAMP.get());
-        dropSelf(MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get());
+        add(MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get(), spike ->
+                createSingleItemTableWithSilkTouch(spike, MalumBlocks.STRANGE_CRYSTAL.get()));
         dropSelf(MaledictBlocks.STRANGE_CRYSTAL_BLOCK.get());
         add(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), ore -> createOreDrop(ore, MaledictItems.GLOAM_ANTIMONY.get()));
         add(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(), ore -> createOreDrop(ore, MaledictItems.GLOAM_ANTIMONY.get()));
