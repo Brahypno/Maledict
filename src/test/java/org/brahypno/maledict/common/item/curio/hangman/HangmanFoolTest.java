@@ -1,6 +1,8 @@
 package org.brahypno.maledict.common.item.curio.hangman;
 
 import com.sammy.malum.common.recipe.SpiritInfusionRecipe;
+import com.sammy.malum.registry.common.block.MalumBlocks;
+import com.sammy.malum.registry.common.item.MalumItems;
 import net.minecraft.resources.ResourceLocation;
 import org.brahypno.maledict.common.item.curio.AbstractVisionCurioItem;
 import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPriestessItem;
@@ -55,6 +57,20 @@ public final class HangmanFoolTest {
     public static void stageSequencePreservesNbtAndRequiresEveryPreviousMarker(GameTestHelper helper) {
         checkInfusionStages(helper, "hangman_fool", HangmanFoolItem::create);
         checkInfusionStages(helper, "eidolon_of_the_high_priestess", EidolonOfTheHighPriestessItem::create);
+        var recipes = helper.getLevel().getRecipeManager();
+        var priestessStageOne = (SpiritInfusionRecipe) recipes.byKey(ResourceLocation.parse(
+                "maledict:spirit_infusion/eidolon_of_the_high_priestess_stage_1")).orElseThrow().value();
+        var priestessStageTwo = (SpiritInfusionRecipe) recipes.byKey(ResourceLocation.parse(
+                "maledict:spirit_infusion/eidolon_of_the_high_priestess_stage_2")).orElseThrow().value();
+        var crystal = new ItemStack(MalumBlocks.STRANGE_CRYSTAL.get());
+        var embers = new ItemStack(MalumItems.AURIC_EMBERS.get());
+        var amethyst = new ItemStack(Items.AMETHYST_SHARD);
+        helper.assertTrue(priestessStageOne.extraInputs.stream().anyMatch(input -> input.count() == 8 && input.ingredient().test(embers))
+                        && priestessStageOne.extraInputs.stream().noneMatch(input -> input.ingredient().test(crystal) || input.ingredient().test(amethyst)),
+                "The Priestess stage-one infusion must use 8 Auric Embers in place of the crystals");
+        helper.assertTrue(priestessStageTwo.extraInputs.stream().anyMatch(input -> input.count() == 16 && input.ingredient().test(crystal))
+                        && priestessStageTwo.extraInputs.stream().noneMatch(input -> input.ingredient().test(embers) || input.ingredient().test(amethyst)),
+                "The Priestess stage-two infusion must use 16 Strange Crystals in place of the embers");
         helper.assertTrue(helper.getLevel().getRecipeManager().byKey(ResourceLocation
                         .fromNamespaceAndPath("maledict", "void_favor/hangman_fool_stage_1")).isEmpty(),
                 "The old Well recipe must retire when the infusion replaces it");

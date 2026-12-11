@@ -283,7 +283,7 @@ public final class MaledictRecipes extends RecipeProvider {
                 DataComponentIngredient.of(true, EidolonOfTheHighPriestessItem.create(0)), EidolonOfTheHighPriestessItem.create(1))
                 .addExtraItem(Items.NETHER_STAR, 2)
                 .addExtraItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get(), 4)
-                .addExtraItem(Items.AMETHYST_SHARD, 32)
+                .addExtraItem(MalumItems.AURIC_EMBERS.get(), 8)
                 .addExtraItem(MalumItems.MNEMONIC_FRAGMENT.get(), 8)
                 .addSpirit(MalumSpiritTypes.SACRED_SPIRIT, 32)
                 .addSpirit(MalumSpiritTypes.ARCANE_SPIRIT, 32)
@@ -328,7 +328,7 @@ public final class MaledictRecipes extends RecipeProvider {
                 .addExtraItem(MaledictItems.GLOAM_ANTIMONY_BLOCK.get(), 1)
                 .addExtraItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get(), 2)
                 .addExtraItem(MalumItems.ASTRAL_WEAVE.get(), 16)
-                .addExtraItem(MalumItems.AURIC_EMBERS.get(), 8)
+                .addExtraItem(MalumBlocks.STRANGE_CRYSTAL.get().asItem(), 16)
                 .addSpirit(MalumSpiritTypes.SACRED_SPIRIT, 64)
                 .addSpirit(MalumSpiritTypes.WICKED_SPIRIT, 64)
                 .save(recipes, ResourceLocation.fromNamespaceAndPath(
