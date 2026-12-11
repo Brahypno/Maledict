@@ -56,8 +56,9 @@ public final class MaledictNetwork {
      * <p>23 -> 24: MelancholiaAdaptationPacket presents damage admitted to the delayed pool after adaptation.
      * <p>24 -> 25: MelancholiaAdaptationPacket carries the incoming direction in three dimensions.
      * <p>25 -> 26: ReliquarySummonPacket presents a successful altar summon.
+     * <p>26 -> 27: IncursusAltarPacket presents the Incursus Blade infusion.
      */
-    private static final String PROTOCOL = "26";
+    private static final String PROTOCOL = "27";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -152,6 +153,13 @@ public final class MaledictNetwork {
         CHANNEL.registerMessage(20, ReliquarySummonPacket.class,
                                 ReliquarySummonPacket::encode, ReliquarySummonPacket::decode,
                                 ReliquarySummonPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(21, IncursusAltarPacket.class,
+                                IncursusAltarPacket::encode, IncursusAltarPacket::decode,
+                                IncursusAltarPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void sendIncursusAltar(ServerLevel level, IncursusAltarPacket packet) {
+        CHANNEL.send(PacketDistributor.TRACKING_CHUNK.with(() -> level.getChunkAt(packet.altar())), packet);
     }
 
     public static void sendReliquarySummon(ServerLevel level, BlockPos altar, int witherId, boolean hasCoffin) {

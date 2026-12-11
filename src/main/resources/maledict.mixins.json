@@ -17,6 +17,7 @@
     "ProjectileAccess",
     "ReboundEnchantmentMixin",
     "SoulWardHandlerMixin",
+    "SpiritAltarPresentationMixin",
     "TouchOfDarknessHandlerMixin",
     "VoidConduitBlockEntityMixin"
   ],
@@ -27,7 +28,9 @@
     "LevelRendererVoidGlintMixin",
     "MinecraftOutlineMixin",
     "RenderBuffersVoidGlintMixin",
-    "HiddenTagRegistryMixin"
+    "HiddenTagRegistryMixin",
+    "client.IncursusAltarRendererMixin",
+    "client.IncursusAltarParticlesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

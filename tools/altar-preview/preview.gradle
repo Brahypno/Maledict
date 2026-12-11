@@ -1,0 +1,13 @@
+allprojects {
+    afterEvaluate { project ->
+        project.sourceSets.main.java.srcDir(project.file('tools/altar-preview/java'))
+        def preview = project.minecraft.runs.client
+        preview.workingDirectory(project.file(System.getProperty('maledict.altarPreview.dir')))
+        preview.args '--width', '1280', '--height', '720'
+        ['recipe', 'obelisks', 'ffmpeg'].each { option ->
+            def name = "maledict.altarPreview.${option}".toString()
+            preview.property name, System.getProperty(name)
+        }
+        preview.property 'forge.logging.console.level', 'info'
+    }
+}
