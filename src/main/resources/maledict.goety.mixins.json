@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "package": "org.brahypno.maledict.mixin.goety",
+  "plugin": "org.brahypno.maledict.compat.goety.GoetyPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": ["WandMixin", "LifespanMixin", "WaterProjectileAccess"],
+  "injectors": {"defaultRequire": 1}
+}

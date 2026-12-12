@@ -1,0 +1,13 @@
+// gradlew runClient -PwithGoety -I tools/lunar-midheaven/client.gradle --no-configuration-cache
+gradle.beforeProject { p ->
+    p.afterEvaluate {
+        def smoke = p.sourceSets.create('lunarSmoke') {
+            java.srcDir(p.file('tools/lunar-midheaven/src'))
+        }
+        smoke.compileClasspath += p.sourceSets.main.output + p.sourceSets.main.compileClasspath
+        smoke.runtimeClasspath += p.sourceSets.main.runtimeClasspath
+        p.neoForge.mods.maledict.sourceSet(smoke)
+        p.neoForge.runs.client.gameDirectory = p.layout.buildDirectory.dir('veil-check/game')
+        p.neoForge.runs.client.programArguments.addAll('--width', '1056', '--height', '720')
+    }
+}

@@ -1,5 +1,6 @@
 package org.brahypno.maledict.data.recipe;
 
+import com.Polarice3.Goety.common.items.ModItems;
 import com.sammy.malum.datagen.recipe.builder.RunicWorkbenchRecipeBuilder;
 import com.sammy.malum.datagen.recipe.builder.SpiritInfusionRecipeBuilder;
 import com.sammy.malum.datagen.recipe.builder.SpiritRepairRecipeBuilder;
@@ -255,6 +256,20 @@ public final class MaledictRecipes extends RecipeProvider {
                                .pattern("F")
                                .unlockedBy("has_spirit", has(arrowType.getSpiritType().getSpiritShard()))
                                .save(recipes);
+        }
+
+        if (ModList.get().isLoaded("goety")) {
+            var id = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_infusion/lunar_midheaven");
+            var recipe = new SpiritInfusionRecipeBuilder(ModItems.SPIRIT_FABRIC.get(), 4, MaledictItems.LUNAR_MIDHEAVEN.get(), 1)
+                    .addExtraItem(ModItems.DARK_FABRIC.get(), 2)
+                    .addExtraItem(ModItems.OCCULT_FABRIC.get(), 2)
+                    .addExtraItem(ModItems.VOID_ECHO.get(), 1)
+                    .addExtraItem(MaledictItems.BLIGHTED_STAR.get(), 1)
+                    .addSpirit(MalumSpiritTypes.SACRED_SPIRIT, 16)
+                    .addSpirit(MalumSpiritTypes.WICKED_SPIRIT, 16)
+                    .addSpirit(MalumSpiritTypes.ARCANE_SPIRIT, 16)
+                    .buildRecipe(id);
+            recipes.withConditions(new ModLoadedCondition("goety")).accept(id, recipe, null);
         }
 
         new SpiritInfusionRecipeBuilder(MaledictItems.BLEEDING_EYE.get(), 1, MaledictItems.HANGMAN_FOOL.get(), 1)

@@ -14,6 +14,9 @@ enumExtensions="META-INF/enumextensions.json"
 [[mixins]]
 config="maledict.mixins.json"
 
+[[mixins]]
+config="maledict.goety.mixins.json"
+
 [[accessTransformers]]
 file="META-INF/accesstransformer.cfg"
 

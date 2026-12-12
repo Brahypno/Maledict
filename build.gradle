@@ -114,16 +114,21 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 
 dependencies {
+    def generatingData = gradle.startParameter.taskNames.any { it.tokenize(':').last() == 'runData' }
     implementation "org.brahypno:changelib-1.21:${changelib_version}"
     jarJar("org.brahypno:changelib-1.21:${changelib_version}") {
         version { strictly changelib_range; prefer changelib_version }
     }
     implementation 'curse.maven:malum-484064:7307339'
     implementation 'curse.maven:lodestone-616457:7264731'
+    def goety = 'curse.maven:goety-586095:9668015' // Vivideru 3.2.3, MC 1.21.1
+    compileOnly goety
+    if (providers.gradleProperty('withGoety').isPresent() || generatingData) {
+        runtimeOnly goety
+    }
     def farmersDelight = 'curse.maven:farmers-delight-398521:8765184'
     compileOnly farmersDelight
-    if (providers.gradleProperty('withFarmersDelight').isPresent()
-            || gradle.startParameter.taskNames.any { it.tokenize(':').last() == 'runData' }) {
+    if (providers.gradleProperty('withFarmersDelight').isPresent() || generatingData) {
         runtimeOnly farmersDelight
     }
     implementation 'top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1'

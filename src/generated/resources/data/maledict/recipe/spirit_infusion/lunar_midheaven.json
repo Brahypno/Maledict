@@ -1,0 +1,49 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "goety"
+    }
+  ],
+  "type": "malum:spirit_infusion",
+  "extraInputs": [
+    {
+      "count": 2,
+      "item": "goety:dark_fabric"
+    },
+    {
+      "count": 2,
+      "item": "goety:occult_fabric"
+    },
+    {
+      "count": 1,
+      "item": "goety:void_echo"
+    },
+    {
+      "count": 1,
+      "item": "maledict:blighted_star"
+    }
+  ],
+  "input": {
+    "count": 4,
+    "item": "goety:spirit_fabric"
+  },
+  "result": {
+    "count": 1,
+    "id": "maledict:lunar_midheaven"
+  },
+  "spirits": [
+    {
+      "type": "malum:sacred",
+      "count": 16
+    },
+    {
+      "type": "malum:wicked",
+      "count": 16
+    },
+    {
+      "type": "malum:arcane",
+      "count": 16
+    }
+  ]
+}
