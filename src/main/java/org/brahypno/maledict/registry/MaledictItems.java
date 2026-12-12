@@ -15,6 +15,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.weapon.incursus.MaledictItemTiers;
 import org.brahypno.maledict.common.item.equipment.GloamAntimonyArmor;
+import org.brahypno.maledict.common.item.curio.midheaven.LunarMidheavenItem;
 import org.brahypno.maledict.common.item.weapon.antimony.GloamAntimonyWeapons;
 import org.brahypno.maledict.compat.farmersdelight.GloamAntimonyKnife;
 import org.brahypno.maledict.common.ritual.invocation.InvocationSigilItem;
@@ -220,6 +221,7 @@ public final class MaledictItems {
      * Curio amulet (charm slot) that renders a skull mask over the wearer's face.
      */
     public static final DeferredHolder<Item, Item> AGE_OF_ENLIGHTENMENT = ITEMS.register("age_of_enlightenment", AgeOfEnlightenmentItem::new);
+    public static final DeferredHolder<Item, Item> LUNAR_MIDHEAVEN = ITEMS.register("lunar_midheaven", LunarMidheavenItem::new);
     public static final DeferredHolder<Item, Item> HANGMAN_FOOL = ITEMS.register("hangman_fool", HangmanFoolItem::new);
     public static final DeferredHolder<Item, Item> EIDOLON_OF_THE_HIGH_PRIESTESS =
             ITEMS.register("eidolon_of_the_high_priestess", EidolonOfTheHighPriestessItem::new);

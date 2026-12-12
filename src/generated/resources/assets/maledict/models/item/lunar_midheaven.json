@@ -1,0 +1,47 @@
+{
+  "base": {
+    "parent": "maledict:item/lunar_midheaven/veil",
+    "textures": {
+      "cloth": "maledict:item/lunar_midheaven/new"
+    }
+  },
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "overrides": [
+    {
+      "model": "maledict:item/lunar_midheaven/crescent",
+      "predicate": {
+        "maledict:moonlight": 0.25
+      }
+    },
+    {
+      "model": "maledict:item/lunar_midheaven/quarter",
+      "predicate": {
+        "maledict:moonlight": 0.5
+      }
+    },
+    {
+      "model": "maledict:item/lunar_midheaven/gibbous",
+      "predicate": {
+        "maledict:moonlight": 0.75
+      }
+    },
+    {
+      "model": "maledict:item/lunar_midheaven/full",
+      "predicate": {
+        "maledict:moonlight": 1.0
+      }
+    }
+  ],
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "maledict:item/lunar_midheaven/icon/new"
+      }
+    }
+  },
+  "textures": {
+    "particle": "maledict:item/lunar_midheaven/icon/new"
+  }
+}

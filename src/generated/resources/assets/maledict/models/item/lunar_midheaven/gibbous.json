@@ -1,0 +1,21 @@
+{
+  "base": {
+    "parent": "maledict:item/lunar_midheaven/veil",
+    "textures": {
+      "cloth": "maledict:item/lunar_midheaven/gibbous"
+    }
+  },
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "maledict:item/lunar_midheaven/icon/gibbous"
+      }
+    }
+  },
+  "textures": {
+    "particle": "maledict:item/lunar_midheaven/icon/gibbous"
+  }
+}

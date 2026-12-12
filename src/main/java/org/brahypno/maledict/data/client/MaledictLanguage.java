@@ -275,6 +275,7 @@ public final class MaledictLanguage extends LanguageProvider {
                 "提高造成与受到的伤害，倍率随双方堕落值之和增加而增加");
             add("entity.maledict.first_vicissitude", "无常(WIP)");
             addItem(MaledictItems.AGE_OF_ENLIGHTENMENT, "启蒙之年");
+            addItem(MaledictItems.LUNAR_MIDHEAVEN, "月中天");
             addItem(MaledictItems.BLEEDING_EYE, "流血之眼");
             add("tooltip.maledict.bleeding_eye", "鲜红");
             addItem(MaledictItems.CURIO_RETURN_TOKEN, "保管凭证");
@@ -710,6 +711,7 @@ public final class MaledictLanguage extends LanguageProvider {
                 "Increases damage dealt and taken, with the multiplier increasing as the sum of both entities' Descent rises");
             add("entity.maledict.first_vicissitude", "Vicissitude(WIP)");
             addItem(MaledictItems.AGE_OF_ENLIGHTENMENT, "Age of Enlightenment");
+            addItem(MaledictItems.LUNAR_MIDHEAVEN, "Lunar Midheaven");
             addItem(MaledictItems.BLEEDING_EYE, "Bleeding Eye");
             add("tooltip.maledict.bleeding_eye", "Bright red");
             addItem(MaledictItems.CURIO_RETURN_TOKEN, "Custody Token");

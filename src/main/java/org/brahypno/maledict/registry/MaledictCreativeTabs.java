@@ -124,6 +124,7 @@ public final class MaledictCreativeTabs {
         output.accept(MaledictItems.RUNE_OF_BLISS.get());
         output.accept(MaledictItems.RUNE_OF_THE_FALLEN.get());
         output.accept(MaledictItems.AGE_OF_ENLIGHTENMENT.get());
+        output.accept(MaledictItems.LUNAR_MIDHEAVEN.get());
         output.accept(MaledictItems.EMPEROR_IN_THE_EGGSHELL.get());
         for (int stage = 0; stage <= 3; stage++) {
             output.accept(HangmanFoolItem.create(stage));

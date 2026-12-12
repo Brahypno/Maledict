@@ -44,6 +44,7 @@ import org.brahypno.maledict.client.infrared.InfraredPostProcessor;
 import org.brahypno.maledict.client.item.curio.enlightenment.AgeOfEnlightenmentCurioRenderer;
 import org.brahypno.maledict.client.item.curio.enlightenment.AgeOfEnlightenmentModel;
 import org.brahypno.maledict.client.item.curio.hangman.HangmanTrapRenderer;
+import org.brahypno.maledict.client.item.curio.midheaven.LunarMidheavenRenderer;
 import org.brahypno.maledict.client.item.curio.priestess.SoulEchoRenderer;
 import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffCircle;
 import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerStaffCore;
@@ -250,8 +251,10 @@ public final class MaledictClientSetup {
      */
     @SubscribeEvent
     public static void registerCurioRenderers(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> CuriosRendererRegistry.register(
-                MaledictItems.AGE_OF_ENLIGHTENMENT.get(), AgeOfEnlightenmentCurioRenderer::new));
+        event.enqueueWork(() -> {
+            CuriosRendererRegistry.register(MaledictItems.AGE_OF_ENLIGHTENMENT.get(), AgeOfEnlightenmentCurioRenderer::new);
+            CuriosRendererRegistry.register(MaledictItems.LUNAR_MIDHEAVEN.get(), LunarMidheavenRenderer::new);
+        });
     }
 
     /**

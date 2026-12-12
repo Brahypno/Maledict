@@ -33,6 +33,8 @@ public final class MaledictItemTags extends ItemTagsProvider {
             ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "charm"));
     private static final TagKey<Item> CURIOS_HANDS =
             ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "hands"));
+    private static final TagKey<Item> CURIOS_HEAD =
+            ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "head"));
     private static final TagKey<Item> CURIOS_DELUSION =
             ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "delusion"));
 
@@ -51,6 +53,7 @@ public final class MaledictItemTags extends ItemTagsProvider {
         copy(net.minecraft.tags.BlockTags.SAND, ItemTags.SAND);
         tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "salt"))).add(MaledictItems.SALT.get());
         tag(CURIOS_HANDS).add(MaledictItems.STARWATER_REFLECTION.get());
+        tag(CURIOS_HEAD).add(MaledictItems.LUNAR_MIDHEAVEN.get());
         tag(MaledictTags.TRACKING_CURIOS).addOptional(ResourceLocation.fromNamespaceAndPath("eidolon", "angels_sight"));
         tag(ItemTags.AXES).add(MaledictItems.LOVER_AXE.get(), MaledictItems.MELTFALL_AXE.get());
         tag(ItemTags.ARROWS)

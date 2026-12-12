@@ -19,6 +19,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.curio.enlightenment.AgeOfEnlightenmentItem;
+import org.brahypno.maledict.common.item.curio.midheaven.LunarMidheavenItem;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
 import org.brahypno.maledict.common.item.curio.starwater.StarwaterReflectionItem;
 import org.brahypno.maledict.client.item.curio.starwater.StarwaterRoundClient;
@@ -41,6 +42,11 @@ public final class MaledictItemProperties {
             registerBowProperties(MaledictItems.REMEMBRANCE_BOW.get());
             registerBowProperties(MaledictItems.ELEGY_BOW.get());
             registerEnlightenedProperty(MaledictItems.AGE_OF_ENLIGHTENMENT.get());
+            ItemProperties.register(MaledictItems.LUNAR_MIDHEAVEN.get(), LunarMidheavenItem.MOONLIGHT,
+                    (stack, level, entity, seed) -> {
+                        ClientLevel world = level != null ? level : Minecraft.getInstance().level;
+                        return world == null ? 0.0F : world.getMoonBrightness();
+                    });
             registerBlinkProperty(MaledictItems.INCURSUS_BLADE.get());
             ItemProperties.register(MaledictItems.STARWATER_REFLECTION.get(), StarwaterReflectionItem.NEXT_TRACKS_PROPERTY,
                     (stack, level, holder, seed) -> StarwaterRoundClient.modelProperty(holder));
