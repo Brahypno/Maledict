@@ -141,6 +141,7 @@ dependencies {
 
     runtimeOnly "curse.maven:selene-499980:9122548"
     runtimeOnly "curse.maven:mmmmmmmmmmmm-225738:8903254"
+    runtimeOnly "curse.maven:jade-324717:8591319"
 
     runtimeOnly "curse.maven:just-enough-characters-250702:9163765"
 
