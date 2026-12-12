@@ -35,6 +35,10 @@
 
 `test` 先用已有 `runGameTestServer` 配置启动真实 Forge 服务端，运行同一目录中标注 `@GameTest` 的实体场景；
 随后执行 JUnit 逻辑用例。没有独立 GameTest 目录或 source set，测试内容不会打入正式包。
+每次 `runGameTestServer` 在 `build/tests/worlds/run-*` 下新建工作目录、存档和配置。世界用固定种子，
+关闭自然刷怪和天气循环。需要降水、生物或特定地形的场景自行布置，结束时清理结构外的改动。
+测试期间暂停 Maledict 通用配置的文件热重载，临时配置由用例在断言后恢复。
+每次启动打印世界路径，该次的原始日志位于同一运行目录的 `logs/latest.log`。
 `--tests` 只过滤 JUnit 用例；游戏场景仍会执行。游戏报告保存在 `build/tests/game-environment.log`，
 不会被随后初始化 Minecraft 日志的 JUnit 用例覆盖。
 

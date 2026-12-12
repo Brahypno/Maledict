@@ -21,11 +21,12 @@ import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -42,6 +43,7 @@ import org.brahypno.maledict.config.MaledictConfig;
 import org.brahypno.maledict.registry.MaledictAttributes;
 import org.brahypno.maledict.registry.MaledictEntities;
 import org.brahypno.maledict.registry.MaledictItems;
+import org.brahypno.maledict.test.GameTestScene;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
@@ -58,6 +60,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @GameTestHolder("maledict")
 @PrefixGameTestTemplate(false)
 public final class DemiurgeAwakeningTest {
+    private static final int ARENA_Y = 216;
+
     @Test
     void authoredClipRaisesTheSerpentKeepsTheBaseGroundedAndRoarsOnTheServerBeat() throws Exception {
         try (var input = getClass().getResourceAsStream("/assets/maledict/models/entity/demiurge_statue.mesh.json")) {
@@ -206,15 +210,27 @@ public final class DemiurgeAwakeningTest {
     @GameTest(template = "test_empty", batch = "demiurge_awakening", timeoutTicks = 1150)
     public static void starIsConsumedOnceAndTheUncoilingSurvivesReload(GameTestHelper helper) {
         var level = helper.getLevel();
+        var scene = new GameTestScene(helper);
+        BlockPos start = helper.absolutePos(new BlockPos(2, 0, 2)).atY(ARENA_Y);
+        BlockPos floor = helper.absolutePos(new BlockPos(50, 0, 50)).atY(ARENA_Y);
+        scene.forceChunks(start, 36, 12);
+        scene.forceChunks(floor, 32, 32);
         var player = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "DemiurgeTest"));
         DemiurgeStatueEntity[] current = {MaledictEntities.DEMIURGE_STATUE.get().create(level)};
         DemiurgeStatueEntity[] deathFixture = new DemiurgeStatueEntity[1];
+        scene.onCleanup(() -> DemiurgePillarEntity.discardOwned(current[0]));
+        Consumer<EntityJoinLevelEvent> trackTears = event -> {
+            if (event.getLevel() == level && event.getEntity() instanceof DemiurgeTearEntity tear && tear.getOwner() == current[0]) {
+                scene.track(tear);
+            }
+        };
+        MinecraftForge.EVENT_BUS.addListener(trackTears);
+        scene.onCleanup(() -> MinecraftForge.EVENT_BUS.unregister(trackTears));
         var statue = current[0];
-        java.util.List<ChunkPos> patrolChunks = new java.util.ArrayList<>();
-        statue.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2, 12, 2)));
+        statue.setPos(Vec3.atBottomCenterOf(start));
         Vec3 incursusFixturePosition = statue.position().add(24, 0, 0);
         statue.setNoGravity(true);
-        level.addFreshEntity(statue);
+        helper.assertTrue(scene.spawn(statue), "The awakening fixture must join the world");
         helper.assertTrue(CombatProtection.state(statue) != null
                           && CombatProtection.state(statue).grade() == DamageStage.D5_RECOVERY_SOURCE,
                           "The Demiurge must seal its own D5 health defense");
@@ -256,7 +272,7 @@ public final class DemiurgeAwakeningTest {
             tag.putInt("CombatDifficulty", difficulty.getId());
             healthFixture.load(tag);
             healthFixture.setPos(statue.position().add(32, 0, 0));
-            level.addFreshEntity(healthFixture);
+            helper.assertTrue(scene.spawn(healthFixture), "The difficulty fixture must join the world");
             helper.assertTrue(healthFixture.getHealth() == DemiurgeDifficulty.maxHealth(difficulty)
                               && healthFixture.getMaxHealth() == DemiurgeDifficulty.maxHealth(difficulty),
                               "The ledger and vanilla attribute must agree on the captured difficulty health: " + difficulty);
@@ -274,7 +290,7 @@ public final class DemiurgeAwakeningTest {
             setup.putInt("CombatDifficulty", Difficulty.NORMAL.getId());
             configured.load(setup);
             configured.setPos(statue.position().add(32, 0, 0));
-            helper.assertTrue(level.addFreshEntity(configured), "The configured statue must enter the world");
+            helper.assertTrue(scene.spawn(configured), "The configured statue must enter the world");
             helper.assertTrue(configured.getVitalityMaximum() == 660.0F && statue.getVitalityMaximum() == dormantHealth,
                               "The configured health floor must affect new statues and preserve existing pools");
             configured.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
@@ -290,7 +306,7 @@ public final class DemiurgeAwakeningTest {
         reducedTarget.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
         reducedTarget.setPos(statue.position().add(32, 0, 0));
         reducedTarget.damageMultiplier = .25F;
-        level.addFreshEntity(reducedTarget);
+        helper.assertTrue(scene.spawn(reducedTarget), "The damage scaling fixture must join the world");
         for (var difficulty : net.minecraft.world.Difficulty.values()) {
             reducedTarget.setHealth(100);
             reducedTarget.invulnerableTime = 0;
@@ -317,7 +333,7 @@ public final class DemiurgeAwakeningTest {
             for (var type : java.util.List.of(MaledictEntities.FIRST_VICISSITUDE.get(), MaledictEntities.DEMIURGE_STATUE.get())) {
                 var summon = type.create(level);
                 summon.setPos(statue.position().add(32, 0, 0));
-                helper.assertTrue(!level.addFreshEntity(summon), "Peaceful must reject a new boss summon: " + type);
+                helper.assertTrue(!scene.spawn(summon), "Peaceful must reject a new boss summon: " + type);
             }
             statue.checkDespawn();
             helper.assertTrue(!statue.isRemoved(), "An existing statue must remain when difficulty changes to Peaceful");
@@ -362,7 +378,7 @@ public final class DemiurgeAwakeningTest {
             restored.load(saved);
             try {
                 worldData.setDifficulty(Difficulty.PEACEFUL);
-                helper.assertTrue(level.addFreshEntity(restored),
+                helper.assertTrue(scene.spawn(restored),
                                   "An existing ledger-bound boss must reload in Peaceful");
             }
             finally {
@@ -395,30 +411,25 @@ public final class DemiurgeAwakeningTest {
             player.setItemInHand(InteractionHand.MAIN_HAND, held);
             helper.assertTrue(awake.getHealth() < beforeSwordHit,
                               "An ordinary sword hit on an awakened statue's part must debit its D5-owned pool");
-            BlockPos floor = helper.absolutePos(new BlockPos(50, 5, 50));
-            for (int x = (floor.getX() - 15) >> 4; x <= (floor.getX() + 15) >> 4; x++) {
-                for (int z = (floor.getZ() - 15) >> 4; z <= (floor.getZ() + 15) >> 4; z++) {
-                    if (!level.getForcedChunks().contains(ChunkPos.asLong(x, z))){
-                        level.setChunkForced(x, z, true);
-                        patrolChunks.add(new ChunkPos(x, z));
-                    }
-                }
-            }
-            for (int x = -12; x <= 12; x++)
-                for (int z = -12; z <= 12; z++) {
-                    level.setBlockAndUpdate(floor.offset(x, -1, z), Blocks.STONE.defaultBlockState());
-                    for (int y = 0; y <= 9; y++)
-                        level.setBlockAndUpdate(floor.offset(x, y, z), Blocks.AIR.defaultBlockState());
-                }
+            // The patrol samples up to three blocks below its feet and projects solid points to the surface.
+            scene.platform(floor, 30, 30, 4, 14);
+            var landingColumn = new AABB(floor).inflate(3, 0, 3).expandTowards(0, 13, 0);
+            helper.assertTrue(!level.containsAnyLiquid(landingColumn), "The landing column must be dry");
+            helper.assertTrue(level.getEntitiesOfClass(DemiurgeStatueEntity.class, landingColumn.inflate(12)).isEmpty(),
+                              "The landing column must be free of other boss fixtures");
+            helper.assertTrue(level.isPositionEntityTicking(floor), "The landing chunk must tick entities");
             // Let the statue fall before finishing its transition. Recording
             // that descent used to leave the tail hanging on an airborne path.
             awake.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(floor).add(0, 6, 0));
+            awake.setDeltaMovement(Vec3.ZERO);
             awake.setNoGravity(false);
             awake.setOnGround(false);
         });
         helper.runAtTickTime(139, () -> {
             var awake = current[0];
-            helper.assertTrue(awake.onGround(), "The transition fixture must have landed before patrol");
+            helper.assertTrue(awake.onGround() && Math.abs(awake.getY() - floor.getY()) < .001,
+                    "The transition fixture must land on its dry platform before patrol: position=" + awake.position()
+                            + ", velocity=" + awake.getDeltaMovement() + ", inWater=" + awake.isInWater());
             for (double distance : new double[]{5, 10, 20}) {
                 helper.assertTrue(Math.abs(awake.trailPoint(distance, awake.position(), awake.getYRot()).position().y - awake.getY()) < .001,
                                   "The resting tail must be grounded immediately after landing, before any forward movement");
@@ -477,16 +488,19 @@ public final class DemiurgeAwakeningTest {
             var patrol = new DemiurgePatrolGoal(awake);
             awake.getRandom().setSeed(1230);
             patrol.trigger();
-            helper.assertTrue(patrol.canUse(), "The real ground patrol goal must find a walkable destination");
+            if (!patrol.canUse()) {
+                helper.fail("The real ground patrol goal must find a walkable destination from "
+                            + awake.position() + ", forward path=" + awake.canReach(awake.position().add(0, 0, 10)));
+            }
             patrol.start();
             awake.getNavigation().stop();
             awake.setYRot(0);
             awake.setDeltaMovement(0, 0, 0);
             previousYaw[0] = 0;
-            wall[0] = verifyContactDestruction(helper, awake);
+            wall[0] = verifyContactDestruction(helper, scene, awake);
             for (int x = -12; x <= 12; x++)
                 for (int y = 0; y < 7; y++) {
-                    level.setBlockAndUpdate(wall[0].offset(x, y, 0),
+                    scene.setBlock(wall[0].offset(x, y, 0),
                                             (x + y) % 2 == 0 ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.STONE.defaultBlockState());
                 }
             var target = awake.position().add(0, 0, 9);
@@ -508,6 +522,7 @@ public final class DemiurgeAwakeningTest {
                               + ", navigationDone=" + awake.getNavigation().isDone() + ", onGround=" + awake.onGround()
                               + ", speed=" + awake.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED));
             var enemy = helper.spawn(EntityType.ZOMBIE, new BlockPos(2, 2, 2));
+            scene.track(enemy);
             enemy.setNoAi(true);
             awake.selectTargetFromGoal(enemy);
             helper.assertTrue(!awake.canPatrol() && !new DemiurgePatrolGoal(awake).canUse(),
@@ -522,7 +537,7 @@ public final class DemiurgeAwakeningTest {
             awake = MaledictEntities.DEMIURGE_STATUE.get().create(level);
             awake.load(combatSave);
             awake.setPos(combatOrigin);
-            level.addFreshEntity(awake);
+            helper.assertTrue(scene.spawn(awake), "The reloaded attack fixture must join the world");
             current[0] = awake;
             awake.selectTargetFromGoal(null);
             awake.getNavigation().stop();
@@ -530,7 +545,7 @@ public final class DemiurgeAwakeningTest {
             awake.setDeltaMovement(Vec3.ZERO);
             awake.setYRot(0);
             awake.updateParts();
-            combatTarget[0] = verifyLaserAndRoofPiercingRain(helper, awake);
+            combatTarget[0] = verifyLaserAndRoofPiercingRain(helper, scene, awake);
             Vec3 center = awake.headCenter();
             player.setPos(center.add(DemiurgeAttack.RAIN_RADIUS + 1, -4, 0));
             awake.beginAttack(DemiurgeAttack.ROAR, player);
@@ -583,18 +598,18 @@ public final class DemiurgeAwakeningTest {
                               "The AI must finish its latched rain cast after the player moves beyond the rain radius and target tracking ends");
             combatTarget[0].discard();
             combatTarget[0] = null;
+            DemiurgePillarEntity.discardOwned(current[0]);
             current[0].remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
-            patrolChunks.forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, false));
+            verifyGroundCombat(helper, scene, floor);
         });
-        verifyGroundCombat(helper);
         // False Creation: the state machine must advance from WARNING to ARMED,
         // and a player-broken pillar must disappear without exploding.
-        helper.runAtTickTime(260, () -> verifyPillarBreak(helper, player));
+        helper.runAtTickTime(1020, () -> verifyPillarBreak(helper, scene, player));
         helper.runAtTickTime(1040, () -> {
             var victim = MaledictEntities.DEMIURGE_STATUE.get().create(level);
-            victim.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2, 12, 2)));
+            victim.setPos(Vec3.atBottomCenterOf(start));
             victim.setNoGravity(true);
-            level.addFreshEntity(victim);
+            helper.assertTrue(scene.spawn(victim), "The death fixture must join the world");
             var awakening = victim.saveWithoutId(new CompoundTag());
             awakening.putLong("AwakeningStart", level.getGameTime());
             victim.readAdditionalSaveData(awakening);
@@ -610,11 +625,12 @@ public final class DemiurgeAwakeningTest {
             helper.assertTrue(victim.bodyCut() == DemiurgeRig.INSTANCE.maxBodyCut(),
                               "Losing all health severs the trailing body up to the authored cap");
             var drops = level.getEntitiesOfClass(ItemEntity.class, victim.getBoundingBox().inflate(4));
+            drops.forEach(scene::track);
             helper.assertTrue(drops.stream().filter(drop -> drop.getItem().is(MaledictItems.LIGHT_FRAGMENT.get()))
                                    .mapToInt(drop -> drop.getItem().getCount()).sum() == 1,
                               "A real death must drop exactly one Fragment of Light next to the statue");
             drops.forEach(ItemEntity::discard);
-            verifyIncursusDamage(helper, incursusFixturePosition);
+            verifyIncursusDamage(helper, scene, incursusFixturePosition);
             helper.succeed();
         });
     }
@@ -645,27 +661,17 @@ public final class DemiurgeAwakeningTest {
         return Math.max(0L, level.getGameTime() - age);
     }
 
-    private static void verifyGroundCombat(GameTestHelper helper) {
+    private static void verifyGroundCombat(GameTestHelper helper, GameTestScene scene, BlockPos floor) {
         var level = helper.getLevel();
+        // Clear any wall sections the patrol did not have to break before reusing the floor.
+        scene.platform(floor, 23, 14, 1, 9);
         DemiurgeStatueEntity[] fixture = new DemiurgeStatueEntity[1];
         ContactCow[] targetFixture = new ContactCow[1];
         Vec3[] postCastStart = new Vec3[1];
         float[] postCastClock = new float[1];
-        java.util.List<ChunkPos> chunks = new java.util.ArrayList<>();
-        helper.runAtTickTime(20, () -> {
-            BlockPos floor = helper.absolutePos(new BlockPos(50, 30, 50));
-            for (int x = (floor.getX() - 24) >> 4; x <= (floor.getX() + 24) >> 4; x++) {
-                for (int z = (floor.getZ() - 16) >> 4; z <= (floor.getZ() + 16) >> 4; z++) {
-                    if (level.setChunkForced(x, z, true))
-                        chunks.add(new ChunkPos(x, z));
-                }
-            }
-            for (int x = -23; x <= 23; x++)
-                for (int z = -14; z <= 14; z++) {
-                    level.setBlockAndUpdate(floor.offset(x, -1, z), Blocks.STONE.defaultBlockState());
-                    for (int y = 0; y <= 8; y++)
-                        level.setBlockAndUpdate(floor.offset(x, y, z), Blocks.AIR.defaultBlockState());
-                }
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(level.getEntitiesOfClass(DemiurgeStatueEntity.class, new AABB(floor).inflate(48)).isEmpty(),
+                              "The ground combat scene must start without another boss");
             var awake = MaledictEntities.DEMIURGE_STATUE.get().create(level);
             var state = awake.saveWithoutId(new CompoundTag());
             long fakeStart = pastAwakeningStart(level, 200);
@@ -675,13 +681,14 @@ public final class DemiurgeAwakeningTest {
             awake.setOnGround(true);
             awake.setYRot(0);
             awake.updateParts();
-            helper.assertTrue(level.addFreshEntity(awake), "The ground combat fixture must join the world");
+            helper.assertTrue(scene.spawn(awake), "The ground combat fixture must join the world");
+            scene.onCleanup(() -> DemiurgePillarEntity.discardOwned(awake));
             fixture[0] = awake;
             var target = new ContactCow(level);
             target.setNoAi(true);
             target.setNoGravity(true);
             target.setPos(awake.position().add(0, 1, 5));
-            helper.assertTrue(level.addFreshEntity(target), "The jumping fixture must join the world");
+            helper.assertTrue(scene.spawn(target), "The jumping fixture must join the world");
             targetFixture[0] = target;
             awake.selectTargetFromGoal(target);
             helper.assertTrue(awake.getTarget() == target && awake.canAttack(target),
@@ -702,7 +709,7 @@ public final class DemiurgeAwakeningTest {
                               + ", spots=" + DemiurgePillarEntity.planArray(awake, target.position()).size()
                               + ", castAge=" + awake.attackAge(0));
         });
-        helper.runAtTickTime(49, () -> {
+        helper.runAfterDelay(49, () -> {
             var awake = fixture[0];
             var pillars = level.getEntitiesOfClass(DemiurgePillarEntity.class, awake.getBoundingBox().inflate(22),
                                                    pillar -> pillar.isOwnedBy(awake));
@@ -712,7 +719,7 @@ public final class DemiurgeAwakeningTest {
             awake.finishAttack();
             prepareSweep(helper, awake, targetFixture[0]);
         });
-        helper.runAtTickTime(78, () -> {
+        helper.runAfterDelay(78, () -> {
             var target = targetFixture[0];
             float damage = DemiurgeDifficulty.damage(
                     org.brahypno.maledict.config.MaledictConfig.DEMIURGE_SWEEP_DAMAGE.get(), level.getDifficulty());
@@ -724,38 +731,32 @@ public final class DemiurgeAwakeningTest {
             target.setPos(awake.position().add(0, 0, 13));
             target.setDeltaMovement(Vec3.ZERO);
         });
-        helper.runAtTickTime(99, () -> {
+        helper.runAfterDelay(99, () -> {
             helper.assertTrue(fixture[0].attack() == DemiurgeAttack.NONE,
                               "The ground fixture must finish its cast before checking recovery movement");
             postCastStart[0] = fixture[0].position();
             postCastClock[0] = fixture[0].slitherClock(1);
         });
-        helper.runAtTickTime(107, () -> {
+        helper.runAfterDelay(107, () -> {
             helper.assertTrue(fixture[0].position().subtract(postCastStart[0]).horizontalDistance() > .05,
                               "The boss must resume movement during the eight-tick post-cast interval: start="
                               + postCastStart[0] + ", end=" + fixture[0].position());
             helper.assertTrue(fixture[0].slitherClock(1) != postCastClock[0],
                               "Recovery movement must advance the real body phase rather than leaving a frozen sliding model");
         });
-        helper.runAtTickTime(109, () -> {
+        helper.runAfterDelay(109, () -> {
             helper.assertTrue(fixture[0].attack() != DemiurgeAttack.NONE && fixture[0].attack() != DemiurgeAttack.SWEEP,
                               "By the ninth tick of recovery the boss must have chained into a different available spell");
             targetFixture[0].discard();
             DemiurgePillarEntity.discardOwned(fixture[0]);
             fixture[0].remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
-            chunks.forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, false));
         });
     }
 
-    private static void verifyPillarBreak(GameTestHelper helper, FakePlayer player) {
+    private static void verifyPillarBreak(GameTestHelper helper, GameTestScene scene, FakePlayer player) {
         var level = helper.getLevel();
-        BlockPos base = helper.absolutePos(new BlockPos(30, 5, 30));
-        for (int x = -2; x <= 2; x++)
-            for (int z = -2; z <= 2; z++) {
-                level.setBlockAndUpdate(base.offset(x, -1, z), Blocks.STONE.defaultBlockState());
-                for (int y = 0; y <= 5; y++)
-                    level.setBlockAndUpdate(base.offset(x, y, z), Blocks.AIR.defaultBlockState());
-            }
+        BlockPos base = helper.absolutePos(new BlockPos(30, 0, 30)).atY(ARENA_Y);
+        scene.platform(base, 2, 2, 1, 6);
         var pillar = MaledictEntities.DEMIURGE_PILLAR.get().create(level);
         helper.assertTrue(pillar != null, "The False Creation pillar type must be registered");
         if (pillar == null)
@@ -763,7 +764,7 @@ public final class DemiurgeAwakeningTest {
         pillar.setPos(Vec3.atBottomCenterOf(base));
         pillar.setPillarHeight(3);
         pillar.setPillarHealth(24);
-        helper.assertTrue(level.addFreshEntity(pillar), "The test pillar must join the world");
+        helper.assertTrue(scene.spawn(pillar), "The test pillar must join the world");
         for (int tick = 0; tick < 16; tick++)
             pillar.tick();
         helper.assertTrue(pillar.phase() == DemiurgePillarEntity.Phase.RISING,
@@ -776,7 +777,7 @@ public final class DemiurgeAwakeningTest {
         cow.setNoAi(true);
         cow.setNoGravity(true);
         cow.setPos(pillar.position().add(2, 0, 0));
-        level.addFreshEntity(cow);
+        helper.assertTrue(scene.spawn(cow), "The break victim must join the world");
         float before = cow.getHealth();
         helper.assertTrue(pillar.hurt(player.damageSources().playerAttack(player), 100),
                           "A player hit must damage an armed pillar");
@@ -793,14 +794,14 @@ public final class DemiurgeAwakeningTest {
         riser.setPos(Vec3.atBottomCenterOf(base));
         riser.setPillarHeight(3);
         riser.setPillarHealth(24);
-        helper.assertTrue(level.addFreshEntity(riser), "The rise fixture must join the world");
+        helper.assertTrue(scene.spawn(riser), "The rise fixture must join the world");
         var riserCow = new ContactCow(level);
         riserCow.setNoAi(true);
         riserCow.setNoGravity(true);
         riserCow.setPos(Vec3.atBottomCenterOf(base));
         riserCow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
         riserCow.setHealth(100);
-        helper.assertTrue(level.addFreshEntity(riserCow), "The rise victim must join the world");
+        helper.assertTrue(scene.spawn(riserCow), "The rise victim must join the world");
         for (int tick = 0; tick < 16; tick++)
             riser.tick();
         for (int tick = 0; tick < 8; tick++)
@@ -817,19 +818,14 @@ public final class DemiurgeAwakeningTest {
         // inner ring. The column blast must reach that player, and a launched pillar must leave
         // the armed phase as a projectile.
         BlockPos blast = base.offset(10, 0, 0);
-        for (int x = -6; x <= 6; x++)
-            for (int z = -6; z <= 6; z++) {
-                level.setBlockAndUpdate(blast.offset(x, -1, z), Blocks.STONE.defaultBlockState());
-                for (int y = 0; y <= 5; y++)
-                    level.setBlockAndUpdate(blast.offset(x, y, z), Blocks.AIR.defaultBlockState());
-            }
+        scene.platform(blast, 6, 6, 1, 6);
         var owner = MaledictEntities.DEMIURGE_STATUE.get().create(level);
         helper.assertTrue(owner != null, "The pillar owner fixture must be registered");
         if (owner == null)
             return;
         owner.setPos(Vec3.atBottomCenterOf(blast.offset(0, 8, 0)));
         owner.setNoGravity(true);
-        level.addFreshEntity(owner);
+        helper.assertTrue(scene.spawn(owner), "The pillar owner must join the world");
         var bomb = MaledictEntities.DEMIURGE_PILLAR.get().create(level);
         helper.assertTrue(bomb != null, "The explosion fixture pillar must be registered");
         if (bomb == null)
@@ -838,7 +834,7 @@ public final class DemiurgeAwakeningTest {
         bomb.setPos(Vec3.atBottomCenterOf(blast));
         bomb.setPillarHeight(3);
         bomb.setPillarHealth(24);
-        helper.assertTrue(level.addFreshEntity(bomb), "The explosion fixture must join the world");
+        helper.assertTrue(scene.spawn(bomb), "The explosion fixture must join the world");
         for (int tick = 0; tick < 16; tick++)
             bomb.tick();
         for (int tick = 0; tick < 8; tick++)
@@ -851,7 +847,7 @@ public final class DemiurgeAwakeningTest {
         bystander.setPos(bomb.position().add(DemiurgePillarEntity.NORMAL_RADIUS - .45, 0, 0));
         bystander.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
         bystander.setHealth(100);
-        helper.assertTrue(level.addFreshEntity(bystander), "The blast bystander must join the world");
+        helper.assertTrue(scene.spawn(bystander), "The blast bystander must join the world");
         for (int tick = 0; tick < DemiurgePillarEntity.ARMED_TICKS + 2; tick++)
             bomb.tick();
         double distance = Math.hypot(bystander.getX() - bomb.getX(), bystander.getZ() - bomb.getZ());
@@ -861,7 +857,7 @@ public final class DemiurgeAwakeningTest {
                           + ", cowPos=" + bystander.position() + ", distance=" + distance
                           + ", alive=" + bystander.isAlive() + ", removed=" + bystander.isRemoved());
         bystander.discard();
-        owner.discard();
+        owner.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
 
         var flyer = MaledictEntities.DEMIURGE_PILLAR.get().create(level);
         helper.assertTrue(flyer != null, "The launch fixture pillar must be registered");
@@ -869,7 +865,7 @@ public final class DemiurgeAwakeningTest {
             flyer.setPos(Vec3.atBottomCenterOf(blast.offset(0, 0, 6)));
             flyer.setPillarHeight(3);
             flyer.setPillarHealth(24);
-            helper.assertTrue(level.addFreshEntity(flyer), "The launch fixture must join the world");
+            helper.assertTrue(scene.spawn(flyer), "The launch fixture must join the world");
             for (int tick = 0; tick < 16; tick++)
                 flyer.tick();
             for (int tick = 0; tick < 8; tick++)
@@ -908,19 +904,8 @@ public final class DemiurgeAwakeningTest {
                           "The live goal must commit the sweep to the side that reaches the midpoint target");
     }
 
-    private static void verifyIncursusDamage(GameTestHelper helper, Vec3 position) {
+    private static void verifyIncursusDamage(GameTestHelper helper, GameTestScene scene, Vec3 arena) {
         var level = helper.getLevel();
-        // 这块场地在测试结构之外，紧挨着别的测试结构。两条冷世界陷阱都在这里：
-        // 一是那片区块可能根本没加载过，addFreshEntity 只会排队，实体压根不在世界里，挥砍自然找不到目标；
-        // 二是地形和树冠会挡住挥砍。先加载这段路径经过的区块，再把整组装置放到沿线最高方块上方。
-        BlockPos column = BlockPos.containing(position);
-        int surface = 0;
-        for (int dz = -5; dz <= 0; dz++) {
-            level.getChunk(column.getX() >> 4, (column.getZ() + dz) >> 4);
-            surface = Math.max(surface, level.getHeight(Heightmap.Types.WORLD_SURFACE,
-                                                         column.getX(), column.getZ() + dz));
-        }
-        Vec3 arena = new Vec3(position.x, surface + 2, position.z);
         for (boolean throwing : new boolean[]{false, true}) {
             var victim = MaledictEntities.DEMIURGE_STATUE.get().create(level);
             var state = victim.saveWithoutId(new CompoundTag());
@@ -928,7 +913,7 @@ public final class DemiurgeAwakeningTest {
             victim.load(state);
             victim.setPos(arena);
             victim.setNoGravity(true);
-            helper.assertTrue(level.addFreshEntity(victim), "The awake Incursus fixture must join the world");
+            helper.assertTrue(scene.spawn(victim), "The awake Incursus fixture must join the world");
             var attacker = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "IncursusBossTest")) {
                 @Override
                 public float getAttackStrengthScale(float partialTick) {return 1.0F;}
@@ -968,6 +953,7 @@ public final class DemiurgeAwakeningTest {
                     IncursusBladeEnchantments.throwScythe(level, attacker, InteractionHand.MAIN_HAND, blade);
                     var projectiles = level.getEntitiesOfClass(IncursusScytheBoomerangEntity.class,
                                                                attacker.getBoundingBox().inflate(16), scythe -> scythe.getOwner() == attacker);
+                    projectiles.forEach(scene::track);
                     helper.assertTrue(projectiles.size() == 1, "A normal right-click must launch one Incursus scythe");
                     for (int tick = 0; tick < 12 && victim.getHealth() == before; tick++)
                         projectiles.get(0).tick();
@@ -1105,19 +1091,19 @@ public final class DemiurgeAwakeningTest {
         gesture.sample(215, 17, DemiurgeAttack.NONE, -1, Vec3.ZERO, 0, path::sample);
         assertTrue(idle.positions[head].distance(gesture.positions[head]) > .005,
                    "Standing still retains breathing motion without advancing the locomotion clock");
-        var directory = java.nio.file.Path.of("..", "demiurge-review", "gestures");
+        var directory = java.nio.file.Path.of(System.getProperty("maledict.gameTestReviewDir", "../demiurge-review"), "gestures");
         java.nio.file.Files.createDirectories(directory);
         java.nio.file.Files.writeString(directory.resolve("runtime-gestures.json"), clips.toString());
     }
 
-    private static ContactCow verifyLaserAndRoofPiercingRain(GameTestHelper helper, DemiurgeStatueEntity statue) {
+    private static ContactCow verifyLaserAndRoofPiercingRain(GameTestHelper helper, GameTestScene scene, DemiurgeStatueEntity statue) {
         var level = helper.getLevel();
         var target = new ContactCow(level);
         target.setNoAi(true);
         target.setNoGravity(true);
         Vec3 eye = statue.eyeOrigin(0);
         target.setPos(eye.add(statue.headForward().scale(8)).add(0, -target.getBbHeight() / 2, 0));
-        level.addFreshEntity(target);
+        helper.assertTrue(scene.spawn(target), "The laser target must join the world");
         statue.beginAttack(DemiurgeAttack.LASER, target);
         var wall = new java.util.ArrayList<BlockPos>();
         // The patrol can finish beyond its original cleared floor. Reserve an
@@ -1126,13 +1112,13 @@ public final class DemiurgeAwakeningTest {
         for (int x = -3; x <= 3; x++)
             for (int y = -2; y <= 2; y++)
                 for (int z = 0; z <= 11; z++) {
-                    level.setBlockAndUpdate(entrance.offset(x, y, z), Blocks.AIR.defaultBlockState());
+                    scene.setBlock(entrance.offset(x, y, z), Blocks.AIR.defaultBlockState());
                 }
         BlockPos center = BlockPos.containing(eye.add(0, 0, 4));
         for (int x = -3; x <= 3; x++)
             for (int y = -2; y <= 2; y++) {
                 var pos = center.offset(x, y, 0);
-                level.setBlockAndUpdate(pos, Blocks.BEDROCK.defaultBlockState());
+                scene.setBlock(pos, Blocks.BEDROCK.defaultBlockState());
                 wall.add(pos);
             }
         float health = target.getHealth();
@@ -1141,7 +1127,7 @@ public final class DemiurgeAwakeningTest {
         statue.fireLasers();
         helper.assertTrue(target.getHealth() == health && !target.hasEffect(MobEffectRegistry.SILENCED.get()),
                           "A solid wall must block BOTH laser damage and silence");
-        wall.forEach(pos -> level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState()));
+        wall.forEach(pos -> scene.setBlock(pos, Blocks.AIR.defaultBlockState()));
         statue.fireLasers();
         helper.assertTrue(Math.abs(target.getHealth() - (health - laserDamage)) < .00001 && target.hasEffect(MobEffectRegistry.SILENCED.get()),
                           "An unobstructed twin-eye hit deals one scaled pulse and applies Malum silence: health=" + target.getHealth()
@@ -1152,18 +1138,18 @@ public final class DemiurgeAwakeningTest {
         target.invulnerableTime = 0;
         target.setPos(target.position().add(8, 0, 0));
         BlockPos roof = BlockPos.containing(target.position().add(0, 3, 0));
-        level.setBlockAndUpdate(roof, Blocks.BEDROCK.defaultBlockState());
+        scene.setBlock(roof, Blocks.BEDROCK.defaultBlockState());
         var tear = MaledictEntities.DEMIURGE_TEAR.get().create(level);
         tear.setOwner(statue);
         tear.setPos(target.position().add(0, 5, 0));
         tear.setDeltaMovement(0, -DemiurgeTearEntity.FALL_SPEED, 0);
-        level.addFreshEntity(tear);
+        helper.assertTrue(level.addFreshEntity(tear), "The roof-piercing tear must join the world");
         for (int tick = 0; tick < 8 && !tear.isRemoved(); tick++)
             tear.tick();
         helper.assertTrue(tear.isRemoved() && Math.abs(target.getHealth() - (health - laserDamage - rainDamage)) < .00001
                           && level.getBlockState(roof).is(Blocks.BEDROCK),
                           "A falling tear must pass THROUGH an intact roof and deal one scaled hit to the target below");
-        level.setBlockAndUpdate(roof, Blocks.AIR.defaultBlockState());
+        scene.setBlock(roof, Blocks.AIR.defaultBlockState());
         target.setPos(statue.position().add(0, 4, 8));
         target.setDeltaMovement(Vec3.ZERO);
         return target;
@@ -1204,7 +1190,7 @@ public final class DemiurgeAwakeningTest {
         }
     }
 
-    private static BlockPos verifyContactDestruction(GameTestHelper helper, DemiurgeStatueEntity statue) {
+    private static BlockPos verifyContactDestruction(GameTestHelper helper, GameTestScene scene, DemiurgeStatueEntity statue) {
         var level = helper.getLevel();
         var base = BlockPos.containing(statue.position());
         var stone = base.offset(0, 0, 3);
@@ -1212,11 +1198,11 @@ public final class DemiurgeAwakeningTest {
         var bedrock = stone.offset(1, 2, 0);
         var protectedBlock = stone.offset(-1, 2, 0);
         var cobweb = stone.above(2);
-        level.setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
-        level.setBlockAndUpdate(obsidian, Blocks.OBSIDIAN.defaultBlockState());
-        level.setBlockAndUpdate(bedrock, Blocks.BEDROCK.defaultBlockState());
-        level.setBlockAndUpdate(protectedBlock, Blocks.DIAMOND_BLOCK.defaultBlockState());
-        level.setBlockAndUpdate(cobweb, Blocks.COBWEB.defaultBlockState());
+        scene.setBlock(stone, Blocks.STONE.defaultBlockState());
+        scene.setBlock(obsidian, Blocks.OBSIDIAN.defaultBlockState());
+        scene.setBlock(bedrock, Blocks.BEDROCK.defaultBlockState());
+        scene.setBlock(protectedBlock, Blocks.DIAMOND_BLOCK.defaultBlockState());
+        scene.setBlock(cobweb, Blocks.COBWEB.defaultBlockState());
         java.util.function.Consumer<net.minecraftforge.event.entity.living.LivingDestroyBlockEvent> deny = event -> {
             if (event.getEntity() == statue && event.getPos().equals(protectedBlock))
                 event.setCanceled(true);
@@ -1243,8 +1229,8 @@ public final class DemiurgeAwakeningTest {
         finally {
             griefing.set(original, level.getServer());
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(deny);
-            level.setBlockAndUpdate(bedrock, Blocks.AIR.defaultBlockState());
-            level.setBlockAndUpdate(protectedBlock, Blocks.AIR.defaultBlockState());
+            scene.setBlock(bedrock, Blocks.AIR.defaultBlockState());
+            scene.setBlock(protectedBlock, Blocks.AIR.defaultBlockState());
         }
         return stone;
     }
@@ -1423,7 +1409,8 @@ public final class DemiurgeAwakeningTest {
         report.addProperty("max_center_step", maxStep);
         report.addProperty("max_adjacent_bend", maxBend);
         report.addProperty("minimum_spacing_ratio", minimumSpacing);
-        var output = java.nio.file.Path.of("..", "demiurge-review", "motion", "runtime-motion.json");
+        var output = java.nio.file.Path.of(System.getProperty("maledict.gameTestReviewDir", "../demiurge-review"),
+                                           "motion", "runtime-motion.json");
         java.nio.file.Files.createDirectories(output.getParent());
         java.nio.file.Files.writeString(output, report.toString());
         assertTrue(maxRotation < 4, "Consecutive render samples must not snap: " + maxRotation + " degrees");

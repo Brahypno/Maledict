@@ -109,6 +109,7 @@ minecraft {
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
             property 'forge.enabledGameTestNamespaces', mod_id
+            property 'maledict.gameTestReviewDir', layout.buildDirectory.dir('demiurge-review').get().asFile.absolutePath
             workingDirectory project.file('build/tests')
             // Mixed JUnit/GameTest classes need JUnit annotations during Forge test discovery.
             lazyToken 'minecraft_classpath', {
@@ -328,18 +329,24 @@ tasks.named('test', Test) {
 
 // Forge can exit normally after a mod-loading failure; require a completed test report as well.
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    def runDirectory
     doFirst {
-        // Forge reopens a world if its save already exists, including entities left by earlier tests.
+        // Forge reads server properties and common mod configs from its working directory.
         def worlds = layout.buildDirectory.dir('tests/worlds').get().asFile.toPath()
         java.nio.file.Files.createDirectories(worlds)
-        def universe = java.nio.file.Files.createTempDirectory(worlds, 'run-')
-        args '--universe', universe.toString(), '--world', 'world'
-        logger.lifecycle("GameTest world: ${universe.resolve('world')}")
+        runDirectory = java.nio.file.Files.createTempDirectory(worlds, 'run-')
+        // Reproduce the seed that previously flooded the sniffer's spawn area.
+        java.nio.file.Files.writeString(runDirectory.resolve('server.properties'), 'level-seed=-5942363755119419277\n')
+        // MinecraftRunTask resets JavaExec's working directory from the Forge run config.
+        getRunConfig().get().workingDirectory(runDirectory.toFile())
+        def saves = java.nio.file.Files.createDirectory(runDirectory.resolve('saves'))
+        args '--universe', saves.toString(), '--world', 'world'
+        logger.lifecycle("GameTest world: ${saves.resolve('world')}")
     }
     doLast {
-        def report = file('build/tests/logs/latest.log')
+        def report = runDirectory.resolve('logs/latest.log').toFile()
         if (!report.exists() || !(report.getText('UTF-8') =~ /All \d+ required tests passed/).find()) {
-            throw new GradleException('Game environment tests did not pass; see build/tests/logs/latest.log')
+            throw new GradleException("Game environment tests did not pass; see ${report}")
         }
         // JUnit initializes Minecraft logging too; preserve the server report before it runs.
         file('build/tests/game-environment.log').bytes = report.bytes

@@ -33,6 +33,7 @@ import org.brahypno.maledict.common.ritual.invocation.InvocationLedger;
 import org.brahypno.maledict.common.ritual.invocation.InvocationRite;
 import org.brahypno.maledict.common.ritual.invocation.InvocationSigilItem;
 import org.brahypno.maledict.registry.MaledictItems;
+import org.brahypno.maledict.test.GameTestScene;
 
 import java.util.List;
 import java.util.UUID;
@@ -75,7 +76,8 @@ public final class InvocationTest {
 
     @GameTest(template = "test_empty", batch = "invocation", timeoutTicks = 160)
     public static void paysOnRightClickAndCompletesOnceAfterChangingHands(GameTestHelper helper) {
-        var base = arena(helper, false, 0);
+        var scene = new GameTestScene(helper);
+        var base = arena(helper, scene, 0);
         FakePlayer player = player(helper, base, "sniffer", 2);
         click(helper, player, base, InteractionHand.MAIN_HAND);
         helper.assertTrue(player.getMainHandItem().getCount() == 1 && base.isActiveOrAssembling(),
@@ -88,32 +90,32 @@ public final class InvocationTest {
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         List<Mob> summoned = new java.util.ArrayList<>();
         Consumer<EntityJoinLevelEvent> observe = event -> {
-            if (!event.isCanceled() && event.getEntity() instanceof Mob mob && mob.getType() == EntityType.SNIFFER
-                && area(base).contains(mob.position()))
+            if (event.getLevel() == helper.getLevel() && event.getEntity() instanceof Mob mob
+                && mob.getType() == EntityType.SNIFFER && area(base).contains(mob.position())) {
                 summoned.add(mob);
+                scene.track(mob);
+            }
         };
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, observe);
+        scene.onCleanup(() -> MinecraftForge.EVENT_BUS.unregister(observe));
         helper.runAfterDelay(110, () -> {
-            try {
-                helper.assertTrue(summoned.size() == 1 && summoned.get(0).isAddedToWorld(),
-                                  "Real Malum assembly must create exactly one sniffer without requiring a held sigil");
-                InvocationLedger.get(helper.getLevel()).complete(helper.getLevel(), base);
-                helper.assertTrue(summoned.size() == 1
-                                  && !InvocationLedger.get(helper.getLevel()).contains(base.getBlockPos()), "A completed rite cannot pay out again");
-                helper.assertTrue(helper.getLevel().getBlockEntity(base.getBlockPos()) == base
-                                  && helper.getLevel().getBlockEntity(base.getBlockPos().above(4)) instanceof TotemPoleBlockEntity,
-                                  "Ordinary summons must preserve the totem");
-                helper.succeed();
-            }
-            finally {
-                MinecraftForge.EVENT_BUS.unregister(observe);
-            }
+            assertDry(helper, base.getBlockPos());
+            helper.assertTrue(summoned.size() == 1 && summoned.get(0).isAddedToWorld(),
+                    "Real Malum assembly must create one sniffer after switching hands: joins=" + summoned.size()
+                            + ", refunds=" + drops(helper, base).size() + ", totem=" + base.state);
+            InvocationLedger.get(helper.getLevel()).complete(helper.getLevel(), base);
+            helper.assertTrue(summoned.size() == 1
+                              && !InvocationLedger.get(helper.getLevel()).contains(base.getBlockPos()), "A completed rite cannot pay out again");
+            helper.assertTrue(helper.getLevel().getBlockEntity(base.getBlockPos()) == base
+                              && helper.getLevel().getBlockEntity(base.getBlockPos().above(4)) instanceof TotemPoleBlockEntity,
+                              "Ordinary summons must preserve the totem");
+            helper.succeed();
         });
     }
 
     @GameTest(template = "test_empty", batch = "invocation", timeoutTicks = 160)
     public static void changingThePolesStopsAssemblyAndAnUnpaidRestartCannotSummon(GameTestHelper helper) {
-        var base = arena(helper, false, 11);
+        var base = arena(helper, new GameTestScene(helper), 1);
         FakePlayer player = player(helper, base, "allay", 1);
         click(helper, player, base, InteractionHand.MAIN_HAND);
         var pole = (TotemPoleBlockEntity) helper.getLevel().getBlockEntity(base.getBlockPos().above());
@@ -133,33 +135,34 @@ public final class InvocationTest {
 
     @GameTest(template = "test_empty", batch = "invocation", timeoutTicks = 160)
     public static void cancelledMobJoinRefundsAndCancelledDropWaitsForRetry(GameTestHelper helper) {
-        var base = arena(helper, false, 4);
+        var scene = new GameTestScene(helper);
+        var base = arena(helper, scene, 2);
         FakePlayer player = player(helper, base, "sniffer", 1);
         AtomicBoolean allowDrop = new AtomicBoolean(false);
+        AtomicBoolean blockedSniffer = new AtomicBoolean(false);
         Consumer<EntityJoinLevelEvent> deny = event -> {
-            if (!area(base).contains(event.getEntity().position()))
+            if (event.getLevel() != helper.getLevel() || !area(base).contains(event.getEntity().position()))
                 return;
-            if (event.getEntity().getType() == EntityType.SNIFFER
-                || (event.getEntity() instanceof ItemEntity item
-                    && item.getItem().is(MaledictItems.INVOCATION_SIGIL.get()) && !allowDrop.get()))
+            if (event.getEntity().getType() == EntityType.SNIFFER) {
+                blockedSniffer.set(true);
                 event.setCanceled(true);
+            } else if (event.getEntity() instanceof ItemEntity item
+                    && item.getItem().is(MaledictItems.INVOCATION_SIGIL.get()) && !allowDrop.get()) {
+                event.setCanceled(true);
+            }
         };
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, deny);
+        scene.onCleanup(() -> MinecraftForge.EVENT_BUS.unregister(deny));
         click(helper, player, base, InteractionHand.MAIN_HAND);
         helper.runAfterDelay(110, () -> {
-            try {
-                helper.assertTrue(mobs(helper, base, EntityType.SNIFFER).isEmpty() && drops(helper, base).isEmpty()
-                                  && InvocationLedger.get(helper.getLevel()).contains(base.getBlockPos()),
-                                  "Cancelled mob and item joins must leave a pending refund");
-            }
-            catch (Throwable failure) {
-                MinecraftForge.EVENT_BUS.unregister(deny);
-                throw failure;
-            }
+            assertDry(helper, base.getBlockPos());
+            helper.assertTrue(blockedSniffer.get(), "The sniffer must reach the join event for the cancellation test");
+            helper.assertTrue(mobs(helper, base, EntityType.SNIFFER).isEmpty() && drops(helper, base).isEmpty()
+                              && InvocationLedger.get(helper.getLevel()).contains(base.getBlockPos()),
+                              "Cancelled mob and item joins must leave a pending refund");
             allowDrop.set(true);
         });
         helper.runAfterDelay(130, () -> {
-            MinecraftForge.EVENT_BUS.unregister(deny);
             helper.assertTrue(drops(helper, base).size() == 1 && mobs(helper, base, EntityType.SNIFFER).isEmpty()
                               && !InvocationLedger.get(helper.getLevel()).contains(base.getBlockPos()),
                               "Once the item join is allowed, exactly one physical refund must complete");
@@ -167,30 +170,32 @@ public final class InvocationTest {
         });
     }
 
-    private static TotemBaseBlockEntity arena(GameTestHelper helper, boolean soulwood, int layer) {
-        BlockPos pos = helper.absolutePos(new BlockPos(2, 65 + layer * 12, 2));
-        // GameTest's world is reused between Gradle runs; our raised arenas are outside the template's cleanup box.
-        for (var entity : helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Entity.class,
-                                                               new AABB(pos).inflate(7, 5, 7),
-                                                               entity -> entity instanceof Mob || entity instanceof ItemEntity)) {
-            entity.discard();
-        }
-        for (BlockPos clear : BlockPos.betweenClosed(pos.offset(-6, 0, -6), pos.offset(6, 6, 6))) {
-            helper.getLevel().setBlockAndUpdate(clear, Blocks.AIR.defaultBlockState());
-        }
-        for (BlockPos floor : BlockPos.betweenClosed(pos.offset(-6, -1, -6), pos.offset(6, -1, 6))) {
-            helper.getLevel().setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
-        }
-        helper.getLevel().setBlockAndUpdate(pos, (soulwood ? BlockRegistry.SOULWOOD_TOTEM_BASE : BlockRegistry.RUNEWOOD_TOTEM_BASE)
-                .get().defaultBlockState());
+    private static TotemBaseBlockEntity arena(GameTestHelper helper, GameTestScene scene, int layer) {
+        // Adjacent tests can share X/Z. Keep their volumes apart vertically above natural terrain.
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 0, 2)).atY(240 + layer * 16);
+        scene.onCleanup(() -> {
+            var ledger = InvocationLedger.get(helper.getLevel());
+            // These entries represent fixture items. Drop any unfinished entries along with the scene.
+            if (ledger.contains(pos)) ledger.abandonUnpaid(pos);
+        });
+        scene.platform(pos, 7, 7, 1, 7);
+        assertDry(helper, pos);
+        scene.setBlock(pos, BlockRegistry.RUNEWOOD_TOTEM_BASE.get().defaultBlockState());
         TotemBaseBlockEntity base = (TotemBaseBlockEntity) helper.getLevel().getBlockEntity(pos);
         for (int index = 0; index < 4; index++) {
             BlockPos at = pos.above(index + 1);
-            helper.getLevel().setBlockAndUpdate(at, (soulwood ? BlockRegistry.SOULWOOD_TOTEM_POLE : BlockRegistry.RUNEWOOD_TOTEM_POLE)
-                    .get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+            scene.setBlock(at, BlockRegistry.RUNEWOOD_TOTEM_POLE.get().defaultBlockState()
+                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
             ((TotemPoleBlockEntity) helper.getLevel().getBlockEntity(at)).type = InvocationRite.get().spirits.get(index);
         }
+        scene.onCleanup(() -> drops(helper, base).forEach(ItemEntity::discard));
         return base;
+    }
+
+    private static void assertDry(GameTestHelper helper, BlockPos base) {
+        for (var pos : BlockPos.betweenClosed(base.offset(-3, 0, -6), base.offset(3, 2, 0))) {
+            helper.assertTrue(helper.getLevel().getFluidState(pos).isEmpty(), "Invocation landing space has fluid at " + pos);
+        }
     }
 
     private static FakePlayer player(GameTestHelper helper, TotemBaseBlockEntity base, String target, int count) {
