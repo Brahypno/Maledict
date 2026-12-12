@@ -58,8 +58,9 @@ public final class MaledictNetwork {
      * <p>25 -> 26: ReliquarySummonPacket presents a successful altar summon.
      * <p>26 -> 27: IncursusAltarPacket presents the Incursus Blade infusion.
      * <p>27 -> 28: YaldabaothSkyPacket synchronizes the full-form sky state.
+     * <p>28 -> 29: Altar snapshots identify the Lover's Axe and its spawned item entity.
      */
-    private static final String PROTOCOL = "28";
+    private static final String PROTOCOL = "29";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,

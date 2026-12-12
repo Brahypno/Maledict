@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public record IncursusAltarPacket(BlockPos altar, long session, Kind kind, Vec3 itemPos,
-                                  float progress, float rate, List<Vec3> sources) {
+                                  float progress, float rate, List<Vec3> sources, boolean lover, int resultId) {
     public enum Kind { RUNNING, MATERIAL, COMPLETE, STOP }
 
     public static void encode(IncursusAltarPacket packet, FriendlyByteBuf buffer) {
@@ -23,12 +23,14 @@ public record IncursusAltarPacket(BlockPos altar, long session, Kind kind, Vec3 
         buffer.writeFloat(packet.progress);
         buffer.writeFloat(packet.rate);
         buffer.writeCollection(packet.sources, IncursusAltarPacket::writePosition);
+        buffer.writeBoolean(packet.lover);
+        buffer.writeVarInt(packet.resultId);
     }
 
     public static IncursusAltarPacket decode(FriendlyByteBuf buffer) {
         return new IncursusAltarPacket(buffer.readBlockPos(), buffer.readVarLong(), buffer.readEnum(Kind.class),
                 readPosition(buffer), buffer.readFloat(), buffer.readFloat(),
-                buffer.readList(IncursusAltarPacket::readPosition));
+                buffer.readList(IncursusAltarPacket::readPosition), buffer.readBoolean(), buffer.readVarInt());
     }
 
     private static void writePosition(FriendlyByteBuf buffer, Vec3 pos) {

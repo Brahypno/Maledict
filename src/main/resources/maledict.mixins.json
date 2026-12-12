@@ -32,7 +32,8 @@
     "RenderBuffersVoidGlintMixin",
     "HiddenTagRegistryMixin",
     "client.IncursusAltarRendererMixin",
-    "client.IncursusAltarParticlesMixin"
+    "client.IncursusAltarParticlesMixin",
+    "client.LoverAltarResultMixin"
   ],
   "injectors": {
     "defaultRequire": 1

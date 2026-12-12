@@ -132,7 +132,7 @@ final class IncursusAltarGeometry {
         flare(itemPos.add(0, 0.13, 0), 0.31F, VIOLET, 0.53F * (1 - smooth(age, 8, 25)));
     }
 
-    private static Path flow(Vec3 source, Vec3 target, double bend, double rise) {
+    static Path flow(Vec3 source, Vec3 target, double bend, double rise) {
         Vec3 side = target.subtract(source).cross(UP).normalize().scale(bend);
         return t -> {
             double arch = Math.sin(t * Math.PI);
@@ -140,7 +140,7 @@ final class IncursusAltarGeometry {
         };
     }
 
-    private void ribbon(Path path, float from, float to, int steps, float width, float alpha, int color) {
+    void ribbon(Path path, float from, float to, int steps, float width, float alpha, int color) {
         if (to <= from || alpha <= 0 || width <= 0) {
             return;
         }
@@ -164,7 +164,7 @@ final class IncursusAltarGeometry {
         }
     }
 
-    private void flare(Vec3 center, float radius, int color, float alpha) {
+    void flare(Vec3 center, float radius, int color, float alpha) {
         if (radius <= 0 || alpha <= 0) {
             return;
         }
@@ -213,7 +213,7 @@ final class IncursusAltarGeometry {
         vertices.vertex(transform, (float) point.x, (float) point.y, (float) point.z).color(color).endVertex();
     }
 
-    private static int mix(int a, int b, float t) {
+    static int mix(int a, int b, float t) {
         int red = (int) Mth.lerp(t, a >> 16 & 255, b >> 16 & 255);
         int green = (int) Mth.lerp(t, a >> 8 & 255, b >> 8 & 255);
         int blue = (int) Mth.lerp(t, a & 255, b & 255);

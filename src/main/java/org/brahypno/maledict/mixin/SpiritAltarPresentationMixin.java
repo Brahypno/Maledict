@@ -28,6 +28,7 @@ import java.util.List;
 @Mixin(value = SpiritAltarBlockEntity.class, remap = false)
 public abstract class SpiritAltarPresentationMixin {
     @Unique private long maledict$session = -1;
+    @Unique private boolean maledict$lover;
 
     // Malum provides no Forge events for altar progress, pedestal extraction or item creation.
     @Inject(method = "tick", at = @At("TAIL"))
@@ -37,15 +38,16 @@ public abstract class SpiritAltarPresentationMixin {
             return;
         }
         if (IncursusAltarPresentation.matches(altar)) {
-            boolean starting = maledict$session < 0;
+            boolean starting = maledict$session < 0 || maledict$lover != IncursusAltarPresentation.lover(altar);
             if (starting) {
                 maledict$session = level.getGameTime();
+                maledict$lover = IncursusAltarPresentation.lover(altar);
             }
             if (starting || (level.getGameTime() - maledict$session) % IncursusAltarPresentation.SNAPSHOT_INTERVAL == 0) {
                 IncursusAltarPresentation.snapshot(level, altar, maledict$session);
             }
         } else if (maledict$session >= 0) {
-            IncursusAltarPresentation.send(level, altar, maledict$session, Kind.STOP, altar.getItemPos(), 0, 0, List.of());
+            IncursusAltarPresentation.send(level, altar, maledict$session, Kind.STOP, altar.getItemPos(), 0, 0, List.of(), 0);
             maledict$session = -1;
         }
     }
@@ -60,7 +62,7 @@ public abstract class SpiritAltarPresentationMixin {
         if (!simulate && !extracted.isEmpty() && altar.getLevel() instanceof ServerLevel level
                 && IncursusAltarPresentation.matches(altar)) {
             IncursusAltarPresentation.send(level, altar, maledict$session, Kind.MATERIAL, altar.getItemPos(),
-                    0, 0, List.of(provider.getItemPos()));
+                    0, 0, List.of(provider.getItemPos()), 0);
         }
         return extracted;
     }
@@ -87,17 +89,18 @@ public abstract class SpiritAltarPresentationMixin {
             target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
     private boolean maledict$showBirth(Level level, Entity entity, Operation<Boolean> original) {
         var altar = (SpiritAltarBlockEntity) (Object) this;
-        boolean incursus = level instanceof ServerLevel && IncursusAltarPresentation.matches(altar);
-        List<Vec3> sources = incursus ? IncursusAltarPresentation.acceleratorOrigins(altar) : List.of();
-        if (incursus) {
+        boolean special = level instanceof ServerLevel && IncursusAltarPresentation.matches(altar);
+        List<Vec3> sources = special ? IncursusAltarPresentation.acceleratorOrigins(altar) : List.of();
+        if (special && !IncursusAltarPresentation.lover(altar)) {
             // Preserve the native pickup entity and leave it at the altar's item position.
             entity.setDeltaMovement(Vec3.ZERO);
             entity.setNoGravity(true);
         }
         boolean spawned = original.call(level, entity);
-        if (spawned && incursus) {
+        if (spawned && special) {
             IncursusAltarPresentation.send((ServerLevel) level, altar, maledict$session, Kind.COMPLETE,
-                    entity.position(), 1, 0, sources);
+                    IncursusAltarPresentation.lover(altar) ? altar.getItemPos() : entity.position(),
+                    1, 0, sources, entity.getId());
             maledict$session = -1;
         }
         return spawned;

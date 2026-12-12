@@ -22,7 +22,11 @@ public final class IncursusAltarPresentation {
     private static final float NEXT_ROUND = 0.2F;
 
     public static boolean matches(SpiritAltarBlockEntity altar) {
-        return altar.recipe != null && altar.recipe.output.is(MaledictItems.INCURSUS_BLADE.get());
+        return lover(altar) || altar.recipe != null && altar.recipe.output.is(MaledictItems.INCURSUS_BLADE.get());
+    }
+
+    public static boolean lover(SpiritAltarBlockEntity altar) {
+        return altar.recipe != null && altar.recipe.output.is(MaledictItems.LOVER_AXE.get());
     }
 
     public static void snapshot(ServerLevel level, SpiritAltarBlockEntity altar, long session) {
@@ -49,14 +53,15 @@ public final class IncursusAltarPresentation {
         int total = cap + requirements.size() * roundLength;
         int work = completed == 0 ? altar.progress : completed * roundLength + altar.progress;
         send(level, altar, session, IncursusAltarPacket.Kind.RUNNING, altar.getItemPos(),
-                Mth.clamp((float) work / total, 0, 1), 1F / total, List.of());
+                Mth.clamp((float) work / total, 0, 1), 1F / total, lover(altar) ? acceleratorOrigins(altar) : List.of(), 0);
     }
 
     public static void send(ServerLevel level, SpiritAltarBlockEntity altar, long session,
                             IncursusAltarPacket.Kind kind, Vec3 itemPos,
-                            float progress, float rate, List<Vec3> sources) {
+                            float progress, float rate, List<Vec3> sources, int resultId) {
         MaledictNetwork.sendIncursusAltar(level,
-                new IncursusAltarPacket(altar.getBlockPos(), session, kind, itemPos, progress, rate, sources));
+                new IncursusAltarPacket(altar.getBlockPos(), session, kind, itemPos, progress, rate, sources,
+                        lover(altar), resultId));
     }
 
     public static List<Vec3> acceleratorOrigins(SpiritAltarBlockEntity altar) {
