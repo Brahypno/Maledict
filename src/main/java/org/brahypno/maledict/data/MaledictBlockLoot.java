@@ -1,10 +1,20 @@
 package org.brahypno.maledict.data;
 
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.data.loot.BlockLootSubProvider;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.AlternativesEntry;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictItems;
@@ -25,6 +35,8 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
         add(MaledictBlocks.PALE_SALT_CRUST.get(), crust -> createSilkTouchDispatchTable(crust,
                 applyExplosionDecay(crust, LootItem.lootTableItem(MaledictItems.SALT.get())
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))));
+        dropWhenSilkTouch(MaledictBlocks.BLIGHTED_ICE.get());
+        add(MaledictBlocks.BLIGHTED_SNOW.get(), this::snowLayers);
         dropSelf(MaledictBlocks.CRYING_TAINTED_ROCK.get());
         dropSelf(MaledictBlocks.CRYING_TWISTED_ROCK.get());
         dropSelf(MaledictBlocks.BLIGHTED_WITHER_SKULL.get());
@@ -49,6 +61,18 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
         dropSelf(MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get());
     }
 
+    private LootTable.Builder snowLayers(Block snow) {
+        return LootTable.lootTable().withPool(LootPool.lootPool()
+                .when(LootItemEntityPropertyCondition.entityPresent(LootContext.EntityTarget.THIS))
+                .add(AlternativesEntry.alternatives(SnowLayerBlock.LAYERS.getPossibleValues(), layers -> {
+                    var count = SetItemCountFunction.setCount(ConstantValue.exactly(layers));
+                    return LootItem.lootTableItem(snow).when(HAS_SILK_TOUCH).apply(count)
+                            .otherwise(LootItem.lootTableItem(Items.SNOWBALL).apply(count))
+                            .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(snow)
+                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, layers)));
+                })));
+    }
+
     /** Malum's Cthonic Gold Ore drops a uniform three or four fragments and has no Fortune bonus. */
     private void malignantLeadOre(Block block) {
         add(block, ore -> createSilkTouchDispatchTable(ore, applyExplosionDecay(block,
@@ -63,6 +87,8 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
                 MaledictBlocks.BLIGHTED_SANDSTONE.get(),
                 MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(),
                 MaledictBlocks.PALE_SALT_CRUST.get(),
+                MaledictBlocks.BLIGHTED_SNOW.get(),
+                MaledictBlocks.BLIGHTED_ICE.get(),
                 MaledictBlocks.CRYING_TAINTED_ROCK.get(),
                 MaledictBlocks.CRYING_TWISTED_ROCK.get(),
                 MaledictBlocks.BLIGHTED_WITHER_SKULL.get(),

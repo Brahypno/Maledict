@@ -8,6 +8,7 @@ import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.realm.AridPillarFeature;
 import org.brahypno.maledict.common.realm.BlightedDetailsFeature;
 import org.brahypno.maledict.common.realm.BlightedRemnantFeature;
+import org.brahypno.maledict.common.realm.BlightedSnowCoverFeature;
 import org.brahypno.maledict.common.realm.FallenSoulwoodFeature;
 import org.brahypno.maledict.common.realm.AbandonedWellStationFeature;
 import org.brahypno.maledict.common.realm.GloamAntimonyDesertFeature;
@@ -19,6 +20,8 @@ public final class MaledictRealmFeatures {
     public static final RegistryObject<BlightedDetailsFeature> DETAILS = FEATURES.register("blighted_details", BlightedDetailsFeature::new);
     public static final RegistryObject<SwampMushroomPatchFeature> SWAMP_MUSHROOMS =
             FEATURES.register("swamp_mushrooms", SwampMushroomPatchFeature::new);
+    public static final RegistryObject<BlightedSnowCoverFeature> SNOW_COVER =
+            FEATURES.register("blighted_snow_cover", BlightedSnowCoverFeature::new);
     public static final RegistryObject<FallenSoulwoodFeature> FALLEN_TREE = FEATURES.register("fallen_soulwood", FallenSoulwoodFeature::new);
     public static final RegistryObject<BlightedRemnantFeature> FAILED_RITE = FEATURES.register("failed_rite", () -> new BlightedRemnantFeature(false));
     public static final RegistryObject<BlightedRemnantFeature> ABANDONED_DIG = FEATURES.register("abandoned_dig", () -> new BlightedRemnantFeature(true));

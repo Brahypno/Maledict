@@ -9,6 +9,8 @@
     "BeaconDurationMixin",
     "BeaconItemAgeMixin",
     "BeaconDurabilityMixin",
+    "BlightedPrecipitationMixin",
+    "BlightedRealmLevelDataMixin",
     "FoodDataMixin",
     "HiddenBladeNecklaceRiftMixin",
     "LivingEntityHurtSoundAccess",

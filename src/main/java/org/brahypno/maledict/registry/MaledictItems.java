@@ -100,6 +100,10 @@ public final class MaledictItems {
             () -> new BlockItem(MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(), new Item.Properties()));
     public static final RegistryObject<Item> PALE_SALT_CRUST = ITEMS.register("pale_salt_crust",
             () -> new BlockItem(MaledictBlocks.PALE_SALT_CRUST.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BLIGHTED_SNOW = ITEMS.register("blighted_snow",
+            () -> new BlockItem(MaledictBlocks.BLIGHTED_SNOW.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BLIGHTED_ICE = ITEMS.register("blighted_ice",
+            () -> new BlockItem(MaledictBlocks.BLIGHTED_ICE.get(), new Item.Properties()));
     public static final RegistryObject<Item> SALT = ITEMS.register("salt",
             () -> new Item(new Item.Properties()));
 

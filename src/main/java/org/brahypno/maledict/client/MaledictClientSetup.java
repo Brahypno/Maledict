@@ -58,6 +58,7 @@ import org.brahypno.maledict.client.item.weapon.pitchblacktower.PitchBlackTowerS
 import org.brahypno.maledict.client.item.weapon.remembrance.SpiritArrowRenderer;
 import org.brahypno.maledict.client.item.weapon.scythe.DiplopiaScytheBoomerangRenderer;
 import org.brahypno.maledict.client.realm.BlightedRealmEffects;
+import org.brahypno.maledict.client.realm.BlightedFrozenModels;
 import org.brahypno.maledict.client.realm.YaldabaothSky;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowItem;
 import org.brahypno.maledict.common.realm.BlightedRealm;
@@ -100,6 +101,11 @@ public final class MaledictClientSetup {
     @SubscribeEvent
     public static void animateStaffModel(ModelEvent.ModifyBakingResult event) {
         PitchBlackTowerStaffModel.wrapModel(event);
+    }
+
+    @SubscribeEvent
+    public static void colorRealmSnowAndIce(ModelEvent.ModifyBakingResult event) {
+        BlightedFrozenModels.wrapModels(event);
     }
 
     @SubscribeEvent

@@ -115,6 +115,10 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
     public static final ResourceKey<PlacedFeature> PLACED_DETAILS = ResourceKey.create(Registries.PLACED_FEATURE, id("blighted_details"));
     public static final ResourceKey<PlacedFeature> PLACED_SWAMP_MUSHROOMS =
             ResourceKey.create(Registries.PLACED_FEATURE, SWAMP_MUSHROOMS.location());
+    private static final ResourceKey<ConfiguredFeature<?, ?>> SNOW_COVER =
+            ResourceKey.create(Registries.CONFIGURED_FEATURE, id("blighted_snow_cover"));
+    private static final ResourceKey<PlacedFeature> PLACED_SNOW_COVER =
+            ResourceKey.create(Registries.PLACED_FEATURE, SNOW_COVER.location());
     public static final ResourceKey<PlacedFeature> PLACED_FALLEN_TREE = ResourceKey.create(Registries.PLACED_FEATURE, id("fallen_soulwood"));
     public static final ResourceKey<PlacedFeature> PLACED_FAILED_RITE = ResourceKey.create(Registries.PLACED_FEATURE, id("failed_rite"));
     public static final ResourceKey<PlacedFeature> PLACED_ABANDONED_DIG = ResourceKey.create(Registries.PLACED_FEATURE, id("abandoned_dig"));
@@ -168,6 +172,7 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
     }
 
     private static void features(BootstapContext<ConfiguredFeature<?, ?>> context) {
+        context.register(SNOW_COVER, new ConfiguredFeature<>(MaledictRealmFeatures.SNOW_COVER.get(), NoneFeatureConfiguration.INSTANCE));
         context.register(TREES, new ConfiguredFeature<>(FeatureRegistry.SOULWOOD_TREE.get(), NoneFeatureConfiguration.INSTANCE));
         context.register(BlightedRealm.SWAMP_SOULWOOD, new ConfiguredFeature<>(Feature.TREE, swampSoulwood(context)));
         context.register(MARSH_SOULWOOD, new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
@@ -243,6 +248,8 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
 
     private static void placements(BootstapContext<PlacedFeature> context) {
         var features = context.lookup(Registries.CONFIGURED_FEATURE);
+        // The feature visits the entire chunk and checks the biome at each surface column.
+        context.register(PLACED_SNOW_COVER, new PlacedFeature(features.getOrThrow(SNOW_COVER), List.of()));
         context.register(PLACED_DETAILS, new PlacedFeature(features.getOrThrow(DETAILS), List.of(
                 CountPlacement.of(3), InSquarePlacement.spread(),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR_WG), BiomeFilter.biome())));
@@ -339,6 +346,7 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
 
     private static void biomes(BootstapContext<Biome> context) {
         context.register(BlightedRealm.WASTES, blightedBiome(context, BlightedRealm.WASTES, PLACED_TREES, 0.7F, 0.0F));
+        context.register(BlightedRealm.SNOWFIELDS, blightedBiome(context, BlightedRealm.SNOWFIELDS, null, 0.0F, 0.5F));
         context.register(BlightedRealm.SWAMP, blightedBiome(context, BlightedRealm.SWAMP, PLACED_MARSH_SOULWOOD, 0.8F, 0.9F));
         context.register(BlightedRealm.MANGROVE_SWAMP,
                 blightedBiome(context, BlightedRealm.MANGROVE_SWAMP, PLACED_SWAMP_SOULWOOD, 0.95F, 0.9F));
@@ -351,6 +359,7 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         boolean desert = biome.equals(BlightedRealm.DESERT);
         boolean saltFlats = biome.equals(BlightedRealm.SALT_FLATS);
         boolean swamp = biome.equals(BlightedRealm.SWAMP) || biome.equals(BlightedRealm.MANGROVE_SWAMP);
+        boolean snowy = biome.equals(BlightedRealm.SNOWFIELDS);
         var generation = new BiomeGenerationSettings.Builder(context.lookup(Registries.PLACED_FEATURE),
                 context.lookup(Registries.CONFIGURED_CARVER));
         BiomeDefaultFeatures.addDefaultCarversAndLakes(generation);
@@ -401,8 +410,9 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         } else if (desert) {
             generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_FALLEN_TREE);
         }
+        if (snowy) generation.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, PLACED_SNOW_COVER);
         var mobs = new MobSpawnSettings.Builder();
-        if (desert || saltFlats) {
+        if (desert || saltFlats || snowy) {
             BiomeDefaultFeatures.commonSpawns(mobs);
         } else {
             BiomeDefaultFeatures.plainsSpawns(mobs);
@@ -412,7 +422,7 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         mobs.addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(EntityType.COD, 10, 3, 6));
         mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.DROWNED, 5, 1, 1));
         return new Biome.BiomeBuilder()
-                .hasPrecipitation(false).temperature(temperature).downfall(downfall)
+                .hasPrecipitation(snowy).temperature(temperature).downfall(downfall)
                 .specialEffects(new BiomeSpecialEffects.Builder()
                         .skyColor(0x16121E).fogColor(swamp ? 0x514658 : 0x54415E)
                         .waterColor(swamp ? 0x4B4054 : 0x30243E).waterFogColor(swamp ? 0x312739 : 0x241B30)
@@ -500,6 +510,7 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
     private static void dimension(BootstapContext<LevelStem> context) {
         var biomes = context.lookup(Registries.BIOME);
         var wastes = biomes.getOrThrow(BlightedRealm.WASTES);
+        var snowfields = biomes.getOrThrow(BlightedRealm.SNOWFIELDS);
         var swamp = biomes.getOrThrow(BlightedRealm.SWAMP);
         var mangrove = biomes.getOrThrow(BlightedRealm.MANGROVE_SWAMP);
         var desert = biomes.getOrThrow(BlightedRealm.DESERT);
@@ -517,7 +528,7 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         var lowerRidges = Climate.Parameter.span(-2.0F, -0.4F);
         var upperRidges = Climate.Parameter.span(0.4F, 2.0F);
         var cold = Climate.Parameter.span(-2.0F, -0.45F);
-        var cool = Climate.Parameter.span(-2.0F, 0.2F);
+        var aboveCold = Climate.Parameter.span(-0.45F, 2.0F);
         var mild = Climate.Parameter.span(-0.45F, 0.2F);
         var warm = Climate.Parameter.span(0.2F, 2.0F);
         var dry = Climate.Parameter.span(-2.0F, -0.35F);
@@ -528,13 +539,13 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         // Entries tile the climate axes; the R-tree only has ties on shared range boundaries.
         var climate = new Climate.ParameterList<Holder<Biome>>(List.of(
                 Pair.of(Climate.parameters(any, any, coast, any, any, any, 0), wastes),
-                Pair.of(Climate.parameters(any, any, inland, mountains, any, any, 0), wastes),
-                Pair.of(Climate.parameters(cool, dry, inland, nonMountain, any, any, 0), wastes),
-                Pair.of(Climate.parameters(any, averageHumidity, inland, nonMountain, any, any, 0), wastes),
-                Pair.of(Climate.parameters(any, wet, inland, rolling, any, any, 0), wastes),
-                Pair.of(Climate.parameters(any, wet, inland, flat, any, lowerRidges, 0), wastes),
-                Pair.of(Climate.parameters(any, wet, inland, flat, any, upperRidges, 0), wastes),
-                Pair.of(Climate.parameters(cold, wet, inland, flat, any, low, 0), wastes),
+                Pair.of(Climate.parameters(cold, any, inland, any, any, any, 0), snowfields),
+                Pair.of(Climate.parameters(aboveCold, any, inland, mountains, any, any, 0), wastes),
+                Pair.of(Climate.parameters(mild, dry, inland, nonMountain, any, any, 0), wastes),
+                Pair.of(Climate.parameters(aboveCold, averageHumidity, inland, nonMountain, any, any, 0), wastes),
+                Pair.of(Climate.parameters(aboveCold, wet, inland, rolling, any, any, 0), wastes),
+                Pair.of(Climate.parameters(aboveCold, wet, inland, flat, any, lowerRidges, 0), wastes),
+                Pair.of(Climate.parameters(aboveCold, wet, inland, flat, any, upperRidges, 0), wastes),
                 Pair.of(Climate.parameters(mild, wet, inland, flat, any, low, 0), swamp),
                 Pair.of(Climate.parameters(warm, wet, inland, flat, any, low, 0), mangrove),
                 Pair.of(Climate.parameters(warm, dry, inland, aridRolling, any, any, 0), desert),

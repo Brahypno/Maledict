@@ -3,11 +3,14 @@ package org.brahypno.maledict.registry;
 import com.sammy.malum.common.block.curiosities.obelisk.ObeliskComponentBlock;
 import com.sammy.malum.registry.common.block.MalumBlockProperties;
 import org.brahypno.maledict.common.block.UmbralSpiritedGlassBlock;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CryingObsidianBlock;
+import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.MangroveRootsBlock;
 import net.minecraft.world.level.block.SandBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -33,6 +36,13 @@ public final class MaledictBlocks {
     public static final RegistryObject<Block> PALE_SALT_CRUST = BLOCKS.register("pale_salt_crust",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DIRT).mapColor(MapColor.TERRACOTTA_WHITE)
                     .strength(0.7F).sound(SoundType.CALCITE)));
+    public static final RegistryObject<SnowLayerBlock> BLIGHTED_SNOW = BLOCKS.register("blighted_snow",
+            () -> new SnowLayerBlock(BlockBehaviour.Properties.copy(Blocks.SNOW).mapColor(MapColor.TERRACOTTA_RED)
+                    .isViewBlocking((state, level, pos) -> state.getValue(SnowLayerBlock.LAYERS) == 8)));
+    public static final RegistryObject<IceBlock> BLIGHTED_ICE = BLOCKS.register("blighted_ice",
+            () -> new IceBlock(BlockBehaviour.Properties.copy(Blocks.ICE).mapColor(MapColor.TERRACOTTA_MAGENTA)
+                    .isValidSpawn((state, level, pos, type) -> type == EntityType.POLAR_BEAR)
+                    .isRedstoneConductor((state, level, pos) -> false)));
 
     public static final RegistryObject<Block> BLIGHTED_BEACON = BLOCKS.register("blighted_beacon", org.brahypno.maledict.common.beacon.BlightedBeaconBlock::new);
     public static final RegistryObject<Block> UMBRAL_SPIRITED_GLASS = BLOCKS.register("umbral_spirited_glass",

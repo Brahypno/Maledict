@@ -304,6 +304,7 @@ public final class MaledictLanguage extends LanguageProvider {
         add("biome.maledict.blighted_mangrove_swamp", "腐枯红树林沼泽", "Blighted Mangrove Swamp");
         add("biome.maledict.blighted_desert", "腐枯沙漠", "Blighted Desert");
         add("biome.maledict.blighted_salt_flats", "腐枯盐原", "Blighted Salt Flats");
+        add("biome.maledict.blighted_snowfields", "腐枯雪原", "Blighted Snowfields");
         addItem(MaledictItems.GLOAM_ANTIMONY, "黯辉锑", "Gloam Antimony");
         add("malum.gui.book.entry." + GLOAM_ANTIMONY_ENTRY, "黯辉锑", "Gloam Antimony");
         add("malum.gui.book.entry." + GLOAM_ANTIMONY_ENTRY + ".description", "盲目且执迷", "Blind and Obsessed");
@@ -346,6 +347,8 @@ public final class MaledictLanguage extends LanguageProvider {
         addBlock(MaledictBlocks.BLIGHTED_SANDSTONE, "腐枯砂岩", "Blighted Sandstone");
         addBlock(MaledictBlocks.CRACKED_BLIGHTED_SOIL, "龟裂腐枯土", "Cracked Blighted Soil");
         addBlock(MaledictBlocks.PALE_SALT_CRUST, "苍白盐壳", "Pale Salt Crust");
+        addBlock(MaledictBlocks.BLIGHTED_SNOW, "腐枯雪", "Blighted Snow");
+        addBlock(MaledictBlocks.BLIGHTED_ICE, "腐枯冰", "Blighted Ice");
         addItem(MaledictItems.SALT, "盐", "Salt");
         add("biome.maledict.blighted_wastes", "腐枯荒原", "Blighted Wastes");
         addBlock(MaledictBlocks.WITHERED_LEAF_LITTER, "败叶层", "Withered Leaf Litter");

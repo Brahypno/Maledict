@@ -69,6 +69,16 @@ Mechanics that were expensive to get right, reduced to what the code must keep d
 each one (numbers, formulas, observable behaviour) lives in the page named at the end of the entry; read it before
 changing the mechanic.If they dont match, thats usually too lazy human dont chage doc
 
+### Natural freezing and snowfall in the Blighted Snowfields
+
+World generation and later freezing produce vanilla snow and ice. The red sprites are client-side and apply
+throughout the Blighted Realm, including all Frost Walker ages. Keep legacy blighted blocks loadable.
+Natural snowfall follows the vanilla weather cycle and snow accumulation gamerule. Existing Blighted Snow must
+participate in the same placement and stacking checks as vanilla snow.
+The realm owns its weather flags and timers. Vanilla weather ticks and `/weather` must read and write those values
+only when operating on the Blighted Realm, with the values restored before the level initializes its weather.
+See [Blighted Snowfields](docs/mechanics/blighted-snowfields.md).
+
 ### Cancelled events never reach `@SubscribeEvent` handlers unless the annotation opts in
 
 `ASMEventHandler#invoke` checks `if (!event.isCanceled() || subInfo.receiveCanceled())` before calling the method, and

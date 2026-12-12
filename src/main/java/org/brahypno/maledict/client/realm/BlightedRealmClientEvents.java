@@ -44,15 +44,6 @@ public final class BlightedRealmClientEvents {
     }
 
     @SubscribeEvent
-    public static void weather(TickEvent.ClientTickEvent event) {
-        var level = Minecraft.getInstance().level;
-        if (event.phase == TickEvent.Phase.END && level != null && BlightedRealm.is(level)) {
-            level.setRainLevel(0);
-            level.setThunderLevel(0);
-        }
-    }
-
-    @SubscribeEvent
     public static void ambience(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         var minecraft = Minecraft.getInstance();

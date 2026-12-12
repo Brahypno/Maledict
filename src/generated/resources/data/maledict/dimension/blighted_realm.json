@@ -36,6 +36,36 @@
           }
         },
         {
+          "biome": "maledict:blighted_snowfields",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              2.0
+            ],
+            "depth": [
+              -2.0,
+              2.0
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              2.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -2.0,
+              -0.45
+            ],
+            "weirdness": [
+              -2.0,
+              2.0
+            ]
+          }
+        },
+        {
           "biome": "maledict:blighted_wastes",
           "parameters": {
             "continentalness": [
@@ -56,7 +86,7 @@
             ],
             "offset": 0.0,
             "temperature": [
-              -2.0,
+              -0.45,
               2.0
             ],
             "weirdness": [
@@ -86,7 +116,7 @@
             ],
             "offset": 0.0,
             "temperature": [
-              -2.0,
+              -0.45,
               0.2
             ],
             "weirdness": [
@@ -116,7 +146,7 @@
             ],
             "offset": 0.0,
             "temperature": [
-              -2.0,
+              -0.45,
               2.0
             ],
             "weirdness": [
@@ -146,7 +176,7 @@
             ],
             "offset": 0.0,
             "temperature": [
-              -2.0,
+              -0.45,
               2.0
             ],
             "weirdness": [
@@ -176,7 +206,7 @@
             ],
             "offset": 0.0,
             "temperature": [
-              -2.0,
+              -0.45,
               2.0
             ],
             "weirdness": [
@@ -206,42 +236,12 @@
             ],
             "offset": 0.0,
             "temperature": [
-              -2.0,
+              -0.45,
               2.0
             ],
             "weirdness": [
               0.4,
               2.0
-            ]
-          }
-        },
-        {
-          "biome": "maledict:blighted_wastes",
-          "parameters": {
-            "continentalness": [
-              -0.11,
-              2.0
-            ],
-            "depth": [
-              -2.0,
-              2.0
-            ],
-            "erosion": [
-              0.55,
-              2.0
-            ],
-            "humidity": [
-              -0.1,
-              2.0
-            ],
-            "offset": 0.0,
-            "temperature": [
-              -2.0,
-              -0.45
-            ],
-            "weirdness": [
-              -0.4,
-              0.4
             ]
           }
         },

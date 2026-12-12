@@ -31,8 +31,13 @@ public final class MaledictBlockTags extends BlockTagsProvider {
     protected void addTags(HolderLookup.Provider provider) {
         tag(BlockTags.SAND).add(MaledictBlocks.BLIGHTED_SAND.get());
         tag(BlockTags.MINEABLE_WITH_SHOVEL).add(MaledictBlocks.BLIGHTED_SAND.get(),
-                MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(), MaledictBlocks.PALE_SALT_CRUST.get());
-        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.BLIGHTED_SANDSTONE.get());
+                MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(), MaledictBlocks.PALE_SALT_CRUST.get(), MaledictBlocks.BLIGHTED_SNOW.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.BLIGHTED_SANDSTONE.get(), MaledictBlocks.BLIGHTED_ICE.get());
+        tag(BlockTags.SNOW).add(MaledictBlocks.BLIGHTED_SNOW.get());
+        tag(BlockTags.ICE).add(MaledictBlocks.BLIGHTED_ICE.get());
+        // Malum's blighted soils have a full-height model and support shape, with a recessed collision box.
+        tag(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON).add(BlockRegistry.BLIGHTED_EARTH.get(), BlockRegistry.BLIGHTED_SOIL.get());
+        tag(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON).add(MaledictBlocks.BLIGHTED_ICE.get());
         tag(MaledictTags.BLIGHTED_ARID_GROUND).add(MaledictBlocks.BLIGHTED_SAND.get(),
                 MaledictBlocks.BLIGHTED_SANDSTONE.get(), MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(),
                 MaledictBlocks.PALE_SALT_CRUST.get());
@@ -46,7 +51,7 @@ public final class MaledictBlockTags extends BlockTagsProvider {
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.RELIQUARY_ALTAR.get());
         tag(BlockTags.MINEABLE_WITH_HOE).add(MaledictBlocks.WITHERED_LEAF_LITTER.get());
         // These covers have no collision, so footsteps must explicitly select the block above the ground.
-        tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add(MaledictBlocks.WITHERED_LEAF_LITTER.get());
+        tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add(MaledictBlocks.WITHERED_LEAF_LITTER.get(), MaledictBlocks.BLIGHTED_SNOW.get());
         tag(BlockTags.COMBINATION_STEP_SOUND_BLOCKS).add(MaledictBlocks.EXPOSED_SOULWOOD_ROOTS.get(),
                 MaledictBlocks.FALLEN_SOULWOOD_BRANCHES.get());
         // Match the realm's upper/lower host layers to vanilla ore variants.

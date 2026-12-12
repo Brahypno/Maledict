@@ -22,7 +22,9 @@ public final class MaledictBiomeTags extends TagsProvider<Biome> {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         tag(BiomeTags.IS_OVERWORLD).add(BlightedRealm.WASTES, BlightedRealm.SWAMP, BlightedRealm.MANGROVE_SWAMP,
-                BlightedRealm.DESERT, BlightedRealm.SALT_FLATS);
+                BlightedRealm.DESERT, BlightedRealm.SALT_FLATS, BlightedRealm.SNOWFIELDS);
+        tag(Tags.Biomes.IS_COLD_OVERWORLD).add(BlightedRealm.SNOWFIELDS);
+        tag(Tags.Biomes.IS_SNOWY).add(BlightedRealm.SNOWFIELDS);
         tag(Tags.Biomes.IS_DESERT).add(BlightedRealm.DESERT, BlightedRealm.SALT_FLATS);
         tag(Tags.Biomes.IS_DRY_OVERWORLD).add(BlightedRealm.DESERT, BlightedRealm.SALT_FLATS);
         tag(Tags.Biomes.IS_HOT_OVERWORLD).add(BlightedRealm.DESERT, BlightedRealm.SALT_FLATS, BlightedRealm.MANGROVE_SWAMP);

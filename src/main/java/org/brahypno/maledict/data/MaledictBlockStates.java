@@ -4,6 +4,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraftforge.client.model.generators.BlockModelBuilder;
 import net.minecraftforge.client.model.generators.BlockStateProvider;
 import net.minecraftforge.client.model.generators.ConfiguredModel;
@@ -34,6 +35,7 @@ public final class MaledictBlockStates extends BlockStateProvider {
                 modLoc("block/blighted_sandstone"), modLoc("block/blighted_sandstone_top")));
         simpleBlockWithItem(MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(), cubeAll(MaledictBlocks.CRACKED_BLIGHTED_SOIL.get()));
         simpleBlockWithItem(MaledictBlocks.PALE_SALT_CRUST.get(), cubeAll(MaledictBlocks.PALE_SALT_CRUST.get()));
+        frozenBlockModels();
         simpleBlockWithItem(MaledictBlocks.CRYING_TAINTED_ROCK.get(), cubeAll(MaledictBlocks.CRYING_TAINTED_ROCK.get()));
         simpleBlockWithItem(MaledictBlocks.CRYING_TWISTED_ROCK.get(), cubeAll(MaledictBlocks.CRYING_TWISTED_ROCK.get()));
         blightedWitherSkull();
@@ -85,6 +87,26 @@ public final class MaledictBlockStates extends BlockStateProvider {
                                               .texture("obelisk", modLoc("block/runewood_obelisk"));
         simpleBlock(MaledictBlocks.SOULWOOD_OBELISK.get(), soulwood);
         simpleBlock(MaledictBlocks.SOULWOOD_OBELISK_COMPONENT.get(), soulwoodComponent);
+    }
+
+    private void frozenBlockModels() {
+        var iceTexture = mcLoc("block/ice_maledict_blighted");
+        var snowTexture = mcLoc("block/snow_maledict_blighted");
+        // The block atlas takes these sprites from the current Minecraft snow and ice textures.
+        models().existingFileHelper.trackGenerated(iceTexture, PackType.CLIENT_RESOURCES, ".png", "textures");
+        models().existingFileHelper.trackGenerated(snowTexture, PackType.CLIENT_RESOURCES, ".png", "textures");
+        simpleBlockWithItem(MaledictBlocks.BLIGHTED_ICE.get(), models().cubeAll("blighted_ice", iceTexture).renderType("translucent"));
+
+        var snow = MaledictBlocks.BLIGHTED_SNOW.get();
+        var variants = getVariantBuilder(snow);
+        for (int layers : SnowLayerBlock.LAYERS.getPossibleValues()) {
+            int height = layers * 2;
+            var model = layers == 8 ? models().cubeAll("blighted_snow_full", snowTexture)
+                    : models().withExistingParent("blighted_snow_height" + height, mcLoc("block/snow_height" + height))
+                            .texture("texture", snowTexture).texture("particle", snowTexture);
+            variants.partialState().with(SnowLayerBlock.LAYERS, layers).setModels(new ConfiguredModel(model));
+            if (layers == 1) simpleBlockItem(snow, model);
+        }
     }
 
     private void groundcoverModels() {

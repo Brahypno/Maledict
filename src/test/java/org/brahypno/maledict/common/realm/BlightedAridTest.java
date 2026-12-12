@@ -1,8 +1,12 @@
 package org.brahypno.maledict.common.realm;
 
+import com.sammy.malum.registry.common.block.BlockRegistry;
+
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
@@ -10,22 +14,32 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.FrostWalkerEnchantment;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FrostedIceBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.util.FakePlayerFactory;
@@ -137,7 +151,7 @@ public final class BlightedAridTest {
     }
 
     @GameTest(template = "test_empty", batch = "blighted_realm")
-    public static void nativeClimateProducesAllRealmBiomes(GameTestHelper helper) {
+    public static void nativeClimateProducesAllRealmBiomesAndSnowfieldWeather(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var realm = server.getLevel(BlightedRealm.LEVEL);
         var source = (MultiNoiseBiomeSource) realm.getChunkSource().getGenerator().getBiomeSource();
@@ -156,13 +170,200 @@ public final class BlightedAridTest {
                         helper.assertTrue(point.temperature() >= 2000 && point.humidity() <= -3500,
                                 "Both desert variants require warm, dry climate noise");
                     }
+                    if (key.equals(BlightedRealm.SNOWFIELDS)) {
+                        helper.assertTrue(point.temperature() <= -4500 && point.continentalness() >= -1100,
+                                "Snowfields require cold, inland climate noise");
+                    }
                 }
             }
             LoggerFactory.getLogger(BlightedAridTest.class).info("Blighted realm climate grid seed {}: {}", seed, counts);
-            helper.assertTrue(counts.size() == 5, "All five realm biomes occur in the sampled grid for seed " + seed);
+            helper.assertTrue(counts.size() == 6, "All six realm biomes occur in the sampled grid for seed " + seed);
             helper.assertTrue(counts.get(BlightedRealm.SALT_FLATS) < counts.get(BlightedRealm.DESERT),
                     "The arid salt flats are the less common desert variant");
         }
-        helper.succeed();
+        verifySnowfieldFreeze(helper, realm, source);
+        verifyIndependentWeather(helper, realm);
+    }
+
+    private static void verifySnowfieldFreeze(GameTestHelper helper, ServerLevel realm, MultiNoiseBiomeSource source) {
+        int y = realm.getMaxBuildHeight() - 8;
+        var sampler = realm.getChunkSource().randomState().sampler();
+        var match = source.findClosestBiome3d(new BlockPos(0, y, 0), 6400, 32, 64,
+                biome -> biome.is(BlightedRealm.SNOWFIELDS), realm.getChunkSource().randomState().sampler(), realm);
+        helper.assertTrue(match != null, "The running world's climate sampler locates a snowfield");
+        LevelChunk chunk = null;
+        var sources = new HashSet<BlockPos>();
+        var origin = new ChunkPos(match.getFirst());
+        for (var candidate : ChunkPos.rangeClosed(origin, 5).toList()) {
+            var center = candidate.getMiddleBlockPosition(y);
+            if (!source.getNoiseBiome(QuartPos.fromBlock(center.getX()), QuartPos.fromBlock(y),
+                    QuartPos.fromBlock(center.getZ()), sampler).is(BlightedRealm.SNOWFIELDS)) continue;
+
+            var loaded = realm.getChunk(candidate.x, candidate.z);
+            sources.clear();
+            for (var column : BlockPos.betweenClosed(center.offset(-4, 0, -4), center.offset(4, 0, 4))) {
+                if (realm.isEmptyBlock(column) && realm.isEmptyBlock(column.above())
+                        && realm.getBiome(column).is(BlightedRealm.SNOWFIELDS)
+                        && realm.getBiome(column.above()).is(BlightedRealm.SNOWFIELDS)) {
+                    sources.add(column.immutable());
+                }
+            }
+            if (sources.size() >= 16) {
+                chunk = loaded;
+                break;
+            }
+        }
+        helper.assertTrue(chunk != null, "The snowfield has room for an exposed pool inside its biome boundary");
+
+        var originals = new HashMap<BlockPos, BlockState>();
+        var ice = Blocks.ICE;
+        try {
+            for (var pos : sources) {
+                originals.put(pos, realm.getBlockState(pos));
+                originals.put(pos.below(), realm.getBlockState(pos.below()));
+                realm.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+                realm.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
+            }
+            BlockPos frozen = null;
+            for (int tick = 0; tick < 16384 && frozen == null; tick++) {
+                realm.tickChunk(chunk, 0);
+                frozen = sources.stream().filter(pos -> realm.getBlockState(pos).is(ice)).findFirst().orElse(null);
+            }
+            helper.assertTrue(frozen != null, "Natural chunk ticking freezes newly placed water into vanilla ice");
+
+            var player = FakePlayerFactory.getMinecraft(realm);
+            realm.removeBlock(frozen, false);
+            ice.playerDestroy(realm, player, frozen, ice.defaultBlockState(), null, new ItemStack(Items.IRON_PICKAXE));
+            helper.assertTrue(realm.getBlockState(frozen).is(Blocks.WATER), "Breaking supported ice leaves water");
+            for (int tick = 0; tick < 32768 && realm.getBlockState(frozen).is(Blocks.WATER); tick++) {
+                realm.tickChunk(chunk, 0);
+            }
+            helper.assertTrue(realm.getBlockState(frozen).is(ice), "The exposed water freezes back into vanilla ice");
+            realm.setBlockAndUpdate(frozen, Blocks.WATER.defaultBlockState());
+            verifyFrostWalker(helper, realm, frozen);
+            verifySnowfall(helper, realm, chunk, sources, originals);
+        } finally {
+            originals.forEach(realm::setBlockAndUpdate);
+        }
+    }
+
+    private static void verifyFrostWalker(GameTestHelper helper, ServerLevel realm, BlockPos water) {
+        var player = FakePlayerFactory.getMinecraft(realm);
+        var position = player.position();
+        boolean grounded = player.onGround();
+        try {
+            player.setPos(Vec3.atBottomCenterOf(water.above()));
+            player.setOnGround(true);
+            FrostWalkerEnchantment.onEntityMoved(player, realm, water.above(), 1);
+            var frost = realm.getBlockState(water);
+            helper.assertTrue(frost.is(Blocks.FROSTED_ICE) && frost.getValue(FrostedIceBlock.AGE) == 0,
+                    "Frost Walker still creates vanilla frosted ice at its first age");
+            helper.assertTrue(realm.getBlockTicks().hasScheduledTick(water, Blocks.FROSTED_ICE),
+                    "Frost Walker still schedules the vanilla melt tick");
+        } finally {
+            player.setPos(position);
+            player.setOnGround(grounded);
+        }
+    }
+
+    private static void verifySnowfall(GameTestHelper helper, ServerLevel realm, LevelChunk chunk,
+                                       Set<BlockPos> sites, Map<BlockPos, BlockState> originals) {
+        var snow = Blocks.SNOW;
+        var rules = realm.getGameRules().getRule(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT);
+        int previousLimit = rules.get();
+        float previousRain = realm.getRainLevel(1.0F);
+        var area = chunk.getPos();
+        for (int x = area.getMinBlockX(); x <= area.getMaxBlockX(); x++) {
+            for (int z = area.getMinBlockZ(); z <= area.getMaxBlockZ(); z++) {
+                var surface = realm.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z));
+                originals.putIfAbsent(surface, realm.getBlockState(surface));
+                originals.putIfAbsent(surface.below(), realm.getBlockState(surface.below()));
+            }
+        }
+        for (var pos : sites) {
+            helper.assertTrue(realm.getBiome(pos).value().getPrecipitationAt(pos) == Biome.Precipitation.SNOW,
+                    "The snowfield uses the vanilla snow precipitation type");
+            realm.setBlockAndUpdate(pos.below(), BlockRegistry.BLIGHTED_EARTH.get().defaultBlockState());
+            realm.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+        }
+
+        try {
+            realm.setRainLevel(1.0F);
+            rules.set(0, realm.getServer());
+            for (int tick = 0; tick < 2048; tick++) realm.tickChunk(chunk, 0);
+            helper.assertTrue(sites.stream().allMatch(realm::isEmptyBlock), "Snow accumulation honors a zero gamerule");
+
+            rules.set(2, realm.getServer());
+            for (int tick = 0; tick < 16384; tick++) realm.tickChunk(chunk, 0);
+            var layers = sites.stream().map(realm::getBlockState).filter(state -> state.is(snow))
+                    .map(state -> state.getValue(SnowLayerBlock.LAYERS)).toList();
+            helper.assertTrue(layers.contains(2) && layers.stream().allMatch(height -> height <= 2),
+                    "Natural snowfall covers blighted earth and stacks snow up to the vanilla gamerule");
+            helper.assertTrue(sites.stream().noneMatch(pos -> realm.getBlockState(pos).is(MaledictBlocks.BLIGHTED_SNOW.get())),
+                    "New snowfall uses the vanilla snow state");
+        } finally {
+            rules.set(previousLimit, realm.getServer());
+            realm.setRainLevel(previousRain);
+        }
+    }
+
+    private static void verifyIndependentWeather(GameTestHelper helper, ServerLevel realm) {
+        var server = realm.getServer();
+        var overworld = server.overworld();
+        var overworldData = (ServerLevelData) overworld.getLevelData();
+        var realmData = (ServerLevelData) realm.getLevelData();
+        var overworldWeather = WeatherSnapshot.read(overworldData);
+        var realmWeather = WeatherSnapshot.read(realmData);
+        var rule = realm.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE);
+        boolean previousCycle = rule.get();
+        Runnable restore = () -> {
+            overworldWeather.restore(overworldData);
+            realmWeather.restore(realmData);
+            rule.set(previousCycle, server);
+        };
+
+        try {
+            var source = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(source.withLevel(realm), "weather rain 2t");
+            helper.assertTrue(realmData.isRaining() && realmData.getRainTime() == 2,
+                    "The vanilla weather command changes the snowfield dimension's own timer");
+            helper.assertTrue(WeatherSnapshot.read(overworldData).equals(overworldWeather),
+                    "A command in the realm leaves the overworld weather unchanged");
+
+            server.getCommands().performPrefixedCommand(source.withLevel(overworld), "weather clear 600t");
+            helper.assertTrue(!overworldData.isRaining() && realmData.isRaining(),
+                    "Clearing the overworld does not clear the realm");
+            rule.set(true, server);
+        } catch (RuntimeException | AssertionError failure) {
+            restore.run();
+            throw failure;
+        }
+
+        helper.runAfterDelay(4, () -> {
+            try {
+                helper.assertTrue(!realmData.isRaining() && realmData.getRainTime() > 0,
+                        "The realm's vanilla weather tick ends snowfall and schedules a clear interval");
+                helper.assertTrue(overworldData.getClearWeatherTime() > 0 && !overworldData.isRaining(),
+                        "The realm's weather transition leaves the overworld clear");
+            } finally {
+                restore.run();
+            }
+            helper.succeed();
+        });
+    }
+
+    private record WeatherSnapshot(int clearTime, int rainTime, int thunderTime, boolean raining, boolean thundering) {
+        private static WeatherSnapshot read(ServerLevelData data) {
+            return new WeatherSnapshot(data.getClearWeatherTime(), data.getRainTime(), data.getThunderTime(),
+                    data.isRaining(), data.isThundering());
+        }
+
+        private void restore(ServerLevelData data) {
+            data.setClearWeatherTime(clearTime);
+            data.setRainTime(rainTime);
+            data.setThunderTime(thunderTime);
+            data.setRaining(raining);
+            data.setThundering(thundering);
+        }
     }
 }

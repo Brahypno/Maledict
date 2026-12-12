@@ -6,6 +6,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import org.brahypno.maledict.common.realm.BlightedRealm;
@@ -20,6 +21,13 @@ public final class BlightedRealmEffects extends DimensionSpecialEffects {
     @Override
     public Vec3 getBrightnessDependentFogColor(Vec3 color, float daylight) {
         return color.scale(0.85D);
+    }
+
+    @Override
+    public boolean renderSnowAndRain(ClientLevel level, int ticks, float partialTick, LightTexture lightTexture,
+                                     double camX, double camY, double camZ) {
+        BlightedSnowfallRenderer.render(level, ticks, partialTick, lightTexture, camX, camY, camZ);
+        return true;
     }
 
     @Override
