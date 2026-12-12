@@ -120,6 +120,11 @@ dependencies {
     }
     implementation 'curse.maven:malum-484064:7307339'
     implementation 'curse.maven:lodestone-616457:7264731'
+    def goety = 'curse.maven:goety-586095:9668015' // Vivideru 3.2.3, MC 1.21.1
+    compileOnly goety
+    if (providers.gradleProperty('withGoety').isPresent()) {
+        runtimeOnly goety
+    }
     def farmersDelight = 'curse.maven:farmers-delight-398521:8765184'
     compileOnly farmersDelight
     if (providers.gradleProperty('withFarmersDelight').isPresent()
