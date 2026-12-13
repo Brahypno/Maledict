@@ -26,6 +26,7 @@ import java.util.List;
 @Mixin(value = SpiritAltarBlockEntity.class, remap = false)
 public abstract class SpiritAltarPresentationMixin {
     @Unique private long maledict$session = -1;
+    @Unique private boolean maledict$lover;
 
     // Malum exposes the altar data, but no events for its progress or pedestal extraction.
     @Inject(method = "serverTick", at = @At("TAIL"))
@@ -33,14 +34,16 @@ public abstract class SpiritAltarPresentationMixin {
         var altar = (SpiritAltarBlockEntity) (Object) this;
         if (altar.isCrafting && IncursusAltarPresentation.matches(altar)) {
             long now = level.getGameTime();
-            if (maledict$session < 0) {
+            if (maledict$session < 0 || maledict$lover != IncursusAltarPresentation.lover(altar)) {
+                maledict$lover = IncursusAltarPresentation.lover(altar);
                 maledict$session = now;
             }
             if ((now - maledict$session) % IncursusAltarPresentation.SNAPSHOT_INTERVAL == 0) {
                 IncursusAltarPresentation.snapshot(level, altar, maledict$session);
             }
         } else if (maledict$session >= 0) {
-            IncursusAltarPresentation.send(level, altar, maledict$session, Kind.STOP, altar.getItemPos(), 0, 0, List.of());
+            IncursusAltarPresentation.send(level, altar, maledict$session, Kind.STOP, altar.getItemPos(), 0, 0,
+                    List.of(), maledict$lover, 0);
             maledict$session = -1;
         }
     }
@@ -54,7 +57,7 @@ public abstract class SpiritAltarPresentationMixin {
         var altar = (SpiritAltarBlockEntity) (Object) this;
         if (!simulate && !extracted.isEmpty() && IncursusAltarPresentation.matches(altar)) {
             IncursusAltarPresentation.send(level, altar, maledict$session, Kind.MATERIAL, altar.getItemPos(),
-                    0, 0, List.of(provider.getItemPos()));
+                    0, 0, List.of(provider.getItemPos()), IncursusAltarPresentation.lover(altar), 0);
         }
         return extracted;
     }
@@ -71,17 +74,25 @@ public abstract class SpiritAltarPresentationMixin {
     @WrapOperation(method = "craft", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/server/level/ServerLevel;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
     private boolean maledict$showBirth(ServerLevel level, Entity entity, Operation<Boolean> original) {
-        if (!(entity instanceof ItemEntity item) || !item.getItem().is(MaledictItems.INCURSUS_BLADE.get())) {
+        if (!(entity instanceof ItemEntity item)) {
+            return original.call(level, entity);
+        }
+        boolean lover = item.getItem().is(MaledictItems.LOVER_AXE.get());
+        if (!lover && !item.getItem().is(MaledictItems.INCURSUS_BLADE.get())) {
             return original.call(level, entity);
         }
         var altar = (SpiritAltarBlockEntity) (Object) this;
         List<Vec3> sources = IncursusAltarPresentation.acceleratorOrigins(altar);
-        // Keep the native pickup entity and hold it at the altar's output position.
-        item.setDeltaMovement(Vec3.ZERO);
-        item.setNoGravity(true);
+        Vec3 focus = lover ? altar.getItemPos() : item.position();
+        if (!lover) {
+            // Only the Incursus Blade holds its native pickup entity at the altar.
+            item.setDeltaMovement(Vec3.ZERO);
+            item.setNoGravity(true);
+        }
         boolean spawned = original.call(level, item);
         if (spawned) {
-            IncursusAltarPresentation.send(level, altar, maledict$session, Kind.COMPLETE, item.position(), 1, 0, sources);
+            IncursusAltarPresentation.send(level, altar, maledict$session, Kind.COMPLETE, focus,
+                    1, 0, sources, lover, item.getId());
             maledict$session = -1;
         }
         return spawned;

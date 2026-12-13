@@ -99,8 +99,9 @@ public final class MaledictNetwork {
      * <p>15 -> 16: 灌注请求只携带菜单修订、槽位及操作，另同步服务端成长价格。
      * <p>16 -> 17: 同步黯辉锑配置与兽性的执迷当前连击。
      * <p>17 -> 18: 新增神侵恶刃精魂祭坛的演出报文。
+     * <p>18 -> 19: 祭坛演出同步恋人之斧配方标记和成品实体 ID。
      */
-    private static final String PROTOCOL = "18";
+    private static final String PROTOCOL = "19";
 
     /**
      * 隐藏锋刃裂隙的广播半径；与客户端 {@code IncursusRiftClientManager} 的绘制视距保持一致。

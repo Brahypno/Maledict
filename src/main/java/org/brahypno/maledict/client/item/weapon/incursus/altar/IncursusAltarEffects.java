@@ -14,7 +14,10 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemDisplayContext;
+import org.brahypno.maledict.registry.MaledictItems;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -65,14 +68,20 @@ public final class IncursusAltarEffects {
         long now = activeLevel.getGameTime();
         Running running = RUNNING.get(packet.altar());
         switch (packet.kind()) {
-            case RUNNING -> RUNNING.put(packet.altar(), new Running(packet, now));
+            case RUNNING -> {
+                if (running == null || running.packet.session() != packet.session()) {
+                    IMPULSES.removeIf(i -> i.packet.altar().equals(packet.altar()) && i.packet.session() != packet.session());
+                }
+                RUNNING.put(packet.altar(), new Running(packet, now));
+            }
             case MATERIAL -> {
                 float progress = running == null ? 0.75F : running.progress(now);
-                IMPULSES.add(new Impulse(packet, focus(packet.altar(), packet.itemPos(), progress), now, MATERIAL_TICKS));
+                IMPULSES.add(new Impulse(packet, focus(packet, progress), now, MATERIAL_TICKS));
             }
             case COMPLETE -> {
                 RUNNING.remove(packet.altar());
-                IMPULSES.add(new Impulse(packet, focus(packet.altar(), packet.itemPos(), 1), now, BIRTH_TICKS));
+                IMPULSES.add(new Impulse(packet, focus(packet, 1), now,
+                        packet.lover() ? LoverAltarEffects.REVEAL_TICKS : BIRTH_TICKS));
             }
             case STOP -> {
                 if (running != null && running.packet.session() == packet.session()) {
@@ -118,7 +127,7 @@ public final class IncursusAltarEffects {
             return false;
         }
         var spirit = SpiritAltarParticleEffects.getCentralSpiritType(altar);
-        if (spirit != null) {
+        if (spirit != null && (!running.packet.lover() || running.progress(activeLevel.getGameTime()) < 0.23F)) {
             for (var accelerator : altar.accelerators) {
                 if (accelerator != null && accelerator.canAccelerate()) {
                     accelerator.addParticles(altar, spirit.getSpirit());
@@ -137,15 +146,26 @@ public final class IncursusAltarEffects {
         double now = activeLevel.getGameTime() + (double) partialTick;
         float progress = running.progress(now);
         float collapse = collapse(progress);
+        boolean lover = running.packet.lover();
+        if (lover) {
+            collapse = LoverAltarEffects.conjunction(progress);
+        }
         Vec3 origin = Vec3.atLowerCornerOf(altar.getBlockPos());
-        Vec3 itemPos = focus(altar.getBlockPos(), running.packet.itemPos(), progress);
+        Vec3 itemPos = focus(running.packet, progress);
         float rotation = (float) (now * 3 % 360);
-        float braking = Math.max(0, progress - COLLAPSE_START);
+        float braking = lover ? 0 : Math.max(0, progress - COLLAPSE_START);
         float yaw = rotation - 1.5F * braking * braking / ((1 - COLLAPSE_START) * running.packet.rate());
         float unabsorbed = 1 - smooth(collapse, 0.55F, 0.90F);
         if (unabsorbed > 0) {
             float scale = (0.45F + 0.24F * smooth(progress, 0.04F, 0.65F)) * unabsorbed;
-            drawItem(altar.inventory.getStackInSlot(0), itemPos.subtract(origin), yaw, scale, poses, buffers, light, overlay);
+            float tilt = 0;
+            if (lover) {
+                float lift = smooth(progress, 0.04F, 0.65F);
+                scale = (0.68F + 0.42F * lift) * unabsorbed;
+                tilt = LoverAltarEffects.UPRIGHT * lift;
+            }
+            drawItem(altar.inventory.getStackInSlot(0), itemPos.subtract(origin), yaw, tilt, scale,
+                    poses, buffers, light, overlay);
         }
 
         int count = altar.spiritInventory.getFilledSlotCount();
@@ -154,8 +174,10 @@ public final class IncursusAltarEffects {
             for (int slot = 0; slot < altar.spiritInventory.getSlots(); slot++) {
                 ItemStack stack = altar.spiritInventory.getStackInSlot(slot);
                 if (stack.getItem() instanceof SpiritShardItem) {
-                    Vec3 position = orbit(itemPos, index++, count, now, progress, 0).subtract(origin);
-                    drawItem(stack, position, rotation, 0.42F * (1 - collapse), poses, buffers,
+                    Vec3 position = (lover ? LoverAltarEffects.orbit(itemPos, index, count, now, progress, 0)
+                            : orbit(itemPos, index, count, now, progress, 0)).subtract(origin);
+                    index++;
+                    drawItem(stack, position, rotation, 0, 0.42F * (1 - collapse), poses, buffers,
                             LightTexture.FULL_BRIGHT, overlay);
                 }
             }
@@ -163,11 +185,33 @@ public final class IncursusAltarEffects {
         return true;
     }
 
-    private static void drawItem(ItemStack stack, Vec3 position, float angle, float scale, PoseStack poses,
+    public static boolean renderResult(ItemEntity item, float partial, PoseStack poses, MultiBufferSource buffers) {
+        if (item.level() != activeLevel || IMPULSES.isEmpty() || !item.getItem().is(MaledictItems.LOVER_AXE.get())) {
+            return false;
+        }
+        for (Impulse impulse : IMPULSES) {
+            var packet = impulse.packet;
+            if (packet.lover() && packet.kind() == IncursusAltarPacket.Kind.COMPLETE && packet.resultId() == item.getId()
+                    && item.position().distanceToSqr(impulse.center) < 9) {
+                float age = activeLevel.getGameTime() - impulse.received + partial;
+                float yaw = 18 + Math.max(0, age - 5) * 5;
+                drawItem(item.getItem(), impulse.center.subtract(item.getPosition(partial)), yaw,
+                        LoverAltarEffects.UPRIGHT, LoverAltarEffects.SCALE, poses, buffers,
+                        LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void drawItem(ItemStack stack, Vec3 position, float angle, float tilt, float scale, PoseStack poses,
                                  MultiBufferSource buffers, int light, int overlay) {
         poses.pushPose();
         poses.translate(position.x, position.y, position.z);
         poses.mulPose(Axis.YP.rotationDegrees(angle));
+        if (tilt != 0) {
+            poses.mulPose(Axis.ZP.rotationDegrees(tilt));
+        }
         poses.scale(scale, scale, scale);
         Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED,
                 light, overlay, poses, buffers, activeLevel, 0);
@@ -194,7 +238,13 @@ public final class IncursusAltarEffects {
             if (running.packet.itemPos().distanceToSqr(camera) < VIEW_DISTANCE_SQUARED
                     && activeLevel.getBlockEntity(pos) instanceof SpiritAltarBlockEntity altar
                     && !altar.inventory.getStackInSlot(0).isEmpty()) {
-                drawInfusion(mesh, altar, running, now);
+                if (running.packet.lover()) {
+                    float progress = running.progress(now);
+                    LoverAltarEffects.infusion(mesh, altar, focus(running.packet, progress), running.packet.sources(),
+                            now, progress, running.packet.itemPos().distanceToSqr(camera) < 256 ? 136 : 32);
+                } else {
+                    drawInfusion(mesh, altar, running, now);
+                }
             }
         });
         for (Impulse impulse : IMPULSES) {
@@ -202,7 +252,16 @@ public final class IncursusAltarEffects {
             if (age < 0 || age >= impulse.duration || impulse.center.distanceToSqr(camera) > VIEW_DISTANCE_SQUARED) {
                 continue;
             }
-            if (impulse.packet.kind() == IncursusAltarPacket.Kind.COMPLETE) {
+            if (impulse.packet.lover()) {
+                if (impulse.packet.kind() == IncursusAltarPacket.Kind.COMPLETE) {
+                    LoverAltarEffects.birth(mesh, impulse.center, impulse.packet.sources(), now, age,
+                            impulse.center.distanceToSqr(camera) < 256 ? 136 : 32);
+                } else {
+                    for (Vec3 source : impulse.packet.sources()) {
+                        LoverAltarEffects.material(mesh, source, impulse.center, age);
+                    }
+                }
+            } else if (impulse.packet.kind() == IncursusAltarPacket.Kind.COMPLETE) {
                 mesh.birth(impulse.center, impulse.packet.itemPos(), impulse.packet.sources(), age);
             } else {
                 for (Vec3 source : impulse.packet.sources()) {
@@ -218,7 +277,7 @@ public final class IncursusAltarEffects {
         float progress = running.progress(now);
         float corruption = smooth(progress, CORRUPTION_START, 0.72F);
         float collapse = collapse(progress);
-        Vec3 center = focus(altar.getBlockPos(), running.packet.itemPos(), progress);
+        Vec3 center = focus(running.packet, progress);
         int count = altar.spiritInventory.getFilledSlotCount();
         int index = 0;
         for (int slot = 0; slot < altar.spiritInventory.getSlots(); slot++) {
@@ -245,7 +304,12 @@ public final class IncursusAltarEffects {
         return center.add(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
     }
 
-    private static Vec3 focus(BlockPos altar, Vec3 itemPos, float progress) {
+    private static Vec3 focus(IncursusAltarPacket packet, float progress) {
+        Vec3 itemPos = packet.itemPos();
+        if (packet.lover()) {
+            return LoverAltarEffects.focus(itemPos, progress);
+        }
+        BlockPos altar = packet.altar();
         float collapse = collapse(progress);
         double lift = 0.68 * smooth(progress, 0.02F, 0.79F);
         if (progress >= CORRUPTION_START) {

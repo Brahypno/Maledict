@@ -27,6 +27,7 @@
     "ItemRendererSoulbindingMixin",
     "client.IncursusAltarParticlesMixin",
     "client.IncursusAltarRendererMixin",
+    "client.LoverAltarResultMixin",
     "LevelRendererVoidGlintMixin"
   ],
   "injectors": {
