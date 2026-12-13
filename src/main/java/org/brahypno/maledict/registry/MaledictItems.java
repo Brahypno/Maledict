@@ -24,6 +24,7 @@ import org.brahypno.maledict.common.entity.vicissitude.curio.CurioReturnTokenIte
 import org.brahypno.maledict.common.item.StatedSpawnEggItem;
 import org.brahypno.maledict.common.item.codex.LightfallCodexItem;
 import org.brahypno.maledict.common.item.curio.eggshell.EmperorInTheEggshellItem;
+import org.brahypno.maledict.common.item.curio.midheaven.LunarMidheavenItem;
 import org.brahypno.maledict.common.item.curio.enlightenment.AgeOfEnlightenmentItem;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
 import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPriestessItem;
@@ -295,6 +296,7 @@ public final class MaledictItems {
      * Curio amulet (charm slot) that renders a skull mask over the wearer's face.
      */
     public static final RegistryObject<Item> AGE_OF_ENLIGHTENMENT = ITEMS.register("age_of_enlightenment", AgeOfEnlightenmentItem::new);
+    public static final RegistryObject<Item> LUNAR_MIDHEAVEN = ITEMS.register("lunar_midheaven", LunarMidheavenItem::new);
     /**
      * Curio charm: a gradient damage window after each accepted hit.
      */

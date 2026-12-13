@@ -1,0 +1,8 @@
+allprojects {
+    afterEvaluate { project ->
+        project.sourceSets.main.java.srcDir(project.file('tools/lunar-midheaven/src'))
+        def client = project.minecraft.runs.client
+        client.workingDirectory(project.file('build/veil-check/game'))
+        client.args '--width', '1056', '--height', '720'
+    }
+}

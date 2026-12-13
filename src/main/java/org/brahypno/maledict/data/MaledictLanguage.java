@@ -5,6 +5,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.data.LanguageProvider;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.item.EffectTooltip;
 import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
 import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictItems;
@@ -84,6 +85,7 @@ public final class MaledictLanguage extends LanguageProvider {
     protected void addTranslations() {
         add("itemGroup.maledict", "咒邪", "Maledict");
         add("itemGroup.maledict.lightfall_remains", "咒邪 | 坠光孑遗", "Maledict | Lightfall Remnants");
+        add(EffectTooltip.HOLD_SHIFT, "按住 Shift 查看效果", "Hold Shift for effect details");
         addConfigTranslations();
 
         addBlightedRealmTranslations();
@@ -335,7 +337,6 @@ public final class MaledictLanguage extends LanguageProvider {
         addItem(MaledictItems.GLOAM_ANTIMONY_BOOTS, "黯辉锑靴子", "Gloam Antimony Boots");
         add("item.maledict.gloam_antimony_knife", "黯辉锑小刀", "Gloam Antimony Knife");
         add("tooltip.maledict.bestial_obsession", "兽性的执迷", "Bestial Obsession");
-        add("tooltip.maledict.gloam_antimony.hold_shift", "按住 Shift 查看效果", "Hold Shift for effect details");
         add("tooltip.maledict.bestial_obsession.damage", "重复命中同一目标，每次增加 %s%% 伤害，最高 %s%%。",
             "Each repeat hit on the same target adds %s%% damage, up to %s%%.");
         add("tooltip.maledict.stubborn_flesh", "顽抗的血肉", "Stubborn Flesh");
@@ -627,6 +628,19 @@ public final class MaledictLanguage extends LanguageProvider {
 
     private void addAgeOfEnlightenmentTranslations() {
         addItem(MaledictItems.AGE_OF_ENLIGHTENMENT, "启蒙之年", "Age of Enlightenment");
+        addItem(MaledictItems.LUNAR_MIDHEAVEN, "月中天", "Lunar Midheaven");
+        add("tooltip.maledict.lunar_midheaven.moon", "月之疯狂", "Lunaticus");
+        add("tooltip.maledict.lunar_midheaven.moon.desc",
+            "施法时，附近的仆从会向各自的目标发射相同的法术投射物。",
+            "When you cast a spell, nearby servants fire the same projectiles at their targets.");
+        add("tooltip.maledict.lunar_midheaven.mourning", "殁之哀悼", "Mourning the Fallen");
+        add("tooltip.maledict.lunar_midheaven.mourning.desc",
+            "仆从战死或寿尽时留下悼影。施法时，悼影会向你瞄准的目标发射投射物。",
+            "Fallen servants leave shadows that fire at your target when you cast a spell.");
+        add("tooltip.maledict.lunar_midheaven.phase",
+            "月亮越圆，响应的仆从越多。月光越暗，响应的悼影越多。",
+            "A brighter moon calls on more servants, a darker moon on more shadows.");
+        add("tooltip.maledict.lunar_midheaven.cost", "额外消耗灵魂能量，冷却时间为6秒。", "Costs extra Soul Energy. 6-second cooldown.");
         add("effect.maledict.age_of_enlightenment", "启蒙之年", "Age of Enlightenment");
         add("effect.maledict.age_of_enlightenment.description",
             "人们把蒙昧与黑暗错认为神圣，你的近战攻击伤害翻倍；每级额外给予 1 点法杖暂存弹数。",

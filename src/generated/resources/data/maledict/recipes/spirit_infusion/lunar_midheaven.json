@@ -1,0 +1,55 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "goety"
+        }
+      ],
+      "recipe": {
+        "type": "malum:spirit_infusion",
+        "extra_items": [
+          {
+            "count": 2,
+            "item": "goety:dark_fabric"
+          },
+          {
+            "count": 2,
+            "item": "goety:occult_fabric"
+          },
+          {
+            "count": 1,
+            "item": "goety:void_echo"
+          },
+          {
+            "count": 1,
+            "item": "maledict:blighted_star"
+          }
+        ],
+        "input": {
+          "count": 4,
+          "item": "goety:spirit_fabric"
+        },
+        "output": {
+          "item": "maledict:lunar_midheaven"
+        },
+        "spirits": [
+          {
+            "type": "sacred",
+            "count": 16
+          },
+          {
+            "type": "wicked",
+            "count": 16
+          },
+          {
+            "type": "arcane",
+            "count": 16
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -139,6 +139,7 @@ mixin {
     add sourceSets.main, "${mod_id}.refmap.json"
 
     config "${mod_id}.mixins.json"
+    config "maledict.goety.mixins.json"
 }
 
 // The refmap is written by the mixin annotation processor into compileJava's temporary dir, and
@@ -239,6 +240,11 @@ dependencies {
     implementation fg.deobf("curse.maven:curios-309927:6418456")
     implementation fg.deobf("curse.maven:lodestone-616457:6213794")
     implementation fg.deobf("curse.maven:malum-484064:6646111")
+    def goety = "curse.maven:goety-586095:8710866"
+    compileOnly fg.deobf(goety)
+    if (providers.gradleProperty("withGoety").isPresent() || gradle.startParameter.taskNames.any { it.tokenize(":").last() == "runData" }) {
+        runtimeOnly fg.deobf(goety)
+    }
     def farmersDelight = "curse.maven:farmers-delight-398521:6917255"
     compileOnly fg.deobf(farmersDelight)
     if (providers.gradleProperty('withFarmersDelight').isPresent()

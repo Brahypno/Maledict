@@ -111,6 +111,7 @@ public final class MaledictItemTags extends ItemTagsProvider {
                               MaledictItems.EMPEROR_IN_THE_EGGSHELL.get());
         tag(CURIOS_DELUSION).add(MaledictItems.HANGMAN_FOOL.get(), MaledictItems.EIDOLON_OF_THE_HIGH_PRIESTESS.get());
         tag(CURIOS_HANDS).add(MaledictItems.STARWATER_REFLECTION.get());
+        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "head"))).add(MaledictItems.LUNAR_MIDHEAVEN.get());
         tag(MaledictTags.TRACKING_CURIOS)
                 .addOptional(ResourceLocation.fromNamespaceAndPath("eidolon", "angels_sight"));
         tag(CURIOS_RUNE).add(MaledictItems.RUNE_OF_SATIATION.get(),

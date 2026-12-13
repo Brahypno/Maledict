@@ -42,6 +42,7 @@ import org.brahypno.maledict.client.entity.weepingWither.WeepingWitherSkullRende
 import org.brahypno.maledict.client.item.curio.eggshell.EggshellWardClient;
 import org.brahypno.maledict.client.item.curio.eggshell.EggshellWardOverlay;
 import org.brahypno.maledict.client.item.curio.enlightenment.AgeOfEnlightenmentCurioRenderer;
+import org.brahypno.maledict.client.item.curio.midheaven.LunarMidheavenRenderer;
 import org.brahypno.maledict.client.item.curio.enlightenment.AgeOfEnlightenmentModel;
 import org.brahypno.maledict.client.item.curio.hangman.HangmanTrapRenderer;
 import org.brahypno.maledict.client.item.curio.priestess.SoulEchoRenderer;
@@ -227,6 +228,8 @@ public final class MaledictClientSetup {
     public static void registerCurioRenderers(FMLClientSetupEvent event) {
         event.enqueueWork(() -> CuriosRendererRegistry.register(
                 MaledictItems.AGE_OF_ENLIGHTENMENT.get(), AgeOfEnlightenmentCurioRenderer::new));
+        event.enqueueWork(() -> CuriosRendererRegistry.register(
+                MaledictItems.LUNAR_MIDHEAVEN.get(), LunarMidheavenRenderer::new));
     }
 
     /**

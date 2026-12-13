@@ -10,6 +10,7 @@ import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
 import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPriestessItem;
 import org.brahypno.maledict.common.ritual.invocation.InvocationSigilItem;
+import org.brahypno.maledict.compat.goety.GoetyIntegration;
 
 public final class MaledictCreativeTabs {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
@@ -123,6 +124,9 @@ public final class MaledictCreativeTabs {
         output.accept(MaledictItems.RUNE_OF_BLISS.get());
         output.accept(MaledictItems.RUNE_OF_THE_FALLEN.get());
         output.accept(MaledictItems.AGE_OF_ENLIGHTENMENT.get());
+        if (GoetyIntegration.isActive()) {
+            output.accept(MaledictItems.LUNAR_MIDHEAVEN.get());
+        }
         output.accept(MaledictItems.EMPEROR_IN_THE_EGGSHELL.get());
         output.accept(MaledictItems.STARWATER_REFLECTION.get());
         for (int stage = 0; stage <= 3; stage++) {

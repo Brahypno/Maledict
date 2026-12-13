@@ -13,6 +13,7 @@ import net.minecraftforge.client.model.generators.loaders.ObjModelBuilder;
 import net.minecraftforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.item.curio.midheaven.LunarMidheavenItem;
 import org.brahypno.maledict.common.item.curio.enlightenment.AgeOfEnlightenmentItem;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
 import org.brahypno.maledict.common.item.curio.starwater.StarwaterReflectionItem;
@@ -68,6 +69,7 @@ public final class MaledictItemModels extends ItemModelProvider {
         registerCankerbringerModels();
 
         registerAgeOfEnlightenmentModel();
+        registerLunarMidheavenModel();
         basicItem(MaledictItems.EMPEROR_IN_THE_EGGSHELL.get());
         registerStarwaterReflectionModel();
         registerHangmanFoolModels();
@@ -348,6 +350,27 @@ public final class MaledictItemModels extends ItemModelProvider {
                 .texture("layer0", modLoc("item/starwater_reflection_tracking"));
         basicItem(MaledictItems.STARWATER_REFLECTION.get())
                 .override().predicate(StarwaterReflectionItem.NEXT_TRACKS_PROPERTY, 1.0F).model(tracking).end();
+    }
+
+    private void registerLunarMidheavenModel() {
+        String folder = "item/lunar_midheaven/";
+        ModelFile veil = getExistingFile(modLoc(folder + "veil"));
+        ItemModelBuilder base = lunarMidheavenPhase("lunar_midheaven", folder, "new", veil);
+        String[] phases = {"crescent", "quarter", "gibbous", "full"};
+        for (int i = 0; i < phases.length; i++) {
+            ItemModelBuilder phase = lunarMidheavenPhase(folder + phases[i], folder, phases[i], veil);
+            base.override().predicate(LunarMidheavenItem.MOONLIGHT, (i + 1) / 4.0F).model(phase).end();
+        }
+    }
+
+    private ItemModelBuilder lunarMidheavenPhase(String name, String folder, String phase, ModelFile veil) {
+        ResourceLocation icon = modLoc(folder + "icon/" + phase);
+        ItemModelBuilder model = getBuilder(name).guiLight(GuiLight.FRONT).texture("particle", icon);
+        model.customLoader(SeparateTransformsModelBuilder::begin)
+                .base(nested().parent(veil).texture("cloth", modLoc(folder + phase)))
+                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(mcLoc("item/generated")))
+                        .texture("layer0", icon));
+        return model;
     }
 
     private void registerAgeOfEnlightenmentModel() {
