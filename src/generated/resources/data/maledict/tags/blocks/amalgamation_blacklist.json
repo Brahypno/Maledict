@@ -1,0 +1,73 @@
+{
+  "values": [
+    "#forge:storage_blocks/iron",
+    {
+      "id": "#forge:storage_blocks/platinum",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks/tungsten",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks/wolfram",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks/tantalum",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks/niobium",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks/vanadium",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks/molybdenum",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks/chromium",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks/chrome",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks/cobalt",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks/nickel",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks/iridium",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks/osmium",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks/ruthenium",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks/rhenium",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks/stainless_steel",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks/stainlesssteel",
+      "required": false
+    }
+  ]
+}

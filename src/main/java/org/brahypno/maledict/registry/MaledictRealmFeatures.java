@@ -12,6 +12,7 @@ import org.brahypno.maledict.common.realm.BlightedSnowCoverFeature;
 import org.brahypno.maledict.common.realm.FallenSoulwoodFeature;
 import org.brahypno.maledict.common.realm.AbandonedWellStationFeature;
 import org.brahypno.maledict.common.realm.GloamAntimonyDesertFeature;
+import org.brahypno.maledict.common.realm.MercurialPoolFeature;
 import org.brahypno.maledict.common.realm.MushroomRockFeature;
 import org.brahypno.maledict.common.realm.SwampMushroomPatchFeature;
 
@@ -39,6 +40,9 @@ public final class MaledictRealmFeatures {
             FEATURES.register("gloam_antimony_shallow", () -> new GloamAntimonyDesertFeature(false));
     public static final RegistryObject<GloamAntimonyDesertFeature> ANTIMONY_OUTCROP =
             FEATURES.register("gloam_antimony_outcrop", () -> new GloamAntimonyDesertFeature(true));
+
+    public static final RegistryObject<MercurialPoolFeature> MERCURIAL_POOL =
+            FEATURES.register("mercurial_pool", MercurialPoolFeature::new);
 
     private MaledictRealmFeatures() {}
 }

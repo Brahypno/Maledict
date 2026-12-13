@@ -110,6 +110,17 @@ public final class BlightedAridTest {
         var surface = state.getOrCreateNoise(Noises.SURFACE);
         var crust = MaledictBlocks.PALE_SALT_CRUST.get();
         var biomes = realm.registryAccess().registryOrThrow(Registries.BIOME);
+        var pools = Map.of(BlightedRealm.SALT_FLATS, "mercurial_pool_salt",
+                BlightedRealm.WASTES, "mercurial_pool_buried", BlightedRealm.SNOWFIELDS, "mercurial_pool_frozen");
+        for (var entry : pools.entrySet()) {
+            var pool = ResourceKey.create(Registries.PLACED_FEATURE,
+                    ResourceLocation.fromNamespaceAndPath(Maledict.MODID, entry.getValue()));
+            for (var biome : generator.getBiomeSource().possibleBiomes()) {
+                boolean generates = generator.getBiomeGenerationSettings(biome).features().stream()
+                        .flatMap(set -> set.stream()).anyMatch(feature -> feature.is(pool));
+                helper.assertTrue(generates == biome.is(entry.getKey()), "Wrong biome for " + entry.getValue());
+            }
+        }
         var saltPillar = ResourceKey.create(Registries.PLACED_FEATURE,
                 ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "salt_pillar"));
         var mushroomRock = ResourceKey.create(Registries.PLACED_FEATURE,

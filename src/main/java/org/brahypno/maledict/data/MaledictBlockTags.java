@@ -15,9 +15,16 @@ import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.MaledictTags;
 import org.brahypno.maledict.registry.MaledictBlocks;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public final class MaledictBlockTags extends BlockTagsProvider {
+    // Shared defaults for ingots and storage blocks. Include common mod aliases for Cr and W.
+    static final List<String> OPTIONAL_AMALGAMATION_BLACKLIST = List.of(
+            "platinum", "tungsten", "wolfram", "tantalum", "niobium", "vanadium", "molybdenum",
+            "chromium", "chrome", "cobalt", "nickel", "iridium", "osmium", "ruthenium", "rhenium",
+            "stainless_steel", "stainlesssteel");
+
     private static final TagKey<Block> FORGE_ORES_LUMENFALL_BISMUTH = TagKey.create(Registries.BLOCK,
             ResourceLocation.fromNamespaceAndPath("forge", "ores/lumenfall_bismuth"));
     private static final TagKey<Block> FORGE_STORAGE_BLOCKS_LUMENFALL_BISMUTH = TagKey.create(Registries.BLOCK,
@@ -29,6 +36,11 @@ public final class MaledictBlockTags extends BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
+        var blacklist = tag(MaledictTags.AMALGAMATION_BLACKLIST_BLOCKS).addTag(Tags.Blocks.STORAGE_BLOCKS_IRON);
+        for (String metal : OPTIONAL_AMALGAMATION_BLACKLIST) {
+            blacklist.addOptionalTag(ResourceLocation.fromNamespaceAndPath("forge", "storage_blocks/" + metal));
+        }
+
         tag(BlockTags.SAND).add(MaledictBlocks.BLIGHTED_SAND.get());
         tag(BlockTags.MINEABLE_WITH_SHOVEL).add(MaledictBlocks.BLIGHTED_SAND.get(),
                 MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(), MaledictBlocks.PALE_SALT_CRUST.get(), MaledictBlocks.BLIGHTED_SNOW.get());
@@ -62,6 +74,7 @@ public final class MaledictBlockTags extends BlockTagsProvider {
                 MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get());
         tag(BlockTags.NEEDS_IRON_TOOL).add(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.AMALGAM.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get(),
                 MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get());
         tag(BlockTags.NEEDS_IRON_TOOL).add(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get());

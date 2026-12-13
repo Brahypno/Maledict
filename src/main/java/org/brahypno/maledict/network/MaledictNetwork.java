@@ -59,8 +59,9 @@ public final class MaledictNetwork {
      * <p>26 -> 27: IncursusAltarPacket presents the Incursus Blade infusion.
      * <p>27 -> 28: YaldabaothSkyPacket synchronizes the full-form sky state.
      * <p>28 -> 29: Altar snapshots identify the Lover's Axe and its spawned item entity.
+     * <p>29 -> 30: World-specific amalgam palette and representative ingots.
      */
-    private static final String PROTOCOL = "29";
+    private static final String PROTOCOL = "30";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -158,9 +159,16 @@ public final class MaledictNetwork {
         CHANNEL.registerMessage(21, IncursusAltarPacket.class,
                                 IncursusAltarPacket::encode, IncursusAltarPacket::decode,
                                 IncursusAltarPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(23, AmalgamPalettePacket.class,
+                AmalgamPalettePacket::encode, AmalgamPalettePacket::decode, AmalgamPalettePacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(22, YaldabaothSkyPacket.class,
                                 YaldabaothSkyPacket::encode, YaldabaothSkyPacket::decode,
                                 YaldabaothSkyPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void sendAmalgamPalette(ServerPlayer player, AmalgamPalettePacket packet) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
 
     public static void sendYaldabaothSky(ServerPlayer player, boolean enabled) {

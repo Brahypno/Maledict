@@ -21,6 +21,8 @@ import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowType;
 import org.brahypno.maledict.registry.MaledictItems;
+import org.brahypno.maledict.registry.MaledictFluids;
+import net.minecraftforge.client.model.generators.loaders.DynamicFluidContainerModelBuilder;
 
 public final class MaledictItemModels extends ItemModelProvider {
     public MaledictItemModels(PackOutput output, ExistingFileHelper existingFiles) {
@@ -29,6 +31,9 @@ public final class MaledictItemModels extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
+        withExistingParent("mercurial_remnant_bucket", "forge:item/bucket")
+                .customLoader(DynamicFluidContainerModelBuilder::begin)
+                .fluid(MaledictFluids.MERCURIAL_REMNANT.get());
         getBuilder("invocation_sigil")
                 .parent(new ModelFile.UncheckedModelFile(mcLoc("item/generated")))
                 .texture("layer0", modLoc("item/invocation_sigil"));

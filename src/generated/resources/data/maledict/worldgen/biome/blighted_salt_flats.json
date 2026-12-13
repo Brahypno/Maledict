@@ -63,6 +63,9 @@
     ],
     [
       "minecraft:glow_lichen"
+    ],
+    [
+      "maledict:mercurial_pool_salt"
     ]
   ],
   "has_precipitation": false,

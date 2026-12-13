@@ -115,6 +115,12 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
     public static final ResourceKey<PlacedFeature> PLACED_DETAILS = ResourceKey.create(Registries.PLACED_FEATURE, id("blighted_details"));
     public static final ResourceKey<PlacedFeature> PLACED_SWAMP_MUSHROOMS =
             ResourceKey.create(Registries.PLACED_FEATURE, SWAMP_MUSHROOMS.location());
+    private static final ResourceKey<ConfiguredFeature<?, ?>> MERCURIAL_POOL =
+            ResourceKey.create(Registries.CONFIGURED_FEATURE, id("mercurial_pool"));
+    private static final ResourceKey<PlacedFeature> SALT_POOL = ResourceKey.create(Registries.PLACED_FEATURE, id("mercurial_pool_salt"));
+    private static final ResourceKey<PlacedFeature> BURIED_POOL = ResourceKey.create(Registries.PLACED_FEATURE, id("mercurial_pool_buried"));
+    private static final ResourceKey<PlacedFeature> FROZEN_POOL = ResourceKey.create(Registries.PLACED_FEATURE, id("mercurial_pool_frozen"));
+
     private static final ResourceKey<ConfiguredFeature<?, ?>> SNOW_COVER =
             ResourceKey.create(Registries.CONFIGURED_FEATURE, id("blighted_snow_cover"));
     private static final ResourceKey<PlacedFeature> PLACED_SNOW_COVER =
@@ -172,6 +178,7 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
     }
 
     private static void features(BootstapContext<ConfiguredFeature<?, ?>> context) {
+        context.register(MERCURIAL_POOL, new ConfiguredFeature<>(MaledictRealmFeatures.MERCURIAL_POOL.get(), NoneFeatureConfiguration.INSTANCE));
         context.register(SNOW_COVER, new ConfiguredFeature<>(MaledictRealmFeatures.SNOW_COVER.get(), NoneFeatureConfiguration.INSTANCE));
         context.register(TREES, new ConfiguredFeature<>(FeatureRegistry.SOULWOOD_TREE.get(), NoneFeatureConfiguration.INSTANCE));
         context.register(BlightedRealm.SWAMP_SOULWOOD, new ConfiguredFeature<>(Feature.TREE, swampSoulwood(context)));
@@ -269,6 +276,10 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
                 RarityFilter.onAverageOnceEvery(64), InSquarePlacement.spread(),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR_WG), BiomeFilter.biome())));
         context.register(PLACED_WEATHERED_PILLAR, new PlacedFeature(features.getOrThrow(WEATHERED_PILLAR), aridRockPlacement(20)));
+        var pool = features.getOrThrow(MERCURIAL_POOL);
+        context.register(SALT_POOL, new PlacedFeature(pool, poolPlacement(48)));
+        context.register(BURIED_POOL, new PlacedFeature(pool, poolPlacement(128)));
+        context.register(FROZEN_POOL, new PlacedFeature(pool, poolPlacement(96)));
         context.register(PLACED_SALT_PILLAR, new PlacedFeature(features.getOrThrow(SALT_PILLAR), aridRockPlacement(12)));
         context.register(PLACED_MUSHROOM_ROCK, new PlacedFeature(features.getOrThrow(MUSHROOM_ROCK), aridRockPlacement(36)));
         // Broad noise patches provide woods and open ground in the wastes.
@@ -311,6 +322,11 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
                 List.of(InSquarePlacement.spread(),
                         HeightRangePlacement.uniform(VerticalAnchor.aboveBottom(8), VerticalAnchor.absolute(0)),
                         BiomeFilter.biome())));
+    }
+
+    private static List<PlacementModifier> poolPlacement(int rarity) {
+        return List.of(RarityFilter.onAverageOnceEvery(rarity), RandomOffsetPlacement.horizontal(ConstantInt.of(8)),
+                HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG), BiomeFilter.biome());
     }
 
     private static List<PlacementModifier> aridRockPlacement(int rarity) {
@@ -410,7 +426,12 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         } else if (desert) {
             generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_FALLEN_TREE);
         }
-        if (snowy) generation.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, PLACED_SNOW_COVER);
+        if (saltFlats) generation.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, SALT_POOL);
+        if (biome.equals(BlightedRealm.WASTES)) generation.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, BURIED_POOL);
+        if (snowy) {
+            generation.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, FROZEN_POOL);
+            generation.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, PLACED_SNOW_COVER);
+        }
         var mobs = new MobSpawnSettings.Builder();
         if (desert || saltFlats || snowy) {
             BiomeDefaultFeatures.commonSpawns(mobs);

@@ -64,6 +64,11 @@ public final class MaledictItemTags extends ItemTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
+        var blacklist = tag(MaledictTags.AMALGAMATION_BLACKLIST_ITEMS).addTag(Tags.Items.INGOTS_IRON);
+        for (String metal : MaledictBlockTags.OPTIONAL_AMALGAMATION_BLACKLIST) {
+            blacklist.addOptionalTag(ResourceLocation.fromNamespaceAndPath("forge", "ingots/" + metal));
+        }
+
         tag(ItemTags.SAND).add(MaledictItems.BLIGHTED_SAND.get());
         tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "salt"))).add(MaledictItems.SALT.get());
         tag(ItemTags.AXES).add(MaledictItems.LOVER_AXE.get(), MaledictItems.MELTFALL_AXE.get());

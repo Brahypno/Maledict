@@ -1,0 +1,5 @@
+{
+  "parent": "forge:item/bucket",
+  "fluid": "maledict:mercurial_remnant",
+  "loader": "forge:fluid_container"
+}

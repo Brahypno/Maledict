@@ -14,6 +14,7 @@ import net.minecraftforge.fml.ModList;
 import org.brahypno.maledict.common.item.equipment.GloamAntimonyArmor;
 import org.brahypno.maledict.compat.farmersdelight.GloamAntimonyKnife;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.block.AmalgamBlock;
 import org.brahypno.maledict.common.block.MnemonicObeliskBlockEntity;
 import org.brahypno.maledict.common.block.SoulwoodObeliskBlockEntity;
 import org.brahypno.maledict.common.entity.demiurge.DemiurgeStatueEntity;
@@ -103,6 +104,17 @@ public final class MaledictItems {
             () -> new BlockItem(MaledictBlocks.PALE_SALT_CRUST.get(), new Item.Properties()));
     public static final RegistryObject<Item> BLIGHTED_SNOW = ITEMS.register("blighted_snow",
             () -> new BlockItem(MaledictBlocks.BLIGHTED_SNOW.get(), new Item.Properties()));
+    public static final RegistryObject<Item> AMALGAM = ITEMS.register("amalgam",
+            () -> new AmalgamBlock.Item(MaledictBlocks.AMALGAM.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MERCURIAL_REMNANT_BUCKET = ITEMS.register("mercurial_remnant_bucket",
+            () -> new BucketItem(MaledictFluids.MERCURIAL_REMNANT,
+                    new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).rarity(Rarity.RARE)) {
+                @Override
+                public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+                    tooltip.add(Component.translatable("tooltip.maledict.mercurial_remnant.1").withStyle(net.minecraft.ChatFormatting.GRAY));
+                    tooltip.add(Component.translatable("tooltip.maledict.mercurial_remnant.2").withStyle(net.minecraft.ChatFormatting.GRAY));
+                }
+            });
     public static final RegistryObject<Item> BLIGHTED_ICE = ITEMS.register("blighted_ice",
             () -> new BlockItem(MaledictBlocks.BLIGHTED_ICE.get(), new Item.Properties()));
     public static final RegistryObject<Item> SALT = ITEMS.register("salt",

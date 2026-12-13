@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CryingObsidianBlock;
 import net.minecraft.world.level.block.IceBlock;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.MangroveRootsBlock;
 import net.minecraft.world.level.block.SandBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
@@ -18,6 +19,8 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.block.AmalgamBlock;
+import org.brahypno.maledict.common.block.MercurialRemnantBlock;
 import org.brahypno.maledict.common.block.MnemonicObeliskCoreBlock;
 import org.brahypno.maledict.common.block.SoulwoodObeliskCoreBlock;
 import org.brahypno.maledict.common.entity.wither.BlightedWitherSkullBlock;
@@ -31,6 +34,12 @@ public final class MaledictBlocks {
             () -> new SandBlock(0x655D6A, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_PURPLE)));
     public static final RegistryObject<Block> BLIGHTED_SANDSTONE = BLOCKS.register("blighted_sandstone",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.SANDSTONE).mapColor(MapColor.TERRACOTTA_PURPLE)));
+    public static final RegistryObject<Block> AMALGAM = BLOCKS.register("amalgam",
+            () -> new AmalgamBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+    public static final RegistryObject<LiquidBlock> MERCURIAL_REMNANT = BLOCKS.register("mercurial_remnant",
+            () -> new MercurialRemnantBlock(MaledictFluids.MERCURIAL_REMNANT,
+                    BlockBehaviour.Properties.copy(Blocks.WATER).mapColor(MapColor.METAL)));
     public static final RegistryObject<Block> CRACKED_BLIGHTED_SOIL = BLOCKS.register("cracked_blighted_soil",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DIRT).mapColor(MapColor.TERRACOTTA_GRAY)));
     public static final RegistryObject<Block> PALE_SALT_CRUST = BLOCKS.register("pale_salt_crust",

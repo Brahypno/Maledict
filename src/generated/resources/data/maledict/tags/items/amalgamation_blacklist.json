@@ -1,0 +1,73 @@
+{
+  "values": [
+    "#forge:ingots/iron",
+    {
+      "id": "#forge:ingots/platinum",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/tungsten",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/wolfram",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/tantalum",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/niobium",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/vanadium",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/molybdenum",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/chromium",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/chrome",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/cobalt",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/nickel",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/iridium",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/osmium",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/ruthenium",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/rhenium",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/stainless_steel",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/stainlesssteel",
+      "required": false
+    }
+  ]
+}

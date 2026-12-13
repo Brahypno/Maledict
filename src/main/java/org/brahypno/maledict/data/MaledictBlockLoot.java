@@ -16,6 +16,8 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePrope
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.functions.CopyBlockState;
+import org.brahypno.maledict.common.block.AmalgamBlock;
 import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictItems;
 
@@ -54,6 +56,8 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
         add(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), ore -> createOreDrop(ore, MaledictItems.GLOAM_ANTIMONY.get()));
         add(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(), ore -> createOreDrop(ore, MaledictItems.GLOAM_ANTIMONY.get()));
         add(MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get(), ore -> createOreDrop(ore, MaledictItems.GLOAM_ANTIMONY.get()));
+        Block amalgam = MaledictBlocks.AMALGAM.get();
+        add(amalgam, createSingleItemTable(amalgam).apply(CopyBlockState.copyState(amalgam).copy(AmalgamBlock.MATERIAL)));
         dropSelf(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get());
         malignantLeadOre(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get());
         malignantLeadOre(MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get());
@@ -105,6 +109,7 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
                 MaledictBlocks.WITHERLIGHT_LAMP.get(),
                 MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(),
                 MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(),
+                MaledictBlocks.AMALGAM.get(),
                 MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get(),
                 MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get(),
                 MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(),

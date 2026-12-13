@@ -67,6 +67,9 @@
       "maledict:fallen_soulwood",
       "maledict:blighted_details",
       "maledict:blighted_growth"
+    ],
+    [
+      "maledict:mercurial_pool_buried"
     ]
   ],
   "has_precipitation": false,

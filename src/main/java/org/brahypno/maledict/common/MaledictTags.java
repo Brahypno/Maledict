@@ -13,6 +13,11 @@ import org.brahypno.maledict.Maledict;
 
 /** Shared tag keys for Maledict's generated data. */
 public final class MaledictTags {
+    private static final ResourceLocation AMALGAMATION_BLACKLIST =
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "amalgamation_blacklist");
+    public static final TagKey<Item> AMALGAMATION_BLACKLIST_ITEMS = ItemTags.create(AMALGAMATION_BLACKLIST);
+    public static final TagKey<Block> AMALGAMATION_BLACKLIST_BLOCKS = BlockTags.create(AMALGAMATION_BLACKLIST);
+
     public static final TagKey<Item> TRACKING_CURIOS = ItemTags.create(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "tracking_curios"));
 

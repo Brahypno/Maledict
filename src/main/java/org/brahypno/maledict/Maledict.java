@@ -15,6 +15,7 @@ import org.brahypno.maledict.registry.MaledictCreativeTabs;
 import org.brahypno.maledict.registry.MaledictAttributes;
 import org.brahypno.maledict.registry.MaledictEnchantments;
 import org.brahypno.maledict.registry.MaledictEntities;
+import org.brahypno.maledict.registry.MaledictFluids;
 import org.brahypno.maledict.registry.MaledictBlockEntities;
 import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictItems;
@@ -37,6 +38,8 @@ public final class Maledict {
         MaledictEnchantments.ENCHANTMENTS.register(modBus);
         MaledictAttributes.ATTRIBUTES.register(modBus);
         MaledictEntities.ENTITY_TYPES.register(modBus);
+        MaledictFluids.TYPES.register(modBus);
+        MaledictFluids.FLUIDS.register(modBus);
         MaledictBlocks.BLOCKS.register(modBus);
         org.brahypno.maledict.registry.MaledictRealmFeatures.FEATURES.register(modBus);
         org.brahypno.maledict.registry.MaledictStructures.TYPES.register(modBus);

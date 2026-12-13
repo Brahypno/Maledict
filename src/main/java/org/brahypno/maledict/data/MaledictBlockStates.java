@@ -25,6 +25,8 @@ public final class MaledictBlockStates extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
+        simpleBlock(MaledictBlocks.MERCURIAL_REMNANT.get(), models().getBuilder("mercurial_remnant")
+                .texture("particle", modLoc("block/mercurial_remnant")));
         simpleBlockWithItem(MaledictBlocks.BLIGHTED_BEACON.get(), models().withExistingParent("blighted_beacon", mcLoc("block/beacon"))
                 .texture("glass", modLoc("block/umbral_spirited_glass")).texture("particle", modLoc("block/umbral_spirited_glass"))
                 .texture("obsidian", mcLoc("block/crying_obsidian")).texture("beacon", modLoc("block/blighted_beacon_core")).renderType("translucent"));
@@ -51,6 +53,16 @@ public final class MaledictBlockStates extends BlockStateProvider {
                             cubeAll(MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get()));
         simpleBlockWithItem(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), cubeAll(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get()));
         simpleBlockWithItem(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(), cubeAll(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get()));
+        var amalgam = models().withExistingParent("amalgam", mcLoc("block/block"))
+                .texture("particle", modLoc("block/amalgam")).renderType("cutout");
+        for (int layer = 0; layer < 3; layer++) {
+            int tint = layer;
+            String texture = "layer" + layer;
+            amalgam.texture(texture, modLoc("block/amalgam_" + layer));
+            amalgam.element().from(0, 0, 0).to(16, 16, 16)
+                    .allFaces((dir, face) -> face.texture("#" + texture).cullface(dir).tintindex(tint)).end();
+        }
+        simpleBlockWithItem(MaledictBlocks.AMALGAM.get(), amalgam);
         simpleBlockWithItem(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get(), cubeAll(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get()));
         var cluster = MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get();
         var clusterModel = models().cross("gloam_antimony_cluster", modLoc("block/gloam_antimony_cluster")).renderType("cutout");

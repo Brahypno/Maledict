@@ -37,6 +37,8 @@ public final class MaledictCreativeTabs {
                                output.accept(MaledictItems.PALE_SALT_CRUST.get());
                                output.accept(MaledictItems.BLIGHTED_SNOW.get());
                                output.accept(MaledictItems.BLIGHTED_ICE.get());
+                               output.accept(MaledictItems.AMALGAM.get());
+                               output.accept(MaledictItems.MERCURIAL_REMNANT_BUCKET.get());
                                output.accept(MaledictItems.SALT.get());
                                output.accept(MaledictItems.SOULWOOD_STILT_ROOTS.get());
                                output.accept(MaledictItems.FALLEN_SOULWOOD_BRANCHES.get());

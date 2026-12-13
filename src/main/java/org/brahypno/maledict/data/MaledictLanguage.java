@@ -83,6 +83,21 @@ public final class MaledictLanguage extends LanguageProvider {
     // 译文按中文、英文排列。中文法典正文每 13 个可见字符加一个换行用的空格。
     @Override
     protected void addTranslations() {
+        addBlock(MaledictBlocks.AMALGAM, "汞齐", "Amalgam");
+        add("block.maledict.amalgam.gold", "金汞齐", "Gold Amalgam");
+        add("block.maledict.amalgam.copper", "铜汞齐", "Copper Amalgam");
+        add("block.maledict.amalgam.netherite", "下界合金汞齐", "Netherite Amalgam");
+        add("block.maledict.amalgam.lumenfall_bismuth", "沉辉铋汞齐", "Lumenfall Bismuth Amalgam");
+        add("block.maledict.amalgam.tin", "锡汞齐", "Tin Amalgam");
+        add("block.maledict.amalgam.lead", "铅汞齐", "Lead Amalgam");
+        add("block.maledict.amalgam.silver", "银汞齐", "Silver Amalgam");
+        add("block.maledict.amalgam.zinc", "锌汞齐", "Zinc Amalgam");
+        add("block.maledict.amalgam.steel", "钢汞齐", "Steel Amalgam");
+        add("block.maledict.amalgam.aluminum", "铝汞齐", "Aluminum Amalgam");
+        addBlock(MaledictBlocks.MERCURIAL_REMNANT, "水银遗骸", "Mercurial Remnant");
+        addItem(MaledictItems.MERCURIAL_REMNANT_BUCKET, "水银遗骸桶", "Bucket of Mercurial Remnant");
+        add("tooltip.maledict.mercurial_remnant.1", "水银曾是变化本身。", "Mercury was once change itself.");
+        add("tooltip.maledict.mercurial_remnant.2", "如今，它甚至无法流动。", "Now it cannot even flow.");
         add("itemGroup.maledict", "咒邪", "Maledict");
         add("itemGroup.maledict.lightfall_remains", "咒邪 | 坠光孑遗", "Maledict | Lightfall Remnants");
         add(EffectTooltip.HOLD_SHIFT, "按住 Shift 查看效果", "Hold Shift for effect details");
