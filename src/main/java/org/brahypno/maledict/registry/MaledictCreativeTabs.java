@@ -7,6 +7,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.compat.goety.GoetyIntegration;
 import org.brahypno.maledict.compat.maid.MaledictMaidIntegration;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
 import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPriestessItem;
@@ -124,7 +125,9 @@ public final class MaledictCreativeTabs {
         output.accept(MaledictItems.RUNE_OF_BLISS.get());
         output.accept(MaledictItems.RUNE_OF_THE_FALLEN.get());
         output.accept(MaledictItems.AGE_OF_ENLIGHTENMENT.get());
-        output.accept(MaledictItems.LUNAR_MIDHEAVEN.get());
+        if (GoetyIntegration.isActive()) {
+            output.accept(MaledictItems.LUNAR_MIDHEAVEN.get());
+        }
         output.accept(MaledictItems.EMPEROR_IN_THE_EGGSHELL.get());
         for (int stage = 0; stage <= 3; stage++) {
             output.accept(HangmanFoolItem.create(stage));

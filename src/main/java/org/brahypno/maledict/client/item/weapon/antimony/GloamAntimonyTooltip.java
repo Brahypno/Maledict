@@ -2,9 +2,9 @@ package org.brahypno.maledict.client.item.weapon.antimony;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
+import org.brahypno.maledict.common.item.EffectTooltip;
 import org.brahypno.maledict.common.item.equipment.GloamAntimonyArmor;
 import org.brahypno.maledict.common.item.weapon.antimony.BestialObsession;
 import org.brahypno.maledict.network.clientbound.ItemTooltipConfigPacket.Antimony;
@@ -52,8 +52,8 @@ public final class GloamAntimonyTooltip {
     }
 
     private static boolean showDetails(List<Component> tooltip) {
-        if (Screen.hasShiftDown()) return true;
-        tooltip.add(Component.translatable("tooltip.maledict.gloam_antimony.hold_shift").withStyle(ChatFormatting.DARK_GRAY));
+        if (EffectTooltip.isExpanded()) return true;
+        tooltip.add(EffectTooltip.hint());
         return false;
     }
 
