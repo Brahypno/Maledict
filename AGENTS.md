@@ -109,6 +109,12 @@ Before reverse-engineering whether a foreign handle is usable at registry time, 
 `malum:malignant_conversion`. Level-ups go through Lodestone's `EntityHelper#amplifyEffect`/`extendEffect`, whose
 `syncEffect` calls `onEffectUpdated` and therefore re-applies the modifier at the new level.
 
+### Rune of the Fallen
+
+Include the current heal in dormant corruption before activating a share at the current Fallen level.
+On a rune hit, harvest active corruption before increasing Fallen and applying ordinary damage.
+See [Rune of the Fallen](docs/mechanics/rune-of-the-fallen.md).
+
 ### Working agreement for mechanics with more than one reading
 
 When a mechanic can be read in more than one way (window/eviction order, "record then judge" vs "judge then record",

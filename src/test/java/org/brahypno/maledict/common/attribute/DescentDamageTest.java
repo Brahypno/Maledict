@@ -20,27 +20,20 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class DescentDamageTest {
     @GameTest(template = "test_empty", batch = "descent")
-    public static void bothSidesSumInsteadOfTakingMaximumOrMultiplyingTwice(GameTestHelper helper) {
-        double[][] cases = {{0, 0, 10}, {10, 0, 28.963617}, {0, 10, 28.963617},
-                {10, 10, 35.939941}, {20, 10, 38.506388}};
+    public static void bothSidesSumAfterArmorAndAbsorption(GameTestHelper helper) {
+        // Attacker and victim Descent, armor, absorption, raw damage, expected health loss.
+        double[][] cases = {{0, 0, 0, 0, 10, 10}, {10, 0, 0, 0, 10, 28.963617},
+                {0, 10, 0, 0, 10, 28.963617}, {10, 10, 0, 0, 10, 35.939941},
+                {20, 10, 0, 0, 10, 38.506388},
+                // Armor reduces 20 to 12, absorption takes 2, Descent scales the remaining 10.
+                {10, 0, 20, 2, 20, 28.963617}, {10, 0, 20, 100, 5, 0}};
         for (double[] row : cases) {
             Cow attacker = cow(helper, row[0]);
             Cow victim = cow(helper, row[1]);
-            hit(helper, victim, victim.damageSources().mobAttack(attacker), 10, row[2]);
+            victim.getAttribute(Attributes.ARMOR).setBaseValue(row[2]);
+            victim.setAbsorptionAmount((float) row[3]);
+            hit(helper, victim, victim.damageSources().mobAttack(attacker), (float) row[4], row[5]);
         }
-        helper.succeed();
-    }
-
-    @GameTest(template = "test_empty", batch = "descent")
-    public static void multiplierRunsAfterArmorAndAbsorption(GameTestHelper helper) {
-        Cow attacker = cow(helper, 10);
-        Cow victim = cow(helper, 0);
-        victim.getAttribute(Attributes.ARMOR).setBaseValue(20);
-        victim.setAbsorptionAmount(2);
-        // Armor reduces 20 to 12; absorption takes 2; Descent scales the remaining 10.
-        hit(helper, victim, victim.damageSources().mobAttack(attacker), 20, 28.963617);
-        victim.setAbsorptionAmount(100);
-        hit(helper, victim, victim.damageSources().mobAttack(attacker), 5, 0);
         helper.succeed();
     }
 

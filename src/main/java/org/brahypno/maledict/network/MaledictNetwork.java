@@ -61,7 +61,7 @@ public final class MaledictNetwork {
      * <p>28 -> 29: Altar snapshots identify the Lover's Axe and its spawned item entity.
      * <p>29 -> 30: World-specific amalgam palette and representative ingots.
      */
-    private static final String PROTOCOL = "30";
+    private static final String PROTOCOL = "31";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -165,6 +165,14 @@ public final class MaledictNetwork {
         CHANNEL.registerMessage(22, YaldabaothSkyPacket.class,
                                 YaldabaothSkyPacket::encode, YaldabaothSkyPacket::decode,
                                 YaldabaothSkyPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(24, FallenCollapsePacket.class,
+                                FallenCollapsePacket::encode, FallenCollapsePacket::decode,
+                                FallenCollapsePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void sendFallenCollapse(LivingEntity victim) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> victim),
+                     new FallenCollapsePacket(victim.getId()));
     }
 
     public static void sendAmalgamPalette(ServerPlayer player, AmalgamPalettePacket packet) {

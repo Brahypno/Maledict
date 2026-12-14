@@ -1,5 +1,8 @@
 # 01 — 腐败符文可行性评审
 
+> 历史设计记录。下文的旧休眠量转化顺序、固定转化率和固定崩解上限已被替换。
+> 当前规则及结算示例见[堕落符文](../../mechanics/rune-of-the-fallen.md)。
+
 对象：`corruption_rune_mechanic_design.md`（用户提供，Downloads）。
 环境：Minecraft 1.20.1 / Forge 47.4.23 / Curios / Malum（本仓库 Maledict）。
 

@@ -14,14 +14,6 @@ import net.minecraft.nbt.CompoundTag;
  */
 public final class CorruptionState {
 
-    /**
-     * 每次新 gain 把「旧 D」的多少转入 A（原文 §5 的 Dormant → Active）。
-     *
-     * <p>用旧 D 而不是加完本次 gain 之后的 D，是用户裁定的：本次新来的那一份不参与本次转化，
-     * 否则第一次治疗就当场把自己的一半变成活性腐败，等于第一次就受罚（原文 §2.2 与 Invariant B）。
-     */
-    public static final float DORMANT_TO_ACTIVE_RATIO = 0.5F;
-
     /** 距上一次产生新腐败多久之后才开始净化（tick）。反复求增益会不断把这个计时推后。 */
     public static final int PURIFICATION_IDLE_TICKS = 100;
 
@@ -50,17 +42,18 @@ public final class CorruptionState {
     }
 
     /**
-     * 记一次有效增益：先把**旧 D** 的一半转进 A，再把本次折算出的腐败量并进 D。
+     * 先计入本次有效回血，再按回血时的堕落转化率激活全部休眠腐败中的相应份额。
      *
      * <p>调用前先 {@link #purify}，免得把「上一段空闲期该净化的量」和这次 gain 混在一起。
      */
-    public void gain(float amount, long now) {
+    public void gain(float amount, float activationRatio, long now) {
         if (amount <= 0.0F || !Float.isFinite(amount)) {
             return;
         }
-        float transferred = dormant * DORMANT_TO_ACTIVE_RATIO;
+        dormant += amount;
+        float transferred = dormant * activationRatio;
         active += transferred;
-        dormant += amount - transferred;
+        dormant -= transferred;
         lastGainTick = now;
     }
 
