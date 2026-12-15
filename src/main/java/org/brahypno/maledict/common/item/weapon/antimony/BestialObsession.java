@@ -31,6 +31,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.brahypno.maledict.client.item.weapon.antimony.GloamAntimonyTooltip;
 import org.brahypno.maledict.config.MaledictConfig;
+import org.brahypno.maledict.network.BestialClawPacket;
 import org.brahypno.maledict.network.MaledictNetwork;
 
 import java.util.List;
@@ -80,10 +81,14 @@ public final class BestialObsession {
             previous = null;
         }
         int hits = previous == null ? 0 : previous.hits();
-        if (strike(stack, player, entity, target, Math.min(hits, MAX_BONUS_STEPS))) {
+        int step = Math.min(hits, MAX_BONUS_STEPS);
+        // The hit can move or remove a part and consume the last point of weapon durability.
+        var impact = BestialClawPacket.capture(player, entity, target, stack, step, hits == MAX_BONUS_STEPS);
+        if (strike(stack, player, entity, target, step)) {
             int next = Math.min(hits + 1, MAX_BONUS_STEPS + 1);
             CHAINS.put(player, new Chain(target.getUUID(), target.level().dimension(), next, now + WINDOW_TICKS));
-            sync(player, Math.min(next - 1, MAX_BONUS_STEPS));
+            sync(player, step);
+            MaledictNetwork.sendBestialClaw((ServerLevel) player.level(), impact);
         }
         return true;
     }
