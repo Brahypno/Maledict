@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.Mth;
@@ -61,7 +62,7 @@ public final class MaledictNetwork {
      * <p>28 -> 29: Altar snapshots identify the Lover's Axe and its spawned item entity.
      * <p>29 -> 30: World-specific amalgam palette and representative ingots.
      */
-    private static final String PROTOCOL = "34";
+    private static final String PROTOCOL = "35";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -175,6 +176,16 @@ public final class MaledictNetwork {
                                 InvocationPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(27, BestialClawPacket.class, BestialClawPacket::encode, BestialClawPacket::decode,
                                 BestialClawPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(28, BowFlightPacket.class, BowFlightPacket::encode, BowFlightPacket::decode,
+                                BowFlightPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void trackBowArrow(ServerPlayer viewer, BowFlightPacket packet) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> viewer), packet);
+    }
+
+    public static void sendBowPassage(AbstractArrow arrow, BowFlightPacket packet) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> arrow), packet);
     }
 
     public static void sendBestialClaw(ServerLevel level, BestialClawPacket packet) {

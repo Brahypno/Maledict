@@ -20,6 +20,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import org.brahypno.maledict.registry.MaledictEnchantments;
 import org.brahypno.maledict.registry.MaledictEntities;
+import org.brahypno.maledict.registry.MaledictItems;
 
 public final class RemembranceBowItem extends BowItem {
     private static final float DRAW_SPEED_MULTIPLIER = 2.0F;
@@ -119,7 +120,7 @@ public final class RemembranceBowItem extends BowItem {
             AbstractArrow arrow = customArrow(arrowItem.createArrow(level, ammunition, player));
             RemembranceBowProjectileEffect.markForSoulExposure(arrow);
             int reminiscenceLevel = EnchantmentHelper.getItemEnchantmentLevel(MaledictEnchantments.REMINISCENCE.get(), bow);
-            RemembranceBowProjectileEffect.markForPhasing(arrow, 2.0D + reminiscenceLevel);
+            RemembranceBowProjectileEffect.markForPhasing(arrow, 2.0D + reminiscenceLevel, bow.is(MaledictItems.ELEGY_BOW.get()));
             arrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F,
                                     power * 3.0F * ARROW_SPEED_MULTIPLIER, 1.0F);
             if (power == 1.0F){

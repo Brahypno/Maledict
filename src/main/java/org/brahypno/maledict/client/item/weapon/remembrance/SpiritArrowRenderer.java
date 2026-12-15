@@ -36,6 +36,15 @@ public class SpiritArrowRenderer extends ArrowRenderer<SpiritArrowEntity> {
             SpiritArrowEntity entity, float entityYaw, float partialTick,
             PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         var spiritType = entity.getArrowType().getSpiritType();
+        if (!BowFlightEffects.hasBowTrail(entity)) {
+            renderSpiritTrail(entity, partialTick, poseStack);
+        }
+        renderColor = spiritType.getItemColor();
+        super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+    }
+
+    private static void renderSpiritTrail(SpiritArrowEntity entity, float partialTick, PoseStack poseStack) {
+        var spiritType = entity.getArrowType().getSpiritType();
         var trailRenderType = LodestoneRenderTypeRegistry.ADDITIVE_TEXTURE_TRIANGLE
                 .applyAndCache(MalumRenderTypeTokens.CONCENTRATED_TRAIL);
         var trailBuilder = VFXBuilders.createWorld().setRenderType(trailRenderType);
@@ -48,9 +57,6 @@ public class SpiritArrowRenderer extends ArrowRenderer<SpiritArrowEntity> {
                 poseStack, trailBuilder, entity.spinningTrailPointBuilder, entity,
                 spiritType.getPrimaryColor(), spiritType.getSecondaryColor(),
                 visualScale, partialTick);
-
-        renderColor = spiritType.getItemColor();
-        super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
     }
 
     @Override

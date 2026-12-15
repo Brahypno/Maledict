@@ -1,6 +1,12 @@
 package org.brahypno.maledict.common.item.weapon.remembrance;
 
 import com.sammy.malum.core.handlers.SoulDataHandler;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import org.brahypno.maledict.network.BowFlightPacket;
+import org.brahypno.maledict.network.MaledictNetwork;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.phys.AABB;
@@ -19,6 +25,7 @@ public final class RemembranceBowProjectileEffect {
     private static final String EXPOSE_SOUL = Maledict.MODID + ":expose_soul";
     private static final String PHASE_COUNT = Maledict.MODID + ":phase_count";
     private static final String PHASE_RANGE = Maledict.MODID + ":phase_range";
+    private static final String ELEGY = Maledict.MODID + ":elegy_trail";
     private static final double SEARCH_STEP = 0.05D;
 
     public static void markForSoulExposure(AbstractArrow arrow) {
@@ -36,9 +43,19 @@ public final class RemembranceBowProjectileEffect {
         }
     }
 
-    public static void markForPhasing(AbstractArrow arrow, double range) {
+    public static void markForPhasing(AbstractArrow arrow, double range, boolean elegy) {
+        arrow.getPersistentData().putBoolean(ELEGY, elegy);
         arrow.getPersistentData().putInt(PHASE_COUNT, 1);
         arrow.getPersistentData().putDouble(PHASE_RANGE, range);
+    }
+
+    @SubscribeEvent
+    public static void trackFlight(PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof ServerPlayer viewer && event.getTarget() instanceof AbstractArrow arrow
+                && arrow.getPersistentData().contains(ELEGY)) {
+            MaledictNetwork.trackBowArrow(viewer, new BowFlightPacket(arrow.getId(),
+                    arrow.getPersistentData().getBoolean(ELEGY), null));
+        }
     }
 
     @SubscribeEvent
@@ -73,6 +90,15 @@ public final class RemembranceBowProjectileEffect {
         arrow.setDeltaMovement(velocity);
         arrow.hasImpulse = true;
         event.setCanceled(true);
+        if (event.getRayTraceResult() instanceof BlockHitResult entry) {
+            // The first collision-free arrow position lies beyond the wall. Trace back to its actual surface.
+            var surface = arrow.level().clip(new ClipContext(exit, impact.subtract(direction.scale(.01)),
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, arrow));
+            var passage = new BowFlightPacket.Passage(impact, entry.getDirection(), surface.getLocation(),
+                    surface.getDirection(), exit);
+            MaledictNetwork.sendBowPassage(arrow, new BowFlightPacket(arrow.getId(),
+                    arrow.getPersistentData().getBoolean(ELEGY), passage));
+        }
     }
 
     private static Vec3 findExit(AbstractArrow arrow, Vec3 impact, Vec3 direction, double range) {
