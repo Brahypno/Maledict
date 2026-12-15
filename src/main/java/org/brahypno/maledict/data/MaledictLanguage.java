@@ -1107,6 +1107,7 @@ public final class MaledictLanguage extends LanguageProvider {
         addItem(MaledictItems.AUFHEBEN_LIGHTWARD_CHESTPLATE, "扬弃逐光胸甲", "Aufheben Lightward Chestplate");
         addItem(MaledictItems.AUFHEBEN_LIGHTWARD_LEGGINGS, "扬弃逐光护腿", "Aufheben Lightward Leggings");
         addItem(MaledictItems.AUFHEBEN_LIGHTWARD_BOOTS, "扬弃逐光靴子", "Aufheben Lightward Boots");
+        add("tooltip.maledict.aufheben_lightward.broken", "已损坏，修复后可用", "Broken — repair to use");
         add("tooltip.maledict.aufheben_lightward.set", "套装效果（%s/6）", "Set effect (%s/6)");
         add("tooltip.maledict.aufheben_lightward.composition", "扬弃逐光套装组成：", "Aufheben Lightward set:");
         add("tooltip.maledict.aufheben_lightward.composition.armor",

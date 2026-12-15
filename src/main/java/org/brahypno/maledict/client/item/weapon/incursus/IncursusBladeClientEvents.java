@@ -26,6 +26,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
+import org.brahypno.maledict.common.item.equipment.lightward.LightwardSet;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeEffects;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusSpiritInfusion;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusUpgradeCurve;
@@ -166,7 +167,7 @@ public final class IncursusBladeClientEvents {
         // 所以按住期间重复来的那一份只压掉原版出手：不再发包、不摆手、也不清蓄力。
         // 一次按下仍然是一刀，轻点照原版规则出弱刀——出伤层不加频率闸。
         event.setCanceled(true);
-        if (attackLatched){
+        if (attackLatched || LightwardSet.isBroken(minecraft.player.getMainHandItem())){
             // 摆手开关默认是 true，而且取消与否都生效；不显式关掉的话，按住时手臂仍会每 tick 摆一次。
             event.setSwingHand(false);
             return;

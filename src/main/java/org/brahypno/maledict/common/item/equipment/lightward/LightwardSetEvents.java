@@ -9,6 +9,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.ItemAttributeModifierEvent;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -29,6 +32,21 @@ import java.util.UUID;
  */
 @Mod.EventBusSubscriber(modid = Maledict.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class LightwardSetEvents {
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void removeBrokenAttributes(ItemAttributeModifierEvent event) {
+        if (LightwardSet.isBroken(event.getItemStack())) event.clearModifiers();
+    }
+
+    @SubscribeEvent
+    public static void preventBrokenAttack(AttackEntityEvent event) {
+        if (LightwardSet.isBroken(event.getEntity().getMainHandItem())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void preventBrokenMining(PlayerInteractEvent.LeftClickBlock event) {
+        if (LightwardSet.isBroken(event.getItemStack())) event.setCanceled(true);
+    }
+
     /**
      * 固定 UUID：每 tick 都按它查重，换 UUID 会叠出一堆修饰符。
      */

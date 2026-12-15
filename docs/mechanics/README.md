@@ -14,6 +14,7 @@
 | [incursus-altar.md](incursus-altar.md) | 神侵恶刃的四阶段铸造演出、基座脉冲与方尖碑回震 |
 | [incursus-swing-range.md](incursus-swing-range.md) | 神侵恶刃的近战范围：一个半径管命中与腰环，极端数值怎么收 |
 | [incursus-swing-rate.md](incursus-swing-rate.md) | 神侵恶刃的出手频率：一次按下=一刀，出伤层为什么不设频率闸 |
+| [lightward-durability.md](lightward-durability.md) | 神侵恶刃、扬弃逐光护甲和恋人之斧的损坏与修复 |
 | [lightward-transfer.md](lightward-transfer.md) | 扬弃逐光 5 级：恶刃打中认主的生物时，主人也吃同额的一刀 |
 | [wisdom-sacrifice.md](wisdom-sacrifice.md) | 牺牲仪式与渡鸦取眼：九天九夜的账、一次结清、成就何时到账 |
 | [age-of-enlightenment.md](age-of-enlightenment.md) | 启蒙时代：近战倍率，不是强制暴击 |

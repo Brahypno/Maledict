@@ -14,6 +14,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.brahypno.changelib.DamageHelper.DamageRequestEvent;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.item.equipment.lightward.LightwardSet;
 import org.brahypno.maledict.config.MaledictConfig;
 import org.brahypno.maledict.registry.MaledictAttributes;
 import team.lodestar.lodestone.helpers.EntityHelper;
@@ -29,7 +30,7 @@ public final class IncursusBladeEffects {
     @SubscribeEvent
     public static void applyWickedCriticalDamage(CriticalHitEvent event) {
         ItemStack weapon = event.getEntity().getMainHandItem();
-        if (!(weapon.getItem() instanceof IncursusBladeItem)){
+        if (!(weapon.getItem() instanceof IncursusBladeItem) || LightwardSet.isBroken(weapon)){
             return;
         }
         float bonus = (float) IncursusBladeItem.getStat(weapon, IncursusBladeItem.WICKED_CRITICAL_DAMAGE) / 100.0f;
@@ -48,7 +49,7 @@ public final class IncursusBladeEffects {
             return;
         }
         ItemStack weapon = event.attacker().getMainHandItem();
-        if (!(weapon.getItem() instanceof IncursusBladeItem)){
+        if (!(weapon.getItem() instanceof IncursusBladeItem) || LightwardSet.isBroken(weapon)){
             return;
         }
         IncursusBladeItem.DamageTier tier = IncursusBladeItem.damageTier(weapon);
@@ -63,7 +64,7 @@ public final class IncursusBladeEffects {
             return;
         }
         ItemStack weapon = attacker.getMainHandItem();
-        if (!(weapon.getItem() instanceof IncursusBladeItem)){
+        if (!(weapon.getItem() instanceof IncursusBladeItem) || LightwardSet.isBroken(weapon)){
             return;
         }
         int bonus = infernalLootingBonus(IncursusBladeItem.getStat(weapon, IncursusBladeItem.INFERNAL_POWER));

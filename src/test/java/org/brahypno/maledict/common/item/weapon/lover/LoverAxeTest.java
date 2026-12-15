@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -18,6 +19,7 @@ import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import org.brahypno.changelib.DamageHelper.DamageRequestEvent;
+import org.brahypno.maledict.common.item.equipment.lightward.LightwardSet;
 import org.brahypno.maledict.registry.MaledictAttributes;
 import org.brahypno.maledict.registry.MaledictItems;
 import team.lodestar.lodestone.registry.common.LodestoneAttributeRegistry;
@@ -65,11 +67,44 @@ public final class LoverAxeTest {
         helper.assertTrue(player.cooldownReset, "Left-click replacement resets attack cooldown");
         ChargedPlayer falling = player(helper);
         falling.getMainHandItem().enchant(Enchantments.SHARPNESS, 5);
+        falling.getMainHandItem().setDamageValue(weapon.getMaxDamage() - 3);
+        falling.getMainHandItem().enchant(Enchantments.MENDING, 1);
         falling.fallDistance = 1;
         falling.setOnGround(false);
         Cow criticalTarget = cow(helper);
         falling.attack(criticalTarget);
         equal(helper, 79.5, criticalTarget.getHealth(), "Falling crit multiplies melee damage before Sharpness and magic");
+        ItemStack worn = falling.getMainHandItem();
+        helper.assertTrue(!worn.isEmpty() && LightwardSet.isBroken(worn), "Last axe hit leaves a broken axe");
+        falling.attack(criticalTarget);
+        equal(helper, 79.5, criticalTarget.getHealth(), "Broken axe cannot attack");
+        equal(helper, 0, worn.getEnchantmentLevel(Enchantments.SHARPNESS), "Sharpness suspended");
+        equal(helper, 1, worn.getEnchantmentLevel(Enchantments.MENDING), "Mending remains available");
+        helper.assertTrue(!worn.getAllEnchantments().containsKey(Enchantments.SHARPNESS),
+                "Bulk enchantment queries must also ignore Sharpness");
+        for (var item : List.of(MaledictItems.LOVER_AXE.get(), MaledictItems.INCURSUS_BLADE.get(),
+                MaledictItems.AUFHEBEN_LIGHTWARD_HELMET.get(), MaledictItems.AUFHEBEN_LIGHTWARD_CHESTPLATE.get(),
+                MaledictItems.AUFHEBEN_LIGHTWARD_LEGGINGS.get(), MaledictItems.AUFHEBEN_LIGHTWARD_BOOTS.get())) {
+            ItemStack stack = item.getDefaultInstance();
+            EquipmentSlot slot = LivingEntity.getEquipmentSlotForItem(stack);
+            stack.setDamageValue(stack.getMaxDamage() - 3);
+            stack.hurtAndBreak(5, player, owner -> helper.fail("Unexpected break of " + item));
+            stack.hurtAndBreak(1, player, owner -> helper.fail("Repeated break of " + item));
+            equal(helper, 1, stack.getMaxDamage() - stack.getDamageValue(), "Durability floor of " + item);
+            helper.assertTrue(!LightwardSet.isSetPiece(stack) && stack.getAttributeModifiers(slot).isEmpty(),
+                    "Broken equipment must lose set membership and attributes: " + item);
+            stack.setDamageValue(stack.getDamageValue() - 1);
+            helper.assertTrue(LightwardSet.isSetPiece(stack) && !stack.getAttributeModifiers(slot).isEmpty(),
+                    "Repair must restore set membership and attributes: " + item);
+        }
+        worn.setDamageValue(worn.getDamageValue() - 1);
+        equal(helper, 5, worn.getEnchantmentLevel(Enchantments.SHARPNESS), "Repair restores Sharpness");
+        worn.enchant(Enchantments.UNBREAKING, 3);
+        worn.hurt(2, RandomSource.create(0), null);
+        equal(helper, 2, worn.getMaxDamage() - worn.getDamageValue(), "Unbreaking can prevent shutdown");
+        ItemStack meltfall = MaledictItems.MELTFALL_AXE.get().getDefaultInstance();
+        helper.assertTrue(meltfall.hurt(meltfall.getMaxDamage(), player.getRandom(), null),
+                "Meltfall still breaks normally");
         helper.succeed();
     }
 

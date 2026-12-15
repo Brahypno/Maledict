@@ -97,6 +97,7 @@ public final class IncursusBladeItem extends MagicScytheItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (LightwardSet.isBroken(stack)) return InteractionResultHolder.fail(stack);
         if (stack.getEnchantmentLevel(EnchantmentRegistry.REBOUND.get()) > 0){
             IncursusBladeEnchantments.throwScythe(level, player, hand, stack);
             return InteractionResultHolder.success(stack);
@@ -215,7 +216,7 @@ public final class IncursusBladeItem extends MagicScytheItem {
 
     @Override
     public void hurtEvent(LivingHurtEvent event, LivingEntity attacker, LivingEntity target, ItemStack stack) {
-        if (attacker.level().isClientSide() || attacker.getMainHandItem() != stack){
+        if (attacker.level().isClientSide() || attacker.getMainHandItem() != stack || LightwardSet.isBroken(stack)){
             return;
         }
 
@@ -481,7 +482,9 @@ public final class IncursusBladeItem extends MagicScytheItem {
         return SpiritTypeRegistry.UMBRAL_SPIRIT;
     }
 
-    public boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {return true;}
+    public boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
+        return !LightwardSet.isBroken(stack);
+    }
 
     public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
         return Math.min(amount, 20);

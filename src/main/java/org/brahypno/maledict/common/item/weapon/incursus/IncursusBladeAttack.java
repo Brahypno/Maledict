@@ -47,7 +47,7 @@ public final class IncursusBladeAttack {
 
     public static void perform(ServerPlayer player) {
         ItemStack weapon = player.getMainHandItem();
-        if (player.isSpectator() || !(weapon.getItem() instanceof IncursusBladeItem)){
+        if (player.isSpectator() || !(weapon.getItem() instanceof IncursusBladeItem) || LightwardSet.isBroken(weapon)){
             return;
         }
 
@@ -85,6 +85,7 @@ public final class IncursusBladeAttack {
         boolean attacked = false;
         boolean critical = false;
         for (Entity target : targets) {
+            if (LightwardSet.isBroken(weapon)) break;
             boolean finishing = !target.isAlive();
             if (finishing && (!finalTier || !canFinishDepletedTarget(target))){
                 continue;

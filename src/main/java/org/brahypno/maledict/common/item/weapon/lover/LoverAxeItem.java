@@ -5,6 +5,9 @@ import com.google.common.collect.Multimap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraftforge.common.ToolAction;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -76,7 +79,18 @@ public final class LoverAxeItem extends AxeItem {
     }
 
     @Override
+    public boolean canPerformAction(ItemStack stack, ToolAction action) {
+        return !LightwardSet.isBroken(stack) && super.canPerformAction(stack, action);
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        return LightwardSet.isBroken(context.getItemInHand()) ? InteractionResult.FAIL : super.useOn(context);
+    }
+
+    @Override
     public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {
+        if (LightwardSet.isBroken(stack)) return true;
         if (!(entity instanceof LivingEntity))
             return false;
         if (player.level().isClientSide()){

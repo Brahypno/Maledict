@@ -14,11 +14,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.server.ServerLifecycleHooks;
 import org.brahypno.maledict.client.item.equipment.lightward.LightwardClientState;
 import org.brahypno.maledict.common.MaledictTags;
+import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
+import org.brahypno.maledict.registry.MaledictItems;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -60,20 +63,30 @@ public final class LightwardSet {
     private LightwardSet() {
     }
 
+    public static boolean retainsLastPoint(ItemStack stack) {
+        return stack.getItem() instanceof LightwardArmorItem
+                || stack.getItem() instanceof IncursusBladeItem
+                || stack.is(MaledictItems.LOVER_AXE.get());
+    }
+
+    public static boolean isBroken(ItemStack stack) {
+        return retainsLastPoint(stack) && stack.getDamageValue() >= stack.getMaxDamage() - 1;
+    }
+
     public static boolean isArmor(ItemStack stack) {
-        return !stack.isEmpty() && stack.is(MaledictTags.AUFHEBEN_LIGHTWARD_ARMOR);
+        return !stack.isEmpty() && stack.is(MaledictTags.AUFHEBEN_LIGHTWARD_ARMOR) && !isBroken(stack);
     }
 
     public static boolean isWeapon(ItemStack stack) {
-        return !stack.isEmpty() && stack.is(MaledictTags.AUFHEBEN_LIGHTWARD_WEAPONS);
+        return !stack.isEmpty() && stack.is(MaledictTags.AUFHEBEN_LIGHTWARD_WEAPONS) && !isBroken(stack);
     }
 
     public static boolean isBlade(ItemStack stack) {
-        return !stack.isEmpty() && stack.is(MaledictTags.AUFHEBEN_LIGHTWARD_BLADES);
+        return !stack.isEmpty() && stack.is(MaledictTags.AUFHEBEN_LIGHTWARD_BLADES) && !isBroken(stack);
     }
 
     public static boolean isAxe(ItemStack stack) {
-        return !stack.isEmpty() && stack.is(MaledictTags.AUFHEBEN_LIGHTWARD_AXES);
+        return !stack.isEmpty() && stack.is(MaledictTags.AUFHEBEN_LIGHTWARD_AXES) && !isBroken(stack);
     }
 
     public static boolean isSetPiece(ItemStack stack) {
@@ -233,6 +246,9 @@ public final class LightwardSet {
     }
 
     public static int boostedEnchantmentLevel(ItemStack stack, Enchantment enchantment) {
+        if (isBroken(stack) && enchantment != Enchantments.MENDING && !enchantment.isCurse()){
+            return 0;
+        }
         int rawLevel = EnchantmentHelper.getTagEnchantmentLevel(enchantment, stack);
         if (rawLevel <= 0){
             return 0;
@@ -243,6 +259,10 @@ public final class LightwardSet {
     public static Map<Enchantment, Integer> boostedEnchantments(ItemStack stack) {
         Map<Enchantment, Integer> raw =
                 EnchantmentHelper.deserializeEnchantments(stack.getEnchantmentTags());
+        if (isBroken(stack)){
+            raw.keySet().removeIf(enchantment -> enchantment != Enchantments.MENDING && !enchantment.isCurse());
+            return raw;
+        }
         int bonus = enchantBonus(stack);
         if (bonus <= 0){
             return raw;
@@ -273,6 +293,9 @@ public final class LightwardSet {
      * 原版附魔行已被藏起，这里按 NBT 顺序补回；4 级起显示「有效等级（真实等级+增幅）」。
      */
     public static void appendEnchantments(ItemStack stack, List<Component> tooltip) {
+        if (isBroken(stack)){
+            tooltip.add(Component.translatable("tooltip.maledict.aufheben_lightward.broken").withStyle(ChatFormatting.RED));
+        }
         if (!shouldAppendEnchantments(stack)){
             return;
         }
