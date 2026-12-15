@@ -410,7 +410,7 @@ public final class IncursusBladeItem extends MagicScytheItem {
         dealTieredDamage(stack, target, source, damage, compensateDamage);
     }
 
-    private static boolean canTakeDamage(Entity target) {
+    static boolean canTakeDamage(Entity target) {
         return !(target instanceof LivingEntity livingTarget) || !livingTarget.isDeadOrDying();
     }
 

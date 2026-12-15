@@ -39,6 +39,7 @@ public final class MaledictConfig {
     public static final ForgeConfigSpec.ConfigValue<Object> ELDRITCH_UPGRADE_COST_EXPONENT;
     public static final ForgeConfigSpec.DoubleValue WICKED_UPGRADE_COST_COEFFICIENT;
     public static final ForgeConfigSpec.ConfigValue<Object> WICKED_UPGRADE_COST_EXPONENT;
+    public static final ForgeConfigSpec.BooleanValue INCURSUS_BOSS_COLLAPSE;
     public static final ForgeConfigSpec.BooleanValue INCURSUS_RIFT_ENABLED;
     public static final ForgeConfigSpec.BooleanValue INCURSUS_RIFT_SHADER;
     public static final ForgeConfigSpec.IntValue INCURSUS_RIFT_LIFETIME;
@@ -288,6 +289,12 @@ public final class MaledictConfig {
 
         ForgeConfigSpec.Builder clientBuilder = new ForgeConfigSpec.Builder();
         // Client item settings
+        clientBuilder.push("incursusBlade");
+        INCURSUS_BOSS_COLLAPSE = clientBuilder
+                .comment("Show the shattering black hole when an Incursus Blade melee critical hit kills a boss.",
+                         "Set to false to hide this effect on this client only. Damage is unchanged.")
+                .define("bossCollapse", true);
+        clientBuilder.pop();
         clientBuilder.push("incursusRift");
         INCURSUS_RIFT_ENABLED = clientBuilder
                 .comment("Use the Incursus Blade rift effect. False uses Malum slash particles.")

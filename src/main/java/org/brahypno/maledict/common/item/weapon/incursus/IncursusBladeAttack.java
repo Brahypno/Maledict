@@ -17,10 +17,12 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.ForgeMod;
+import net.minecraftforge.common.Tags;
 import net.minecraftforge.event.entity.player.CriticalHitEvent;
 import org.brahypno.changelib.DamageHelper.LivingTargetHelper;
 import org.brahypno.changelib.DamageHelper.method.EncodedHealthPool;
 import org.brahypno.changelib.DamageHelper.pipeline.PostHealthZeroFinalizer;
+import org.brahypno.changelib.HealthHelper.LedgerHealth;
 import org.brahypno.maledict.common.item.equipment.lightward.LightwardSet;
 import org.brahypno.maledict.network.MaledictNetwork;
 import org.brahypno.maledict.registry.MaledictSounds;
@@ -90,7 +92,7 @@ public final class IncursusBladeAttack {
             Swing swing = calculateDamage(player, weapon, target, channels.attack(), attackStrength, sweepingLevel);
             float damage = swing.damage();
             if (damage > 0.0f){
-                applyScytheMeleeDamage(player, weapon, target, damage, weaponTruth);
+                applyScytheMeleeDamage(player, weapon, target, swing, weaponTruth);
                 if (finishing){
                     continue;
                 }
@@ -99,7 +101,7 @@ public final class IncursusBladeAttack {
                     // 不需要另起伤害类型或另一条派发路径。
                     LivingEntity owner = ownerOf(target);
                     if (owner != null){
-                        applyScytheMeleeDamage(player, weapon, owner, damage, weaponTruth);
+                        applyScytheMeleeDamage(player, weapon, owner, new Swing(damage, false), weaponTruth);
                     }
                 }
                 if (target instanceof LivingEntity livingTarget){
@@ -166,14 +168,21 @@ public final class IncursusBladeAttack {
      * 依次派发，不再由这里探测或补偿。
      */
     private static void applyScytheMeleeDamage(
-            ServerPlayer player, ItemStack weapon, Entity target, float damage,
+            ServerPlayer player, ItemStack weapon, Entity target, Swing swing,
             boolean compensateDamage) {
-        IncursusBladeItem.applyTieredDamage(
+        if (!IncursusBladeItem.canTakeDamage(target)) return;
+        var result = IncursusBladeItem.dealTieredDamage(
                 weapon,
                 target,
                 DamageTypeHelper.create(player.level(), DamageTypeRegistry.SCYTHE_MELEE, player),
-                damage,
+                swing.damage(),
                 compensateDamage);
+        // Forge decides critical hits per target. The swing-wide flag only controls sound.
+        if (swing.critical() && target instanceof LivingEntity victim
+                && (victim instanceof LedgerHealth.Owner || victim.getType().is(Tags.EntityTypes.BOSSES))
+                && result.killConfirmed()) {
+            MaledictNetwork.sendIncursusCollapse(player.serverLevel(), victim);
+        }
     }
 
     /**
