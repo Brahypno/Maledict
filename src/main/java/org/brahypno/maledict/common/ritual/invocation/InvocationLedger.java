@@ -15,6 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
+import org.brahypno.maledict.network.InvocationPacket;
+import org.brahypno.maledict.network.MaledictNetwork;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -89,6 +91,8 @@ public final class InvocationLedger extends SavedData {
                 return;
             success = true;
             entries.remove(pos);
+            MaledictNetwork.sendInvocation(level, new InvocationPacket(pos, mob.position(),
+                    entry.definition.soulwood(), mob.getId()));
             level.sendParticles(ParticleTypes.SOUL, at.x, at.y + .8D, at.z, 40, .6D, .7D, .6D, .03D);
             level.playSound(null, pos, SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.BLOCKS, .7F, 1.2F);
         }
@@ -115,6 +119,8 @@ public final class InvocationLedger extends SavedData {
             if (!entry.refund){
                 if (level.getGameTime() % 5 == 0){
                     BlockPos center = pos.relative(entry.structure.direction(), 3);
+                    MaledictNetwork.sendInvocation(level, new InvocationPacket(pos, Vec3.atBottomCenterOf(center),
+                            entry.definition.soulwood(), InvocationPacket.ASSEMBLING));
                     level.sendParticles(entry.definition.soulwood() ? ParticleTypes.SOUL : ParticleTypes.ENCHANT,
                                         center.getX() + .5D, center.getY() + .6D, center.getZ() + .5D, 6, .6D, .5D, .6D, .01D);
                 }

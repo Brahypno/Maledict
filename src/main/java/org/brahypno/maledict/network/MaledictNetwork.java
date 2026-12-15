@@ -61,7 +61,7 @@ public final class MaledictNetwork {
      * <p>28 -> 29: Altar snapshots identify the Lover's Axe and its spawned item entity.
      * <p>29 -> 30: World-specific amalgam palette and representative ingots.
      */
-    private static final String PROTOCOL = "32";
+    private static final String PROTOCOL = "33";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -171,6 +171,14 @@ public final class MaledictNetwork {
         CHANNEL.registerMessage(25, IncursusCollapsePacket.class,
                                 IncursusCollapsePacket::encode, IncursusCollapsePacket::decode,
                                 IncursusCollapsePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(26, InvocationPacket.class, InvocationPacket::encode, InvocationPacket::decode,
+                                InvocationPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void sendInvocation(ServerLevel level, InvocationPacket packet) {
+        BlockPos base = packet.base();
+        CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(
+                base.getX() + .5, base.getY(), base.getZ() + .5, 48, level.dimension())), packet);
     }
 
     public static void sendIncursusCollapse(ServerLevel level, LivingEntity victim) {
