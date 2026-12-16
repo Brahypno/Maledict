@@ -322,6 +322,7 @@ public final class MaledictLanguage extends LanguageProvider {
         add("biome.maledict.blighted_desert", "腐枯沙漠", "Blighted Desert");
         add("biome.maledict.blighted_salt_flats", "腐枯盐原", "Blighted Salt Flats");
         add("biome.maledict.blighted_snowfields", "腐枯雪原", "Blighted Snowfields");
+        addItem(MaledictItems.HYLIC_MARROW, "凡性髓质", "Hylic Marrow");
         addItem(MaledictItems.GLOAM_ANTIMONY, "黯辉锑", "Gloam Antimony");
         add("malum.gui.book.entry." + GLOAM_ANTIMONY_ENTRY, "黯辉锑", "Gloam Antimony");
         add("malum.gui.book.entry." + GLOAM_ANTIMONY_ENTRY + ".description", "盲目且执迷", "Blind and Obsessed");
@@ -523,6 +524,7 @@ public final class MaledictLanguage extends LanguageProvider {
     }
 
     private void addRavenTranslations() {
+        add("entity.maledict.proliferant", "增生者", "The Proliferant");
         add("entity.maledict.raven", "渡鸦", "The Raven");
         add("entity.maledict.raven_feather", "渡鸦飞羽", "Raven Feather");
         addItem(MaledictItems.RAVEN_SPAWN_EGG, "渡鸦刷怪蛋", "The Raven Spawn Egg");

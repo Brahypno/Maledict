@@ -439,6 +439,9 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
             BiomeDefaultFeatures.plainsSpawns(mobs);
             mobs.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(MaledictEntities.RAVEN.get(), 12, 2, 4));
         }
+        if (saltFlats) {
+            mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MaledictEntities.PROLIFERANT.get(), 35, 1, 2));
+        }
         mobs.addSpawn(MobCategory.WATER_CREATURE, new MobSpawnSettings.SpawnerData(EntityType.SQUID, 3, 1, 4));
         mobs.addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(EntityType.COD, 10, 3, 6));
         mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.DROWNED, 5, 1, 1));

@@ -132,6 +132,12 @@
         "weight": 5
       },
       {
+        "type": "maledict:proliferant",
+        "maxCount": 2,
+        "minCount": 1,
+        "weight": 35
+      },
+      {
         "type": "minecraft:drowned",
         "maxCount": 1,
         "minCount": 1,

@@ -26,6 +26,7 @@ import org.brahypno.maledict.client.entity.demiurge.DemiurgeStatueRenderer;
 import org.brahypno.maledict.client.entity.demiurge.DemiurgeTearRenderer;
 import org.brahypno.maledict.client.entity.demiurge.PurpleSoulFireParticle;
 import org.brahypno.maledict.client.entity.raven.RavenFeatherRenderer;
+import org.brahypno.maledict.client.entity.proliferant.ProliferantRenderer;
 import org.brahypno.maledict.client.entity.raven.RavenModel;
 import org.brahypno.maledict.client.entity.raven.RavenRenderer;
 import org.brahypno.maledict.client.entity.raven.RavenShoulderLayer;
@@ -144,6 +145,7 @@ public final class MaledictClientSetup {
         event.registerEntityRenderer(MaledictEntities.SPIRIT_ARROW.get(), SpiritArrowRenderer::new);
         event.registerEntityRenderer(MaledictEntities.PROBE_ARROW.get(), TippableArrowRenderer::new);
         event.registerEntityRenderer(MaledictEntities.PROBE_SPECTRAL_ARROW.get(), SpectralArrowRenderer::new);
+        event.registerEntityRenderer(MaledictEntities.PROLIFERANT.get(), ProliferantRenderer::new);
         event.registerEntityRenderer(MaledictEntities.RAVEN.get(), RavenRenderer::new);
         event.registerEntityRenderer(MaledictEntities.RAVEN_FEATHER.get(), RavenFeatherRenderer::new);
         event.registerEntityRenderer(MaledictEntities.FIRST_VICISSITUDE.get(), FirstVicissitudeBossRenderer::new);
@@ -195,6 +197,10 @@ public final class MaledictClientSetup {
 
     @SubscribeEvent
     public static void bakeLayers(EntityRenderersEvent.AddLayers event) {
+        if (event.getRenderer(net.minecraft.world.entity.EntityType.ZOMBIE)
+                instanceof net.minecraft.client.renderer.entity.ZombieRenderer zombie) {
+            zombie.addLayer(new ProliferantRenderer.GrowthLayer(zombie));
+        }
         GloamAntimonyArmorModel.bake(event.getEntityModels());
         LightwardArmorClientExtensions.bake(event.getEntityModels());
         ageOfEnlightenmentModel = new AgeOfEnlightenmentModel(

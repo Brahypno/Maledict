@@ -1,6 +1,8 @@
 package org.brahypno.maledict.common.realm;
 
+import com.sammy.malum.core.listeners.ReapingDataReloadListener;
 import com.sammy.malum.registry.common.block.BlockRegistry;
+import com.sammy.malum.registry.common.item.ItemRegistry;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -12,6 +14,18 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import org.brahypno.maledict.common.entity.proliferant.Proliferant;
+import org.brahypno.maledict.common.entity.proliferant.Proliferation;
+import org.brahypno.maledict.registry.MaledictEntities;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -153,12 +167,95 @@ public final class BlightedAridTest {
                 int y = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
                 var pos = new BlockPos(x, y, z);
                 if (!chunk.getBlockState(pos).is(crust)) continue;
+                if (flats && !flatsSalt) verifySaltFlatsPopulation(helper, realm, pos.above());
                 desertSalt |= desert;
                 flatsSalt |= flats;
             }
         }
         helper.assertTrue(desertSalt && flatsSalt, "New terrain exposes salt in the desert and salt flats");
         helper.succeed();
+    }
+
+    private static void verifySaltFlatsPopulation(GameTestHelper helper, ServerLevel realm, BlockPos pos) {
+        var pool = realm.registryAccess().registryOrThrow(Registries.BIOME).getOrThrow(BlightedRealm.SALT_FLATS)
+                .getMobSettings().getMobs(MobCategory.MONSTER);
+        helper.assertTrue(pool.unwrap().stream().anyMatch(entry -> entry.type == MaledictEntities.PROLIFERANT.get()),
+                "Salt flats spawn proliferants");
+        var zombie = EntityType.ZOMBIE.create(realm);
+        zombie.moveTo(pos, 0, 0);
+        zombie.setHealth(10);
+        var tick = new LivingEvent.LivingTickEvent(zombie);
+        for (int i = 0; i < 12000; i++) Proliferation.tick(tick);
+        helper.assertTrue(Proliferation.stage(zombie) == 1, "First ten minutes");
+        var away = EntityType.ZOMBIE.create(helper.getLevel());
+        away.load(zombie.saveWithoutId(new CompoundTag()));
+        var outside = new LivingEvent.LivingTickEvent(away);
+        for (int i = 0; i < 6000; i++) Proliferation.tick(outside);
+        zombie.load(away.saveWithoutId(new CompoundTag()));
+        for (int i = 0; i < 11999; i++) Proliferation.tick(tick);
+        helper.assertTrue(Proliferation.stage(zombie) == 1, "Travel must pause the clock");
+        Proliferation.tick(tick);
+        helper.assertTrue(Proliferation.stage(zombie) == 2, "Second ten minutes");
+        zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND));
+        zombie.setCustomName(net.minecraft.network.chat.Component.literal("Salt"));
+        // The sampled terrain can be outside entity tracking range. Observe the actual
+        // additions so cleanup also reaches entities in non-ticking chunks.
+        var spawned = new java.util.ArrayList<net.minecraft.world.entity.Entity>();
+        java.util.function.Consumer<EntityJoinLevelEvent> capture = event -> {
+            if (event.getLevel() == realm && event.getEntity().blockPosition().closerThan(pos, 2)) {
+                spawned.add(event.getEntity());
+            }
+        };
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, EntityJoinLevelEvent.class, capture);
+        try {
+            for (int i = 0; i < 12000; i++) Proliferation.tick(tick);
+            var adult = spawned.stream().filter(Proliferant.class::isInstance)
+                    .map(Proliferant.class::cast).findFirst().orElseThrow(() ->
+                            new AssertionError("No proliferant after 36000 active ticks " + zombie.getPersistentData()));
+            helper.assertTrue(zombie.isRemoved() && adult.getHealth() == 12, "Conversion preserves half health");
+            helper.assertTrue(adult.getName().getString().equals("Salt") && adult.getMainHandItem().isEmpty()
+                    && spawned.stream().filter(e -> e instanceof ItemEntity item
+                    && item.getItem().is(Items.DIAMOND)).count() == 1, "Keep name and drop held item once");
+            var reaping = ReapingDataReloadListener.REAPING_DATA.get(MaledictEntities.PROLIFERANT.getId());
+            helper.assertTrue(reaping != null && reaping.size() == 1
+                    && reaping.get(0).drop.test(MaledictItems.HYLIC_MARROW.get().getDefaultInstance())
+                    && reaping.get(0).chance == 0.25F && reaping.get(0).min == 1 && reaping.get(0).max == 1,
+                    "Malum should load the proliferant's hylic marrow drop");
+            var table = realm.getServer().getLootData().getLootTable(adult.getType().getDefaultLootTable());
+            var killer = EntityType.ZOMBIE.create(realm);
+            var params = new LootParams.Builder(realm)
+                    .withParameter(LootContextParams.THIS_ENTITY, adult)
+                    .withParameter(LootContextParams.ORIGIN, adult.position())
+                    .withParameter(LootContextParams.DAMAGE_SOURCE, realm.damageSources().mobAttack(killer))
+                    .withParameter(LootContextParams.KILLER_ENTITY, killer).create(LootContextParamSets.ENTITY);
+            var base = table.getRandomItems(params);
+            helper.assertTrue(base.size() == 1 && base.get(0).is(ItemRegistry.LIVING_FLESH.get())
+                    && base.get(0).getCount() <= 2, "Expected 1-2 living flesh, got " + base);
+            var sword = new ItemStack(Items.IRON_SWORD);
+            sword.enchant(Enchantments.MOB_LOOTING, 3);
+            killer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, sword);
+            int maximum = 0;
+            for (int seed = 1; seed <= 128; seed++) {
+                maximum = Math.max(maximum, table.getRandomItems(params, seed).get(0).getCount());
+            }
+            helper.assertTrue(maximum == 5, "Looting III maximum should be 5, got " + maximum);
+            for (int meal = 1; meal <= 3; meal++) {
+                var rival = MaledictEntities.PROLIFERANT.get().create(realm);
+                rival.moveTo(pos, 0, 0);
+                rival.setHealth(1);
+                int firstDrop = spawned.size();
+                adult.doHurtTarget(rival);
+                helper.assertTrue(spawned.subList(firstDrop, spawned.size()).stream().noneMatch(ItemEntity.class::isInstance),
+                        "Cannibalism should leave no items");
+                int stacks = Math.min(meal, 2);
+                helper.assertTrue(adult.getMaxHealth() == 24 + 2 * stacks
+                        && adult.getAttributeValue(Attributes.ATTACK_DAMAGE) == 4 + 0.5 * stacks,
+                        "Only the first two kills increase strength");
+            }
+        } finally {
+            MinecraftForge.EVENT_BUS.unregister(capture);
+            spawned.forEach(entity -> entity.discard());
+        }
     }
 
     @GameTest(template = "test_empty", batch = "blighted_realm")

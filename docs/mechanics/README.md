@@ -5,6 +5,7 @@
 
 | 页面 | 内容 |
 | --- | --- |
+| [proliferant.md](proliferant.md) | 增生者的异变、盐原生成与同类吞噬 |
 | [bow-passage.md](bow-passage.md) | 思念弓和哀歌弓的蓄力、箭速、穿墙与尾迹 |
 | [boss-combat-numbers.md](boss-combat-numbers.md) | 三个 Boss 的全部攻防数值、逐技能表、可直接改的数值总表（带 `文件:行号`） |
 | [boss-vitality.md](boss-vitality.md) | Boss 血量模型：权威池、单次命中上限、分阶穿透、各种回血、死亡与击杀 |

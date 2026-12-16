@@ -1,5 +1,6 @@
 package org.brahypno.maledict.registry;
 
+import org.brahypno.maledict.common.entity.proliferant.Proliferant;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -117,6 +118,10 @@ public final class MaledictEntities {
                     .sized(1.25F, 3.5F).clientTrackingRange(8).updateInterval(1).noSave().noSummon().fireImmune()
                     .build("demiurge_pillar"));
 
+    public static final RegistryObject<EntityType<Proliferant>> PROLIFERANT =
+            ENTITY_TYPES.register("proliferant", () -> EntityType.Builder.of(Proliferant::new, MobCategory.MONSTER)
+                    .sized(0.94F, 2.05F).clientTrackingRange(8).build("proliferant"));
+
     public static final RegistryObject<EntityType<RavenEntity>> RAVEN =
             ENTITY_TYPES.register("raven", () -> EntityType.Builder
                     .of(RavenEntity::new, MobCategory.CREATURE)
@@ -180,11 +185,15 @@ public final class MaledictEntities {
         event.put(SOUL_ECHO.get(), SoulEchoEntity.createLivingAttributes().build());
         event.put(FIRST_VICISSITUDE.get(), FirstVicissitudeBossEntity.createAttributes().build());
         event.put(DEMIURGE_STATUE.get(), DemiurgeStatueEntity.createAttributes().build());
+        event.put(PROLIFERANT.get(), Proliferant.attributes().build());
         event.put(RAVEN.get(), RavenEntity.createAttributes().build());
     }
 
     @SubscribeEvent
     public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
+        event.register(PROLIFERANT.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Proliferant::checkMonsterSpawnRules,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(RAVEN.get(), SpawnPlacements.Type.ON_GROUND,
                        Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, RavenEntity::checkRavenSpawnRules,
                        SpawnPlacementRegisterEvent.Operation.REPLACE);
