@@ -58,7 +58,9 @@
       "maledict:ore_lumenfall_bismuth_large",
       "maledict:ore_lumenfall_bismuth_small"
     ],
-    [],
+    [
+      "maledict:silent_vent"
+    ],
     [
       "minecraft:spring_water",
       "minecraft:spring_lava"

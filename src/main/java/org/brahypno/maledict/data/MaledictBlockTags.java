@@ -54,6 +54,8 @@ public final class MaledictBlockTags extends BlockTagsProvider {
                 MaledictBlocks.BLIGHTED_SANDSTONE.get(), MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(),
                 MaledictBlocks.PALE_SALT_CRUST.get());
         tag(BlockTags.WITHER_IMMUNE).add(MaledictBlocks.UMBRAL_SPIRITED_GLASS.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.VENTSTONE.get(),
+                MaledictBlocks.SULFUROUS_SEDIMENT.get(), MaledictBlocks.ASHEN_SULFUR_CLUSTER.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.CRYING_TAINTED_ROCK.get(),
                 MaledictBlocks.CRYING_TWISTED_ROCK.get());
         tag(com.sammy.malum.registry.common.block.BlockTagRegistry.TAINTED_ROCK)

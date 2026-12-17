@@ -157,6 +157,13 @@ public final class MaledictItems {
     public static final RegistryObject<Item> BONE_SPIKE = ITEMS.register("bone_spike", () -> new Item(new Item.Properties()));
     public static final RegistryObject<ArrowItem> BONE_ARROW = ITEMS.register("bone_arrow", BoneArrow.Ammo::new);
     public static final RegistryObject<Item> HYLIC_MARROW = ITEMS.register("hylic_marrow", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> ASHEN_SULFUR = ITEMS.register("ashen_sulfur", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> VENTSTONE = ITEMS.register("ventstone",
+            () -> new BlockItem(MaledictBlocks.VENTSTONE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SULFUROUS_SEDIMENT = ITEMS.register("sulfurous_sediment",
+            () -> new BlockItem(MaledictBlocks.SULFUROUS_SEDIMENT.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ASHEN_SULFUR_CLUSTER = ITEMS.register("ashen_sulfur_cluster",
+            () -> new BlockItem(MaledictBlocks.ASHEN_SULFUR_CLUSTER.get(), new Item.Properties()));
     public static final RegistryObject<Item> GLOAM_ANTIMONY = ITEMS.register("gloam_antimony", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> TAINTED_GLOAM_ANTIMONY_ORE = ITEMS.register("tainted_gloam_antimony_ore",
             () -> new BlockItem(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), new Item.Properties()));

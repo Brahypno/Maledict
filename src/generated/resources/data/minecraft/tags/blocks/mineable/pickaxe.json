@@ -2,6 +2,9 @@
   "values": [
     "maledict:blighted_sandstone",
     "maledict:blighted_ice",
+    "maledict:ventstone",
+    "maledict:sulfurous_sediment",
+    "maledict:ashen_sulfur_cluster",
     "maledict:crying_tainted_rock",
     "maledict:crying_twisted_rock",
     "maledict:reliquary_altar",

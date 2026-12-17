@@ -98,6 +98,9 @@ public final class MaledictItemModels extends ItemModelProvider {
         basicItem(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get());
         basicItem(MaledictItems.BONE_SPIKE.get());
         basicItem(MaledictItems.BONE_ARROW.get());
+        basicItem(MaledictItems.ASHEN_SULFUR.get());
+        withExistingParent("ashen_sulfur_cluster", mcLoc("item/generated"))
+                .texture("layer0", modLoc("block/ashen_sulfur_cluster"));
         basicItem(MaledictItems.GLOAM_ANTIMONY.get());
         for (String tool : new String[]{"sword", "pickaxe", "axe", "shovel", "hoe", "knife"}) {
             String name = "gloam_antimony_" + tool;

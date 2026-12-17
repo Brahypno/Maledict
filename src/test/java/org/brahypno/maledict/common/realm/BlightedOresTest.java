@@ -9,6 +9,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguratio
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.util.FakePlayerFactory;
@@ -37,9 +39,48 @@ public final class BlightedOresTest {
 
     @GameTest(template = "test_empty", batch = "blighted_realm")
     public static void realmOresDropThemselvesAndCraftIntoStorage(GameTestHelper helper) {
+        verifySulfur(helper);
         verifyLeadOre(helper);
         verifyBismuthOre(helper);
         helper.succeed();
+    }
+
+    private static void verifySulfur(GameTestHelper helper) {
+        var state = MaledictBlocks.ASHEN_SULFUR_CLUSTER.get().defaultBlockState();
+        var pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        var pick = new ItemStack(Items.WOODEN_PICKAXE);
+        helper.assertTrue(state.requiresCorrectToolForDrops() && pick.isCorrectToolForDrops(state),
+                "Clusters require a pickaxe of any tier");
+        var silk = pick.copy();
+        silk.enchant(Enchantments.SILK_TOUCH, 1);
+        var intact = Block.getDrops(state, helper.getLevel(), pos, null, null, silk);
+        helper.assertTrue(intact.size() == 1 && intact.get(0).is(MaledictItems.ASHEN_SULFUR_CLUSTER.get()),
+                "Silk Touch preserves a placeable cluster");
+        var level = helper.getLevel();
+        level.setBlockAndUpdate(pos.below(), MaledictBlocks.VENTSTONE.get().defaultBlockState());
+        level.setBlockAndUpdate(pos, Block.byItem(intact.get(0).getItem()).defaultBlockState());
+        level.destroyBlock(pos.below(), false);
+        var detached = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1),
+                item -> item.getItem().is(MaledictItems.ASHEN_SULFUR.get()));
+        boolean droppedOne = detached.size() == 1 && detached.get(0).getItem().getCount() == 1;
+        detached.forEach(ItemEntity::discard);
+        helper.assertTrue(level.isEmptyBlock(pos) && droppedOne, "Loss of support drops one sulfur");
+        for (int fortune = 0; fortune <= 3; fortune++) {
+            var tool = pick.copy();
+            if (fortune > 0) tool.enchant(Enchantments.BLOCK_FORTUNE, fortune);
+            var params = new LootParams.Builder(helper.getLevel()).withParameter(LootContextParams.BLOCK_STATE, state)
+                    .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
+                    .withParameter(LootContextParams.TOOL, tool).create(LootContextParamSets.BLOCK);
+            var table = helper.getLevel().getServer().getLootData().getLootTable(state.getBlock().getLootTable());
+            int max = 0;
+            for (long seed = 1; seed <= 256; seed++) {
+                var drops = table.getRandomItems(params, seed);
+                helper.assertTrue(drops.size() == 1 && drops.get(0).is(MaledictItems.ASHEN_SULFUR.get()),
+                        "Mining a cluster yields sulfur");
+                max = Math.max(max, drops.get(0).getCount());
+            }
+            helper.assertTrue(max == 3 + fortune, "Each Fortune level adds at most one sulfur");
+        }
     }
 
     private static void verifyLeadOre(GameTestHelper helper) {

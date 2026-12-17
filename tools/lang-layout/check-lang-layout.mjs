@@ -159,6 +159,8 @@ const PAGES = {
   "malum.gui.book.entry.page.text.void.maledict.incursus_blade.2": "text",
   "malum.gui.book.entry.page.text.void.maledict.incursus_blade.3": "text",
   "malum.gui.book.entry.page.text.void.maledict.incursus_blade.4": "text",
+  "malum.gui.book.entry.page.text.void.maledict.ashen_sulfur.1": "headlineItem",
+  "malum.gui.book.entry.page.text.void.maledict.ashen_sulfur.2": "text",
   "malum.gui.book.entry.page.text.void.maledict.gloam_antimony.1": "headlineItem",
   "malum.gui.book.entry.page.text.void.maledict.gloam_antimony.2": "text",
   "malum.gui.book.entry.page.text.void.maledict.lumenfall_bismuth.1": "headlineItem",

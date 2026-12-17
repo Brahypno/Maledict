@@ -1,5 +1,9 @@
 package org.brahypno.maledict.data;
 
+import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
+import net.minecraft.world.level.storage.loot.predicates.MatchTool;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.data.loot.BlockLootSubProvider;
@@ -31,6 +35,13 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
+        dropSelf(MaledictBlocks.VENTSTONE.get());
+        dropSelf(MaledictBlocks.SULFUROUS_SEDIMENT.get());
+        add(MaledictBlocks.ASHEN_SULFUR_CLUSTER.get(), cluster -> createSilkTouchDispatchTable(cluster,
+                applyExplosionDecay(cluster, LootItem.lootTableItem(MaledictItems.ASHEN_SULFUR.get())
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3))
+                                .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(net.minecraft.tags.ItemTags.PICKAXES))))
+                        .apply(ApplyBonusCount.addBonusBinomialDistributionCount(Enchantments.BLOCK_FORTUNE, 0.5F, 0)))));
         dropSelf(MaledictBlocks.BLIGHTED_SAND.get());
         dropSelf(MaledictBlocks.BLIGHTED_SANDSTONE.get());
         dropSelf(MaledictBlocks.CRACKED_BLIGHTED_SOIL.get());
@@ -111,6 +122,9 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
                 MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(),
                 MaledictBlocks.AMALGAM.get(),
                 MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get(),
+                MaledictBlocks.VENTSTONE.get(),
+                MaledictBlocks.SULFUROUS_SEDIMENT.get(),
+                MaledictBlocks.ASHEN_SULFUR_CLUSTER.get(),
                 MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get(),
                 MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get(),

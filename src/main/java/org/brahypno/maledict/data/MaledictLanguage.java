@@ -64,6 +64,7 @@ public final class MaledictLanguage extends LanguageProvider {
     private static final String SOULBINDING_ATTACH_PAGE = "corrupt_maledict_soulbinding_rite";
     private static final String SOULBINDING_RELEASE_PAGE = "maledict_soulbinding_rite";
 
+    private static final String ASHEN_SULFUR_ENTRY = "void.maledict.ashen_sulfur";
     private static final String GLOAM_ANTIMONY_ENTRY = "void.maledict.gloam_antimony";
     private static final String LUMENFALL_BISMUTH_ENTRY = "void.maledict.lumenfall_bismuth";
     private static final String LUMENFALL_BISMUTH_STUDY_ENTRY = "void.maledict.lumenfall_bismuth_study";
@@ -323,7 +324,23 @@ public final class MaledictLanguage extends LanguageProvider {
         add("biome.maledict.blighted_salt_flats", "腐枯盐原", "Blighted Salt Flats");
         add("biome.maledict.blighted_snowfields", "腐枯雪原", "Blighted Snowfields");
         addItem(MaledictItems.HYLIC_MARROW, "凡性髓质", "Hylic Marrow");
+        addItem(MaledictItems.ASHEN_SULFUR, "烬硫", "Ashen Sulfur");
+        addBlock(MaledictBlocks.VENTSTONE, "排气岩", "Ventstone");
+        addBlock(MaledictBlocks.SULFUROUS_SEDIMENT, "硫质沉积岩", "Sulfurous Sediment");
+        addBlock(MaledictBlocks.ASHEN_SULFUR_CLUSTER, "烬硫晶簇", "Ashen Sulfur Cluster");
         addItem(MaledictItems.GLOAM_ANTIMONY, "黯辉锑", "Gloam Antimony");
+        add("malum.gui.book.entry." + ASHEN_SULFUR_ENTRY, "烬硫", "Ashen Sulfur");
+        add("malum.gui.book.entry." + ASHEN_SULFUR_ENTRY + ".description", "燃烧之志已然消亡", "The Will to Burn Is Dead");
+        add("malum.gui.book.entry.page.headline." + ASHEN_SULFUR_ENTRY, "烬硫", "Ashen Sulfur");
+        add("malum.gui.book.entry.page.text." + ASHEN_SULFUR_ENTRY + ".1",
+            "硫，乃物质之中潜藏的火焰， 亦是驱使万物趋向变化的内在 意志。",
+            "Sulfur is the fire hidden in matter, the will within all things that urges them to change.");
+        add("malum.gui.book.entry.page.text." + ASHEN_SULFUR_ENTRY + ".2",
+            "腐枯界地底，死寂排气口的岩 缘尚留有苍黄的硫晶。然而， 此地的硫早已失却其可燃之性 。纵使置于烈焰之中，亦不见 半点火光。此非燃烧所余之灰 烬，而是再也无从燃烧之物。",
+            "Deep beneath the Blighted Realm, pale yellow crystals still cling to the rims of silent vents. "
+            + "Yet the sulfur here has long since lost the power to burn. Even cast into a roaring fire, it gives off no flame of its own. "
+            + "These are no ashes left by fire. This is what can never burn again.");
+
         add("malum.gui.book.entry." + GLOAM_ANTIMONY_ENTRY, "黯辉锑", "Gloam Antimony");
         add("malum.gui.book.entry." + GLOAM_ANTIMONY_ENTRY + ".description", "盲目且执迷", "Blind and Obsessed");
         add("malum.gui.book.entry.page.headline." + GLOAM_ANTIMONY_ENTRY, "黯辉锑", "Gloam Antimony");

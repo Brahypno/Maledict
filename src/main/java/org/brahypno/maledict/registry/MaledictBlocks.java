@@ -102,6 +102,14 @@ public final class MaledictBlocks {
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DIAMOND_ORE)));
     public static final RegistryObject<Block> TWISTED_GLOAM_ANTIMONY_ORE = BLOCKS.register("twisted_gloam_antimony_ore",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_DIAMOND_ORE)));
+    public static final RegistryObject<Block> VENTSTONE = BLOCKS.register("ventstone",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE)));
+    public static final RegistryObject<Block> SULFUROUS_SEDIMENT = BLOCKS.register("sulfurous_sediment",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE)));
+    public static final RegistryObject<net.minecraft.world.level.block.AmethystClusterBlock> ASHEN_SULFUR_CLUSTER =
+            BLOCKS.register("ashen_sulfur_cluster", () -> new net.minecraft.world.level.block.AmethystClusterBlock(12, 2,
+                    BlockBehaviour.Properties.copy(Blocks.STONE).noOcclusion().noCollission()));
+
     public static final RegistryObject<Block> GLOAM_ANTIMONY_BLOCK = BLOCKS.register("gloam_antimony_block",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DIAMOND_BLOCK)));
     public static final RegistryObject<net.minecraft.world.level.block.AmethystClusterBlock> GLOAM_ANTIMONY_CLUSTER =

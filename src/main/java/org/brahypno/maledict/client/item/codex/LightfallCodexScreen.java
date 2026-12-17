@@ -37,6 +37,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
 
     private static final String WEEPING_WITHER = "void.maledict.weeping_wither";
     private static final String PITCH_BLACK_TOWER_ENTRY = "void.maledict.pitch_black_tower";
+    private static final String ASHEN_SULFUR_ENTRY = "void.maledict.ashen_sulfur";
     private static final String GLOAM_ANTIMONY_ENTRY = "void.maledict.gloam_antimony";
     private static final String LUMENFALL_BISMUTH_ENTRY = "void.maledict.lumenfall_bismuth";
     private static final String LUMENFALL_BISMUTH_STUDY_ENTRY = "void.maledict.lumenfall_bismuth_study";
@@ -145,6 +146,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         entries.add(buildWeepingWither());
         entries.add(buildPitchBlackTower());
         entries.add(buildSoulbindingRite());
+        entries.add(buildAshenSulfur());
         entries.add(buildGloamAntimony());
         entries.add(buildLumenfallBismuth());
         entries.add(buildLumenfallBismuthStudy());
@@ -202,6 +204,15 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
             builder.addPage(new SpiritRiteRecipePage(rite));
         }
         return builder.build();
+    }
+
+    private PlacedBookEntry buildAshenSulfur() {
+        var entry = BookEntry.build(ASHEN_SULFUR_ENTRY, -1, 5);
+        entry.configureWidget(widget -> widget.setIcon(MaledictItems.ASHEN_SULFUR).setStyle(BookWidgetStyle.SOULWOOD));
+        entry.addPage(new HeadlineTextItemPage(ASHEN_SULFUR_ENTRY, ASHEN_SULFUR_ENTRY + ".1",
+                                               MaledictItems.ASHEN_SULFUR.get()));
+        entry.addPage(new TextPage(ASHEN_SULFUR_ENTRY + ".2"));
+        return entry.build();
     }
 
     private PlacedBookEntry buildGloamAntimony() {
