@@ -42,6 +42,7 @@ public final class MaledictBiomeModifiers implements DataProvider {
         JsonArray monsters = new JsonArray();
         monsters.add(monster(MaledictEntities.PROLIFERANT.getId(), 35));
         monsters.add(monster(MaledictEntities.OSSIFEROUS.getId(), 30));
+        monsters.add(monster(MaledictEntities.MANYLIMB.getId(), 28));
         blight.add("spawners", monsters);
         return CompletableFuture.allOf(
                 DataProvider.saveStable(cache, modifier, output.json(

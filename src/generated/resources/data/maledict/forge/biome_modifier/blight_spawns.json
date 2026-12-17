@@ -13,6 +13,12 @@
       "maxCount": 2,
       "minCount": 1,
       "weight": 30
+    },
+    {
+      "type": "maledict:manylimb",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 28
     }
   ]
 }

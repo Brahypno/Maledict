@@ -1,5 +1,6 @@
 package org.brahypno.maledict.registry;
 
+import org.brahypno.maledict.common.entity.manylimb.Manylimb;
 import org.brahypno.maledict.common.entity.proliferant.Proliferant;
 import org.brahypno.maledict.common.entity.ossiferous.Ossiferous;
 import org.brahypno.maledict.common.entity.ossiferous.BoneArrow;
@@ -120,6 +121,10 @@ public final class MaledictEntities {
                     .sized(1.25F, 3.5F).clientTrackingRange(8).updateInterval(1).noSave().noSummon().fireImmune()
                     .build("demiurge_pillar"));
 
+    public static final RegistryObject<EntityType<Manylimb>> MANYLIMB =
+            ENTITY_TYPES.register("manylimb", () -> EntityType.Builder.of(Manylimb::new, MobCategory.MONSTER)
+                    .sized(1.35F, 0.9F).clientTrackingRange(8).build("manylimb"));
+
     public static final RegistryObject<EntityType<Ossiferous>> OSSIFEROUS =
             ENTITY_TYPES.register("ossiferous", () -> EntityType.Builder.of(Ossiferous::new, MobCategory.MONSTER)
                     .sized(1.35F, 1.65F).clientTrackingRange(8).build("ossiferous"));
@@ -196,12 +201,16 @@ public final class MaledictEntities {
         event.put(FIRST_VICISSITUDE.get(), FirstVicissitudeBossEntity.createAttributes().build());
         event.put(DEMIURGE_STATUE.get(), DemiurgeStatueEntity.createAttributes().build());
         event.put(OSSIFEROUS.get(), Ossiferous.attributes().build());
+        event.put(MANYLIMB.get(), Manylimb.attributes().build());
         event.put(PROLIFERANT.get(), Proliferant.attributes().build());
         event.put(RAVEN.get(), RavenEntity.createAttributes().build());
     }
 
     @SubscribeEvent
     public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
+        event.register(MANYLIMB.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Manylimb::canSpawn,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(OSSIFEROUS.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Ossiferous::checkMonsterSpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE);

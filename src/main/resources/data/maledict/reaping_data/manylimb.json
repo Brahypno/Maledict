@@ -1,0 +1,6 @@
+{
+  "registry_name": "maledict:manylimb",
+  "drops": [
+    { "ingredient": { "item": "maledict:hylic_marrow" }, "chance": 0.25, "min": 1, "max": 1 }
+  ]
+}

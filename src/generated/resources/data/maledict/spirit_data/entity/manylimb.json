@@ -1,0 +1,14 @@
+{
+  "primary_type": "aerial",
+  "registry_name": "maledict:manylimb",
+  "spirits": [
+    {
+      "count": 1,
+      "spirit": "wicked"
+    },
+    {
+      "count": 2,
+      "spirit": "aerial"
+    }
+  ]
+}

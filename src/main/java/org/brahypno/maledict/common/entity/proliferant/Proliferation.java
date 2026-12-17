@@ -34,7 +34,8 @@ public final class Proliferation {
     }
 
     private static boolean eligible(Mob mob) {
-        return mob.getType() == EntityType.ZOMBIE || mob.getType() == EntityType.SKELETON;
+        return mob.getType() == EntityType.ZOMBIE || mob.getType() == EntityType.SKELETON
+                || mob.getType() == EntityType.SPIDER || mob.getType() == EntityType.CAVE_SPIDER;
     }
 
     // Max health is already synchronized to tracking clients, including late joiners.
@@ -61,9 +62,10 @@ public final class Proliferation {
             mob.setHealth(fraction * mob.getMaxHealth());
             return;
         }
-        var result = mob.getType() == EntityType.SKELETON
-                ? MaledictEntities.OSSIFEROUS.get().create(level)
-                : MaledictEntities.PROLIFERANT.get().create(level);
+        Mob result;
+        if (mob.getType() == EntityType.SKELETON) result = MaledictEntities.OSSIFEROUS.get().create(level);
+        else if (mob.getType() == EntityType.ZOMBIE) result = MaledictEntities.PROLIFERANT.get().create(level);
+        else result = MaledictEntities.MANYLIMB.get().create(level);
         if (result == null) return;
         result.copyPosition(mob);
         if (result instanceof Ossiferous ossiferous) ossiferous.adoptLocalVariant();

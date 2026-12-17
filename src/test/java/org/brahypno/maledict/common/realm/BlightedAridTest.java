@@ -200,7 +200,8 @@ public final class BlightedAridTest {
             var biome = biomes.getHolderOrThrow(key);
             helper.assertTrue(biome.is(MaledictTags.BLIGHT), "Missing blight tag on " + key);
             var pool = biome.value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap();
-            for (var type : List.of(MaledictEntities.PROLIFERANT.get(), MaledictEntities.OSSIFEROUS.get())) {
+            for (var type : List.of(MaledictEntities.PROLIFERANT.get(), MaledictEntities.OSSIFEROUS.get(),
+                    MaledictEntities.MANYLIMB.get())) {
                 helper.assertTrue(pool.stream().filter(entry -> entry.type == type).count() == 1,
                         "Expected exactly one " + type + " spawn entry in " + key);
             }
@@ -327,6 +328,26 @@ public final class BlightedAridTest {
             drops.withParameter(LootContextParams.KILLER_ENTITY, MaledictEntities.OSSIFEROUS.get().create(realm));
             helper.assertTrue(boneTable.getRandomItems(drops.create(LootContextParamSets.ENTITY)).isEmpty(),
                     "Friendly fire leaves no ordinary loot");
+            for (var type : List.of(EntityType.SPIDER, EntityType.CAVE_SPIDER)) {
+                var spider = type.create(realm);
+                spider.moveTo(pos, 0, 0);
+                spider.setHealth(spider.getMaxHealth() / 2);
+                var progress = new LivingEvent.LivingTickEvent(spider);
+                int start = spawned.size();
+                for (int stage = 1; stage <= 3; stage++) {
+                    for (int i = 0; i < 12000; i++) Proliferation.tick(progress);
+                    if (stage < 3) helper.assertTrue(Proliferation.stage(spider) == stage, "Spider stage " + stage);
+                }
+                var results = spawned.subList(start, spawned.size()).stream()
+                        .filter(e -> e.getType() == MaledictEntities.MANYLIMB.get()).toList();
+                helper.assertTrue(spider.isRemoved() && results.size() == 1
+                        && results.get(0) instanceof net.minecraft.world.entity.Mob mob
+                        && mob.getHealth() == 8 && mob.getMaxHealth() == 16
+                        && mob.getMobType() == VicissitudeBossEntity.VICISSITUDE, "Half-health spider conversion " + type);
+            }
+            var manylimb = MaledictEntities.MANYLIMB.getId();
+            helper.assertTrue(SpiritDataReloadListener.SPIRIT_DATA.get(manylimb).totalSpirits == 3
+                    && ReapingDataReloadListener.REAPING_DATA.get(manylimb).size() == 1, "Manylimb rewards");
         } finally {
             MinecraftForge.EVENT_BUS.unregister(capture);
             spawned.forEach(entity -> entity.discard());
