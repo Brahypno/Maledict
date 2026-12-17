@@ -524,6 +524,15 @@ public final class MaledictLanguage extends LanguageProvider {
     }
 
     private void addRavenTranslations() {
+        add("entity.maledict.ossiferous", "骨孳者", "The Ossiferous");
+        add("entity.maledict.ossiferous.frost", "霜孳者", "Frost Ossiferous");
+        add("entity.maledict.ossiferous.grit", "砾孳者", "Grit Ossiferous");
+        add("entity.maledict.ossiferous.salt", "盐孳者", "Salt Ossiferous");
+        add("entity.maledict.ossiferous.marsh", "沼孳者", "Marsh Ossiferous");
+        add("entity.maledict.bone_arrow", "骨箭", "Bone Arrow");
+        add("entity.maledict.bone_spike", "骨刺", "Bone Spike");
+        addItem(MaledictItems.BONE_ARROW, "骨箭", "Bone Arrow");
+        addItem(MaledictItems.BONE_SPIKE, "骨刺", "Bone Spike");
         add("entity.maledict.proliferant", "增生者", "The Proliferant");
         add("entity.maledict.raven", "渡鸦", "The Raven");
         add("entity.maledict.raven_feather", "渡鸦飞羽", "Raven Feather");

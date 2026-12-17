@@ -1,0 +1,18 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": "#maledict:blight",
+  "spawners": [
+    {
+      "type": "maledict:proliferant",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 35
+    },
+    {
+      "type": "maledict:ossiferous",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 30
+    }
+  ]
+}

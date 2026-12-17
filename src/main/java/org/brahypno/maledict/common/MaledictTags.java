@@ -9,10 +9,14 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.biome.Biome;
 import org.brahypno.maledict.Maledict;
 
 /** Shared tag keys for Maledict's generated data. */
 public final class MaledictTags {
+    public static final TagKey<Biome> BLIGHT = TagKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blight"));
+
     private static final ResourceLocation AMALGAMATION_BLACKLIST =
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "amalgamation_blacklist");
     public static final TagKey<Item> AMALGAMATION_BLACKLIST_ITEMS = ItemTags.create(AMALGAMATION_BLACKLIST);

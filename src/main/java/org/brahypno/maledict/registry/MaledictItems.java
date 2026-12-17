@@ -5,6 +5,7 @@ import com.sammy.malum.registry.common.SpiritTypeRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.*;
+import org.brahypno.maledict.common.entity.ossiferous.BoneArrow;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.registries.DeferredRegister;
@@ -153,6 +154,8 @@ public final class MaledictItems {
                                                                                        }
                                                                                    });
 
+    public static final RegistryObject<Item> BONE_SPIKE = ITEMS.register("bone_spike", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<ArrowItem> BONE_ARROW = ITEMS.register("bone_arrow", BoneArrow.Ammo::new);
     public static final RegistryObject<Item> HYLIC_MARROW = ITEMS.register("hylic_marrow", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> GLOAM_ANTIMONY = ITEMS.register("gloam_antimony", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> TAINTED_GLOAM_ANTIMONY_ORE = ITEMS.register("tainted_gloam_antimony_ore",

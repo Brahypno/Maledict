@@ -1,6 +1,10 @@
 package org.brahypno.maledict.common.realm;
 
 import com.sammy.malum.core.listeners.ReapingDataReloadListener;
+import com.sammy.malum.core.listeners.SpiritDataReloadListener;
+import org.brahypno.maledict.common.entity.ossiferous.Ossiferous;
+import org.brahypno.maledict.common.entity.ossiferous.OssiferousVariant;
+import org.brahypno.maledict.common.entity.vicissitude.VicissitudeBossEntity;
 import com.sammy.malum.registry.common.block.BlockRegistry;
 import com.sammy.malum.registry.common.item.ItemRegistry;
 
@@ -176,11 +180,31 @@ public final class BlightedAridTest {
         helper.succeed();
     }
 
+    private static BlockPos biomeSample(ServerLevel realm, ResourceKey<Biome> key) {
+        for (int x = -4096; x <= 4096; x += 128) {
+            for (int z = -4096; z <= 4096; z += 128) {
+                if (!realm.getUncachedNoiseBiome(x >> 2, 16, z >> 2).is(key)) continue;
+                var pos = new BlockPos(x, 64, z);
+                if (realm.getBiome(pos).is(key)) return pos;
+            }
+        }
+        throw new AssertionError("No sample for " + key);
+    }
+
     private static void verifySaltFlatsPopulation(GameTestHelper helper, ServerLevel realm, BlockPos pos) {
-        var pool = realm.registryAccess().registryOrThrow(Registries.BIOME).getOrThrow(BlightedRealm.SALT_FLATS)
-                .getMobSettings().getMobs(MobCategory.MONSTER);
-        helper.assertTrue(pool.unwrap().stream().anyMatch(entry -> entry.type == MaledictEntities.PROLIFERANT.get()),
-                "Salt flats spawn proliferants");
+        var wastes = biomeSample(realm, BlightedRealm.WASTES);
+        var snow = biomeSample(realm, BlightedRealm.SNOWFIELDS);
+        var biomes = realm.registryAccess().registryOrThrow(Registries.BIOME);
+        for (var key : List.of(BlightedRealm.WASTES, BlightedRealm.DESERT, BlightedRealm.SALT_FLATS,
+                BlightedRealm.SNOWFIELDS, BlightedRealm.SWAMP, BlightedRealm.MANGROVE_SWAMP)) {
+            var biome = biomes.getHolderOrThrow(key);
+            helper.assertTrue(biome.is(MaledictTags.BLIGHT), "Missing blight tag on " + key);
+            var pool = biome.value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap();
+            for (var type : List.of(MaledictEntities.PROLIFERANT.get(), MaledictEntities.OSSIFEROUS.get())) {
+                helper.assertTrue(pool.stream().filter(entry -> entry.type == type).count() == 1,
+                        "Expected exactly one " + type + " spawn entry in " + key);
+            }
+        }
         var zombie = EntityType.ZOMBIE.create(realm);
         zombie.moveTo(pos, 0, 0);
         zombie.setHealth(10);
@@ -202,7 +226,8 @@ public final class BlightedAridTest {
         // additions so cleanup also reaches entities in non-ticking chunks.
         var spawned = new java.util.ArrayList<net.minecraft.world.entity.Entity>();
         java.util.function.Consumer<EntityJoinLevelEvent> capture = event -> {
-            if (event.getLevel() == realm && event.getEntity().blockPosition().closerThan(pos, 2)) {
+            if (event.getLevel() == realm && (event.getEntity().blockPosition().closerThan(pos, 2)
+                    || event.getEntity().blockPosition().closerThan(snow, 2))) {
                 spawned.add(event.getEntity());
             }
         };
@@ -216,6 +241,9 @@ public final class BlightedAridTest {
             helper.assertTrue(adult.getName().getString().equals("Salt") && adult.getMainHandItem().isEmpty()
                     && spawned.stream().filter(e -> e instanceof ItemEntity item
                     && item.getItem().is(Items.DIAMOND)).count() == 1, "Keep name and drop held item once");
+            helper.assertTrue(adult.getMobType() == VicissitudeBossEntity.VICISSITUDE
+                    && SpiritDataReloadListener.SPIRIT_DATA.get(MaledictEntities.PROLIFERANT.getId()).totalSpirits == 2,
+                    "Proliferants have the vicissitude type and zombie spirits");
             var reaping = ReapingDataReloadListener.REAPING_DATA.get(MaledictEntities.PROLIFERANT.getId());
             helper.assertTrue(reaping != null && reaping.size() == 1
                     && reaping.get(0).drop.test(MaledictItems.HYLIC_MARROW.get().getDefaultInstance())
@@ -252,6 +280,53 @@ public final class BlightedAridTest {
                         && adult.getAttributeValue(Attributes.ATTACK_DAMAGE) == 4 + 0.5 * stacks,
                         "Only the first two kills increase strength");
             }
+            var skeleton = EntityType.SKELETON.create(realm);
+            skeleton.moveTo(wastes, 0, 0);
+            skeleton.setHealth(10);
+            skeleton.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+            var boneTick = new LivingEvent.LivingTickEvent(skeleton);
+            for (int stage = 1; stage <= 3; stage++) {
+                for (int i = 0; i < 12000; i++) {
+                    if (stage == 3 && i == 10800) skeleton.moveTo(snow, 0, 0);
+                    Proliferation.tick(boneTick);
+                }
+                if (stage < 3) helper.assertTrue(Proliferation.stage(skeleton) == stage, "Skeleton stage " + stage);
+            }
+            var ossiferous = spawned.stream().filter(Ossiferous.class::isInstance)
+                    .map(Ossiferous.class::cast).findFirst().orElseThrow();
+            helper.assertTrue(skeleton.isRemoved() && ossiferous.getHealth() == 12
+                    && ossiferous.getMobType() == VicissitudeBossEntity.VICISSITUDE
+                    && spawned.stream().filter(e -> e instanceof ItemEntity item && item.getItem().is(Items.BOW)).count() == 1,
+                    "Skeleton converts once, retains half health and releases its bow");
+            helper.assertTrue(ossiferous.variant() == OssiferousVariant.FROST, "Last minute in snow determines form");
+            var restored = MaledictEntities.OSSIFEROUS.get().create(realm);
+            restored.load(ossiferous.saveWithoutId(new CompoundTag()));
+            restored.moveTo(wastes, 0, 0);
+            helper.assertTrue(restored.variant() == OssiferousVariant.FROST, "Reload and travel preserve frost form");
+            var salt = MaledictEntities.OSSIFEROUS.get().create(realm);
+            salt.moveTo(biomeSample(realm, BlightedRealm.SALT_FLATS), 0, 0);
+            salt.adoptLocalVariant();
+            restored.load(salt.saveWithoutId(new CompoundTag()));
+            helper.assertTrue(restored.variant() == OssiferousVariant.SALT && restored.getArmorValue() == 8,
+                    "Reload preserves salt armor");
+            var id = MaledictEntities.OSSIFEROUS.getId();
+            var hidden = ReapingDataReloadListener.REAPING_DATA.get(id);
+            helper.assertTrue(SpiritDataReloadListener.SPIRIT_DATA.get(id).totalSpirits == 3
+                    && hidden.size() == 2 && hidden.stream().anyMatch(d -> d.drop.test(ItemRegistry.GRIM_TALC.get().getDefaultInstance()))
+                    && hidden.stream().anyMatch(d -> d.drop.test(MaledictItems.HYLIC_MARROW.get().getDefaultInstance())),
+                    "Ossiferous spirits and both reaping entries must load");
+            var boneTable = realm.getServer().getLootData().getLootTable(ossiferous.getType().getDefaultLootTable());
+            var drops = new LootParams.Builder(realm).withParameter(LootContextParams.THIS_ENTITY, ossiferous)
+                    .withParameter(LootContextParams.ORIGIN, ossiferous.position())
+                    .withParameter(LootContextParams.DAMAGE_SOURCE, realm.damageSources().generic());
+            var loot = boneTable.getRandomItems(drops.create(LootContextParamSets.ENTITY));
+            helper.assertTrue(loot.size() == 2
+                    && loot.stream().anyMatch(stack -> stack.is(Items.BONE) && stack.getCount() >= 4 && stack.getCount() <= 8)
+                    && loot.stream().anyMatch(stack -> stack.is(MaledictItems.BONE_SPIKE.get()) && stack.getCount() <= 2),
+                    "Expected only bones and spikes, got " + loot);
+            drops.withParameter(LootContextParams.KILLER_ENTITY, MaledictEntities.OSSIFEROUS.get().create(realm));
+            helper.assertTrue(boneTable.getRandomItems(drops.create(LootContextParamSets.ENTITY)).isEmpty(),
+                    "Friendly fire leaves no ordinary loot");
         } finally {
             MinecraftForge.EVENT_BUS.unregister(capture);
             spawned.forEach(entity -> entity.discard());

@@ -5,6 +5,9 @@ import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.EntityType;
+import org.brahypno.maledict.registry.MaledictItems;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -36,18 +39,26 @@ public final class MaledictEntityLoot implements LootTableSubProvider {
 
     @Override
     public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
+        var ossiferous = MaledictEntities.OSSIFEROUS.get();
+        output.accept(ossiferous.getDefaultLootTable(), LootTable.lootTable()
+                .withPool(drop(ossiferous, Items.BONE, 4, 8))
+                .withPool(drop(ossiferous, MaledictItems.BONE_SPIKE.get(), 1, 2)));
         var proliferant = MaledictEntities.PROLIFERANT.get();
         output.accept(proliferant.getDefaultLootTable(), LootTable.lootTable()
-                .withPool(LootPool.lootPool()
-                        .when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.KILLER,
-                                EntityPredicate.Builder.entity().of(proliferant)).invert())
-                        .add(LootItem.lootTableItem(ItemRegistry.LIVING_FLESH.get())
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))
-                                .apply(LootingEnchantFunction.lootingMultiplier(UniformGenerator.between(0, 1))))));
+                .withPool(drop(proliferant, ItemRegistry.LIVING_FLESH.get(), 1, 2)));
         output.accept(MaledictEntities.RAVEN.get().getDefaultLootTable(), LootTable.lootTable());
         for (BossDifficulty difficulty : BossDifficulty.values()) {
             output.accept(difficulty.lootTable(), table());
         }
+    }
+
+    private static LootPool.Builder drop(EntityType<?> type, Item item, int min, int max) {
+        return LootPool.lootPool()
+                .when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.KILLER,
+                        EntityPredicate.Builder.entity().of(type)).invert())
+                .add(LootItem.lootTableItem(item)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)))
+                        .apply(LootingEnchantFunction.lootingMultiplier(UniformGenerator.between(0, 1))));
     }
 
     private static LootTable.Builder table() {

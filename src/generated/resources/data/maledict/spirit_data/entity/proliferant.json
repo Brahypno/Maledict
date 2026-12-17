@@ -1,0 +1,14 @@
+{
+  "primary_type": "wicked",
+  "registry_name": "maledict:proliferant",
+  "spirits": [
+    {
+      "count": 1,
+      "spirit": "wicked"
+    },
+    {
+      "count": 1,
+      "spirit": "earthen"
+    }
+  ]
+}

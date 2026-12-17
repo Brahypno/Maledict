@@ -27,6 +27,7 @@ import org.brahypno.maledict.client.entity.demiurge.DemiurgeTearRenderer;
 import org.brahypno.maledict.client.entity.demiurge.PurpleSoulFireParticle;
 import org.brahypno.maledict.client.entity.raven.RavenFeatherRenderer;
 import org.brahypno.maledict.client.entity.proliferant.ProliferantRenderer;
+import org.brahypno.maledict.client.entity.ossiferous.OssiferousRenderer;
 import org.brahypno.maledict.client.entity.raven.RavenModel;
 import org.brahypno.maledict.client.entity.raven.RavenRenderer;
 import org.brahypno.maledict.client.entity.raven.RavenShoulderLayer;
@@ -145,6 +146,8 @@ public final class MaledictClientSetup {
         event.registerEntityRenderer(MaledictEntities.SPIRIT_ARROW.get(), SpiritArrowRenderer::new);
         event.registerEntityRenderer(MaledictEntities.PROBE_ARROW.get(), TippableArrowRenderer::new);
         event.registerEntityRenderer(MaledictEntities.PROBE_SPECTRAL_ARROW.get(), SpectralArrowRenderer::new);
+        event.registerEntityRenderer(MaledictEntities.OSSIFEROUS.get(), OssiferousRenderer::new);
+        event.registerEntityRenderer(MaledictEntities.BONE_ARROW.get(), OssiferousRenderer.Arrow::new);
         event.registerEntityRenderer(MaledictEntities.PROLIFERANT.get(), ProliferantRenderer::new);
         event.registerEntityRenderer(MaledictEntities.RAVEN.get(), RavenRenderer::new);
         event.registerEntityRenderer(MaledictEntities.RAVEN_FEATHER.get(), RavenFeatherRenderer::new);
@@ -197,6 +200,10 @@ public final class MaledictClientSetup {
 
     @SubscribeEvent
     public static void bakeLayers(EntityRenderersEvent.AddLayers event) {
+        Object skeletonRenderer = event.getRenderer(net.minecraft.world.entity.EntityType.SKELETON);
+        if (skeletonRenderer instanceof net.minecraft.client.renderer.entity.SkeletonRenderer skeleton) {
+            skeleton.addLayer(new OssiferousRenderer.Growth(skeleton));
+        }
         if (event.getRenderer(net.minecraft.world.entity.EntityType.ZOMBIE)
                 instanceof net.minecraft.client.renderer.entity.ZombieRenderer zombie) {
             zombie.addLayer(new ProliferantRenderer.GrowthLayer(zombie));

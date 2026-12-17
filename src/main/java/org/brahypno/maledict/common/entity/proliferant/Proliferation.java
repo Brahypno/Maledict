@@ -4,13 +4,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Zombie;
+import org.brahypno.maledict.common.MaledictTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.entity.ossiferous.Ossiferous;
 import org.brahypno.maledict.common.realm.BlightedRealm;
 import org.brahypno.maledict.registry.MaledictEntities;
 
@@ -25,53 +26,60 @@ public final class Proliferation {
     @SubscribeEvent
     public static void natural(MobSpawnEvent.FinalizeSpawn event) {
         Mob mob = event.getEntity();
-        if (mob.getType() == EntityType.ZOMBIE && event.getSpawnType() == MobSpawnType.NATURAL
-                && BlightedRealm.is(mob.level()) && mob.level().getBiome(mob.blockPosition()).is(BlightedRealm.SALT_FLATS)
+        if (eligible(mob) && event.getSpawnType() == MobSpawnType.NATURAL
+                && BlightedRealm.is(mob.level()) && mob.level().getBiome(mob.blockPosition()).is(MaledictTags.BLIGHT)
                 && mob.getRandom().nextInt(4) == 0) {
             mob.getPersistentData().putInt(TIME, 2 * STEP - 1);
         }
     }
 
+    private static boolean eligible(Mob mob) {
+        return mob.getType() == EntityType.ZOMBIE || mob.getType() == EntityType.SKELETON;
+    }
+
     // Max health is already synchronized to tracking clients, including late joiners.
-    public static int stage(Zombie zombie) {
-        var modifier = zombie.getAttribute(Attributes.MAX_HEALTH).getModifier(GROWTH);
+    public static int stage(Mob mob) {
+        var modifier = mob.getAttribute(Attributes.MAX_HEALTH).getModifier(GROWTH);
         return modifier == null ? 0 : (int) modifier.getAmount();
     }
 
     @SubscribeEvent
     public static void tick(LivingEvent.LivingTickEvent event) {
-        if (!(event.getEntity() instanceof Zombie zombie) || zombie.getType() != EntityType.ZOMBIE
-                || !(zombie.level() instanceof ServerLevel level) || !BlightedRealm.is(level)
-                || zombie.isBaby() || !zombie.isAlive()) return;
-        var data = zombie.getPersistentData();
+        if (!(event.getEntity() instanceof Mob mob) || !eligible(mob)
+                || !(mob.level() instanceof ServerLevel level) || !BlightedRealm.is(level)
+                || mob.isBaby() || !mob.isAlive()) return;
+        var data = mob.getPersistentData();
         int ticks = Math.min(3 * STEP, data.getInt(TIME) + 1);
         data.putInt(TIME, ticks);
         if (ticks % STEP != 0) return;
-        float fraction = zombie.getHealth() / zombie.getMaxHealth();
+        float fraction = mob.getHealth() / mob.getMaxHealth();
         if (ticks < 3 * STEP) {
-            var health = zombie.getAttribute(Attributes.MAX_HEALTH);
+            var health = mob.getAttribute(Attributes.MAX_HEALTH);
             health.removeModifier(GROWTH);
             health.addPermanentModifier(new AttributeModifier(GROWTH, "Proliferation", ticks / STEP,
                     AttributeModifier.Operation.ADDITION));
-            zombie.setHealth(fraction * zombie.getMaxHealth());
+            mob.setHealth(fraction * mob.getMaxHealth());
             return;
         }
-        var result = MaledictEntities.PROLIFERANT.get().create(level);
+        var result = mob.getType() == EntityType.SKELETON
+                ? MaledictEntities.OSSIFEROUS.get().create(level)
+                : MaledictEntities.PROLIFERANT.get().create(level);
         if (result == null) return;
-        result.copyPosition(zombie);
-        result.setCustomName(zombie.getCustomName());
-        result.setCustomNameVisible(zombie.isCustomNameVisible());
-        result.setNoAi(zombie.isNoAi());
-        if (zombie.isPersistenceRequired()) result.setPersistenceRequired();
+        result.copyPosition(mob);
+        if (result instanceof Ossiferous ossiferous) ossiferous.adoptLocalVariant();
+        result.setCustomName(mob.getCustomName());
+        result.setCustomNameVisible(mob.isCustomNameVisible());
+        result.setNoAi(mob.isNoAi());
+        if (mob.isPersistenceRequired()) result.setPersistenceRequired();
         result.setHealth(fraction * result.getMaxHealth());
         if (!level.addFreshEntity(result)) return;
         for (var slot : EquipmentSlot.values()) {
-            ItemStack stack = zombie.getItemBySlot(slot);
+            ItemStack stack = mob.getItemBySlot(slot);
             if (!stack.isEmpty()) {
-                zombie.setItemSlot(slot, ItemStack.EMPTY);
-                zombie.spawnAtLocation(stack);
+                mob.setItemSlot(slot, ItemStack.EMPTY);
+                mob.spawnAtLocation(stack);
             }
         }
-        zombie.discard();
+        mob.discard();
     }
 }

@@ -1,6 +1,7 @@
 package org.brahypno.maledict.common.entity.proliferant;
 
 import net.minecraft.nbt.CompoundTag;
+import org.brahypno.maledict.common.entity.vicissitude.VicissitudeBossEntity;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -30,6 +31,11 @@ public final class Proliferant extends Monster {
     public Proliferant(EntityType<? extends Proliferant> type, Level level) {
         super(type, level);
         xpReward = 5;
+    }
+
+    @Override
+    public MobType getMobType() {
+        return VicissitudeBossEntity.VICISSITUDE;
     }
 
     public static AttributeSupplier.Builder attributes() {

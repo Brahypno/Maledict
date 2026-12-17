@@ -37,6 +37,10 @@ public final class MaledictRecipes extends RecipeProvider {
     @Override
     protected void buildRecipes(Consumer<FinishedRecipe> recipes) {
         gloamAntimonyRecipes(recipes);
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, MaledictItems.BONE_ARROW.get(), 4)
+                .pattern("B").pattern("F")
+                .define('B', MaledictItems.BONE_SPIKE.get()).define('F', Items.FEATHER)
+                .unlockedBy("has_bone_spike", has(MaledictItems.BONE_SPIKE.get())).save(recipes);
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, MaledictItems.PALE_SALT_CRUST.get())
                            .define('#', MaledictItems.SALT.get()).pattern("##").pattern("##")
                            .unlockedBy("has_salt", has(MaledictItems.SALT.get())).save(recipes);

@@ -96,6 +96,8 @@ public final class MaledictItemModels extends ItemModelProvider {
                 .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND).rotation(0, 180, 0).scale(1).end()
                 .end();
         basicItem(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get());
+        basicItem(MaledictItems.BONE_SPIKE.get());
+        basicItem(MaledictItems.BONE_ARROW.get());
         basicItem(MaledictItems.GLOAM_ANTIMONY.get());
         for (String tool : new String[]{"sword", "pickaxe", "axe", "shovel", "hoe", "knife"}) {
             String name = "gloam_antimony_" + tool;

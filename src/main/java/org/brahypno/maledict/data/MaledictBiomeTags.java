@@ -9,6 +9,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.MaledictTags;
 import org.brahypno.maledict.common.realm.BlightedRealm;
 
 import java.util.concurrent.CompletableFuture;
@@ -21,6 +22,8 @@ public final class MaledictBiomeTags extends TagsProvider<Biome> {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
+        tag(MaledictTags.BLIGHT).add(BlightedRealm.WASTES, BlightedRealm.SWAMP, BlightedRealm.MANGROVE_SWAMP,
+                BlightedRealm.DESERT, BlightedRealm.SALT_FLATS, BlightedRealm.SNOWFIELDS);
         tag(BiomeTags.IS_OVERWORLD).add(BlightedRealm.WASTES, BlightedRealm.SWAMP, BlightedRealm.MANGROVE_SWAMP,
                 BlightedRealm.DESERT, BlightedRealm.SALT_FLATS, BlightedRealm.SNOWFIELDS);
         tag(Tags.Biomes.IS_COLD_OVERWORLD).add(BlightedRealm.SNOWFIELDS);

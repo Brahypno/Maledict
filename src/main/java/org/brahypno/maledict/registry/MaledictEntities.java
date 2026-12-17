@@ -1,6 +1,8 @@
 package org.brahypno.maledict.registry;
 
 import org.brahypno.maledict.common.entity.proliferant.Proliferant;
+import org.brahypno.maledict.common.entity.ossiferous.Ossiferous;
+import org.brahypno.maledict.common.entity.ossiferous.BoneArrow;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -118,6 +120,14 @@ public final class MaledictEntities {
                     .sized(1.25F, 3.5F).clientTrackingRange(8).updateInterval(1).noSave().noSummon().fireImmune()
                     .build("demiurge_pillar"));
 
+    public static final RegistryObject<EntityType<Ossiferous>> OSSIFEROUS =
+            ENTITY_TYPES.register("ossiferous", () -> EntityType.Builder.of(Ossiferous::new, MobCategory.MONSTER)
+                    .sized(1.35F, 1.65F).clientTrackingRange(8).build("ossiferous"));
+
+    public static final RegistryObject<EntityType<BoneArrow>> BONE_ARROW =
+            ENTITY_TYPES.register("bone_arrow", () -> EntityType.Builder.<BoneArrow>of(BoneArrow::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(1).build("bone_arrow"));
+
     public static final RegistryObject<EntityType<Proliferant>> PROLIFERANT =
             ENTITY_TYPES.register("proliferant", () -> EntityType.Builder.of(Proliferant::new, MobCategory.MONSTER)
                     .sized(0.94F, 2.05F).clientTrackingRange(8).build("proliferant"));
@@ -185,12 +195,16 @@ public final class MaledictEntities {
         event.put(SOUL_ECHO.get(), SoulEchoEntity.createLivingAttributes().build());
         event.put(FIRST_VICISSITUDE.get(), FirstVicissitudeBossEntity.createAttributes().build());
         event.put(DEMIURGE_STATUE.get(), DemiurgeStatueEntity.createAttributes().build());
+        event.put(OSSIFEROUS.get(), Ossiferous.attributes().build());
         event.put(PROLIFERANT.get(), Proliferant.attributes().build());
         event.put(RAVEN.get(), RavenEntity.createAttributes().build());
     }
 
     @SubscribeEvent
     public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
+        event.register(OSSIFEROUS.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Ossiferous::checkMonsterSpawnRules,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(PROLIFERANT.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Proliferant::checkMonsterSpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE);

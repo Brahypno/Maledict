@@ -1,0 +1,14 @@
+{
+  "primary_type": "arcane",
+  "registry_name": "maledict:ossiferous",
+  "spirits": [
+    {
+      "count": 2,
+      "spirit": "arcane"
+    },
+    {
+      "count": 1,
+      "spirit": "wicked"
+    }
+  ]
+}
