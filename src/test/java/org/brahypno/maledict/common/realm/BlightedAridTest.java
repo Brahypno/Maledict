@@ -2,6 +2,8 @@ package org.brahypno.maledict.common.realm;
 
 import com.sammy.malum.core.listeners.ReapingDataReloadListener;
 import com.sammy.malum.core.listeners.SpiritDataReloadListener;
+import org.brahypno.maledict.common.entity.insatiate.Insatiate;
+import net.minecraft.world.level.gameevent.GameEvent;
 import org.brahypno.maledict.common.entity.ossiferous.Ossiferous;
 import org.brahypno.maledict.common.entity.ossiferous.OssiferousVariant;
 import org.brahypno.maledict.common.entity.vicissitude.VicissitudeBossEntity;
@@ -201,7 +203,7 @@ public final class BlightedAridTest {
             helper.assertTrue(biome.is(MaledictTags.BLIGHT), "Missing blight tag on " + key);
             var pool = biome.value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap();
             for (var type : List.of(MaledictEntities.PROLIFERANT.get(), MaledictEntities.OSSIFEROUS.get(),
-                    MaledictEntities.MANYLIMB.get())) {
+                    MaledictEntities.MANYLIMB.get(), MaledictEntities.INSATIATE.get())) {
                 helper.assertTrue(pool.stream().filter(entry -> entry.type == type).count() == 1,
                         "Expected exactly one " + type + " spawn entry in " + key);
             }
@@ -228,6 +230,7 @@ public final class BlightedAridTest {
         var spawned = new java.util.ArrayList<net.minecraft.world.entity.Entity>();
         java.util.function.Consumer<EntityJoinLevelEvent> capture = event -> {
             if (event.getLevel() == realm && (event.getEntity().blockPosition().closerThan(pos, 2)
+                    || event.getEntity().blockPosition().closerThan(pos.above(8), 2)
                     || event.getEntity().blockPosition().closerThan(snow, 2))) {
                 spawned.add(event.getEntity());
             }
@@ -348,10 +351,62 @@ public final class BlightedAridTest {
             var manylimb = MaledictEntities.MANYLIMB.getId();
             helper.assertTrue(SpiritDataReloadListener.SPIRIT_DATA.get(manylimb).totalSpirits == 3
                     && ReapingDataReloadListener.REAPING_DATA.get(manylimb).size() == 1, "Manylimb rewards");
+            verifyInsatiate(helper, realm, pos);
         } finally {
             MinecraftForge.EVENT_BUS.unregister(capture);
             spawned.forEach(entity -> entity.discard());
         }
+    }
+
+    private static void verifyInsatiate(GameTestHelper helper, ServerLevel realm, BlockPos pos) {
+        var id = MaledictEntities.INSATIATE.getId();
+        helper.assertTrue(!SpiritDataReloadListener.SPIRIT_DATA.containsKey(id)
+                && ReapingDataReloadListener.REAPING_DATA.get(id).size() == 2, "Independent reaping without spirits");
+        var beast = MaledictEntities.INSATIATE.get().create(realm);
+        // Keep this manually ticked subject away from terrain hazards and the other fixtures.
+        pos = pos.above(8);
+        beast.moveTo(pos, 0, 0);
+        beast.setNoGravity(true);
+        var ears = beast.getVibrationUser();
+        var chicken = EntityType.CHICKEN.create(realm);
+        var rabbit = EntityType.RABBIT.create(realm);
+        chicken.moveTo(pos.east(8), 0, 0);
+        rabbit.moveTo(pos.west(8), 0, 0);
+        ears.onReceiveVibration(realm, chicken.blockPosition(), GameEvent.STEP, chicken, null, 8);
+        ears.onReceiveVibration(realm, rabbit.blockPosition(), GameEvent.STEP, rabbit, null, 8);
+        helper.assertTrue(beast.action() == Insatiate.Action.ALERT && beast.getTarget() == null,
+                "Different sources do not combine");
+        beast.tickCount += 201;
+        ears.onReceiveVibration(realm, chicken.blockPosition(), GameEvent.STEP, chicken, null, 8);
+        helper.assertTrue(beast.getTarget() == null, "Expired vibration does not count");
+        beast.tickCount += 200;
+        ears.onReceiveVibration(realm, chicken.blockPosition(), GameEvent.STEP, chicken, null, 8);
+        helper.assertTrue(beast.getTarget() == chicken && beast.action() == Insatiate.Action.HUNT,
+                "Two vibrations from one prey within ten seconds");
+        beast.setHealth(30);
+        float beforeMeal = beast.getHealth();
+        chicken.moveTo(pos, 0, 0);
+        beast.doHurtTarget(chicken);
+        helper.assertTrue(beast.action() == Insatiate.Action.EAT, "Killing prey starts feeding");
+        for (int i = 1; i <= 39; i++) {
+            beast.tickCount++;
+            beast.tick();
+            helper.assertTrue(beast.getHealth() == beforeMeal && beast.action() == Insatiate.Action.EAT,
+                    "Meal tick " + i + " expected " + beforeMeal + ", got " + beast.getHealth() + " " + beast.action());
+        }
+        beast.tickCount++;
+        beast.tick();
+        helper.assertTrue(beast.getHealth() == beforeMeal + 6, "Meal tick 40 got " + beast.getHealth() + " " + beast.action());
+        rabbit.moveTo(pos, 0, 0);
+        beast.doHurtTarget(rabbit);
+        helper.assertTrue(beast.action() == Insatiate.Action.EAT, "Second kill starts another meal");
+        beast.hurt(realm.damageSources().generic(), 1);
+        float after = beast.getHealth();
+        for (int i = 0; i < 41; i++) {
+            beast.tickCount++;
+            beast.tick();
+        }
+        helper.assertTrue(beast.getHealth() == after, "Damage cancels the meal");
     }
 
     @GameTest(template = "test_empty", batch = "blighted_realm")

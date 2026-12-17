@@ -1,5 +1,6 @@
 package org.brahypno.maledict.registry;
 
+import org.brahypno.maledict.common.entity.insatiate.Insatiate;
 import org.brahypno.maledict.common.entity.manylimb.Manylimb;
 import org.brahypno.maledict.common.entity.proliferant.Proliferant;
 import org.brahypno.maledict.common.entity.ossiferous.Ossiferous;
@@ -121,6 +122,10 @@ public final class MaledictEntities {
                     .sized(1.25F, 3.5F).clientTrackingRange(8).updateInterval(1).noSave().noSummon().fireImmune()
                     .build("demiurge_pillar"));
 
+    public static final RegistryObject<EntityType<Insatiate>> INSATIATE =
+            ENTITY_TYPES.register("insatiate", () -> EntityType.Builder.of(Insatiate::new, MobCategory.MONSTER)
+                    .sized(1.65F, 1.7F).clientTrackingRange(10).updateInterval(2).build("insatiate"));
+
     public static final RegistryObject<EntityType<Manylimb>> MANYLIMB =
             ENTITY_TYPES.register("manylimb", () -> EntityType.Builder.of(Manylimb::new, MobCategory.MONSTER)
                     .sized(1.35F, 0.9F).clientTrackingRange(8).build("manylimb"));
@@ -202,12 +207,16 @@ public final class MaledictEntities {
         event.put(DEMIURGE_STATUE.get(), DemiurgeStatueEntity.createAttributes().build());
         event.put(OSSIFEROUS.get(), Ossiferous.attributes().build());
         event.put(MANYLIMB.get(), Manylimb.attributes().build());
+        event.put(INSATIATE.get(), Insatiate.attributes().build());
         event.put(PROLIFERANT.get(), Proliferant.attributes().build());
         event.put(RAVEN.get(), RavenEntity.createAttributes().build());
     }
 
     @SubscribeEvent
     public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
+        event.register(INSATIATE.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Insatiate::canSpawn,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(MANYLIMB.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Manylimb::canSpawn,
                 SpawnPlacementRegisterEvent.Operation.REPLACE);

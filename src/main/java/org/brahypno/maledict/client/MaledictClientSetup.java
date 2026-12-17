@@ -27,6 +27,7 @@ import org.brahypno.maledict.client.entity.demiurge.DemiurgeTearRenderer;
 import org.brahypno.maledict.client.entity.demiurge.PurpleSoulFireParticle;
 import org.brahypno.maledict.client.entity.raven.RavenFeatherRenderer;
 import org.brahypno.maledict.client.entity.proliferant.ProliferantRenderer;
+import org.brahypno.maledict.client.entity.insatiate.InsatiateRenderer;
 import org.brahypno.maledict.client.entity.manylimb.ManylimbRenderer;
 import org.brahypno.maledict.client.entity.ossiferous.OssiferousRenderer;
 import org.brahypno.maledict.client.entity.raven.RavenModel;
@@ -147,6 +148,7 @@ public final class MaledictClientSetup {
         event.registerEntityRenderer(MaledictEntities.SPIRIT_ARROW.get(), SpiritArrowRenderer::new);
         event.registerEntityRenderer(MaledictEntities.PROBE_ARROW.get(), TippableArrowRenderer::new);
         event.registerEntityRenderer(MaledictEntities.PROBE_SPECTRAL_ARROW.get(), SpectralArrowRenderer::new);
+        event.registerEntityRenderer(MaledictEntities.INSATIATE.get(), InsatiateRenderer::new);
         event.registerEntityRenderer(MaledictEntities.MANYLIMB.get(), ManylimbRenderer::new);
         event.registerEntityRenderer(MaledictEntities.OSSIFEROUS.get(), OssiferousRenderer::new);
         event.registerEntityRenderer(MaledictEntities.BONE_ARROW.get(), OssiferousRenderer.Arrow::new);

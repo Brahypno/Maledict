@@ -543,6 +543,7 @@ public final class MaledictLanguage extends LanguageProvider {
     private void addRavenTranslations() {
         add("entity.maledict.ossiferous", "骨孳者", "The Ossiferous");
         add("entity.maledict.manylimb", "群肢者", "The Manylimb");
+        add("entity.maledict.insatiate", "无餍兽", "The Insatiate");
         add("entity.maledict.ossiferous.frost", "霜孳者", "Frost Ossiferous");
         add("entity.maledict.ossiferous.grit", "砾孳者", "Grit Ossiferous");
         add("entity.maledict.ossiferous.salt", "盐孳者", "Salt Ossiferous");

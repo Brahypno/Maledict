@@ -19,6 +19,12 @@
       "maxCount": 2,
       "minCount": 1,
       "weight": 28
+    },
+    {
+      "type": "maledict:insatiate",
+      "maxCount": 1,
+      "minCount": 1,
+      "weight": 5
     }
   ]
 }

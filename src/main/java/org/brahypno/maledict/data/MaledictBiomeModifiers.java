@@ -43,6 +43,9 @@ public final class MaledictBiomeModifiers implements DataProvider {
         monsters.add(monster(MaledictEntities.PROLIFERANT.getId(), 35));
         monsters.add(monster(MaledictEntities.OSSIFEROUS.getId(), 30));
         monsters.add(monster(MaledictEntities.MANYLIMB.getId(), 28));
+        var predator = monster(MaledictEntities.INSATIATE.getId(), 5);
+        predator.addProperty("maxCount", 1);
+        monsters.add(predator);
         blight.add("spawners", monsters);
         return CompletableFuture.allOf(
                 DataProvider.saveStable(cache, modifier, output.json(
