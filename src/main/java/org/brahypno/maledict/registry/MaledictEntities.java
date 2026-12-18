@@ -1,5 +1,6 @@
 package org.brahypno.maledict.registry;
 
+import org.brahypno.maledict.common.entity.carnal.Carnal;
 import org.brahypno.maledict.common.entity.insatiate.Insatiate;
 import org.brahypno.maledict.common.entity.manylimb.Manylimb;
 import org.brahypno.maledict.common.entity.proliferant.Proliferant;
@@ -122,6 +123,10 @@ public final class MaledictEntities {
                     .sized(1.25F, 3.5F).clientTrackingRange(8).updateInterval(1).noSave().noSummon().fireImmune()
                     .build("demiurge_pillar"));
 
+    public static final RegistryObject<EntityType<Carnal>> CARNAL =
+            ENTITY_TYPES.register("carnal", () -> EntityType.Builder.of(Carnal::new, MobCategory.MONSTER)
+                    .sized(0.85F, 1.9F).clientTrackingRange(8).updateInterval(2).build("carnal"));
+
     public static final RegistryObject<EntityType<Insatiate>> INSATIATE =
             ENTITY_TYPES.register("insatiate", () -> EntityType.Builder.of(Insatiate::new, MobCategory.MONSTER)
                     .sized(1.65F, 1.7F).clientTrackingRange(10).updateInterval(2).build("insatiate"));
@@ -207,6 +212,7 @@ public final class MaledictEntities {
         event.put(DEMIURGE_STATUE.get(), DemiurgeStatueEntity.createAttributes().build());
         event.put(OSSIFEROUS.get(), Ossiferous.attributes().build());
         event.put(MANYLIMB.get(), Manylimb.attributes().build());
+        event.put(CARNAL.get(), Carnal.attributes().build());
         event.put(INSATIATE.get(), Insatiate.attributes().build());
         event.put(PROLIFERANT.get(), Proliferant.attributes().build());
         event.put(RAVEN.get(), RavenEntity.createAttributes().build());
@@ -214,6 +220,9 @@ public final class MaledictEntities {
 
     @SubscribeEvent
     public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
+        event.register(CARNAL.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Carnal::checkMonsterSpawnRules,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(INSATIATE.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Insatiate::canSpawn,
                 SpawnPlacementRegisterEvent.Operation.REPLACE);

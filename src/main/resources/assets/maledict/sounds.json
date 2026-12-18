@@ -1,4 +1,16 @@
 {
+  "entity.carnal.ambient": {
+    "subtitle": "sounds.maledict.entity.carnal.ambient",
+    "sounds": ["maledict:entity/carnal/ambient", "maledict:entity/carnal/ambient_2"]
+  },
+  "entity.carnal.hurt": {
+    "subtitle": "sounds.maledict.entity.carnal.hurt",
+    "sounds": ["maledict:entity/carnal/hurt"]
+  },
+  "entity.carnal.death": {
+    "subtitle": "sounds.maledict.entity.carnal.death",
+    "sounds": ["maledict:entity/carnal/death"]
+  },
   "entity.demiurge.awakening_roar": {
     "subtitle": "sounds.maledict.entity.demiurge.awakening_roar",
     "sounds": ["maledict:entity/demiurge/awakening_roar"]

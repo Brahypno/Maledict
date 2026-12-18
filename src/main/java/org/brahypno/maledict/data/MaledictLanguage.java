@@ -543,6 +543,7 @@ public final class MaledictLanguage extends LanguageProvider {
     private void addRavenTranslations() {
         add("entity.maledict.ossiferous", "骨孳者", "The Ossiferous");
         add("entity.maledict.manylimb", "群肢者", "The Manylimb");
+        add("entity.maledict.carnal", "凡胎", "The Carnal");
         add("entity.maledict.insatiate", "无餍兽", "The Insatiate");
         add("entity.maledict.ossiferous.frost", "霜孳者", "Frost Ossiferous");
         add("entity.maledict.ossiferous.grit", "砾孳者", "Grit Ossiferous");
@@ -557,6 +558,9 @@ public final class MaledictLanguage extends LanguageProvider {
         add("entity.maledict.raven_feather", "渡鸦飞羽", "Raven Feather");
         addItem(MaledictItems.RAVEN_SPAWN_EGG, "渡鸦刷怪蛋", "The Raven Spawn Egg");
         addItem(MaledictItems.RAVEN_FEATHER, "渡鸦羽毛", "Raven Feather");
+        add("sounds.maledict.entity.carnal.ambient", "凡胎喘息", "Carnal rasps");
+        add("sounds.maledict.entity.carnal.hurt", "凡胎受伤", "Carnal hurts");
+        add("sounds.maledict.entity.carnal.death", "凡胎死亡", "Carnal dies");
         add("sounds.maledict.entity.raven.ambient", "渡鸦鸣叫", "Raven calls");
         add("sounds.maledict.entity.raven.hurt", "渡鸦受伤", "Raven hurts");
         add("sounds.maledict.entity.raven.death", "渡鸦死亡", "Raven dies");

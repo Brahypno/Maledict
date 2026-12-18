@@ -78,6 +78,10 @@ public final class MaledictSounds {
     public static final RegistryObject<SoundEvent> TOWER_CONTACT = register("item.pitch_black_tower.contact");
     public static final RegistryObject<SoundEvent> TOWER_RELEASE = register("item.pitch_black_tower.release");
 
+    public static final RegistryObject<SoundEvent> CARNAL_AMBIENT = register("entity.carnal.ambient");
+    public static final RegistryObject<SoundEvent> CARNAL_HURT = register("entity.carnal.hurt");
+    public static final RegistryObject<SoundEvent> CARNAL_DEATH = register("entity.carnal.death");
+
     private static RegistryObject<SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(
                 ResourceLocation.fromNamespaceAndPath(Maledict.MODID, name)));

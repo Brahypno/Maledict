@@ -40,6 +40,9 @@ public final class MaledictEntityLoot implements LootTableSubProvider {
     @Override
     public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
         var manylimb = MaledictEntities.MANYLIMB.get();
+        var carnal = MaledictEntities.CARNAL.get();
+        output.accept(carnal.getDefaultLootTable(), LootTable.lootTable()
+                .withPool(drop(carnal, Items.ROTTEN_FLESH, 2, 5)));
         var insatiate = MaledictEntities.INSATIATE.get();
         output.accept(insatiate.getDefaultLootTable(), LootTable.lootTable()
                 .withPool(drop(insatiate, Items.ROTTEN_FLESH, 2, 5)));

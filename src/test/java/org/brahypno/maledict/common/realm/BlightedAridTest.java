@@ -203,7 +203,7 @@ public final class BlightedAridTest {
             helper.assertTrue(biome.is(MaledictTags.BLIGHT), "Missing blight tag on " + key);
             var pool = biome.value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap();
             for (var type : List.of(MaledictEntities.PROLIFERANT.get(), MaledictEntities.OSSIFEROUS.get(),
-                    MaledictEntities.MANYLIMB.get(), MaledictEntities.INSATIATE.get())) {
+                    MaledictEntities.MANYLIMB.get(), MaledictEntities.INSATIATE.get(), MaledictEntities.CARNAL.get())) {
                 helper.assertTrue(pool.stream().filter(entry -> entry.type == type).count() == 1,
                         "Expected exactly one " + type + " spawn entry in " + key);
             }
@@ -352,6 +352,26 @@ public final class BlightedAridTest {
             helper.assertTrue(SpiritDataReloadListener.SPIRIT_DATA.get(manylimb).totalSpirits == 3
                     && ReapingDataReloadListener.REAPING_DATA.get(manylimb).size() == 1, "Manylimb rewards");
             verifyInsatiate(helper, realm, pos);
+            var carnal = MaledictEntities.CARNAL.get().create(realm);
+            carnal.moveTo(pos, 0, 0);
+            var dummy = EntityType.COW.create(realm);
+            dummy.moveTo(pos, 0, 0);
+            helper.assertTrue(carnal.getMobType() == VicissitudeBossEntity.VICISSITUDE
+                    && carnal.getMaxHealth() == 20 && carnal.getMainHandItem().isEmpty()
+                    && carnal.doHurtTarget(dummy) && dummy.getHealth() == dummy.getMaxHealth() - 4,
+                    "Carnal unarmed claw damage");
+            var carnalId = MaledictEntities.CARNAL.getId();
+            var rewards = ReapingDataReloadListener.REAPING_DATA.get(carnalId);
+            helper.assertTrue(!SpiritDataReloadListener.SPIRIT_DATA.containsKey(carnalId)
+                    && rewards.size() == 1 && rewards.get(0).drop.test(MaledictItems.HYLIC_MARROW.get().getDefaultInstance()),
+                    "Carnal has marrow but no spirit mapping");
+            var flesh = realm.getServer().getLootData().getLootTable(carnal.getType().getDefaultLootTable())
+                    .getRandomItems(new LootParams.Builder(realm).withParameter(LootContextParams.THIS_ENTITY, carnal)
+                            .withParameter(LootContextParams.ORIGIN, carnal.position())
+                            .withParameter(LootContextParams.DAMAGE_SOURCE, realm.damageSources().generic())
+                            .create(LootContextParamSets.ENTITY));
+            helper.assertTrue(flesh.size() == 1 && flesh.get(0).is(Items.ROTTEN_FLESH)
+                    && flesh.get(0).getCount() >= 2 && flesh.get(0).getCount() <= 5, "Carnal drops " + flesh);
         } finally {
             MinecraftForge.EVENT_BUS.unregister(capture);
             spawned.forEach(entity -> entity.discard());
