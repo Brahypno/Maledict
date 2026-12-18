@@ -22,6 +22,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -68,6 +69,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.MaledictTags;
 import org.brahypno.maledict.data.MaledictWorldgen;
+import org.brahypno.maledict.common.entity.remnant.MindlessRemnant;
 import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictItems;
 import org.slf4j.LoggerFactory;
@@ -216,13 +218,14 @@ public final class BlightedAridTest {
             int peak = pool.stream().filter(e -> e.type == dominant).mapToInt(e -> e.getWeight().asInt()).sum();
             for (var type : List.of(MaledictEntities.PROLIFERANT.get(), MaledictEntities.OSSIFEROUS.get(),
                     MaledictEntities.MANYLIMB.get(), MaledictEntities.INSATIATE.get(), MaledictEntities.CARNAL.get(),
-                    MaledictEntities.CONGREGATE.get())) {
+                    MaledictEntities.CONGREGATE.get(), MaledictEntities.REMNANT.get())) {
                 helper.assertTrue(pool.stream().filter(entry -> entry.type == type).count() == 1,
                         "Expected exactly one " + type + " spawn entry in " + key);
                 helper.assertTrue(pool.stream().noneMatch(e -> e.type == type && e.type != dominant
                         && e.getWeight().asInt() >= peak), "Expected " + dominant + " to lead in " + key);
             }
         }
+        verifyRemnant(helper, realm, pos.above(12));
         var zombie = EntityType.ZOMBIE.create(realm);
         zombie.moveTo(pos, 0, 0);
         zombie.setHealth(10);
@@ -392,6 +395,36 @@ public final class BlightedAridTest {
             MinecraftForge.EVENT_BUS.unregister(capture);
             spawned.forEach(entity -> entity.discard());
         }
+    }
+
+    private static void verifyRemnant(GameTestHelper helper, ServerLevel realm, BlockPos pos) {
+        var brick = pos.offset(5, -1, 5);
+        var neighbor = brick.west();
+        helper.assertTrue(realm.isEmptyBlock(brick) && realm.isEmptyBlock(neighbor) && realm.isEmptyBlock(brick.above()),
+                "Remnant fixtures need clear space");
+        var stone = BlockRegistry.TAINTED_ROCK_BRICKS.get().defaultBlockState();
+        try {
+            helper.assertTrue(!MindlessRemnant.nearMasonry(realm, pos), "Open ground cannot spawn remnants");
+            realm.setBlock(brick, stone, 2);
+            helper.assertTrue(!MindlessRemnant.nearMasonry(realm, pos), "A lone brick is not a ruin");
+            realm.setBlock(neighbor, BlockRegistry.RUNIC_TAINTED_ROCK_BRICKS.get().defaultBlockState(), 2);
+            helper.assertTrue(MindlessRemnant.nearMasonry(realm, pos), "A ruined courtyard supports remnants");
+            realm.setBlock(neighbor, Blocks.AIR.defaultBlockState(), 2);
+            realm.setBlock(brick.above(), Blocks.CHEST.defaultBlockState(), 2);
+            helper.assertTrue(MindlessRemnant.nearMasonry(realm, pos), "Abandoned dig chest supports remnants");
+        } finally {
+            realm.setBlock(brick.above(), Blocks.AIR.defaultBlockState(), 2);
+            realm.setBlock(neighbor, Blocks.AIR.defaultBlockState(), 2);
+            realm.setBlock(brick, Blocks.AIR.defaultBlockState(), 2);
+        }
+        var mob = MaledictEntities.REMNANT.get().create(realm);
+        mob.moveTo(pos, 0, 0);
+        mob.finalizeSpawn(realm, realm.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null, null);
+        helper.assertTrue(mob.getMobType() == VicissitudeBossEntity.VICISSITUDE
+                        && mob.getMaxHealth() == 22 && mob.getMainHandItem().is(Items.IRON_PICKAXE)
+                        && mob.getMainHandItem().getDamageValue() == 187, "Remnant starts with its old tool");
+        helper.assertTrue(com.sammy.malum.core.handlers.SpiritHarvestHandler.getSpiritData(mob).isEmpty(),
+                "Remnant has no fallback spirit");
     }
 
     private static void verifyCongregate(GameTestHelper helper, ServerLevel realm, BlockPos pos,

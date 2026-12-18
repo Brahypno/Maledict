@@ -28,6 +28,7 @@ import org.brahypno.maledict.client.entity.demiurge.PurpleSoulFireParticle;
 import org.brahypno.maledict.client.entity.raven.RavenFeatherRenderer;
 import org.brahypno.maledict.client.entity.proliferant.ProliferantRenderer;
 import org.brahypno.maledict.client.entity.congregate.CongregateRenderer;
+import org.brahypno.maledict.client.entity.remnant.MindlessRemnantRenderer;
 import org.brahypno.maledict.client.entity.carnal.CarnalRenderer;
 import org.brahypno.maledict.client.entity.insatiate.InsatiateRenderer;
 import org.brahypno.maledict.client.entity.manylimb.ManylimbRenderer;
@@ -152,6 +153,7 @@ public final class MaledictClientSetup {
         event.registerEntityRenderer(MaledictEntities.PROBE_SPECTRAL_ARROW.get(), SpectralArrowRenderer::new);
         event.registerEntityRenderer(MaledictEntities.CONGREGATE.get(), CongregateRenderer::new);
         event.registerEntityRenderer(MaledictEntities.CONGREGATE_FRAGMENT.get(), CongregateRenderer::new);
+        event.registerEntityRenderer(MaledictEntities.REMNANT.get(), MindlessRemnantRenderer::new);
         event.registerEntityRenderer(MaledictEntities.CARNAL.get(), CarnalRenderer::new);
         event.registerEntityRenderer(MaledictEntities.INSATIATE.get(), InsatiateRenderer::new);
         event.registerEntityRenderer(MaledictEntities.MANYLIMB.get(), ManylimbRenderer::new);

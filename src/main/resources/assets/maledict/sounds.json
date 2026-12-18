@@ -1,4 +1,16 @@
 {
+  "entity.mindless_remnant.ambient": {
+    "subtitle": "sounds.maledict.entity.mindless_remnant.ambient",
+    "sounds": ["maledict:entity/mindless_remnant/ambient", "maledict:entity/mindless_remnant/ambient_2"]
+  },
+  "entity.mindless_remnant.hurt": {
+    "subtitle": "sounds.maledict.entity.mindless_remnant.hurt",
+    "sounds": ["maledict:entity/mindless_remnant/hurt"]
+  },
+  "entity.mindless_remnant.death": {
+    "subtitle": "sounds.maledict.entity.mindless_remnant.death",
+    "sounds": ["maledict:entity/mindless_remnant/death"]
+  },
   "entity.congregate.ambient": {
     "subtitle": "sounds.maledict.entity.congregate.ambient",
     "sounds": ["maledict:entity/congregate/ambient", "maledict:entity/congregate/ambient_2"]

@@ -49,6 +49,12 @@
       "weight": 24
     },
     {
+      "type": "maledict:mindless_remnant",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 24
+    },
+    {
       "type": "maledict:insatiate",
       "maxCount": 1,
       "minCount": 1,
