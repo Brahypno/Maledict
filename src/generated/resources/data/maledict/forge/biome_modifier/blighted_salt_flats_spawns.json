@@ -1,0 +1,50 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": {
+    "type": "forge:and",
+    "values": [
+      "#maledict:blight",
+      [
+        "maledict:blighted_salt_flats"
+      ]
+    ]
+  },
+  "spawners": [
+    {
+      "type": "maledict:proliferant",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 20
+    },
+    {
+      "type": "maledict:ossiferous",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 62
+    },
+    {
+      "type": "maledict:manylimb",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 14
+    },
+    {
+      "type": "maledict:congregate",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 18
+    },
+    {
+      "type": "maledict:carnal",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 22
+    },
+    {
+      "type": "maledict:insatiate",
+      "maxCount": 1,
+      "minCount": 1,
+      "weight": 4
+    }
+  ]
+}

@@ -441,15 +441,24 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
             generation.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, PLACED_SNOW_COVER);
         }
         var mobs = new MobSpawnSettings.Builder();
-        if (desert || saltFlats || snowy) {
-            BiomeDefaultFeatures.commonSpawns(mobs);
-        } else {
-            BiomeDefaultFeatures.plainsSpawns(mobs);
+        // commonSpawns and plainsSpawns would reintroduce zombies, skeletons and spiders.
+        BiomeDefaultFeatures.caveSpawns(mobs);
+        if (!desert && !saltFlats && !snowy) {
+            BiomeDefaultFeatures.farmAnimals(mobs);
+            mobs.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.HORSE, 5, 2, 6));
+            mobs.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.DONKEY, 1, 1, 3));
             mobs.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(MaledictEntities.RAVEN.get(), 12, 2, 4));
         }
         mobs.addSpawn(MobCategory.WATER_CREATURE, new MobSpawnSettings.SpawnerData(EntityType.SQUID, 3, 1, 4));
         mobs.addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(EntityType.COD, 10, 3, 6));
-        mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.DROWNED, 5, 1, 1));
+        mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.CREEPER, desert ? 30 : 20, 1, 2));
+        mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.ENDERMAN, saltFlats ? 18 : 8, 1, 2));
+        mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.ZOMBIE_VILLAGER, 5, 1, 1));
+        if (swamp) {
+            mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.SLIME, 18, 1, 2));
+            mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.WITCH, 8, 1, 1));
+            mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.DROWNED, 12, 1, 2));
+        }
         return new Biome.BiomeBuilder()
                 .hasPrecipitation(snowy).temperature(temperature).downfall(downfall)
                 .specialEffects(new BiomeSpecialEffects.Builder()

@@ -1,0 +1,50 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": {
+    "type": "forge:and",
+    "values": [
+      "#maledict:blight",
+      [
+        "maledict:blighted_mangrove_swamp"
+      ]
+    ]
+  },
+  "spawners": [
+    {
+      "type": "maledict:proliferant",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 18
+    },
+    {
+      "type": "maledict:ossiferous",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 18
+    },
+    {
+      "type": "maledict:manylimb",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 34
+    },
+    {
+      "type": "maledict:congregate",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 46
+    },
+    {
+      "type": "maledict:carnal",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 20
+    },
+    {
+      "type": "maledict:insatiate",
+      "maxCount": 1,
+      "minCount": 1,
+      "weight": 4
+    }
+  ]
+}

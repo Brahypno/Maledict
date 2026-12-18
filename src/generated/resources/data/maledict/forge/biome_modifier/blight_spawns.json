@@ -1,6 +1,22 @@
 {
   "type": "forge:add_spawns",
-  "biomes": "#maledict:blight",
+  "biomes": {
+    "type": "forge:and",
+    "values": [
+      "#maledict:blight",
+      {
+        "type": "forge:not",
+        "value": [
+          "maledict:blighted_desert",
+          "maledict:blighted_mangrove_swamp",
+          "maledict:blighted_salt_flats",
+          "maledict:blighted_snowfields",
+          "maledict:blighted_swamp",
+          "maledict:blighted_wastes"
+        ]
+      }
+    ]
+  },
   "spawners": [
     {
       "type": "maledict:proliferant",

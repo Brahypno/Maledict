@@ -1,0 +1,50 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": {
+    "type": "forge:and",
+    "values": [
+      "#maledict:blight",
+      [
+        "maledict:blighted_snowfields"
+      ]
+    ]
+  },
+  "spawners": [
+    {
+      "type": "maledict:proliferant",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 34
+    },
+    {
+      "type": "maledict:ossiferous",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 54
+    },
+    {
+      "type": "maledict:manylimb",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 12
+    },
+    {
+      "type": "maledict:congregate",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 10
+    },
+    {
+      "type": "maledict:carnal",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 26
+    },
+    {
+      "type": "maledict:insatiate",
+      "maxCount": 1,
+      "minCount": 1,
+      "weight": 4
+    }
+  ]
+}

@@ -202,11 +202,25 @@ public final class BlightedAridTest {
             var biome = biomes.getHolderOrThrow(key);
             helper.assertTrue(biome.is(MaledictTags.BLIGHT), "Missing blight tag on " + key);
             var pool = biome.value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap();
+            helper.assertTrue(pool.stream().noneMatch(e -> e.type == EntityType.ZOMBIE
+                    || e.type == EntityType.SKELETON || e.type == EntityType.SPIDER
+                    || e.type == MaledictEntities.CONGREGATE_FRAGMENT.get()), "Unexpected replacement source or bud in " + key);
+            boolean swamp = BlightedRealm.isSwamp(biome);
+            for (var local : List.of(EntityType.DROWNED, EntityType.SLIME, EntityType.WITCH)) {
+                helper.assertTrue(pool.stream().anyMatch(e -> e.type == local) == swamp, "Swamp pool mismatch in " + key);
+            }
+            var dominant = key.equals(BlightedRealm.WASTES) ? MaledictEntities.PROLIFERANT.get()
+                    : key.equals(BlightedRealm.SWAMP) ? MaledictEntities.MANYLIMB.get()
+                    : key.equals(BlightedRealm.DESERT) || key.equals(BlightedRealm.MANGROVE_SWAMP)
+                    ? MaledictEntities.CONGREGATE.get() : MaledictEntities.OSSIFEROUS.get();
+            int peak = pool.stream().filter(e -> e.type == dominant).mapToInt(e -> e.getWeight().asInt()).sum();
             for (var type : List.of(MaledictEntities.PROLIFERANT.get(), MaledictEntities.OSSIFEROUS.get(),
                     MaledictEntities.MANYLIMB.get(), MaledictEntities.INSATIATE.get(), MaledictEntities.CARNAL.get(),
                     MaledictEntities.CONGREGATE.get())) {
                 helper.assertTrue(pool.stream().filter(entry -> entry.type == type).count() == 1,
                         "Expected exactly one " + type + " spawn entry in " + key);
+                helper.assertTrue(pool.stream().noneMatch(e -> e.type == type && e.type != dominant
+                        && e.getWeight().asInt() >= peak), "Expected " + dominant + " to lead in " + key);
             }
         }
         var zombie = EntityType.ZOMBIE.create(realm);
