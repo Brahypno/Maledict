@@ -292,7 +292,12 @@ public final class SoulDisplacementTest {
                                   "A direct push cannot move the echo");
                 // Reconstruct the tracked spawn data: the client must be able to find the original model.
                 SoulEchoEntity replica = new SoulEchoEntity(MaledictEntities.SOUL_ECHO.get(), helper.getLevel());
+                replica.setHealth(3.5F);
+                equal(helper, 0, replica.getHealth(), "An echo cannot hold health before binding");
+                helper.assertTrue(!replica.isPickable(), "An unbound echo cannot be targeted");
                 replica.getEntityData().assignValues(echo.getEntityData().getNonDefaultValues());
+                equal(helper, body.getHealth(), replica.getHealth(), "Binding switches health reads to the body");
+                helper.assertTrue(replica.isPickable(), "A bound echo can be targeted");
                 helper.assertTrue(replica.visualBody() == body,
                                   "Synced echo data identifies the original body for rendering " + type);
                 helper.assertTrue(replica.getAttribute(Attributes.MAX_HEALTH) == body.getAttribute(Attributes.MAX_HEALTH)

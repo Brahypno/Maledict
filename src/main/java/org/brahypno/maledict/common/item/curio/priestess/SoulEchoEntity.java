@@ -93,7 +93,10 @@ public final class SoulEchoEntity extends LivingEntity {
      * The tracked runtime ID lets the client reuse the body's renderer, skin, and equipment.
      */
     public LivingEntity visualBody() {
-        Entity entity = level().getEntity(entityData.get(BODY_ID));
+        int id = entityData.get(BODY_ID);
+        if (id == -1)
+            return null;
+        Entity entity = level().getEntity(id);
         return entity instanceof LivingEntity living && !(living instanceof SoulEchoEntity) ? living : null;
     }
 
@@ -169,15 +172,15 @@ public final class SoulEchoEntity extends LivingEntity {
     @Override
     public float getHealth() {
         LivingEntity target = body();
-        return target == null ? super.getHealth() : target.getHealth();
+        // Construction and client spawn can precede binding. The echo has no health of its own.
+        // ManaitaPlus Legacy can redirect a superclass health call back into this override.
+        return target == null ? 0.0F : target.getHealth();
     }
 
     @Override
     public void setHealth(float health) {
         LivingEntity target = body();
-        if (target == null)
-            super.setHealth(health);
-        else
+        if (target != null)
             target.setHealth(health);
     }
 
@@ -392,7 +395,7 @@ public final class SoulEchoEntity extends LivingEntity {
     public boolean isPushedByFluid() {return false;}
 
     @Override
-    public boolean isPickable() {return !isRemoved();}
+    public boolean isPickable() {return !isRemoved() && body() != null;}
 
     @Override
     public void kill() {discard();}

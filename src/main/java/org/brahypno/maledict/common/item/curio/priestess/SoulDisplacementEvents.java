@@ -29,7 +29,8 @@ public final class SoulDisplacementEvents {
             || event.getAmount() <= 0 || !event.getSource().is(LodestoneDamageTypeTags.IS_MAGIC)
             || !(event.getSource().getEntity() instanceof Player player)
             || player == target || !player.isAlive()
-            || EidolonOfTheHighPriestessItem.equippedStage(player) < 3)
+            || EidolonOfTheHighPriestessItem.equippedStage(player) < 3
+            || level.getEntity(target.getUUID()) != target)
             return;
 
         SoulEchoEntity echo = ECHOES.get(target.getUUID());
