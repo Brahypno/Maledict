@@ -545,6 +545,7 @@ public final class MaledictLanguage extends LanguageProvider {
         add("entity.maledict.manylimb", "群肢者", "The Manylimb");
         add("entity.maledict.congregate", "群肉", "The Congregate");
         add("entity.maledict.congregate_fragment", "群肉分体", "Congregate Bud");
+        add("entity.maledict.witless_smith", "无智工匠", "Witless Smith");
         add("entity.maledict.mindless_remnant", "失智遗民", "Mindless Remnant");
         add("entity.maledict.carnal", "凡胎", "The Carnal");
         add("entity.maledict.insatiate", "无餍兽", "The Insatiate");
@@ -562,12 +563,15 @@ public final class MaledictLanguage extends LanguageProvider {
         addItem(MaledictItems.RAVEN_SPAWN_EGG, "渡鸦刷怪蛋", "The Raven Spawn Egg");
         addItem(MaledictItems.RAVEN_FEATHER, "渡鸦羽毛", "Raven Feather");
         add("sounds.maledict.entity.congregate.ambient", "群肉喘息", "Congregate rasps");
+        add("sounds.maledict.entity.witless_smith.ambient", "无智工匠摩擦石壳", "Witless Smith creaks");
         add("sounds.maledict.entity.mindless_remnant.ambient", "失智遗民摩擦石壳", "Mindless Remnant creaks");
         add("sounds.maledict.entity.carnal.ambient", "凡胎喘息", "Carnal rasps");
         add("sounds.maledict.entity.congregate.hurt", "群肉受伤", "Congregate hurts");
+        add("sounds.maledict.entity.witless_smith.hurt", "无智工匠受伤", "Witless Smith hurts");
         add("sounds.maledict.entity.mindless_remnant.hurt", "失智遗民受伤", "Mindless Remnant hurts");
         add("sounds.maledict.entity.carnal.hurt", "凡胎受伤", "Carnal hurts");
         add("sounds.maledict.entity.congregate.death", "群肉死亡", "Congregate dies");
+        add("sounds.maledict.entity.witless_smith.death", "无智工匠死亡", "Witless Smith dies");
         add("sounds.maledict.entity.mindless_remnant.death", "失智遗民死亡", "Mindless Remnant dies");
         add("sounds.maledict.entity.carnal.death", "凡胎死亡", "Carnal dies");
         add("sounds.maledict.entity.raven.ambient", "渡鸦鸣叫", "Raven calls");

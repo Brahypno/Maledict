@@ -55,6 +55,12 @@
       "weight": 24
     },
     {
+      "type": "maledict:witless_smith",
+      "maxCount": 1,
+      "minCount": 1,
+      "weight": 8
+    },
+    {
       "type": "maledict:insatiate",
       "maxCount": 1,
       "minCount": 1,

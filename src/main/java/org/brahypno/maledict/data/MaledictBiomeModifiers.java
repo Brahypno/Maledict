@@ -87,6 +87,9 @@ public final class MaledictBiomeModifiers implements DataProvider {
             monsters.add(monster(MaledictEntities.CONGREGATE.getId(), congregate));
             monsters.add(monster(MaledictEntities.CARNAL.getId(), carnal));
             monsters.add(monster(MaledictEntities.REMNANT.getId(), 24));
+            var smith = monster(MaledictEntities.SMITH.getId(), 8);
+            smith.addProperty("maxCount", 1);
+            monsters.add(smith);
             var predator = monster(MaledictEntities.INSATIATE.getId(), insatiate);
             predator.addProperty("maxCount", 1);
             monsters.add(predator);

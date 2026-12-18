@@ -218,7 +218,7 @@ public final class BlightedAridTest {
             int peak = pool.stream().filter(e -> e.type == dominant).mapToInt(e -> e.getWeight().asInt()).sum();
             for (var type : List.of(MaledictEntities.PROLIFERANT.get(), MaledictEntities.OSSIFEROUS.get(),
                     MaledictEntities.MANYLIMB.get(), MaledictEntities.INSATIATE.get(), MaledictEntities.CARNAL.get(),
-                    MaledictEntities.CONGREGATE.get(), MaledictEntities.REMNANT.get())) {
+                    MaledictEntities.CONGREGATE.get(), MaledictEntities.REMNANT.get(), MaledictEntities.SMITH.get())) {
                 helper.assertTrue(pool.stream().filter(entry -> entry.type == type).count() == 1,
                         "Expected exactly one " + type + " spawn entry in " + key);
                 helper.assertTrue(pool.stream().noneMatch(e -> e.type == type && e.type != dominant
@@ -226,6 +226,7 @@ public final class BlightedAridTest {
             }
         }
         verifyRemnant(helper, realm, pos.above(12));
+        verifySmith(helper, realm, pos.above(12));
         var zombie = EntityType.ZOMBIE.create(realm);
         zombie.moveTo(pos, 0, 0);
         zombie.setHealth(10);
@@ -395,6 +396,31 @@ public final class BlightedAridTest {
             MinecraftForge.EVENT_BUS.unregister(capture);
             spawned.forEach(entity -> entity.discard());
         }
+    }
+
+    private static void verifySmith(GameTestHelper helper, ServerLevel realm, BlockPos pos) {
+        var smith = MaledictEntities.SMITH.get().create(realm);
+        var cow = net.minecraft.world.entity.EntityType.COW.create(realm);
+        smith.moveTo(pos, 0, 0);
+        cow.moveTo(pos.south(2), 0, 0);
+        smith.setTarget(cow);
+        smith.customServerAiStep();
+        helper.assertTrue(smith.stroke() == 20 && !smith.working(), "Smith plants its feet and aims");
+        cow.moveTo(pos.east(2), 0, 0);
+        for (int i = 0; i < 20; i++) smith.customServerAiStep();
+        helper.assertTrue(cow.getHealth() == cow.getMaxHealth() && smith.stroke() == -16,
+                "Sidestepping avoids the locked blow but still triggers recovery");
+        for (int i = 0; i < 16; i++) smith.customServerAiStep();
+        helper.assertTrue(smith.stroke() == 0, "Recovery lasts sixteen ticks");
+        smith.customServerAiStep();
+        for (int i = 0; i < 19; i++) smith.customServerAiStep();
+        helper.assertTrue(cow.getHealth() == cow.getMaxHealth() && smith.stroke() == 1, "No early damage");
+        smith.customServerAiStep();
+        helper.assertTrue(cow.getHealth() == cow.getMaxHealth() - 9 && smith.stroke() == -16,
+                "One hit on the twentieth tick");
+        cow.moveTo(pos.east(13), 0, 0);
+        for (int i = 0; i < 17; i++) smith.customServerAiStep();
+        helper.assertTrue(smith.getTarget() == null && smith.working(), "Smith resumes work when the target leaves");
     }
 
     private static void verifyRemnant(GameTestHelper helper, ServerLevel realm, BlockPos pos) {

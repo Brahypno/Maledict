@@ -44,6 +44,10 @@ public final class MaledictEntityLoot implements LootTableSubProvider {
         output.accept(congregate.getDefaultLootTable(), LootTable.lootTable()
                 .withPool(drop(congregate, Items.ROTTEN_FLESH, 3, 6)));
         output.accept(MaledictEntities.CONGREGATE_FRAGMENT.get().getDefaultLootTable(), LootTable.lootTable());
+        var smith = MaledictEntities.SMITH.get();
+        output.accept(smith.getDefaultLootTable(), LootTable.lootTable()
+                .withPool(drop(smith, MaledictItems.SALT.get(), 1, 2))
+                .withPool(drop(smith, Items.TUFF, 0, 2)));
         var remnant = MaledictEntities.REMNANT.get();
         output.accept(remnant.getDefaultLootTable(), LootTable.lootTable()
                 .withPool(drop(remnant, MaledictItems.SALT.get(), 1, 2))

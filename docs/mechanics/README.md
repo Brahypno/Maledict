@@ -13,6 +13,7 @@
 | [carnal.md](carnal.md) | 凡胎的短扑、抓击与掉落 |
 | [congregate.md](congregate.md) | 群肉的受击脱离、追击与掉落 |
 | [mindless-remnant.md](mindless-remnant.md) | 失智遗民的遗迹判定、持镐近战与掉落 |
+| [witless-smith.md](witless-smith.md) | 无智工匠的领地、锁向重击与硬直 |
 | [bow-passage.md](bow-passage.md) | 思念弓和哀歌弓的蓄力、箭速、穿墙与尾迹 |
 | [boss-combat-numbers.md](boss-combat-numbers.md) | 三个 Boss 的全部攻防数值、逐技能表、可直接改的数值总表（带 `文件:行号`） |
 | [boss-vitality.md](boss-vitality.md) | Boss 血量模型：权威池、单次命中上限、分阶穿透、各种回血、死亡与击杀 |

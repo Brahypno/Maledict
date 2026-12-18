@@ -1,4 +1,16 @@
 {
+  "entity.witless_smith.ambient": {
+    "subtitle": "sounds.maledict.entity.witless_smith.ambient",
+    "sounds": ["maledict:entity/witless_smith/ambient", "maledict:entity/witless_smith/ambient_2"]
+  },
+  "entity.witless_smith.hurt": {
+    "subtitle": "sounds.maledict.entity.witless_smith.hurt",
+    "sounds": ["maledict:entity/witless_smith/hurt"]
+  },
+  "entity.witless_smith.death": {
+    "subtitle": "sounds.maledict.entity.witless_smith.death",
+    "sounds": ["maledict:entity/witless_smith/death"]
+  },
   "entity.mindless_remnant.ambient": {
     "subtitle": "sounds.maledict.entity.mindless_remnant.ambient",
     "sounds": ["maledict:entity/mindless_remnant/ambient", "maledict:entity/mindless_remnant/ambient_2"]
