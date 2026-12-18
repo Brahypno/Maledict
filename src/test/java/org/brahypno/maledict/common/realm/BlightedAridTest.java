@@ -203,7 +203,8 @@ public final class BlightedAridTest {
             helper.assertTrue(biome.is(MaledictTags.BLIGHT), "Missing blight tag on " + key);
             var pool = biome.value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap();
             for (var type : List.of(MaledictEntities.PROLIFERANT.get(), MaledictEntities.OSSIFEROUS.get(),
-                    MaledictEntities.MANYLIMB.get(), MaledictEntities.INSATIATE.get(), MaledictEntities.CARNAL.get())) {
+                    MaledictEntities.MANYLIMB.get(), MaledictEntities.INSATIATE.get(), MaledictEntities.CARNAL.get(),
+                    MaledictEntities.CONGREGATE.get())) {
                 helper.assertTrue(pool.stream().filter(entry -> entry.type == type).count() == 1,
                         "Expected exactly one " + type + " spawn entry in " + key);
             }
@@ -352,6 +353,7 @@ public final class BlightedAridTest {
             helper.assertTrue(SpiritDataReloadListener.SPIRIT_DATA.get(manylimb).totalSpirits == 3
                     && ReapingDataReloadListener.REAPING_DATA.get(manylimb).size() == 1, "Manylimb rewards");
             verifyInsatiate(helper, realm, pos);
+            verifyCongregate(helper, realm, pos.above(8), spawned);
             var carnal = MaledictEntities.CARNAL.get().create(realm);
             carnal.moveTo(pos, 0, 0);
             var dummy = EntityType.COW.create(realm);
@@ -376,6 +378,58 @@ public final class BlightedAridTest {
             MinecraftForge.EVENT_BUS.unregister(capture);
             spawned.forEach(entity -> entity.discard());
         }
+    }
+
+    private static void verifyCongregate(GameTestHelper helper, ServerLevel realm, BlockPos pos,
+                                         List<net.minecraft.world.entity.Entity> spawned) {
+        var type = MaledictEntities.CONGREGATE.get();
+        var bud = MaledictEntities.CONGREGATE_FRAGMENT.get();
+        java.util.function.LongSupplier count = () -> spawned.stream().filter(e -> e.getType() == bud).count();
+        var source = realm.damageSources().generic();
+        var first = type.create(realm);
+        first.moveTo(pos, 0, 0);
+        first.hurt(source, 10);
+        helper.assertTrue(first.getHealth() == 14 && first.shedCount() == 1 && count.getAsLong() == 1,
+                "24 to 14 detaches one unit");
+        var restored = type.create(realm);
+        restored.load(first.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+        restored.heal(10);
+        restored.invulnerableTime = 0;
+        restored.hurt(source, 8);
+        helper.assertTrue(restored.shedCount() == 1 && count.getAsLong() == 1, "Shed units stay lost after reload and healing");
+        restored.invulnerableTime = 0;
+        restored.hurt(source, 8);
+        helper.assertTrue(restored.shedCount() == 2 && count.getAsLong() == 2, "Exactly 8 releases the second unit");
+        var burst = type.create(realm);
+        burst.moveTo(pos, 0, 0);
+        burst.hurt(source, 18);
+        helper.assertTrue(burst.getHealth() == 6 && burst.shedCount() == 2 && count.getAsLong() == 4,
+                "24 to 6 releases both units");
+        var lethal = type.create(realm);
+        lethal.moveTo(pos, 0, 0);
+        lethal.hurt(source, 24);
+        var small = bud.create(realm);
+        small.moveTo(pos, 0, 0);
+        small.hurt(source, 2);
+        helper.assertTrue(!lethal.isAlive() && small.getHealth() == 2 && count.getAsLong() == 4,
+                "Fatal hits and wounded buds never release units");
+        helper.assertTrue(!ReapingDataReloadListener.REAPING_DATA.containsKey(MaledictEntities.CONGREGATE_FRAGMENT.getId())
+                && !SpiritDataReloadListener.SPIRIT_DATA.containsKey(MaledictEntities.CONGREGATE_FRAGMENT.getId()),
+                "No additional rewards on detached units");
+        // Malum supplies a default monster spirit even when the explicit map is empty.
+        helper.assertTrue(com.sammy.malum.core.handlers.SpiritHarvestHandler.getSpiritData(small).isEmpty()
+                && com.sammy.malum.core.handlers.SpiritHarvestHandler.getSpiritData(restored).isEmpty(),
+                "No fallback spirits for the colony or its buds");
+        var killer = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(realm);
+        int checkpoint = spawned.size();
+        small.invulnerableTime = 0;
+        com.sammy.malum.core.handlers.SoulDataHandler.exposeSoul(small);
+        small.hurt(realm.damageSources().playerAttack(killer), 10);
+        helper.assertTrue(!small.isAlive() && spawned.subList(checkpoint, spawned.size()).stream().noneMatch(e ->
+                        e instanceof com.sammy.malum.common.entity.spirit.SpiritItemEntity
+                                || e instanceof net.minecraft.world.entity.item.ItemEntity
+                                || e instanceof net.minecraft.world.entity.ExperienceOrb),
+                "Exposed buds must not drop spirits, items or XP");
     }
 
     private static void verifyInsatiate(GameTestHelper helper, ServerLevel realm, BlockPos pos) {

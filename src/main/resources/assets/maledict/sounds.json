@@ -1,4 +1,16 @@
 {
+  "entity.congregate.ambient": {
+    "subtitle": "sounds.maledict.entity.congregate.ambient",
+    "sounds": ["maledict:entity/congregate/ambient", "maledict:entity/congregate/ambient_2"]
+  },
+  "entity.congregate.hurt": {
+    "subtitle": "sounds.maledict.entity.congregate.hurt",
+    "sounds": ["maledict:entity/congregate/hurt"]
+  },
+  "entity.congregate.death": {
+    "subtitle": "sounds.maledict.entity.congregate.death",
+    "sounds": ["maledict:entity/congregate/death"]
+  },
   "entity.carnal.ambient": {
     "subtitle": "sounds.maledict.entity.carnal.ambient",
     "sounds": ["maledict:entity/carnal/ambient", "maledict:entity/carnal/ambient_2"]

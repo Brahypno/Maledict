@@ -1,5 +1,6 @@
 package org.brahypno.maledict.registry;
 
+import org.brahypno.maledict.common.entity.congregate.Congregate;
 import org.brahypno.maledict.common.entity.carnal.Carnal;
 import org.brahypno.maledict.common.entity.insatiate.Insatiate;
 import org.brahypno.maledict.common.entity.manylimb.Manylimb;
@@ -123,6 +124,16 @@ public final class MaledictEntities {
                     .sized(1.25F, 3.5F).clientTrackingRange(8).updateInterval(1).noSave().noSummon().fireImmune()
                     .build("demiurge_pillar"));
 
+    public static final RegistryObject<EntityType<Congregate>> CONGREGATE =
+            ENTITY_TYPES.register("congregate", () -> EntityType.Builder.<Congregate>of(
+                    (type, level) -> new Congregate(type, level, false), MobCategory.MONSTER)
+                    .sized(1.38F, 1.24F).clientTrackingRange(8).updateInterval(2).build("congregate"));
+
+    public static final RegistryObject<EntityType<Congregate>> CONGREGATE_FRAGMENT =
+            ENTITY_TYPES.register("congregate_fragment", () -> EntityType.Builder.<Congregate>of(
+                    (type, level) -> new Congregate(type, level, true), MobCategory.MONSTER)
+                    .sized(0.57F, 0.58F).clientTrackingRange(8).updateInterval(2).build("congregate_fragment"));
+
     public static final RegistryObject<EntityType<Carnal>> CARNAL =
             ENTITY_TYPES.register("carnal", () -> EntityType.Builder.of(Carnal::new, MobCategory.MONSTER)
                     .sized(0.85F, 1.9F).clientTrackingRange(8).updateInterval(2).build("carnal"));
@@ -212,6 +223,8 @@ public final class MaledictEntities {
         event.put(DEMIURGE_STATUE.get(), DemiurgeStatueEntity.createAttributes().build());
         event.put(OSSIFEROUS.get(), Ossiferous.attributes().build());
         event.put(MANYLIMB.get(), Manylimb.attributes().build());
+        event.put(CONGREGATE.get(), Congregate.attributes(false).build());
+        event.put(CONGREGATE_FRAGMENT.get(), Congregate.attributes(true).build());
         event.put(CARNAL.get(), Carnal.attributes().build());
         event.put(INSATIATE.get(), Insatiate.attributes().build());
         event.put(PROLIFERANT.get(), Proliferant.attributes().build());
@@ -220,6 +233,9 @@ public final class MaledictEntities {
 
     @SubscribeEvent
     public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
+        event.register(CONGREGATE.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Congregate::canSpawn,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(CARNAL.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Carnal::checkMonsterSpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE);
