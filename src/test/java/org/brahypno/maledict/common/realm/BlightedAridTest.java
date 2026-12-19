@@ -230,6 +230,7 @@ public final class BlightedAridTest {
         verifyRemnant(helper, realm, pos.above(12));
         verifySmith(helper, realm, pos.above(12));
         verifyPriest(helper, realm, pos.above(12));
+        verifyKeeper(helper, realm, pos.above(12));
         var zombie = EntityType.ZOMBIE.create(realm);
         zombie.moveTo(pos, 0, 0);
         zombie.setHealth(10);
@@ -399,6 +400,56 @@ public final class BlightedAridTest {
             MinecraftForge.EVENT_BUS.unregister(capture);
             spawned.forEach(entity -> entity.discard());
         }
+    }
+
+    private static void verifyKeeper(GameTestHelper helper, ServerLevel realm, BlockPos gate) {
+        var keeper = MaledictEntities.KEEPER.get().create(realm);
+        var cow = net.minecraft.world.entity.EntityType.COW.create(realm);
+        keeper.moveTo(gate, 0, 0);
+        keeper.bindGate(gate, net.minecraft.core.Direction.SOUTH);
+        cow.moveTo(gate.south(5), 0, 0);
+        keeper.setTarget(cow);
+        keeper.customServerAiStep();
+        helper.assertTrue(keeper.guarding() && keeper.action() == 0, "Approach with shield raised");
+        keeper.hurt(realm.damageSources().mobAttack(cow), 10);
+        float frontLoss = keeper.getMaxHealth() - keeper.getHealth();
+        cow.moveTo(gate.north(5), 0, 0);
+        keeper.invulnerableTime = 0;
+        float before = keeper.getHealth();
+        keeper.hurt(realm.damageSources().mobAttack(cow), 10);
+        float rearLoss = before - keeper.getHealth();
+        helper.assertTrue(frontLoss > 0 && frontLoss < 4 && rearLoss > 8,
+                "Front reduces incoming damage by 60 percent before armor, rear bypasses the slab");
+        cow.moveTo(gate.south(2), 0, 0);
+        keeper.customServerAiStep();
+        helper.assertTrue(!keeper.guarding() && keeper.action() == 12, "Drop guard to wind up");
+        for (int i = 0; i < 11; i++) keeper.customServerAiStep();
+        helper.assertTrue(keeper.action() == 1 && cow.getHealth() == 10, "No early hit");
+        keeper.customServerAiStep();
+        helper.assertTrue(cow.getHealth() == 3 && cow.getDeltaMovement().z > 0 && keeper.action() == -20,
+                "One bash deals seven and pushes away");
+        for (int i = 0; i < 20; i++) keeper.customServerAiStep();
+        helper.assertTrue(!keeper.guarding() && keeper.action() == 0, "Guard stays down for one second");
+        keeper.moveTo(gate.south(10), 0, 0);
+        cow.moveTo(gate.south(12), 0, 0);
+        keeper.customServerAiStep();
+        helper.assertTrue(keeper.action() == 12, "Twelve blocks is still inside");
+        cow.moveTo(gate.south(13), 0, 0);
+        keeper.customServerAiStep();
+        helper.assertTrue(keeper.returning() && keeper.getTarget() == null && keeper.action() == 0,
+                "Leaving the boundary cancels the bash and sends the keeper home");
+        var saved = new net.minecraft.nbt.CompoundTag();
+        keeper.addAdditionalSaveData(saved);
+        var restored = MaledictEntities.KEEPER.get().create(realm);
+        restored.moveTo(gate, 0, 0);
+        restored.readAdditionalSaveData(saved);
+        restored.customServerAiStep();
+        helper.assertTrue(!restored.returning() && !restored.guarding(), "Return ends at the saved gate");
+        restored.moveTo(gate.south(13), 0, 0);
+        cow.moveTo(gate.south(11), 0, 0);
+        restored.setTarget(cow);
+        restored.customServerAiStep();
+        helper.assertTrue(restored.returning() && restored.getTarget() == null, "Keeper crossing also ends pursuit");
     }
 
     private static void verifyPriest(GameTestHelper helper, ServerLevel realm, BlockPos pos) {

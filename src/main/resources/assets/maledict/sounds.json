@@ -1,4 +1,20 @@
 {
+  "entity.ruin_keeper.guard": {
+    "subtitle": "sounds.maledict.entity.ruin_keeper.guard",
+    "sounds": ["maledict:entity/ruin_keeper/guard"]
+  },
+  "entity.ruin_keeper.bash": {
+    "subtitle": "sounds.maledict.entity.ruin_keeper.bash",
+    "sounds": ["maledict:entity/ruin_keeper/bash"]
+  },
+  "entity.ruin_keeper.hurt": {
+    "subtitle": "sounds.maledict.entity.ruin_keeper.hurt",
+    "sounds": ["maledict:entity/ruin_keeper/hurt"]
+  },
+  "entity.ruin_keeper.death": {
+    "subtitle": "sounds.maledict.entity.ruin_keeper.death",
+    "sounds": ["maledict:entity/ruin_keeper/death"]
+  },
   "entity.voiceless_priest.bell": {
     "subtitle": "sounds.maledict.entity.voiceless_priest.bell",
     "sounds": ["maledict:entity/voiceless_priest/bell"]

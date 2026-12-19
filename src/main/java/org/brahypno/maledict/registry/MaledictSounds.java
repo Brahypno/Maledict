@@ -79,16 +79,20 @@ public final class MaledictSounds {
     public static final RegistryObject<SoundEvent> TOWER_RELEASE = register("item.pitch_black_tower.release");
 
     public static final RegistryObject<SoundEvent> CONGREGATE_AMBIENT = register("entity.congregate.ambient");
+    public static final RegistryObject<SoundEvent> KEEPER_GUARD = register("entity.ruin_keeper.guard");
+    public static final RegistryObject<SoundEvent> KEEPER_BASH = register("entity.ruin_keeper.bash");
     public static final RegistryObject<SoundEvent> PRIEST_BELL = register("entity.voiceless_priest.bell");
     public static final RegistryObject<SoundEvent> SMITH_AMBIENT = register("entity.witless_smith.ambient");
     public static final RegistryObject<SoundEvent> REMNANT_AMBIENT = register("entity.mindless_remnant.ambient");
     public static final RegistryObject<SoundEvent> CARNAL_AMBIENT = register("entity.carnal.ambient");
     public static final RegistryObject<SoundEvent> CONGREGATE_HURT = register("entity.congregate.hurt");
+    public static final RegistryObject<SoundEvent> KEEPER_HURT = register("entity.ruin_keeper.hurt");
     public static final RegistryObject<SoundEvent> PRIEST_HURT = register("entity.voiceless_priest.hurt");
     public static final RegistryObject<SoundEvent> SMITH_HURT = register("entity.witless_smith.hurt");
     public static final RegistryObject<SoundEvent> REMNANT_HURT = register("entity.mindless_remnant.hurt");
     public static final RegistryObject<SoundEvent> CARNAL_HURT = register("entity.carnal.hurt");
     public static final RegistryObject<SoundEvent> CONGREGATE_DEATH = register("entity.congregate.death");
+    public static final RegistryObject<SoundEvent> KEEPER_DEATH = register("entity.ruin_keeper.death");
     public static final RegistryObject<SoundEvent> PRIEST_DEATH = register("entity.voiceless_priest.death");
     public static final RegistryObject<SoundEvent> SMITH_DEATH = register("entity.witless_smith.death");
     public static final RegistryObject<SoundEvent> REMNANT_DEATH = register("entity.mindless_remnant.death");

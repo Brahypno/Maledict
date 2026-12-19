@@ -546,6 +546,7 @@ public final class MaledictLanguage extends LanguageProvider {
         add("entity.maledict.manylimb", "群肢者", "The Manylimb");
         add("entity.maledict.congregate", "群肉", "The Congregate");
         add("entity.maledict.congregate_fragment", "群肉分体", "Congregate Bud");
+        add("entity.maledict.ruin_keeper", "守墟者", "Ruin Keeper");
         add("entity.maledict.voiceless_priest", "失语祭司", "Voiceless Priest");
         add("entity.maledict.witless_smith", "无智工匠", "Witless Smith");
         add("entity.maledict.mindless_remnant", "失智遗民", "Mindless Remnant");
@@ -565,16 +566,20 @@ public final class MaledictLanguage extends LanguageProvider {
         addItem(MaledictItems.RAVEN_SPAWN_EGG, "渡鸦刷怪蛋", "The Raven Spawn Egg");
         addItem(MaledictItems.RAVEN_FEATHER, "渡鸦羽毛", "Raven Feather");
         add("sounds.maledict.entity.congregate.ambient", "群肉喘息", "Congregate rasps");
+        add("sounds.maledict.entity.ruin_keeper.guard", "守墟者格挡", "Ruin Keeper blocks");
+        add("sounds.maledict.entity.ruin_keeper.bash", "守墟者盾撞", "Ruin Keeper bashes");
         add("sounds.maledict.entity.voiceless_priest.bell", "失语祭司鸣钟", "Voiceless Priest tolls a bell");
         add("sounds.maledict.entity.witless_smith.ambient", "无智工匠摩擦石壳", "Witless Smith creaks");
         add("sounds.maledict.entity.mindless_remnant.ambient", "失智遗民摩擦石壳", "Mindless Remnant creaks");
         add("sounds.maledict.entity.carnal.ambient", "凡胎喘息", "Carnal rasps");
         add("sounds.maledict.entity.congregate.hurt", "群肉受伤", "Congregate hurts");
+        add("sounds.maledict.entity.ruin_keeper.hurt", "守墟者受伤", "Ruin Keeper hurts");
         add("sounds.maledict.entity.voiceless_priest.hurt", "失语祭司受伤", "Voiceless Priest hurts");
         add("sounds.maledict.entity.witless_smith.hurt", "无智工匠受伤", "Witless Smith hurts");
         add("sounds.maledict.entity.mindless_remnant.hurt", "失智遗民受伤", "Mindless Remnant hurts");
         add("sounds.maledict.entity.carnal.hurt", "凡胎受伤", "Carnal hurts");
         add("sounds.maledict.entity.congregate.death", "群肉死亡", "Congregate dies");
+        add("sounds.maledict.entity.ruin_keeper.death", "守墟者死亡", "Ruin Keeper dies");
         add("sounds.maledict.entity.voiceless_priest.death", "失语祭司死亡", "Voiceless Priest dies");
         add("sounds.maledict.entity.witless_smith.death", "无智工匠死亡", "Witless Smith dies");
         add("sounds.maledict.entity.mindless_remnant.death", "失智遗民死亡", "Mindless Remnant dies");

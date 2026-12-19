@@ -1,6 +1,7 @@
 package org.brahypno.maledict.registry;
 
 import org.brahypno.maledict.common.entity.congregate.Congregate;
+import org.brahypno.maledict.common.entity.remnant.RuinKeeper;
 import org.brahypno.maledict.common.entity.remnant.VoicelessPriest;
 import org.brahypno.maledict.common.entity.remnant.WitlessSmith;
 import org.brahypno.maledict.common.entity.remnant.MindlessRemnant;
@@ -137,6 +138,10 @@ public final class MaledictEntities {
                     (type, level) -> new Congregate(type, level, true), MobCategory.MONSTER)
                     .sized(0.57F, 0.58F).clientTrackingRange(8).updateInterval(2).build("congregate_fragment"));
 
+    public static final RegistryObject<EntityType<RuinKeeper>> KEEPER =
+            ENTITY_TYPES.register("ruin_keeper", () -> EntityType.Builder.of(RuinKeeper::new, MobCategory.MONSTER)
+                    .sized(1.32F, 2.55F).clientTrackingRange(8).updateInterval(2).build("ruin_keeper"));
+
     public static final RegistryObject<EntityType<VoicelessPriest>> PRIEST =
             ENTITY_TYPES.register("voiceless_priest", () -> EntityType.Builder.of(VoicelessPriest::new, MobCategory.MONSTER)
                     .sized(0.86F, 2.18F).clientTrackingRange(8).updateInterval(2).build("voiceless_priest"));
@@ -240,6 +245,7 @@ public final class MaledictEntities {
         event.put(MANYLIMB.get(), Manylimb.attributes().build());
         event.put(CONGREGATE.get(), Congregate.attributes(false).build());
         event.put(CONGREGATE_FRAGMENT.get(), Congregate.attributes(true).build());
+        event.put(KEEPER.get(), RuinKeeper.attributes().build());
         event.put(PRIEST.get(), VoicelessPriest.attributes().build());
         event.put(SMITH.get(), WitlessSmith.attributes().build());
         event.put(REMNANT.get(), MindlessRemnant.attributes().build());
