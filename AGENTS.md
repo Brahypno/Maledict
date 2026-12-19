@@ -26,6 +26,11 @@
 
 ## Development Notes
 
+- For in-game acceptance, inventory every player-facing addition and change and show each one for review,
+  including blocks, items, recipes, variants, sounds, drops, and spawning where applicable. For new blocks,
+  show placement, visible faces and states, interactions, and breaking or drops as applicable. Distinguish
+  existing test fixtures from new content and flag anything that could not be verified in game.
+
 - For native 16×16 weapon inventory icons, run `java tools/pixel-art-check/CheckWeaponIcon.java <reference.png>`
   before drawing and run it on the candidate before installing the texture. Review the whole silhouette, including
   cutouts and canvas edges. Resolve exposed interior tones and review each single-edge pixel against the design.

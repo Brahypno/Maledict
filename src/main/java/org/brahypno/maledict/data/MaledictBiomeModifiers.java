@@ -90,6 +90,9 @@ public final class MaledictBiomeModifiers implements DataProvider {
             var smith = monster(MaledictEntities.SMITH.getId(), 8);
             smith.addProperty("maxCount", 1);
             monsters.add(smith);
+            var priest = monster(MaledictEntities.PRIEST.getId(), 10);
+            priest.addProperty("maxCount", 1);
+            monsters.add(priest);
             var predator = monster(MaledictEntities.INSATIATE.getId(), insatiate);
             predator.addProperty("maxCount", 1);
             monsters.add(predator);

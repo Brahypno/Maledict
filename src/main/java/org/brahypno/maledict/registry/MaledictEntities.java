@@ -1,6 +1,7 @@
 package org.brahypno.maledict.registry;
 
 import org.brahypno.maledict.common.entity.congregate.Congregate;
+import org.brahypno.maledict.common.entity.remnant.VoicelessPriest;
 import org.brahypno.maledict.common.entity.remnant.WitlessSmith;
 import org.brahypno.maledict.common.entity.remnant.MindlessRemnant;
 import org.brahypno.maledict.common.entity.carnal.Carnal;
@@ -136,6 +137,10 @@ public final class MaledictEntities {
                     (type, level) -> new Congregate(type, level, true), MobCategory.MONSTER)
                     .sized(0.57F, 0.58F).clientTrackingRange(8).updateInterval(2).build("congregate_fragment"));
 
+    public static final RegistryObject<EntityType<VoicelessPriest>> PRIEST =
+            ENTITY_TYPES.register("voiceless_priest", () -> EntityType.Builder.of(VoicelessPriest::new, MobCategory.MONSTER)
+                    .sized(0.86F, 2.18F).clientTrackingRange(8).updateInterval(2).build("voiceless_priest"));
+
     public static final RegistryObject<EntityType<WitlessSmith>> SMITH =
             ENTITY_TYPES.register("witless_smith", () -> EntityType.Builder.of(WitlessSmith::new, MobCategory.MONSTER)
                     .sized(1.18F, 2.18F).clientTrackingRange(8).updateInterval(2).build("witless_smith"));
@@ -235,6 +240,7 @@ public final class MaledictEntities {
         event.put(MANYLIMB.get(), Manylimb.attributes().build());
         event.put(CONGREGATE.get(), Congregate.attributes(false).build());
         event.put(CONGREGATE_FRAGMENT.get(), Congregate.attributes(true).build());
+        event.put(PRIEST.get(), VoicelessPriest.attributes().build());
         event.put(SMITH.get(), WitlessSmith.attributes().build());
         event.put(REMNANT.get(), MindlessRemnant.attributes().build());
         event.put(CARNAL.get(), Carnal.attributes().build());
@@ -247,6 +253,9 @@ public final class MaledictEntities {
     public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
         event.register(CONGREGATE.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Congregate::canSpawn,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(PRIEST.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, VoicelessPriest::canSpawn,
                 SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(SMITH.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WitlessSmith::canSpawn,

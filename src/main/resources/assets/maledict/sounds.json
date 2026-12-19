@@ -1,4 +1,16 @@
 {
+  "entity.voiceless_priest.bell": {
+    "subtitle": "sounds.maledict.entity.voiceless_priest.bell",
+    "sounds": ["maledict:entity/voiceless_priest/bell"]
+  },
+  "entity.voiceless_priest.hurt": {
+    "subtitle": "sounds.maledict.entity.voiceless_priest.hurt",
+    "sounds": ["maledict:entity/voiceless_priest/hurt"]
+  },
+  "entity.voiceless_priest.death": {
+    "subtitle": "sounds.maledict.entity.voiceless_priest.death",
+    "sounds": ["maledict:entity/voiceless_priest/death"]
+  },
   "entity.witless_smith.ambient": {
     "subtitle": "sounds.maledict.entity.witless_smith.ambient",
     "sounds": ["maledict:entity/witless_smith/ambient", "maledict:entity/witless_smith/ambient_2"]

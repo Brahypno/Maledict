@@ -53,6 +53,12 @@
       "weight": 8
     },
     {
+      "type": "maledict:voiceless_priest",
+      "maxCount": 1,
+      "minCount": 1,
+      "weight": 10
+    },
+    {
       "type": "maledict:insatiate",
       "maxCount": 1,
       "minCount": 1,

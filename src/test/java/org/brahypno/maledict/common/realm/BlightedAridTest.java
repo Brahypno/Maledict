@@ -70,6 +70,7 @@ import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.MaledictTags;
 import org.brahypno.maledict.data.MaledictWorldgen;
 import org.brahypno.maledict.common.entity.remnant.MindlessRemnant;
+import org.brahypno.maledict.common.entity.remnant.VoicelessPriest;
 import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictItems;
 import org.slf4j.LoggerFactory;
@@ -218,7 +219,8 @@ public final class BlightedAridTest {
             int peak = pool.stream().filter(e -> e.type == dominant).mapToInt(e -> e.getWeight().asInt()).sum();
             for (var type : List.of(MaledictEntities.PROLIFERANT.get(), MaledictEntities.OSSIFEROUS.get(),
                     MaledictEntities.MANYLIMB.get(), MaledictEntities.INSATIATE.get(), MaledictEntities.CARNAL.get(),
-                    MaledictEntities.CONGREGATE.get(), MaledictEntities.REMNANT.get(), MaledictEntities.SMITH.get())) {
+                    MaledictEntities.CONGREGATE.get(), MaledictEntities.REMNANT.get(), MaledictEntities.SMITH.get(),
+                    MaledictEntities.PRIEST.get())) {
                 helper.assertTrue(pool.stream().filter(entry -> entry.type == type).count() == 1,
                         "Expected exactly one " + type + " spawn entry in " + key);
                 helper.assertTrue(pool.stream().noneMatch(e -> e.type == type && e.type != dominant
@@ -227,6 +229,7 @@ public final class BlightedAridTest {
         }
         verifyRemnant(helper, realm, pos.above(12));
         verifySmith(helper, realm, pos.above(12));
+        verifyPriest(helper, realm, pos.above(12));
         var zombie = EntityType.ZOMBIE.create(realm);
         zombie.moveTo(pos, 0, 0);
         zombie.setHealth(10);
@@ -398,6 +401,53 @@ public final class BlightedAridTest {
         }
     }
 
+    private static void verifyPriest(GameTestHelper helper, ServerLevel realm, BlockPos pos) {
+        for (var id : java.util.List.of(MaledictEntities.PRIEST.getId(), MaledictEntities.SMITH.getId())) {
+            var hidden = ReapingDataReloadListener.REAPING_DATA.get(id);
+            helper.assertTrue(hidden != null && hidden.size() == 1
+                            && hidden.get(0).drop.test(MaledictItems.VESTIGE_OF_MEANING.get().getDefaultInstance())
+                            && hidden.get(0).chance == 0.25F && hidden.get(0).min == 1 && hidden.get(0).max == 1,
+                    "One vestige at 25% from esoteric reaping of " + id);
+        }
+        helper.assertTrue(!ReapingDataReloadListener.REAPING_DATA.containsKey(MaledictEntities.REMNANT.getId()),
+                "Ordinary remnants have no hidden vestige");
+        var bell = MaledictEntities.PRIEST.get().create(realm);
+        var target = net.minecraft.world.entity.EntityType.COW.create(realm);
+        bell.moveTo(pos, 0, 0);
+        target.moveTo(pos.south(5), 0, 0);
+        bell.setTarget(target);
+        for (int i = 0; i < 30; i++) bell.customServerAiStep();
+        helper.assertTrue(bell.action() == 1 && bell.bellCooldown() == 0, "Bell is interruptible until the last tick");
+        bell.hurt(realm.damageSources().generic(), 2);
+        helper.assertTrue(bell.action() == 0 && bell.bellCooldown() == 160, "Damage cancels the toll");
+        for (int i = 0; i < 159; i++) bell.customServerAiStep();
+        helper.assertTrue(bell.action() == 0 && bell.bellCooldown() == 1, "No early retry");
+        bell.customServerAiStep();
+        helper.assertTrue(bell.action() == 30, "Bell can be raised again after eight seconds");
+        for (int i = 0; i < 30; i++) bell.customServerAiStep();
+        helper.assertTrue(bell.bellCooldown() == 160 && bell.ticksSinceRing() == 0
+                && target.getHealth() == 10, "Completed toll starts cooldown without damage");
+
+        var spear = MaledictEntities.PRIEST.get().create(realm);
+        var tag = new net.minecraft.nbt.CompoundTag();
+        spear.addAdditionalSaveData(tag);
+        tag.putBoolean("Spear", true);
+        spear.readAdditionalSaveData(tag);
+        spear.moveTo(pos, 0, 0);
+        target.moveTo(pos.south(3), 0, 0);
+        spear.setTarget(target);
+        spear.customServerAiStep();
+        helper.assertTrue(spear.action() == 12, "Aim at three blocks");
+        target.moveTo(pos.east(2), 0, 0);
+        for (int i = 0; i < 12; i++) spear.customServerAiStep();
+        helper.assertTrue(spear.action() == -10 && target.getHealth() == 10, "Sidestep avoids locked thrust");
+        for (int i = 0; i < 10; i++) spear.customServerAiStep();
+        helper.assertTrue(spear.action() == 0, "Recover for half a second");
+        for (int i = 0; i < 13; i++) spear.customServerAiStep();
+        helper.assertTrue(target.getHealth() == 4 && spear.action() == -10 && spear.bellCooldown() == 0,
+                "Re-aimed spear strikes once for six without ringing");
+    }
+
     private static void verifySmith(GameTestHelper helper, ServerLevel realm, BlockPos pos) {
         var smith = MaledictEntities.SMITH.get().create(realm);
         var cow = net.minecraft.world.entity.EntityType.COW.create(realm);
@@ -432,8 +482,10 @@ public final class BlightedAridTest {
         try {
             helper.assertTrue(!MindlessRemnant.nearMasonry(realm, pos), "Open ground cannot spawn remnants");
             realm.setBlock(brick, stone, 2);
+            helper.assertTrue(!VoicelessPriest.nearRite(realm, pos), "Ordinary masonry is not a failed rite");
             helper.assertTrue(!MindlessRemnant.nearMasonry(realm, pos), "A lone brick is not a ruin");
             realm.setBlock(neighbor, BlockRegistry.RUNIC_TAINTED_ROCK_BRICKS.get().defaultBlockState(), 2);
+            helper.assertTrue(VoicelessPriest.nearRite(realm, pos), "Runic paving identifies the rite");
             helper.assertTrue(MindlessRemnant.nearMasonry(realm, pos), "A ruined courtyard supports remnants");
             realm.setBlock(neighbor, Blocks.AIR.defaultBlockState(), 2);
             realm.setBlock(brick.above(), Blocks.CHEST.defaultBlockState(), 2);

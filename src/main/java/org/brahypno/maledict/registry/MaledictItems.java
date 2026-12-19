@@ -156,6 +156,7 @@ public final class MaledictItems {
 
     public static final RegistryObject<Item> BONE_SPIKE = ITEMS.register("bone_spike", () -> new Item(new Item.Properties()));
     public static final RegistryObject<ArrowItem> BONE_ARROW = ITEMS.register("bone_arrow", BoneArrow.Ammo::new);
+    public static final RegistryObject<Item> VESTIGE_OF_MEANING = ITEMS.register("vestige_of_meaning", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> HYLIC_MARROW = ITEMS.register("hylic_marrow", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> ASHEN_SULFUR = ITEMS.register("ashen_sulfur", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> VENTSTONE = ITEMS.register("ventstone",
