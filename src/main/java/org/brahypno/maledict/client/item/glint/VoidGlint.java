@@ -36,7 +36,7 @@ import java.util.Map;
 import java.util.Set;
 
 @Mod.EventBusSubscriber(modid = Maledict.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-public final class VoidGlint extends RenderStateShard {
+public final class VoidGlint {
     private static final String PREVIEW_TAG = "maledict:void_glint";
     private static final ResourceLocation SHADER_ID = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "void_glint");
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -46,9 +46,6 @@ public final class VoidGlint extends RenderStateShard {
             "UV0", DefaultVertexFormat.ELEMENT_UV0,
             "UV1", DefaultVertexFormat.ELEMENT_UV1,
             "UV2", DefaultVertexFormat.ELEMENT_UV2));
-    private static final ShaderStateShard SHADER_STATE = new ShaderStateShard(VoidGlint::shaderForDraw);
-    private static final RenderType MAIN = overlay("maledict_void_glint", MAIN_TARGET);
-    private static final RenderType ITEM_ENTITY = overlay("maledict_void_glint_item_entity", ITEM_ENTITY_TARGET);
     private static ShaderInstance shader;
 
     @SubscribeEvent
@@ -79,7 +76,7 @@ public final class VoidGlint extends RenderStateShard {
         if (buffers != standard.bufferSource() && buffers != standard.outlineBufferSource()) {
             return null;
         }
-        RenderType glint = base == Sheets.translucentItemSheet() ? ITEM_ENTITY : MAIN;
+        RenderType glint = base == Sheets.translucentItemSheet() ? GlintState.ITEM_ENTITY : GlintState.MAIN;
         VertexConsumer overlay = buffers.getBuffer(glint);
         return new VoidGlintVertexConsumer(buffers.getBuffer(base), overlay);
     }
@@ -98,13 +95,13 @@ public final class VoidGlint extends RenderStateShard {
     }
 
     public static void addFixedBuffers(Map<RenderType, BufferBuilder> buffers) {
-        buffers.put(MAIN, new BufferBuilder(MAIN.bufferSize()));
-        buffers.put(ITEM_ENTITY, new BufferBuilder(ITEM_ENTITY.bufferSize()));
+        buffers.put(GlintState.MAIN, new BufferBuilder(GlintState.MAIN.bufferSize()));
+        buffers.put(GlintState.ITEM_ENTITY, new BufferBuilder(GlintState.ITEM_ENTITY.bufferSize()));
     }
 
     public static void endBatch(MultiBufferSource.BufferSource buffers) {
-        buffers.endBatch(MAIN);
-        buffers.endBatch(ITEM_ENTITY);
+        buffers.endBatch(GlintState.MAIN);
+        buffers.endBatch(GlintState.ITEM_ENTITY);
     }
 
     private static ShaderInstance shaderForDraw() {
@@ -114,17 +111,29 @@ public final class VoidGlint extends RenderStateShard {
         return shader;
     }
 
-    private static RenderType overlay(String name, OutputStateShard target) {
-        return RenderType.create(name, FORMAT, VertexFormat.Mode.QUADS, 256, false, false,
-                RenderType.CompositeState.builder()
-                        .setShaderState(SHADER_STATE)
-                        .setTextureState(BLOCK_SHEET)
-                        .setOutputState(target)
-                        .setDepthTestState(EQUAL_DEPTH_TEST)
-                        .setWriteMaskState(COLOR_WRITE)
-                        .setCullState(NO_CULL)
-                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                        .createCompositeState(false));
+    // Parallel subscriber loading can deadlock if another mod initializes ShaderStateShard first.
+    // Defer both the superclass and its shader state until RenderBuffers requests the overlays.
+    private static final class GlintState extends RenderStateShard {
+        private static final ShaderStateShard SHADER_STATE = new ShaderStateShard(VoidGlint::shaderForDraw);
+        private static final RenderType MAIN = overlay("maledict_void_glint", MAIN_TARGET);
+        private static final RenderType ITEM_ENTITY = overlay("maledict_void_glint_item_entity", ITEM_ENTITY_TARGET);
+
+        private static RenderType overlay(String name, OutputStateShard target) {
+            return RenderType.create(name, FORMAT, VertexFormat.Mode.QUADS, 256, false, false,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(SHADER_STATE)
+                            .setTextureState(BLOCK_SHEET)
+                            .setOutputState(target)
+                            .setDepthTestState(EQUAL_DEPTH_TEST)
+                            .setWriteMaskState(COLOR_WRITE)
+                            .setCullState(NO_CULL)
+                            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                            .createCompositeState(false));
+        }
+
+        private GlintState() {
+            super("maledict_void_glint", () -> {}, () -> {});
+        }
     }
 
     // Forge subscribes this class before registries are populated. Resolve Sheets on first use in the renderer.
@@ -138,6 +147,5 @@ public final class VoidGlint extends RenderStateShard {
     }
 
     private VoidGlint() {
-        super("maledict_void_glint", () -> {}, () -> {});
     }
 }
