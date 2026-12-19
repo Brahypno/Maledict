@@ -42,10 +42,10 @@ public final class RuinKeeper extends Monster {
     }
 
     public static AttributeSupplier.Builder attributes() {
-        return createMonsterAttributes().add(Attributes.MAX_HEALTH, 40)
-                .add(Attributes.ARMOR, 8).add(Attributes.MOVEMENT_SPEED, 0.245)
+        return createMonsterAttributes().add(Attributes.MAX_HEALTH, 120)
+                .add(Attributes.ARMOR, 24).add(Attributes.MOVEMENT_SPEED, 0.245)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.65)
-                .add(Attributes.ATTACK_DAMAGE, 7).add(Attributes.FOLLOW_RANGE, 12);
+                .add(Attributes.ATTACK_DAMAGE, 24).add(Attributes.FOLLOW_RANGE, 12);
     }
 
     @Override protected void registerGoals() { goalSelector.addGoal(0, new FloatGoal(this)); }

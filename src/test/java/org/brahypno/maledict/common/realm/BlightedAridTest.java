@@ -402,9 +402,18 @@ public final class BlightedAridTest {
         }
     }
 
+    private static net.minecraft.world.entity.animal.Cow combatTarget(ServerLevel realm) {
+        var cow = net.minecraft.world.entity.EntityType.COW.create(realm);
+        cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(50);
+        cow.setHealth(50);
+        return cow;
+    }
+
     private static void verifyKeeper(GameTestHelper helper, ServerLevel realm, BlockPos gate) {
         var keeper = MaledictEntities.KEEPER.get().create(realm);
-        var cow = net.minecraft.world.entity.EntityType.COW.create(realm);
+        helper.assertTrue(keeper.getMaxHealth() == 120 && keeper.getArmorValue() == 24,
+                "keeper combat attributes");
+        var cow = combatTarget(realm);
         keeper.moveTo(gate, 0, 0);
         keeper.bindGate(gate, net.minecraft.core.Direction.SOUTH);
         cow.moveTo(gate.south(5), 0, 0);
@@ -418,16 +427,16 @@ public final class BlightedAridTest {
         float before = keeper.getHealth();
         keeper.hurt(realm.damageSources().mobAttack(cow), 10);
         float rearLoss = before - keeper.getHealth();
-        helper.assertTrue(frontLoss > 0 && frontLoss < 4 && rearLoss > 8,
+        helper.assertTrue(Math.abs(frontLoss - 0.8F) < 0.001F && Math.abs(rearLoss - 2.4F) < 0.001F,
                 "Front reduces incoming damage by 60 percent before armor, rear bypasses the slab");
         cow.moveTo(gate.south(2), 0, 0);
         keeper.customServerAiStep();
         helper.assertTrue(!keeper.guarding() && keeper.action() == 12, "Drop guard to wind up");
         for (int i = 0; i < 11; i++) keeper.customServerAiStep();
-        helper.assertTrue(keeper.action() == 1 && cow.getHealth() == 10, "No early hit");
+        helper.assertTrue(keeper.action() == 1 && cow.getHealth() == 50, "No early hit");
         keeper.customServerAiStep();
-        helper.assertTrue(cow.getHealth() == 3 && cow.getDeltaMovement().z > 0 && keeper.action() == -20,
-                "One bash deals seven and pushes away");
+        helper.assertTrue(cow.getHealth() == 26 && cow.getDeltaMovement().z > 0 && keeper.action() == -20,
+                "One bash deals 24 damage and pushes away");
         for (int i = 0; i < 20; i++) keeper.customServerAiStep();
         helper.assertTrue(!keeper.guarding() && keeper.action() == 0, "Guard stays down for one second");
         keeper.moveTo(gate.south(10), 0, 0);
@@ -463,7 +472,10 @@ public final class BlightedAridTest {
         helper.assertTrue(!ReapingDataReloadListener.REAPING_DATA.containsKey(MaledictEntities.REMNANT.getId()),
                 "Ordinary remnants have no hidden vestige");
         var bell = MaledictEntities.PRIEST.get().create(realm);
-        var target = net.minecraft.world.entity.EntityType.COW.create(realm);
+        helper.assertTrue(bell.getMaxHealth() == 64 && bell.getArmorValue() == 12
+                        && bell.getAttributeValue(Attributes.ATTACK_DAMAGE) == 10,
+                "bell combat attributes");
+        var target = combatTarget(realm);
         bell.moveTo(pos, 0, 0);
         target.moveTo(pos.south(5), 0, 0);
         bell.setTarget(target);
@@ -477,7 +489,7 @@ public final class BlightedAridTest {
         helper.assertTrue(bell.action() == 30, "Bell can be raised again after eight seconds");
         for (int i = 0; i < 30; i++) bell.customServerAiStep();
         helper.assertTrue(bell.bellCooldown() == 160 && bell.ticksSinceRing() == 0
-                && target.getHealth() == 10, "Completed toll starts cooldown without damage");
+                && target.getHealth() == 50, "Completed toll starts cooldown without damage");
 
         var spear = MaledictEntities.PRIEST.get().create(realm);
         var tag = new net.minecraft.nbt.CompoundTag();
@@ -491,17 +503,19 @@ public final class BlightedAridTest {
         helper.assertTrue(spear.action() == 12, "Aim at three blocks");
         target.moveTo(pos.east(2), 0, 0);
         for (int i = 0; i < 12; i++) spear.customServerAiStep();
-        helper.assertTrue(spear.action() == -10 && target.getHealth() == 10, "Sidestep avoids locked thrust");
+        helper.assertTrue(spear.action() == -10 && target.getHealth() == 50, "Sidestep avoids locked thrust");
         for (int i = 0; i < 10; i++) spear.customServerAiStep();
         helper.assertTrue(spear.action() == 0, "Recover for half a second");
         for (int i = 0; i < 13; i++) spear.customServerAiStep();
-        helper.assertTrue(target.getHealth() == 4 && spear.action() == -10 && spear.bellCooldown() == 0,
-                "Re-aimed spear strikes once for six without ringing");
+        helper.assertTrue(target.getHealth() == 30 && spear.action() == -10 && spear.bellCooldown() == 0,
+                "Re-aimed spear strikes once for twenty without ringing");
     }
 
     private static void verifySmith(GameTestHelper helper, ServerLevel realm, BlockPos pos) {
         var smith = MaledictEntities.SMITH.get().create(realm);
-        var cow = net.minecraft.world.entity.EntityType.COW.create(realm);
+        helper.assertTrue(smith.getMaxHealth() == 100 && smith.getArmorValue() == 20,
+                "smith combat attributes");
+        var cow = combatTarget(realm);
         smith.moveTo(pos, 0, 0);
         cow.moveTo(pos.south(2), 0, 0);
         smith.setTarget(cow);
@@ -517,7 +531,7 @@ public final class BlightedAridTest {
         for (int i = 0; i < 19; i++) smith.customServerAiStep();
         helper.assertTrue(cow.getHealth() == cow.getMaxHealth() && smith.stroke() == 1, "No early damage");
         smith.customServerAiStep();
-        helper.assertTrue(cow.getHealth() == cow.getMaxHealth() - 9 && smith.stroke() == -16,
+        helper.assertTrue(cow.getHealth() == cow.getMaxHealth() - 32 && smith.stroke() == -16,
                 "One hit on the twentieth tick");
         cow.moveTo(pos.east(13), 0, 0);
         for (int i = 0; i < 17; i++) smith.customServerAiStep();
@@ -550,7 +564,9 @@ public final class BlightedAridTest {
         mob.moveTo(pos, 0, 0);
         mob.finalizeSpawn(realm, realm.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null, null);
         helper.assertTrue(mob.getMobType() == VicissitudeBossEntity.VICISSITUDE
-                        && mob.getMaxHealth() == 22 && mob.getMainHandItem().is(Items.IRON_PICKAXE)
+                        && mob.getMaxHealth() == 60 && mob.getArmorValue() == 10
+                        && mob.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) == 13
+                        && mob.getMainHandItem().is(Items.IRON_PICKAXE)
                         && mob.getMainHandItem().getDamageValue() == 187, "Remnant starts with its old tool");
         helper.assertTrue(com.sammy.malum.core.handlers.SpiritHarvestHandler.getSpiritData(mob).isEmpty(),
                 "Remnant has no fallback spirit");

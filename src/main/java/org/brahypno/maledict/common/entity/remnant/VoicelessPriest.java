@@ -49,8 +49,8 @@ public final class VoicelessPriest extends Monster {
     }
 
     public static AttributeSupplier.Builder attributes() {
-        return createMonsterAttributes().add(Attributes.MAX_HEALTH, 26).add(Attributes.ARMOR, 4)
-                .add(Attributes.MOVEMENT_SPEED, 0.22).add(Attributes.ATTACK_DAMAGE, 4)
+        return createMonsterAttributes().add(Attributes.MAX_HEALTH, 64).add(Attributes.ARMOR, 12)
+                .add(Attributes.MOVEMENT_SPEED, 0.22).add(Attributes.ATTACK_DAMAGE, 10)
                 .add(Attributes.FOLLOW_RANGE, 16);
     }
 
@@ -138,7 +138,7 @@ public final class VoicelessPriest extends Monster {
         Vec3 forward = Vec3.directionFromRotation(0, heading);
         Vec3 gap = target.position().subtract(position());
         if (gap.dot(forward) > 0 && Math.abs(gap.x * forward.z - gap.z * forward.x) <= target.getBbWidth() / 2 + 0.4)
-            target.hurt(damageSources().mobAttack(this), 6);
+            target.hurt(damageSources().mobAttack(this), 20);
     }
 
     @Override public void customServerAiStep() {

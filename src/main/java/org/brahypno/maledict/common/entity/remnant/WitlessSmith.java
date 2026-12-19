@@ -41,10 +41,10 @@ public final class WitlessSmith extends Monster {
     }
 
     public static AttributeSupplier.Builder attributes() {
-        return createMonsterAttributes().add(Attributes.MAX_HEALTH, 34)
-                .add(Attributes.ARMOR, 6).add(Attributes.MOVEMENT_SPEED, 0.21)
+        return createMonsterAttributes().add(Attributes.MAX_HEALTH, 100)
+                .add(Attributes.ARMOR, 20).add(Attributes.MOVEMENT_SPEED, 0.21)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.55)
-                .add(Attributes.ATTACK_DAMAGE, 9).add(Attributes.FOLLOW_RANGE, 12);
+                .add(Attributes.ATTACK_DAMAGE, 32).add(Attributes.FOLLOW_RANGE, 12);
     }
 
     public static boolean canSpawn(EntityType<WitlessSmith> type, ServerLevelAccessor level,

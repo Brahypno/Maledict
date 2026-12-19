@@ -1,6 +1,6 @@
 # 无智工匠
 
-`maledict:witless_smith` 属于失光之物中的文明遗民，生物类型为 Vicissitude。生命 34，护甲 6，移动速度 0.21，击退抗性 55%，基础攻击力 9。
+`maledict:witless_smith` 属于失光之物中的文明遗民，生物类型为 Vicissitude。生命 100，护甲 20，移动速度 0.21，击退抗性 55%，基础攻击力 32。
 
 ## 领地
 

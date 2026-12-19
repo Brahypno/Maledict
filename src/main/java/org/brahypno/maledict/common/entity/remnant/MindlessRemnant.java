@@ -33,9 +33,9 @@ public final class MindlessRemnant extends Monster {
     }
 
     public static AttributeSupplier.Builder attributes() {
-        return createMonsterAttributes().add(Attributes.MAX_HEALTH, 22)
-                .add(Attributes.MOVEMENT_SPEED, 0.23).add(Attributes.ATTACK_DAMAGE, 3)
-                .add(Attributes.ARMOR, 3).add(Attributes.FOLLOW_RANGE, 18);
+        return createMonsterAttributes().add(Attributes.MAX_HEALTH, 60)
+                .add(Attributes.MOVEMENT_SPEED, 0.23).add(Attributes.ATTACK_DAMAGE, 13)
+                .add(Attributes.ARMOR, 10).add(Attributes.FOLLOW_RANGE, 18);
     }
 
     public static boolean canSpawn(EntityType<MindlessRemnant> type, ServerLevelAccessor world, MobSpawnType reason,
