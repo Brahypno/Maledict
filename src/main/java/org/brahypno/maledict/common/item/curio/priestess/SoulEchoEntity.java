@@ -9,6 +9,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffect;
@@ -24,10 +25,12 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Team;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.network.NetworkHooks;
+import org.brahypno.changelib.DamageHelper.state.HurtCooldownSnapshot;
 import org.brahypno.maledict.common.MaledictTags;
 import org.brahypno.maledict.registry.MaledictEntities;
 
@@ -38,7 +41,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Stationary spell target whose gameplay state belongs to the body. Remains a LivingEntity so
+ * Proxy spell target whose gameplay state belongs to the body. Remains a LivingEntity so
  * spells which search for living targets can hit it; a PartEntity would be omitted by those searches.
  * Only the body runs living ticks, effect callbacks, equipment updates, and the damage pipeline.
  */
@@ -53,6 +56,10 @@ public final class SoulEchoEntity extends LivingEntity {
     private static final EntityDataAccessor<Integer> BODY_ID =
             SynchedEntityData.defineId(SoulEchoEntity.class, EntityDataSerializers.INT);
 
+    private static final EntityDataAccessor<Float> ANGLE =
+            SynchedEntityData.defineId(SoulEchoEntity.class, EntityDataSerializers.FLOAT);
+    private float transfer = 1;
+    boolean pausesAi;
     private UUID targetUuid;
     private TagKey<DamageType> forwardedDamage = MaledictTags.SOUL_ECHO_FORWARDED;
     private boolean forwarding;
@@ -67,6 +74,7 @@ public final class SoulEchoEntity extends LivingEntity {
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
+        entityData.define(ANGLE, Float.NaN);
         entityData.define(WIDTH, 0.6F);
         entityData.define(HEIGHT, 1.8F);
         entityData.define(EXPIRES, 0L);
@@ -91,6 +99,25 @@ public final class SoulEchoEntity extends LivingEntity {
         double offset = 0.5 + random.nextDouble() * 0.3;
         moveTo(target.getX() + Math.cos(angle) * offset, target.getY(),
                target.getZ() + Math.sin(angle) * offset, target.getYRot(), 0);
+    }
+
+    void disjoin(LivingEntity caster, int duration, float transfer, boolean legendary) {
+        this.transfer = transfer;
+        pausesAi = legendary;
+        entityData.set(EXPIRES, level().getGameTime() + duration);
+        entityData.set(ANGLE, caster.getYRot() * Mth.DEG_TO_RAD);
+        follow(body());
+    }
+
+    public boolean isDisjunction() {return !Float.isNaN(entityData.get(ANGLE));}
+
+    public static Vec3 offset(LivingEntity target, float angle) {
+        double distance = target.getBbWidth() + 0.85;
+        return new Vec3(-Math.cos(angle) * distance, 0, -Math.sin(angle) * distance);
+    }
+
+    private void follow(LivingEntity target) {
+        setPos(target.position().add(offset(target, entityData.get(ANGLE))));
     }
 
     public int remainingTicks() {return (int) Math.max(0, entityData.get(EXPIRES) - level().getGameTime());}
@@ -121,19 +148,22 @@ public final class SoulEchoEntity extends LivingEntity {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide() || forwarding || remainingTicks() == 0 || amount <= 0
-            || !source.is(forwardedDamage))
+            || (isDisjunction() ? source.getEntity() == null : !source.is(forwardedDamage)))
             return false;
         LivingEntity target = body();
         if (target == null || !target.isAlive()){
             discard();
             return false;
         }
+        HurtCooldownSnapshot cooldown = HurtCooldownSnapshot.capture(target);
         forwarding = true;
         try {
-            return target.hurt(source, amount);
+            target.invulnerableTime = 0;
+            return target.hurt(source, amount * transfer);
         }
         finally {
             forwarding = false;
+            cooldown.restore(target);
         }
     }
 
@@ -163,11 +193,13 @@ public final class SoulEchoEntity extends LivingEntity {
     public void tick() {
         // Do not call LivingEntity.tick/baseTick: Forge's LivingTickEvent would tick the shared
         // capabilities again, and equipment detection could reapply modifiers to the body.
-        if (!level().isClientSide()){
-            LivingEntity target = body();
-            if (remainingTicks() == 0 || target == null || !target.isAlive())
-                discard();
+        LivingEntity target = body();
+        if (!level().isClientSide() && (remainingTicks() == 0 || target == null || !target.isAlive())) {
+            discard();
+            return;
         }
+        if (isDisjunction() && target != null)
+            follow(target);
     }
 
     @Override
@@ -405,7 +437,7 @@ public final class SoulEchoEntity extends LivingEntity {
     public boolean isPushedByFluid() {return false;}
 
     @Override
-    public boolean isPickable() {return !isRemoved() && body() != null;}
+    public boolean isPickable() {return !isRemoved() &&  body() != null;}
 
     @Override
     public void kill() {discard();}

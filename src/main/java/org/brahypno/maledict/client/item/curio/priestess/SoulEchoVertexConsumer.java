@@ -8,8 +8,14 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 final class SoulEchoVertexConsumer implements VertexConsumer {
     private final VertexConsumer delegate;
     private final float alpha;
+    private final boolean pale;
 
     SoulEchoVertexConsumer(VertexConsumer delegate, float alpha) {
+        this(delegate, alpha, false);
+    }
+
+    SoulEchoVertexConsumer(VertexConsumer delegate, float alpha, boolean pale) {
+        this.pale = pale;
         this.delegate = delegate;
         this.alpha = alpha;
     }
@@ -22,7 +28,10 @@ final class SoulEchoVertexConsumer implements VertexConsumer {
 
     @Override
     public VertexConsumer color(int red, int green, int blue, int opacity) {
-        delegate.color((int) (red * 0.55F), (int) (green * 0.95F), (int) (blue * 0.9F), (int) (opacity * alpha));
+        if (pale)
+            delegate.color(215, 242, 255, (int) (opacity * alpha));
+        else
+            delegate.color((int) (red * 0.55F), (int) (green * 0.95F), (int) (blue * 0.9F), (int) (opacity * alpha));
         return this;
     }
 

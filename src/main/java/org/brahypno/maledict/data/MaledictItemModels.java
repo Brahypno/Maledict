@@ -113,6 +113,8 @@ public final class MaledictItemModels extends ItemModelProvider {
         withExistingParent("gloam_antimony_cluster", mcLoc("item/generated"))
                 .texture("layer0", modLoc("block/gloam_antimony_cluster"));
         basicItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get());
+        for (String name : new String[]{"scroll_transcendence", "affinity_ring_transcendence"})
+            withExistingParent(name, mcLoc("item/generated")).texture("layer0", modLoc("item/" + name));
         basicItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
         basicItem(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get());
 

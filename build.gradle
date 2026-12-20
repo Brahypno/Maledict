@@ -240,6 +240,13 @@ dependencies {
     implementation fg.deobf("curse.maven:curios-309927:6418456")
     implementation fg.deobf("curse.maven:lodestone-616457:6213794")
     implementation fg.deobf("curse.maven:malum-484064:6646111")
+    def irons = "curse.maven:irons-spells-n-spellbooks-855414:7402504"
+    compileOnly fg.deobf(irons)
+    if (providers.gradleProperty('withIrons').isPresent()) {
+        runtimeOnly fg.deobf(irons)
+        runtimeOnly fg.deobf("curse.maven:geckolib-388172:7025129")
+        runtimeOnly fg.deobf("curse.maven:playeranimator-658587:4587214")
+    }
     def goety = "curse.maven:goety-586095:8710866"
     compileOnly fg.deobf(goety)
     if (providers.gradleProperty("withGoety").isPresent() || gradle.startParameter.taskNames.any { it.tokenize(":").last() == "runData" }) {

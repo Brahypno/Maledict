@@ -61,8 +61,9 @@ public final class MaledictNetwork {
      * <p>27 -> 28: YaldabaothSkyPacket synchronizes the full-form sky state.
      * <p>28 -> 29: Altar snapshots identify the Lover's Axe and its spawned item entity.
      * <p>29 -> 30: World-specific amalgam palette and representative ingots.
+     * <p>35 -> 36: Disjunction chant start and cancellation.
      */
-    private static final String PROTOCOL = "35";
+    private static final String PROTOCOL = "36";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -176,8 +177,15 @@ public final class MaledictNetwork {
                                 InvocationPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(27, BestialClawPacket.class, BestialClawPacket::encode, BestialClawPacket::decode,
                                 BestialClawPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(29, DisjunctionPacket.class, DisjunctionPacket::encode, DisjunctionPacket::decode,
+                                DisjunctionPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(28, BowFlightPacket.class, BowFlightPacket::encode, BowFlightPacket::decode,
                                 BowFlightPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void disjunction(LivingEntity caster, LivingEntity target, int duration) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> caster),
+                new DisjunctionPacket(caster.getId(), target.getId(), caster.level().getGameTime(), duration));
     }
 
     public static void trackBowArrow(ServerPlayer viewer, BowFlightPacket packet) {

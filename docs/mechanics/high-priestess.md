@@ -22,7 +22,7 @@
 
 例如第 0 tick 生成残影，第 40 tick 直接命中本体刷新，AI 会连续暂停到第 100 tick。刷新保留首次召唤时的开关和伤害标签。残影不随存档保存，读档时会恢复由它暂停的 AI。
 
-命中残影时，只有伤害类型属于 `#maledict:soul_echo_forwarded` 才会将原伤害来源和伤害量交给本体结算。默认包含 `#forge:is_magic` 和 Iron’s Spells ‘n Spellbooks 的九个魔法学派。转发不会刷新残影。女祭司生成或刷新残影仍要求直接命中本体的伤害属于 `#forge:is_magic`。
+命中残影时，只有伤害类型属于 `#maledict:soul_echo_forwarded` 才会将原伤害来源和伤害量交给本体结算。默认包含 `#forge:is_magic` 和 Iron’s Spells ‘n Spellbooks 的九个魔法学派。转发不会刷新残影。每次转伤都临时跳过本体的原版无敌帧，结算后恢复原有受伤状态，保留护甲、抗性和 ChangeLib 限伤。例如，本体在原版无敌帧内且有抗性提升 I 时，同一 tick 对残影连续造成两次 4 点魔法伤害，若无其他减伤，本体各扣 3.2 点。女祭司生成或刷新残影仍要求直接命中本体的伤害属于 `#forge:is_magic`。
 
 数据包可在 `data/maledict/tags/damage_type/soul_echo_forwarded.json` 中添加伤害类型。例如下列内容允许箭矢伤害传给本体，同时保留默认值。
 

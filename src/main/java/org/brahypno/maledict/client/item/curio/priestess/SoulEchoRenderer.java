@@ -20,7 +20,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 /**
- * Reuses the actual body's model, textures, scale, and layers at the stationary echo anchor.
+ * Reuses the actual body's model, textures, scale, and layers at the echo anchor.
  */
 public final class SoulEchoRenderer extends EntityRenderer<SoulEchoEntity> {
     private static final Map<RenderType, RenderType> TRANSLUCENT_TYPES = new IdentityHashMap<>();

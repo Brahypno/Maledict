@@ -1,11 +1,13 @@
 package org.brahypno.maledict;
 
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.brahypno.maledict.common.item.weapon.incursus.MaledictItemTiers;
+import org.brahypno.maledict.compat.irons.Transcendence;
 import org.brahypno.maledict.compat.tetra.TetraCompat;
 import org.brahypno.maledict.common.combat.lumenfall.LumenfallRadianceEffect;
 import org.brahypno.maledict.config.MaledictConfig;
@@ -57,6 +59,8 @@ public final class Maledict {
         MaledictNetwork.register();
         // Tetra 是可选的：这里只记一个「装没装」，装着才会去触碰桥接类里的 se.mickelus.tetra 类型。
         TetraCompat.init();
+        if (ModList.get().isLoaded("irons_spellbooks"))
+            Transcendence.register(modBus);
         // 自己那份带强度参数的放射光晕（替换哭泣之井那发）。两端都要登记，客户端才认得出这个 id。
         LumenfallRadianceEffect.register();
     }

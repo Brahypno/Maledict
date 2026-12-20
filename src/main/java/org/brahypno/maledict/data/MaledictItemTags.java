@@ -189,6 +189,8 @@ public final class MaledictItemTags extends ItemTagsProvider {
         tag(FORGE_ORES_LUMENFALL_BISMUTH).add(MaledictItems.LUMENFALL_BISMUTH_ORE.get());
         tag(FORGE_STORAGE_BLOCKS_LUMENFALL_BISMUTH).add(MaledictItems.LUMENFALL_BISMUTH_BLOCK.get());
         tag(FORGE_INGOTS_LUMENFALL_BISMUTH).add(MaledictItems.LUMENFALL_BISMUTH_INGOT.get());
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "school_focus")))
+                .addTag(FORGE_INGOTS_LUMENFALL_BISMUTH);
         tag(Tags.Items.GEMS).add(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
         tag(FORGE_GEMS_REFRACTED_LEAD_BISMUTH_EUTECTIC).add(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
         tag(MaledictTags.BLIGHTED_REALM_ORE_ITEMS).add(

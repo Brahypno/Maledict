@@ -1609,6 +1609,15 @@ public final class MaledictLanguage extends LanguageProvider {
     }
 
     private void addLumenfallMaterialsTranslations() {
+        add("school.maledict.transcendence", "超验", "Transcendence");
+        add("attribute.name.maledict.transcendence_spell_power", "超验法术强度", "Transcendence Spell Power");
+        add("attribute.name.maledict.transcendence_magic_resist", "超验魔法抗性", "Transcendence Magic Resist");
+        add("spell.maledict.disjunction", "灵肉析离", "Disjunction");
+        add("spell.maledict.disjunction.stats", "转伤 %s%%，持续 %s 秒", "%s%% damage transferred for %s seconds");
+        add("spell.maledict.disjunction.pause", "回响存在期间暂停目标 AI", "Suspends the target’s AI while the echo is active");
+        add("spell.maledict.disjunction.guide",
+            "点按施法，锁定准星所指的单个非友方生物（射程 20 格）。吟唱完成后，剥离出一个跟随目标的灵魂回响。任何人攻击回响时，本体都会按比例承受伤害。传说级还会在回响存在期间暂停目标的 AI。",
+            "Tap to lock onto a single non-allied creature under your crosshair within 20 blocks. When the cast completes, a Soul Echo separates from the target and follows it. The target takes a share of the damage dealt to its echo by any attacker. At Legendary rarity, the target’s AI is suspended while the echo lasts.");
         addBlock(MaledictBlocks.LUMENFALL_BISMUTH_ORE, "沉辉铋矿", "Lumenfall Bismuth Ore");
         addBlock(MaledictBlocks.LUMENFALL_BISMUTH_BLOCK, "沉辉铋块", "Block of Lumenfall Bismuth");
         addItem(MaledictItems.LUMENFALL_BISMUTH_INGOT, "沉辉铋锭", "Lumenfall Bismuth Ingot");

@@ -114,6 +114,11 @@ Before reverse-engineering whether a foreign handle is usable at registry time, 
 `malum:malignant_conversion`. Level-ups go through Lodestone's `EntityHelper#amplifyEffect`/`extendEffect`, whose
 `syncEffect` calls `onEffectUpdated` and therefore re-applies the modifier at the new level.
 
+### Disjunction
+
+Only a completed Disjunction chant replaces the active echo. Disjunction and High Priestess echoes are independent. Release AI only after the last active pause ends. Both echoes bypass and restore the body's vanilla hurt cooldown on each forwarded hit.
+See [Disjunction](docs/mechanics/disjunction.md).
+
 ### Rune of the Fallen
 
 Include the current heal in dormant corruption before activating a share at the current Fallen level.

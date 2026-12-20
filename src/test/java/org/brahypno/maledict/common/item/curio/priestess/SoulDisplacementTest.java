@@ -31,6 +31,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import org.brahypno.changelib.DamageHelper.DamageProbe;
 import org.brahypno.changelib.DamageHelper.DamagePolicy;
 import org.brahypno.changelib.DamageHelper.DamageStage;
+import org.brahypno.changelib.DamageHelper.state.HurtCooldownSnapshot;
 import org.brahypno.changelib.HealthHelper.HealthLedgerProbe;
 import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPriestessItem;
 import org.brahypno.maledict.common.item.curio.priestess.SoulEchoEntity;
@@ -96,9 +97,35 @@ public final class SoulDisplacementTest {
         helper.runAtTickTime(102, () -> {
             helper.assertTrue(echo.isRemoved(), "The echo expires at the refreshed deadline");
             helper.assertTrue(!target.isNoAi(), "Expiry restores AI paused by the original summon");
-            target.discard();
-            caster.close();
-            helper.succeed();
+            SoulDisplacementEvents.disjoin(target, caster.player, 120, .6F, true);
+            SoulEchoEntity split = echoes(helper, target).get(0);
+            Vec3 offset = split.position().subtract(target.position());
+            DamageSource strike = target.damageSources().playerAttack(caster.player);
+            helper.assertTrue(split.isPickable() && split.remainingTicks() == 120 && target.isNoAi(),
+                              "Completed chant starts the full lifetime and legendary pause immediately");
+            target.setPos(target.position().add(-3, 0, 0));
+            helper.runAtTickTime(119, () -> {
+                helper.assertTrue(split.isPickable() && target.isNoAi(), "Legendary pause persists while the echo follows");
+                equal(helper, 0, split.position().subtract(target.position()).distanceTo(offset), "The echo follows the body");
+                helper.assertTrue(target.hurt(strike, 10), "Direct hit starts the body's cooldown");
+                HurtCooldownSnapshot cooldown = HurtCooldownSnapshot.capture(target);
+                float before = target.getHealth();
+                for (int hit = 1; hit <= 2; hit++) {
+                    helper.assertTrue(split.hurt(strike, 10), "Each same-tick hit reaches the body");
+                    equal(helper, 6 * hit, before - target.getHealth(), "Transfer scales each hit once");
+                    helper.assertTrue(cooldown.equals(HurtCooldownSnapshot.capture(target)), "Body cooldown restored");
+                }
+                helper.assertTrue(!target.hurt(strike, 8), "The original hit still blocks weaker direct attacks");
+                SoulDisplacementEvents.summonOrRefresh(target, true, DamageTypeTags.IS_FIRE);
+                SoulDisplacementEvents.disjoin(target, caster.player, 120, .6F, false);
+                helper.assertTrue(split.isRemoved() && target.isNoAi(), "Replacement respects the priestess pause");
+                echoes(helper, target).stream().filter(e -> !e.isDisjunction()).forEach(SoulEchoEntity::discard);
+                helper.assertTrue(!target.isNoAi(), "The last pause releases AI");
+                target.discard();
+                helper.assertTrue(echoes(helper, target).isEmpty(), "Leaving removes the replacement");
+                caster.close();
+                helper.succeed();
+            });
         });
     }
 
@@ -110,16 +137,19 @@ public final class SoulDisplacementTest {
             target.hurt(spell, 4);
             SoulEchoEntity echo = echoes(helper, target).get(0);
             target.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200));
-            target.invulnerableTime = 0;
+            HurtCooldownSnapshot cooldown = HurtCooldownSnapshot.capture(target);
             HitObserver observer = new HitObserver(target, spell);
             MinecraftForge.EVENT_BUS.register(observer);
             try {
                 float before = target.getHealth();
                 helper.assertTrue(!echo.hurt(target.damageSources().mobAttack(caster.player), 4),
                                   "Physical damage cannot use the echo");
-                helper.assertTrue(echo.hurt(spell, 4), "Magic damage must reach the body");
-                equal(helper, 3.2, before - target.getHealth(), "The body's resistance reduces forwarded damage once");
-                helper.assertTrue(observer.hits == 1 && observer.sameSource, "One body damage event retains the original spell source");
+                for (int hit = 1; hit <= 2; hit++) {
+                    helper.assertTrue(echo.hurt(spell, 4), "Magic damage must reach the body");
+                    equal(helper, 3.2 * hit, before - target.getHealth(), "Resistance applies once per hit");
+                    helper.assertTrue(cooldown.equals(HurtCooldownSnapshot.capture(target)), "Body cooldown restored");
+                    helper.assertTrue(observer.hits == hit && observer.sameSource, "One original-source event per hit");
+                }
                 equal(helper, target.getHealth(), echo.getHealth(), "Health is shared immediately without an echo tick");
                 equal(helper, target.getMaxHealth(), echo.getMaxHealth(), "The echo displays the body's maximum health");
                 target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(120);
