@@ -36,6 +36,11 @@ import org.brahypno.maledict.registry.MaledictEntities;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraftforge.common.util.FakePlayer;
+import com.mojang.authlib.GameProfile;
+import java.util.UUID;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.inventory.TransientCraftingContainer;
@@ -565,6 +570,47 @@ public final class BlightedAridTest {
         helper.assertTrue(smith.getTarget() == null && smith.working(), "Smith resumes work when the target leaves");
     }
 
+    private static ServerPlayer notesReader(ServerLevel realm, String name) {
+        var profile = new GameProfile(UUID.randomUUID(), name);
+        var player = new ServerPlayer(realm.getServer(), realm, profile);
+        player.connection = new FakePlayer(realm, profile).connection;
+        player.initInventoryMenu();
+        return player;
+    }
+
+    private static ChestBlockEntity notesChest(ServerLevel realm, BlockPos pos, ResourceLocation table, ServerPlayer opener) {
+        var chest = new ChestBlockEntity(pos, Blocks.CHEST.defaultBlockState());
+        chest.setLevel(realm);
+        chest.setLootTable(table, 123L);
+        chest.unpackLootTable(opener);
+        return chest;
+    }
+
+    private static void verifyNotes(GameTestHelper helper, ServerLevel realm, BlockPos pos,
+                                    ServerPlayer reader, ServerPlayer other, String kind, ResourceLocation table) {
+        var advancement = realm.getServer().getAdvancements().getAdvancement(
+                ResourceLocation.fromNamespaceAndPath(Maledict.MODID, kind + "_notes"));
+        helper.assertTrue(advancement != null, "Missing notes advancement for " + kind);
+        var progress = reader.getAdvancements().getOrStartProgress(advancement);
+        var first = notesChest(realm, pos, table, reader);
+        helper.assertTrue(!progress.isDone() && first.countItem(Items.WRITTEN_BOOK) == 1,
+                "Opening the chest or taking other books must not unlock " + kind);
+        for (int slot = 0; slot < first.getContainerSize(); slot++) {
+            if (first.getItem(slot).is(Items.WRITTEN_BOOK)) reader.getInventory().add(first.removeItemNoUpdate(slot));
+        }
+        reader.inventoryMenu.broadcastChanges();
+        helper.assertTrue(progress.isDone(), "Taking the notes awards the advancement for " + kind);
+        reader.getInventory().clearContent();
+        reader.inventoryMenu.broadcastChanges();
+        var repeat = notesChest(realm, pos, table, reader);
+        repeat.unpackLootTable(other);
+        helper.assertTrue(repeat.countItem(Items.WRITTEN_BOOK) == 0 && !repeat.isEmpty(),
+                "The shared chest keeps its supplies and does not reroll for another player at " + kind);
+        helper.assertTrue(notesChest(realm, pos, table, other).countItem(Items.WRITTEN_BOOK) == 1
+                        && notesChest(realm, pos, table, null).countItem(Items.WRITTEN_BOOK) == 1,
+                "Other players and automation still find notes in fresh chests at " + kind);
+    }
+
     private static void verifyRemnant(GameTestHelper helper, ServerLevel realm, BlockPos pos) {
         var brick = pos.offset(5, -1, 5);
         var neighbor = brick.west();
@@ -582,6 +628,11 @@ public final class BlightedAridTest {
             realm.setBlock(neighbor, Blocks.AIR.defaultBlockState(), 2);
             realm.setBlock(brick.above(), Blocks.CHEST.defaultBlockState(), 2);
             helper.assertTrue(MindlessRemnant.nearMasonry(realm, pos), "Abandoned dig chest supports remnants");
+            var reader = notesReader(realm, "NotesReader");
+            var other = notesReader(realm, "NotesVisitor");
+            verifyNotes(helper, realm, brick.above(), reader, other, "dig", BlightedRemnantFeature.DIG_LOOT);
+            verifyNotes(helper, realm, brick.above(), reader, other, "rite", BlightedRemnantFeature.RITE_LOOT);
+            verifyNotes(helper, realm, brick.above(), reader, other, "station", AbandonedWellStationFeature.LOOT);
         } finally {
             realm.setBlock(brick.above(), Blocks.AIR.defaultBlockState(), 2);
             realm.setBlock(neighbor, Blocks.AIR.defaultBlockState(), 2);

@@ -1,4 +1,10 @@
 {
+  "advancements.maledict.dig_notes.description": "Obtain Notes from an Abandoned Dig",
+  "advancements.maledict.dig_notes.title": "A Notch in the Beam",
+  "advancements.maledict.rite_notes.description": "Obtain Notes from a Failed Rite",
+  "advancements.maledict.rite_notes.title": "No Answer",
+  "advancements.maledict.station_notes.description": "Obtain Well Station Notes",
+  "advancements.maledict.station_notes.title": "A Light Left Below",
   "advancements.maledict.wisdom_sacrifice.description": "Survive nine days and nights of sacrifice to gain a sage's wisdom.",
   "advancements.maledict.wisdom_sacrifice.title": "Wisdom's Sacrifice",
   "attribute.name.maledict.descent": "Descent",

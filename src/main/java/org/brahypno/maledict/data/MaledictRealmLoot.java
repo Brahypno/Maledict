@@ -1,6 +1,8 @@
 package org.brahypno.maledict.data;
 
 import com.sammy.malum.registry.common.item.ItemRegistry;
+import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.critereon.PlayerPredicate;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -8,12 +10,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.functions.SetNbtFunction;
 import net.minecraft.world.level.storage.loot.functions.EnchantWithLevelsFunction;
+import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
@@ -99,7 +103,11 @@ final class MaledictRealmLoot {
         CompoundTag display = new CompoundTag();
         display.putString("Name", Component.Serializer.toJson(Component.translatable("book.maledict.realm." + kind)));
         book.put("display", display);
+        var advancement = ResourceLocation.fromNamespaceAndPath("maledict", kind + "_notes");
+        var reader = PlayerPredicate.Builder.player().checkAdvancementDone(advancement, true).build();
         return LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                .when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS,
+                        EntityPredicate.Builder.entity().subPredicate(reader)).invert())
                 .add(LootItem.lootTableItem(Items.WRITTEN_BOOK).apply(SetNbtFunction.setTag(book)));
     }
 

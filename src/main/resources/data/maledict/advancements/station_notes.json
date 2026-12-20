@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": { "item": "minecraft:written_book" },
+    "title": { "translate": "advancements.maledict.station_notes.title" },
+    "description": { "translate": "advancements.maledict.station_notes.description" },
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "obtain_notes": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": ["minecraft:written_book"],
+            "nbt": "{pages:['{\"translate\":\"book.maledict.realm.station.1\"}']}"
+          }
+        ]
+      }
+    }
+  }
+}

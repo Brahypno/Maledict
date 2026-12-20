@@ -448,6 +448,8 @@ public final class MaledictLanguage extends LanguageProvider {
             "此界无法安置你的归处。",
             "You cannot bind your return to this realm.");
 
+        add("advancements.maledict.station_notes.title", "井底留灯", "A Light Left Below");
+        add("advancements.maledict.station_notes.description", "获得《井站残记》", "Obtain Well Station Notes");
         add("book.maledict.realm.station", "井站残记", "Well Station Notes");
         add("book.maledict.realm.station.1",
             "井已经干了。我们沿旧梯下到井室，把从采掘点带回的铅碎片留在侧间。梁上的缺口与那边木架上的一样，"
@@ -470,6 +472,8 @@ public final class MaledictLanguage extends LanguageProvider {
             + "lamps stay below. If you followed the rite site's marks here, check the ladder first. Do not "
             + "jump straight down.");
 
+        add("advancements.maledict.rite_notes.title", "无人回应", "No Answer");
+        add("advancements.maledict.rite_notes.description", "获得《祭址残记》", "Obtain Notes from a Failed Rite");
         add("book.maledict.realm.rite", "祭址残记", "Notes from a Failed Rite");
         add("book.maledict.realm.rite.1",
             "柱子已经撤下。基座下的石头仍有余温，可最后一份精魂没有回应。我们留下材料，准备明日重试。",
@@ -480,6 +484,8 @@ public final class MaledictLanguage extends LanguageProvider {
             "Back again. The mark by the well remains, though roots have entered the stonework. Pale "
             + "mushrooms grow beside the fallen branches. I took a few with me.");
 
+        add("advancements.maledict.dig_notes.title", "梁上的缺口", "A Notch in the Beam");
+        add("advancements.maledict.dig_notes.description", "获得《采掘残记》", "Obtain Notes from an Abandoned Dig");
         add("book.maledict.realm.dig", "采掘残记", "Notes from an Abandoned Dig");
         add("book.maledict.realm.dig.1",
             "照旧沿着矿脉挖掘。上次标记的地方，取出的仍是灰暗而沉重的碎片。箱子上写着金，里面已经装满了铅。",

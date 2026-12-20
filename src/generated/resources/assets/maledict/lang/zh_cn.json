@@ -1,4 +1,10 @@
 {
+  "advancements.maledict.dig_notes.description": "获得《采掘残记》",
+  "advancements.maledict.dig_notes.title": "梁上的缺口",
+  "advancements.maledict.rite_notes.description": "获得《祭址残记》",
+  "advancements.maledict.rite_notes.title": "无人回应",
+  "advancements.maledict.station_notes.description": "获得《井站残记》",
+  "advancements.maledict.station_notes.title": "井底留灯",
   "advancements.maledict.wisdom_sacrifice.description": "熬过九天九夜的献祭，获得贤者的智慧。",
   "advancements.maledict.wisdom_sacrifice.title": "智慧的牺牲",
   "attribute.name.maledict.descent": "堕落",
