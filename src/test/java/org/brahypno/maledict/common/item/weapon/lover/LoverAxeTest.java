@@ -87,13 +87,25 @@ public final class LoverAxeTest {
                 MaledictItems.AUFHEBEN_LIGHTWARD_LEGGINGS.get(), MaledictItems.AUFHEBEN_LIGHTWARD_BOOTS.get())) {
             ItemStack stack = item.getDefaultInstance();
             EquipmentSlot slot = LivingEntity.getEquipmentSlotForItem(stack);
+            stack.enchant(Enchantments.SHARPNESS, 2);
+            stack.enchant(Enchantments.MENDING, 1);
+            stack.enchant(Enchantments.VANISHING_CURSE, 1);
             stack.setDamageValue(stack.getMaxDamage() - 3);
             stack.hurtAndBreak(5, player, owner -> helper.fail("Unexpected break of " + item));
             stack.hurtAndBreak(1, player, owner -> helper.fail("Repeated break of " + item));
             equal(helper, 1, stack.getMaxDamage() - stack.getDamageValue(), "Durability floor of " + item);
+            checkNestedEnchantmentReads(helper, stack);
             helper.assertTrue(!LightwardSet.isSetPiece(stack) && stack.getAttributeModifiers(slot).isEmpty(),
                     "Broken equipment must lose set membership and attributes: " + item);
+            equal(helper, 0, stack.getEnchantmentLevel(Enchantments.SHARPNESS), "Broken enchantment: " + item);
+            var active = stack.getAllEnchantments();
+            helper.assertTrue(!active.containsKey(Enchantments.SHARPNESS)
+                            && active.containsKey(Enchantments.MENDING) && active.containsKey(Enchantments.VANISHING_CURSE),
+                    "Only mending and curses remain active: " + item);
             stack.setDamageValue(stack.getDamageValue() - 1);
+            equal(helper, 2, stack.getEnchantmentLevel(Enchantments.SHARPNESS), "Repaired enchantment: " + item);
+            equal(helper, 2, stack.getAllEnchantments().getOrDefault(Enchantments.SHARPNESS, 0),
+                    "Repaired bulk enchantment: " + item);
             helper.assertTrue(LightwardSet.isSetPiece(stack) && !stack.getAttributeModifiers(slot).isEmpty(),
                     "Repair must restore set membership and attributes: " + item);
         }
@@ -106,6 +118,36 @@ public final class LoverAxeTest {
         helper.assertTrue(meltfall.hurt(meltfall.getMaxDamage(), player.getRandom(), null),
                 "Meltfall still breaks normally");
         helper.succeed();
+    }
+
+    // Simulate a durability provider querying enchantments without requiring SMC on the test server.
+    private static void checkNestedEnchantmentReads(GameTestHelper helper, ItemStack stack) {
+        class DurabilityTag extends CompoundTag {
+            boolean armed;
+            int reads;
+
+            @Override
+            public int getInt(String key) {
+                if (armed && "Damage".equals(key)) {
+                    helper.assertTrue(++reads == 1, "Recursive durability lookup on " + stack.getItem());
+                    equal(helper, 2, stack.getEnchantmentLevel(Enchantments.SHARPNESS), "Stored level during durability read");
+                    equal(helper, 2, stack.getAllEnchantments().getOrDefault(Enchantments.SHARPNESS, 0),
+                            "Stored bulk level during durability read");
+                }
+                return super.getInt(key);
+            }
+        }
+        CompoundTag original = stack.getTag();
+        DurabilityTag tag = new DurabilityTag();
+        tag.merge(original);
+        stack.setTag(tag);
+        try {
+            tag.armed = true;
+            helper.assertTrue(LightwardSet.isBroken(stack) && tag.reads == 1, "Durability provider was queried");
+        } finally {
+            tag.armed = false;
+            stack.setTag(original);
+        }
     }
 
     @GameTest(template = "test_empty", batch = "lover_axe")

@@ -23,9 +23,12 @@ import org.brahypno.maledict.common.MaledictTags;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
 import org.brahypno.maledict.registry.MaledictItems;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 扬弃逐光六件套：四件护甲 + 神侵恶刃 + 一把斧；只算穿戴 / 手持的件数。
@@ -60,6 +63,11 @@ public final class LightwardSet {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
 
+    // Max durability can itself depend on enchantments (e.g. SMC's netherite cladding).
+    // Only nested lookups on the same stack should read the stored levels directly.
+    private static final ThreadLocal<Set<ItemStack>> CHECKING_DURABILITY =
+            ThreadLocal.withInitial(() -> Collections.newSetFromMap(new IdentityHashMap<>()));
+
     private LightwardSet() {
     }
 
@@ -70,7 +78,14 @@ public final class LightwardSet {
     }
 
     public static boolean isBroken(ItemStack stack) {
-        return retainsLastPoint(stack) && stack.getDamageValue() >= stack.getMaxDamage() - 1;
+        if (!retainsLastPoint(stack)) return false;
+        Set<ItemStack> checking = CHECKING_DURABILITY.get();
+        if (!checking.add(stack)) return false;
+        try {
+            return stack.getDamageValue() >= stack.getMaxDamage() - 1;
+        } finally {
+            checking.remove(stack);
+        }
     }
 
     public static boolean isArmor(ItemStack stack) {
@@ -246,11 +261,11 @@ public final class LightwardSet {
     }
 
     public static int boostedEnchantmentLevel(ItemStack stack, Enchantment enchantment) {
-        if (isBroken(stack) && enchantment != Enchantments.MENDING && !enchantment.isCurse()){
-            return 0;
-        }
         int rawLevel = EnchantmentHelper.getTagEnchantmentLevel(enchantment, stack);
-        if (rawLevel <= 0){
+        if (rawLevel <= 0 || CHECKING_DURABILITY.get().contains(stack)){
+            return rawLevel;
+        }
+        if (isBroken(stack) && enchantment != Enchantments.MENDING && !enchantment.isCurse()){
             return 0;
         }
         return rawLevel + enchantBonus(stack);
@@ -259,6 +274,7 @@ public final class LightwardSet {
     public static Map<Enchantment, Integer> boostedEnchantments(ItemStack stack) {
         Map<Enchantment, Integer> raw =
                 EnchantmentHelper.deserializeEnchantments(stack.getEnchantmentTags());
+        if (raw.isEmpty() || CHECKING_DURABILITY.get().contains(stack)) return raw;
         if (isBroken(stack)){
             raw.keySet().removeIf(enchantment -> enchantment != Enchantments.MENDING && !enchantment.isCurse());
             return raw;
