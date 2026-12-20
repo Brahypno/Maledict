@@ -13,9 +13,9 @@ import org.brahypno.maledict.Maledict;
 import javax.annotation.Nullable;
 
 /**
- * 沉辉与反照共用的两种自有伤害类型，数据在 {@code data/maledict/damage_type/} 下。
+ * 沉辉、反照和超验学派的伤害类型，数据在 {@code data/maledict/damage_type/} 下。
  *
- * <p>两种伤害都走普通 {@code hurt}：护甲、附魔、抗性、吸收、灵魂护盾一个不少，<b>不是</b>
+ * <p>沉辉与反照都走普通 {@code hurt}：护甲、附魔、抗性、吸收、灵魂护盾一个不少，<b>不是</b>
  * 绕过防御的特殊攻击，也不暗中改写血量。直接实体一律留空，只有造成者是那名攻击者 —— 这样它
  * 既不会被认成近战挥砍（沉辉的积蓄过滤据此排除自己），也能把掉落、经验与 Malum 的仇恨归属
  * 顺着伤害来源流回攻击者。
@@ -26,6 +26,8 @@ public final class MaledictDamageTypes {
 
     /** 反照把充能带回目标身上的那一记，按魔法伤害注册（{@code forge:is_magic}）。 */
     public static final ResourceKey<DamageType> REFULGENCE = create("refulgence");
+
+    public static final ResourceKey<DamageType> TRANSCENDENCE = create("transcendence");
 
     private static ResourceKey<DamageType> create(String name) {
         return ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, name));

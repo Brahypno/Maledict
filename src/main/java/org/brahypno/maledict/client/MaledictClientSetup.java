@@ -21,6 +21,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.client.combat.vitals.DelayedVitalsOverlay;
 import org.brahypno.maledict.client.config.MaledictConfigScreen;
+import org.brahypno.maledict.client.erosion.ErosionLayer;
 import org.brahypno.maledict.client.entity.demiurge.DemiurgePillarRenderer;
 import org.brahypno.maledict.client.entity.demiurge.DemiurgeStatueRenderer;
 import org.brahypno.maledict.client.entity.demiurge.DemiurgeTearRenderer;
@@ -221,6 +222,9 @@ public final class MaledictClientSetup {
         var growth = new ManylimbRenderer.Growth();
         for (var type : net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValues()) {
             Object renderer = event.getEntityRenderer(type);
+            if (renderer instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?> living) {
+                ErosionLayer.attach(living);
+            }
             if (renderer instanceof net.minecraft.client.renderer.entity.MobRenderer<?, ?> mob) {
                 growth.attach(mob);
             }
@@ -238,6 +242,7 @@ public final class MaledictClientSetup {
         for (String skin : event.getSkins()) {
             PlayerRenderer renderer = event.getSkin(skin);
             if (renderer != null){
+                ErosionLayer.attach(renderer);
                 renderer.addLayer(new RavenShoulderLayer(renderer, event.getEntityModels()));
                 renderer.addLayer(new PitchBlackTowerStaffMirrors(renderer));
             }

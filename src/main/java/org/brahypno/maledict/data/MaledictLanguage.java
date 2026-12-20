@@ -1619,6 +1619,23 @@ public final class MaledictLanguage extends LanguageProvider {
         add("spell.maledict.abandon_body.guide",
             "消耗 2 点灵魂护盾，立即进入旁观模式并获得速度 II。时间一到，在当前位置恢复原来的游戏模式。卡墙时清除与身体重叠的方块，不产生掉落物。若有方块不能破坏，则保留全部方块，在周围 4×4×4 范围内寻找最近的安全位置。找不到时原地恢复，可能受到挤压伤害。",
             "Spend 2 Soul Ward to enter Spectator mode instantly and gain Speed II. When the spell ends, resume your previous game mode where you are. If trapped in a wall, clear the blocks overlapping your body without drops. If any cannot be broken, leave them intact and seek the nearest safe spot in a 4×4×4 area. If none exists, you return in place and may suffocate.");
+        add("spell.maledict.somatic_discord", "形骸失律", "Somatic Discord");
+        add("spell.maledict.material_dissolution", "凡质崩解", "Material Dissolution");
+        add("effect.maledict.blighted_erosion", "腐枯侵蚀", "Blighted Erosion");
+        add("spell.maledict.erosion.stats", "侵蚀 %s 秒 · 初始失稳 %s · 基础伤害 %s",
+            "%ss erosion · %s initial instability · %s base damage");
+        add("spell.maledict.somatic_discord.legendary", "首次崩解后返还 50 点失稳", "The first collapse restores 50 instability.");
+        add("spell.maledict.material_dissolution.legendary", "首次崩解向周围同批目标传播 20 点失稳，最多接收 40 点",
+            "First collapse spreads 20 instability to nearby targets of this cast. Each can receive up to 40.");
+        add("spell.maledict.somatic_discord.guide",
+            "令准星所指的非友方目标遭受腐枯侵蚀，射程 20 格。移动、攻击、施法与受伤积累失稳。每损失 4 点生命就留下 1 点缺损，上限为基础伤害的两倍。每满 100 点失稳，形骸崩裂，造成基础伤害与积存的缺损。崩解能够破碎灵魂。传说级首次崩解返还 50 点失稳。",
+            "Instantly erode a non-allied target within 20 blocks. Movement, attacks, spells and wounds build instability. Every 4 health lost stores 1 point of damage, up to twice the base damage. At 100 instability the body fractures for base plus stored damage. Collapses can shatter souls. At Legendary the first collapse returns 50 instability.");
+        add("spell.maledict.material_dissolution.guide",
+            "在 20 格内展开半径 5 格的法阵，使其中的非友方目标遭受腐枯侵蚀。行动与受伤积累失稳，每满 100 点引发崩解，额外造成实际损血的四分之一，额外伤害上限为基础伤害的两倍。崩解能够破碎灵魂。传说级首次崩解向 5 格内同批目标传播 20 点失稳，每个目标最多接收 40 点。",
+            "Raise a seal within 20 blocks. Non-allies within 5 blocks suffer Blighted Erosion. Actions and wounds build instability. At 100 the body collapses, adding a quarter of lost health up to twice the base damage. Collapses can shatter souls. At Legendary each first collapse spreads 20 instability within 5 blocks to others marked by this cast, up to 40 per recipient.");
+        add("death.attack.maledict.transcendence", "%1$s的形骸崩解了", "%1$s fell apart");
+        add("death.attack.maledict.somatic_discord", "%1$s的形骸在%2$s面前崩解了", "%1$s came apart before %2$s");
+        add("death.attack.maledict.material_dissolution", "%1$s的形骸被%2$s瓦解了", "%2$s dissolved %1$s");
         add("spell.maledict.disjunction", "灵肉析离", "Disjunction");
         add("spell.maledict.disjunction.stats", "转伤 %s%%，持续 %s 秒", "%s%% damage transferred for %s seconds");
         add("spell.maledict.disjunction.pause", "回响存在期间暂停目标 AI", "Suspends the target’s AI while the echo is active");

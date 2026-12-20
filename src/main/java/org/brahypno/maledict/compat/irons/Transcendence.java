@@ -14,7 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.damagesource.DamageTypes;
+import org.brahypno.maledict.common.MaledictDamageTypes;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
@@ -28,6 +28,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.erosion.Erosion;
 import org.brahypno.maledict.common.item.codex.LightfallCodexItem;
 import top.theillusivec4.curios.api.SlotContext;
 
@@ -67,12 +68,17 @@ public final class Transcendence {
         schools.register(ID.getPath(), () -> new SchoolType(ID,
                 TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "ingots/lumenfall_bismuth")),
                 Component.translatable("school.maledict.transcendence").withStyle(s -> s.withColor(0xD4EEFF)),
-                POWER, resist, () -> SoundEvents.AMETHYST_BLOCK_CHIME, DamageTypes.MAGIC));
+                POWER, resist, () -> SoundEvents.AMETHYST_BLOCK_CHIME, MaledictDamageTypes.TRANSCENDENCE));
         schools.register(bus);
         var spells = DeferredRegister.create(SpellRegistry.SPELL_REGISTRY_KEY, Maledict.MODID);
         spells.register("disjunction", DisjunctionSpell::new);
         spells.register("abandon_body", AbandonBodySpell::new);
+        spells.register("somatic_discord", () -> new DissolutionSpell(false));
+        spells.register("material_dissolution", () -> new DissolutionSpell(true));
         spells.register(bus);
+        Erosion.register();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                (io.redspace.ironsspellbooks.api.events.SpellOnCastEvent event) -> Erosion.action(event.getEntity()));
     }
 
     private Transcendence() {}

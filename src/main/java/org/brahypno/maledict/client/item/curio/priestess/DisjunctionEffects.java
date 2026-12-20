@@ -137,7 +137,7 @@ public final class DisjunctionEffects {
         }
     }
 
-    private static void model(LivingEntity body, float partial, PoseStack pose, MultiBufferSource buffers,
+    public static void model(LivingEntity body, float partial, PoseStack pose, MultiBufferSource buffers,
                               Vec3 offset, float alpha) {
         pose.pushPose();
         pose.translate(offset.x, offset.y, offset.z);
