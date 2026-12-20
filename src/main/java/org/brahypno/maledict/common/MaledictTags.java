@@ -84,6 +84,13 @@ public final class MaledictTags {
     public static final TagKey<Item> SOUL_BINDING_TOOL_BLACKLIST = ItemTags.create(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "soul_binding_tool_blacklist"));
 
+    public static final TagKey<EntityType<?>> PROLIFERANT_SOURCES = TagKey.create(
+            Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "mutation/proliferant"));
+    public static final TagKey<EntityType<?>> OSSIFEROUS_SOURCES = TagKey.create(
+            Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "mutation/ossiferous"));
+    public static final TagKey<EntityType<?>> MANYLIMB_SOURCES = TagKey.create(
+            Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "mutation/manylimb"));
+
     /** Entity types the Rite of Soulbinding must never capture. Empty on purpose; packs extend it. */
     public static final TagKey<EntityType<?>> SOUL_BINDING_BLACKLIST = TagKey.create(
             Registries.ENTITY_TYPE,

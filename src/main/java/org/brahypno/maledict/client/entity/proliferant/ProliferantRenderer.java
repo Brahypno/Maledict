@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.ZombieRenderer;
+import net.minecraft.client.renderer.entity.AbstractZombieRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -18,6 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.Zombie;
 import org.brahypno.maledict.common.entity.proliferant.Proliferant;
 import org.brahypno.maledict.common.entity.proliferant.Proliferation;
+import org.brahypno.maledict.registry.MaledictEntities;
 
 public final class ProliferantRenderer extends MobRenderer<Proliferant, ProliferantRenderer.Model> {
     private static final ResourceLocation SKIN = ResourceLocation.fromNamespaceAndPath("maledict",
@@ -37,10 +38,14 @@ public final class ProliferantRenderer extends MobRenderer<Proliferant, Prolifer
                 .texOffs(80, 0).addBox(-5, -2, -4, 4, 5, 4);
     }
 
-    public static class GrowthLayer extends RenderLayer<Zombie, ZombieModel<Zombie>> {
+    public static <T extends Zombie, M extends ZombieModel<T>> void addGrowth(AbstractZombieRenderer<T, M> renderer) {
+        renderer.addLayer(new GrowthLayer<>(renderer));
+    }
+
+    private static final class GrowthLayer<T extends Zombie, M extends ZombieModel<T>> extends RenderLayer<T, M> {
         private final ModelPart parts;
 
-        public GrowthLayer(ZombieRenderer parent) {
+        public GrowthLayer(AbstractZombieRenderer<T, M> parent) {
             super(parent);
             MeshDefinition mesh = new MeshDefinition();
             mesh.getRoot().addOrReplaceChild("arm", growth(), PartPose.offsetAndRotation(-1, 2, 0, 0, 0, -0.2F));
@@ -50,10 +55,10 @@ public final class ProliferantRenderer extends MobRenderer<Proliferant, Prolifer
         }
 
         @Override
-        public void render(PoseStack pose, MultiBufferSource buffers, int light, Zombie mob, float walk,
+        public void render(PoseStack pose, MultiBufferSource buffers, int light, T mob, float walk,
                            float speed, float partial, float time, float yaw, float pitch) {
             int stage = Proliferation.stage(mob);
-            if (stage == 0 || mob.isInvisible()) return;
+            if (stage == 0 || mob.isInvisible() || Proliferation.mutation(mob) != MaledictEntities.PROLIFERANT.get()) return;
             for (int i = 0; i < stage; i++) {
                 pose.pushPose();
                 (i == 0 ? getParentModel().rightArm : getParentModel().body).translateAndRotate(pose);

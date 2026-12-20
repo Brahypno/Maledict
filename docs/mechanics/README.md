@@ -8,7 +8,7 @@
 | [blighted-spawns.md](blighted-spawns.md) | 腐枯界各群系的怪物权重与生成条件 |
 | [proliferant.md](proliferant.md) | 增生者的异变、自然生成与同类吞噬 |
 | [ossiferous.md](ossiferous.md) | 骨孳者的异变、骨甲防御、骨刺射击与骨箭 |
-| [manylimb.md](manylimb.md) | 普通蜘蛛和洞穴蜘蛛的异变、群肢者的攀爬与短扑 |
+| [manylimb.md](manylimb.md) | 原版与 Goety 蜘蛛的异变、群肢者的攀爬与短扑 |
 | [insatiate.md](insatiate.md) | 无餍兽的振动感知、冲撞与捕食 |
 | [carnal.md](carnal.md) | 凡胎的短扑、抓击与掉落 |
 | [congregate.md](congregate.md) | 群肉的受击脱离、追击与掉落 |

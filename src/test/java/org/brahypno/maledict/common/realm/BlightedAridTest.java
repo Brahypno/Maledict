@@ -354,8 +354,35 @@ public final class BlightedAridTest {
             drops.withParameter(LootContextParams.KILLER_ENTITY, MaledictEntities.OSSIFEROUS.get().create(realm));
             helper.assertTrue(boneTable.getRandomItems(drops.create(LootContextParamSets.ENTITY)).isEmpty(),
                     "Friendly fire leaves no ordinary loot");
-            for (var type : List.of(EntityType.SPIDER, EntityType.CAVE_SPIDER)) {
-                var spider = type.create(realm);
+            for (var type : List.of(EntityType.HUSK, EntityType.DROWNED)) {
+                var variant = type.create(realm);
+                variant.moveTo(pos, 0, 0);
+                variant.setHealth(variant.getMaxHealth() / 2);
+                var progress = new LivingEvent.LivingTickEvent(variant);
+                int start = spawned.size();
+                for (int stage = 1; stage <= 3; stage++) {
+                    for (int i = 0; i < 12000; i++) Proliferation.tick(progress);
+                    if (stage < 3) helper.assertTrue(Proliferation.stage(variant) == stage,
+                            type + " growth stage " + stage);
+                }
+                var results = spawned.subList(start, spawned.size()).stream()
+                        .filter(Proliferant.class::isInstance).map(Proliferant.class::cast).toList();
+                helper.assertTrue(variant.isRemoved() && results.size() == 1 && results.get(0).getHealth() == 12,
+                        "Half-health proliferant conversion " + type);
+            }
+            var sources = MaledictTags.MANYLIMB_SOURCES;
+            helper.assertTrue(EntityType.SPIDER.is(sources) && EntityType.CAVE_SPIDER.is(sources)
+                    && !MaledictEntities.MANYLIMB.get().is(sources), "Vanilla spider sources, no self-conversion");
+            if (net.minecraftforge.fml.ModList.get().isLoaded("goety")) {
+                for (String path : List.of("web_spider", "icy_spider")) {
+                    helper.assertTrue(EntityType.byString("goety:" + path).orElseThrow().is(sources),
+                            "Missing Goety mutation source " + path);
+                }
+            }
+            for (var holder : realm.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENTITY_TYPE)
+                    .getTagOrEmpty(sources)) {
+                var type = holder.value();
+                var spider = (net.minecraft.world.entity.Mob) type.create(realm);
                 spider.moveTo(pos, 0, 0);
                 spider.setHealth(spider.getMaxHealth() / 2);
                 var progress = new LivingEvent.LivingTickEvent(spider);

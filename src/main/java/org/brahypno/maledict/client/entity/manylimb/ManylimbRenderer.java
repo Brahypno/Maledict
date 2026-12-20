@@ -1,7 +1,7 @@
 package org.brahypno.maledict.client.entity.manylimb;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.SpiderModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
@@ -12,10 +12,11 @@ import net.minecraft.client.renderer.entity.*;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.Mob;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.entity.manylimb.Manylimb;
 import org.brahypno.maledict.common.entity.proliferant.Proliferation;
+import org.brahypno.maledict.registry.MaledictEntities;
 
 public final class ManylimbRenderer extends MobRenderer<Manylimb, ManylimbModel> {
     private static final ResourceLocation SKIN =
@@ -39,15 +40,10 @@ public final class ManylimbRenderer extends MobRenderer<Manylimb, ManylimbModel>
 
     @Override public ResourceLocation getTextureLocation(Manylimb mob) { return SKIN; }
 
-    public static <T extends Spider> void addGrowth(SpiderRenderer<T> renderer) {
-        renderer.addLayer(new Growth<>(renderer));
-    }
-
-    private static final class Growth<T extends Spider> extends RenderLayer<T, SpiderModel<T>> {
+    public static final class Growth {
         private final ModelPart parts;
 
-        Growth(SpiderRenderer<T> renderer) {
-            super(renderer);
+        public Growth() {
             var mesh = new MeshDefinition();
             var base = mesh.getRoot();
             base.addOrReplaceChild("eyes", ManylimbModel.eyes(), PartPose.offset(0, 10, 6));
@@ -60,10 +56,20 @@ public final class ManylimbRenderer extends MobRenderer<Manylimb, ManylimbModel>
             parts = LayerDefinition.create(mesh, 128, 64).bakeRoot();
         }
 
-        @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, T mob, float walk,
-                                    float speed, float partial, float age, float yaw, float pitch) {
-            int stage = Proliferation.stage(mob);
-            if (stage == 0 || mob.isInvisible()) return;
+        public <T extends Mob, M extends EntityModel<T>> void attach(MobRenderer<T, M> renderer) {
+            renderer.addLayer(new RenderLayer<T, M>(renderer) {
+                @Override
+                public void render(PoseStack pose, MultiBufferSource buffers, int light, T mob, float walk,
+                                   float speed, float partial, float age, float yaw, float pitch) {
+                    if (mob.isInvisible() || Proliferation.mutation(mob) != MaledictEntities.MANYLIMB.get()) return;
+                    int stage = Proliferation.stage(mob);
+                    if (stage > 0) draw(pose, buffers, light, mob, walk, speed, age, stage);
+                }
+            });
+        }
+
+        private void draw(PoseStack pose, MultiBufferSource buffers, int light, Mob mob, float walk,
+                          float speed, float age, int stage) {
             float wave = Mth.sin(age * 0.15F) * 0.12F + Mth.sin(walk) * speed * 0.3F;
             parts.getChild("leg1").visible = parts.getChild("leg-1").visible = stage == 2;
             parts.getChild("leg1").zRot = 0.85F + wave;

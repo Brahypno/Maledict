@@ -26,16 +26,20 @@ public final class Proliferation {
     @SubscribeEvent
     public static void natural(MobSpawnEvent.FinalizeSpawn event) {
         Mob mob = event.getEntity();
-        if (eligible(mob) && event.getSpawnType() == MobSpawnType.NATURAL
+        if (event.getSpawnType() == MobSpawnType.NATURAL && mutation(mob) != null
                 && BlightedRealm.is(mob.level()) && mob.level().getBiome(mob.blockPosition()).is(MaledictTags.BLIGHT)
                 && mob.getRandom().nextInt(4) == 0) {
             mob.getPersistentData().putInt(TIME, 2 * STEP - 1);
         }
     }
 
-    private static boolean eligible(Mob mob) {
-        return mob.getType() == EntityType.ZOMBIE || mob.getType() == EntityType.SKELETON
-                || mob.getType() == EntityType.SPIDER || mob.getType() == EntityType.CAVE_SPIDER;
+    @javax.annotation.Nullable
+    public static EntityType<? extends Mob> mutation(Mob mob) {
+        var type = mob.getType();
+        if (type.is(MaledictTags.OSSIFEROUS_SOURCES)) return MaledictEntities.OSSIFEROUS.get();
+        if (type.is(MaledictTags.PROLIFERANT_SOURCES)) return MaledictEntities.PROLIFERANT.get();
+        if (type.is(MaledictTags.MANYLIMB_SOURCES)) return MaledictEntities.MANYLIMB.get();
+        return null;
     }
 
     // Max health is already synchronized to tracking clients, including late joiners.
@@ -46,9 +50,11 @@ public final class Proliferation {
 
     @SubscribeEvent
     public static void tick(LivingEvent.LivingTickEvent event) {
-        if (!(event.getEntity() instanceof Mob mob) || !eligible(mob)
+        if (!(event.getEntity() instanceof Mob mob)
                 || !(mob.level() instanceof ServerLevel level) || !BlightedRealm.is(level)
                 || mob.isBaby() || !mob.isAlive()) return;
+        var target = mutation(mob);
+        if (target == null) return;
         var data = mob.getPersistentData();
         int ticks = Math.min(3 * STEP, data.getInt(TIME) + 1);
         data.putInt(TIME, ticks);
@@ -62,10 +68,7 @@ public final class Proliferation {
             mob.setHealth(fraction * mob.getMaxHealth());
             return;
         }
-        Mob result;
-        if (mob.getType() == EntityType.SKELETON) result = MaledictEntities.OSSIFEROUS.get().create(level);
-        else if (mob.getType() == EntityType.ZOMBIE) result = MaledictEntities.PROLIFERANT.get().create(level);
-        else result = MaledictEntities.MANYLIMB.get().create(level);
+        Mob result = target.create(level);
         if (result == null) return;
         result.copyPosition(mob);
         if (result instanceof Ossiferous ossiferous) ossiferous.adoptLocalVariant();

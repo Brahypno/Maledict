@@ -217,20 +217,19 @@ public final class MaledictClientSetup {
 
     @SubscribeEvent
     public static void bakeLayers(EntityRenderersEvent.AddLayers event) {
-        for (var type : java.util.List.of(net.minecraft.world.entity.EntityType.SPIDER,
-                net.minecraft.world.entity.EntityType.CAVE_SPIDER)) {
-            Object renderer = event.getRenderer(type);
-            if (renderer instanceof net.minecraft.client.renderer.entity.SpiderRenderer<?> spider) {
-                ManylimbRenderer.addGrowth(spider);
+        // Tags are loaded after renderer setup and can change on a datapack reload.
+        var growth = new ManylimbRenderer.Growth();
+        for (var type : net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValues()) {
+            Object renderer = event.getEntityRenderer(type);
+            if (renderer instanceof net.minecraft.client.renderer.entity.MobRenderer<?, ?> mob) {
+                growth.attach(mob);
             }
-        }
-        Object skeletonRenderer = event.getRenderer(net.minecraft.world.entity.EntityType.SKELETON);
-        if (skeletonRenderer instanceof net.minecraft.client.renderer.entity.SkeletonRenderer skeleton) {
-            skeleton.addLayer(new OssiferousRenderer.Growth(skeleton));
-        }
-        if (event.getRenderer(net.minecraft.world.entity.EntityType.ZOMBIE)
-                instanceof net.minecraft.client.renderer.entity.ZombieRenderer zombie) {
-            zombie.addLayer(new ProliferantRenderer.GrowthLayer(zombie));
+            if (renderer instanceof net.minecraft.client.renderer.entity.SkeletonRenderer skeleton) {
+                skeleton.addLayer(new OssiferousRenderer.Growth(skeleton));
+            }
+            if (renderer instanceof net.minecraft.client.renderer.entity.AbstractZombieRenderer<?, ?> zombie) {
+                ProliferantRenderer.addGrowth(zombie);
+            }
         }
         GloamAntimonyArmorModel.bake(event.getEntityModels());
         LightwardArmorClientExtensions.bake(event.getEntityModels());

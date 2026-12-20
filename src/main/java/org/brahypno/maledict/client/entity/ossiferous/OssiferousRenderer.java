@@ -16,6 +16,7 @@ import org.brahypno.maledict.common.entity.ossiferous.BoneArrow;
 import org.brahypno.maledict.common.entity.ossiferous.Ossiferous;
 import org.brahypno.maledict.common.entity.ossiferous.OssiferousVariant;
 import org.brahypno.maledict.common.entity.proliferant.Proliferation;
+import org.brahypno.maledict.registry.MaledictEntities;
 
 public final class OssiferousRenderer extends MobRenderer<Ossiferous, OssiferousModel> {
     private static final java.util.Map<OssiferousVariant, ResourceLocation> SKINS = textures("ossiferous");
@@ -79,7 +80,7 @@ public final class OssiferousRenderer extends MobRenderer<Ossiferous, Ossiferous
         public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractSkeleton entity, float walk,
                            float speed, float partial, float age, float yaw, float pitch) {
             int stage = Proliferation.stage(entity);
-            if (stage == 0 || entity.isInvisible()) return;
+            if (stage == 0 || entity.isInvisible() || Proliferation.mutation(entity) != MaledictEntities.OSSIFEROUS.get()) return;
             var model = getParentModel();
             var vertices = buffers.getBuffer(RenderType.entityCutout(SKINS.get(OssiferousVariant.COMMON)));
             int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0);
