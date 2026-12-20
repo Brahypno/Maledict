@@ -82,6 +82,7 @@ public final class MaledictItemTags extends ItemTagsProvider {
                 .add(MaledictItems.AQUEOUS_SPIRIT_ARROW.get())
                 .add(MaledictItems.EARTHEN_SPIRIT_ARROW.get())
                 .add(MaledictItems.INFERNAL_SPIRIT_ARROW.get());
+        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "spellbook"))).add(MaledictItems.LIGHTFALL_CODEX.get());
         tag(ItemTags.BOOKSHELF_BOOKS).add(MaledictItems.LIGHTFALL_CODEX.get());
         tag(ItemTags.SWORDS).add(MaledictItems.YEARNING_SWORD.get(), MaledictItems.FORSAKEN_VOW.get(),
                                  MaledictItems.BARON_CEREMONIAL_STAFF.get());

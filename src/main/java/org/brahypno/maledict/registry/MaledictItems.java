@@ -25,6 +25,7 @@ import org.brahypno.maledict.common.entity.vicissitude.VicissitudeSpawnEggItem;
 import org.brahypno.maledict.common.entity.vicissitude.curio.CurioReturnTokenItem;
 import org.brahypno.maledict.common.item.StatedSpawnEggItem;
 import org.brahypno.maledict.common.item.codex.LightfallCodexItem;
+import org.brahypno.maledict.compat.irons.Transcendence;
 import org.brahypno.maledict.common.item.curio.eggshell.EmperorInTheEggshellItem;
 import org.brahypno.maledict.common.item.curio.midheaven.LunarMidheavenItem;
 import org.brahypno.maledict.common.item.curio.enlightenment.AgeOfEnlightenmentItem;
@@ -332,7 +333,8 @@ public final class MaledictItems {
     public static final RegistryObject<Item> EIDOLON_OF_THE_HIGH_PRIESTESS =
             ITEMS.register("eidolon_of_the_high_priestess", EidolonOfTheHighPriestessItem::new);
     public static final RegistryObject<Item> LIGHTFALL_CODEX =
-            ITEMS.register("lightfall_codex", LightfallCodexItem::new);
+            ITEMS.register("lightfall_codex", () -> ModList.get().isLoaded("irons_spellbooks")
+                    ? Transcendence.createCodex() : new LightfallCodexItem());
 
     public static final RegistryObject<Item> BLEEDING_EYE = ITEMS.register("bleeding_eye", () ->
             new Item(new Item.Properties()) {
