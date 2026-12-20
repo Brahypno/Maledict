@@ -81,6 +81,8 @@ public final class MaledictItemModels extends ItemModelProvider {
         basicItem(MaledictItems.EIDOLON_OF_THE_HIGH_PRIESTESS.get());
 
         basicItem(MaledictItems.BLEEDING_EYE.get());
+        basicItem(MaledictItems.HYLIC_MARROW.get());
+        basicItem(MaledictItems.VESTIGE_OF_MEANING.get());
         basicItem(MaledictItems.BLIGHTED_STAR.get());
         registerLightFragmentModel();
         // Match template_skull's scale and placement. The static model includes the renderer's 180-degree turn.
