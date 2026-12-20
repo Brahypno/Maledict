@@ -1612,6 +1612,13 @@ public final class MaledictLanguage extends LanguageProvider {
         add("school.maledict.transcendence", "超验", "Transcendence");
         add("attribute.name.maledict.transcendence_spell_power", "超验法术强度", "Transcendence Spell Power");
         add("attribute.name.maledict.transcendence_magic_resist", "超验魔法抗性", "Transcendence Magic Resist");
+        add("spell.maledict.abandon_body", "弃身", "Abandon Body");
+        add("spell.maledict.abandon_body.stats", "消耗 %s 点灵魂护盾，旁观与速度 II 持续 %s 秒",
+            "Costs %s Soul Ward. Spectator mode and Speed II last %s seconds.");
+        add("spell.maledict.abandon_body.ward", "灵魂护盾不足，弃身需要 %s 点灵魂护盾。", "Abandon Body requires %s Soul Ward.");
+        add("spell.maledict.abandon_body.guide",
+            "消耗 2 点灵魂护盾，立即进入旁观模式并获得速度 II。时间一到，在当前位置恢复原来的游戏模式。卡墙时清除与身体重叠的方块，不产生掉落物。若有方块不能破坏，则保留全部方块，在周围 4×4×4 范围内寻找最近的安全位置。找不到时原地恢复，可能受到挤压伤害。",
+            "Spend 2 Soul Ward to enter Spectator mode instantly and gain Speed II. When the spell ends, resume your previous game mode where you are. If trapped in a wall, clear the blocks overlapping your body without drops. If any cannot be broken, leave them intact and seek the nearest safe spot in a 4×4×4 area. If none exists, you return in place and may suffocate.");
         add("spell.maledict.disjunction", "灵肉析离", "Disjunction");
         add("spell.maledict.disjunction.stats", "转伤 %s%%，持续 %s 秒", "%s%% damage transferred for %s seconds");
         add("spell.maledict.disjunction.pause", "回响存在期间暂停目标 AI", "Suspends the target’s AI while the echo is active");

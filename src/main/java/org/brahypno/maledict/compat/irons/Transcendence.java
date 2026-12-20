@@ -71,6 +71,7 @@ public final class Transcendence {
         schools.register(bus);
         var spells = DeferredRegister.create(SpellRegistry.SPELL_REGISTRY_KEY, Maledict.MODID);
         spells.register("disjunction", DisjunctionSpell::new);
+        spells.register("abandon_body", AbandonBodySpell::new);
         spells.register(bus);
     }
 

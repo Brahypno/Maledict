@@ -114,6 +114,15 @@ Before reverse-engineering whether a foreign handle is usable at registry time, 
 `malum:malignant_conversion`. Level-ups go through Lodestone's `EntityHelper#amplifyEffect`/`extendEffect`, whose
 `syncEffect` calls `onEffectUpdated` and therefore re-applies the modifier at the new level.
 
+### Abandon Body
+
+Only restore a spectator session started by this spell. Keep the original mode across logout,
+and relinquish control when another action takes the player out of spectator mode.
+Only block collision triggers clearing. Check the entire group before breaking anything. If blocked,
+keep the group intact and search once. Restore the original mode in place if no safe spot is found.
+Never use the cast position as a fallback.
+See [Abandon Body](docs/mechanics/abandon-body.md).
+
 ### Disjunction
 
 Only a completed Disjunction chant replaces the active echo. Disjunction and High Priestess echoes are independent. Release AI only after the last active pause ends. Both echoes bypass and restore the body's vanilla hurt cooldown on each forwarded hit.
