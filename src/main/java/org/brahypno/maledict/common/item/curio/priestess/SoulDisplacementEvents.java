@@ -1,8 +1,13 @@
 package org.brahypno.maledict.common.item.curio.priestess;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
@@ -10,7 +15,8 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.brahypno.maledict.Maledict;
-import org.brahypno.maledict.registry.MaledictEntities;
+import org.brahypno.maledict.config.MaledictConfig;
+import org.brahypno.maledict.common.MaledictTags;
 import team.lodestar.lodestone.registry.common.tag.LodestoneDamageTypeTags;
 
 import java.util.HashMap;
@@ -20,29 +26,41 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = Maledict.MODID)
 public final class SoulDisplacementEvents {
     private static final Map<UUID, SoulEchoEntity> ECHOES = new HashMap<>();
+    private static final String RESTORE_AI = "maledict:restore_soul_echo_ai";
 
     // Before the shared delayed-vitals consumer sets the final amount to zero at LOW.
     @SubscribeEvent
     public static void onDamage(LivingDamageEvent event) {
         LivingEntity target = event.getEntity();
-        if (!(target.level() instanceof ServerLevel level) || target instanceof SoulEchoEntity
+        if (target.level().isClientSide() || target instanceof SoulEchoEntity
             || event.getAmount() <= 0 || !event.getSource().is(LodestoneDamageTypeTags.IS_MAGIC)
             || !(event.getSource().getEntity() instanceof Player player)
             || player == target || !player.isAlive()
-            || EidolonOfTheHighPriestessItem.equippedStage(player) < 3
-            || level.getEntity(target.getUUID()) != target)
+            || EidolonOfTheHighPriestessItem.equippedStage(player) < 3)
             return;
 
+        summonOrRefresh(target, MaledictConfig.SOUL_ECHO_DISABLE_BODY_AI.get(), MaledictTags.SOUL_ECHO_FORWARDED);
+    }
+
+    /** Refreshes keep the original echo's AI policy and damage tag. */
+    public static void summonOrRefresh(LivingEntity target, boolean disableBodyAi, TagKey<DamageType> forwardedDamage) {
+        if (!(target.level() instanceof ServerLevel level) || target instanceof SoulEchoEntity
+            || !target.isAlive() || level.getEntity(target.getUUID()) != target)
+            return;
         SoulEchoEntity echo = ECHOES.get(target.getUUID());
         if (echo != null && echo.isForwarding())
             return;
         if (echo == null || echo.isRemoved() || echo.level() != level){
             if (echo != null)
                 echo.discard();
-            echo = new SoulEchoEntity(MaledictEntities.SOUL_ECHO.get(), level);
-            echo.refresh(target);
-            if (level.addFreshEntity(echo))
+            echo = new SoulEchoEntity(level, target, forwardedDamage);
+            if (level.addFreshEntity(echo) && !echo.isRemoved()){
                 ECHOES.put(target.getUUID(), echo);
+                if (disableBodyAi && target instanceof Mob mob && !mob.isNoAi()){
+                    mob.getPersistentData().putBoolean(RESTORE_AI, true);
+                    mob.setNoAi(true);
+                }
+            }
         }else {
             echo.refresh(target);
         }
@@ -58,7 +76,40 @@ public final class SoulDisplacementEvents {
     }
 
     static void forget(SoulEchoEntity echo) {
-        ECHOES.remove(echo.targetUuid(), echo);
+        if (ECHOES.remove(echo.targetUuid(), echo) && echo.level() instanceof ServerLevel level
+            && level.getEntity(echo.targetUuid()) instanceof Mob mob)
+            restoreAi(mob);
+    }
+
+    private static void restoreAi(Mob mob) {
+        if (mob.getPersistentData().getBoolean(RESTORE_AI)){
+            mob.getPersistentData().remove(RESTORE_AI);
+            if (mob.isNoAi())
+                mob.setNoAi(false);
+        }
+    }
+
+    // NoAI survives a save, but the echo itself is never saved.
+    @SubscribeEvent
+    public static void onJoin(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() && event.getEntity() instanceof Mob mob && mob.isNoAi())
+            restoreAi(mob);
+    }
+
+    @SubscribeEvent
+    public static void onLeave(EntityLeaveLevelEvent event) {
+        if (event.getLevel().isClientSide())
+            return;
+        if (event.getEntity() instanceof SoulEchoEntity echo)
+            forget(echo);
+        else if (event.getEntity() instanceof LivingEntity body){
+            SoulEchoEntity echo = ECHOES.get(body.getUUID());
+            if (echo != null && echo.level() == event.getLevel()){
+                echo.discard();
+                if (body instanceof Mob mob)
+                    restoreAi(mob);
+            }
+        }
     }
 
     @SubscribeEvent

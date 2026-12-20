@@ -17,3 +17,15 @@
 ## 灵魂离位
 
 第 3 阶段法术直接命中本体时，生成或刷新持续 60 tick 的残影。残影必须绑定本体，生命值直接读写本体。客户端尚未找到本体时，残影不可选中；本体离开所在世界后，服务端会清除残影。
+
+「物品 → 女祭司之灵相 → 灵魂离位时暂停本体 AI」默认开启，对应 `maledict-common.toml` 中的 `highPriestess.disableBodyAi`。多人游戏以服务端配置为准。开启后，残影成功生成时暂停本体原本启用的 AI，残影消失时恢复。玩家和原本没有 AI 的生物不受影响。关闭后，新残影不改变本体 AI。
+
+例如第 0 tick 生成残影，第 40 tick 直接命中本体刷新，AI 会连续暂停到第 100 tick。刷新保留首次召唤时的开关和伤害标签。残影不随存档保存，读档时会恢复由它暂停的 AI。
+
+命中残影时，只有伤害类型属于 `#maledict:soul_echo_forwarded` 才会将原伤害来源和伤害量交给本体结算。默认包含 `#forge:is_magic` 和 Iron’s Spells ‘n Spellbooks 的九个魔法学派。转发不会刷新残影。女祭司生成或刷新残影仍要求直接命中本体的伤害属于 `#forge:is_magic`。
+
+数据包可在 `data/maledict/tags/damage_type/soul_echo_forwarded.json` 中添加伤害类型。例如下列内容允许箭矢伤害传给本体，同时保留默认值。
+
+```json
+{ "replace": false, "values": ["minecraft:arrow"] }
+```

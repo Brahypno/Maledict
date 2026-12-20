@@ -8,6 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -53,7 +54,8 @@ public final class SoulDisplacementTest {
     @GameTest(template = "test_empty", batch = "priestess_soul", timeoutTicks = 130)
     public static void confirmedSequenceForwardsWithoutRefreshingThenDirectHitRefreshes(GameTestHelper helper) {
         Caster caster = new Caster(helper, 3);
-        LivingEntity target = target(helper);
+        Mob target = target(helper);
+        target.setNoAi(false);
         target.hurt(target.damageSources().mobAttack(caster.player), 1);
         helper.assertTrue(echoes(helper, target).isEmpty(), "Physical hits must not create an echo");
         target.invulnerableTime = 0;
@@ -62,6 +64,7 @@ public final class SoulDisplacementTest {
         DamageSource spell = spell(target, caster.player);
         target.hurt(spell, 4);
         SoulEchoEntity echo = echoes(helper, target).get(0);
+        helper.assertTrue(target.isNoAi(), "A new priestess echo pauses active AI by default");
         helper.assertTrue(echo.getEffect(MobEffects.MOVEMENT_SLOWDOWN) == target.getEffect(MobEffects.MOVEMENT_SLOWDOWN)
                           && MalumLivingEntityDataCapability.getCapability(echo)
                              == MalumLivingEntityDataCapability.getCapability(target),
@@ -88,9 +91,12 @@ public final class SoulDisplacementTest {
             helper.assertTrue(echo.remainingTicks() == 60,
                               "A direct hit refreshes the full lifetime");
         });
-        helper.runAtTickTime(99, () -> helper.assertTrue(!echo.isRemoved(), "The refreshed echo lives until its new deadline"));
+        helper.runAtTickTime(99, () -> helper.assertTrue(!echo.isRemoved() && target.isNoAi(),
+                "The refreshed echo keeps AI paused until its new deadline"));
         helper.runAtTickTime(102, () -> {
             helper.assertTrue(echo.isRemoved(), "The echo expires at the refreshed deadline");
+            helper.assertTrue(!target.isNoAi(), "Expiry restores AI paused by the original summon");
+            target.discard();
             caster.close();
             helper.succeed();
         });
@@ -99,7 +105,7 @@ public final class SoulDisplacementTest {
     @GameTest(template = "test_empty", batch = "priestess_soul")
     public static void forwardingPreservesSourceAndUsesBodyDefensesOnce(GameTestHelper helper) {
         try (Caster caster = new Caster(helper, 3)) {
-            LivingEntity target = target(helper);
+            Mob target = target(helper);
             DamageSource spell = spell(target, caster.player);
             target.hurt(spell, 4);
             SoulEchoEntity echo = echoes(helper, target).get(0);
@@ -126,8 +132,30 @@ public final class SoulDisplacementTest {
             }
             assertSharedState(helper, target, echo, caster.player);
             echo.discard();
+            helper.assertTrue(target.isNoAi(), "Removing the echo preserves pre-existing NoAI");
             helper.assertTrue(target.getCapability(MalumLivingEntityDataCapability.CAPABILITY).isPresent(),
                               "Discarding the echo must not invalidate the body's capabilities");
+            target.setNoAi(false);
+            SoulDisplacementEvents.summonOrRefresh(target, false, DamageTypeTags.IS_FIRE);
+            SoulEchoEntity fireEcho = echoes(helper, target).get(0);
+            SoulDisplacementEvents.summonOrRefresh(target, true, DamageTypeTags.IS_PROJECTILE);
+            helper.assertTrue(!target.isNoAi(), "Refresh keeps the original AI policy");
+            target.setAbsorptionAmount(0);
+            target.invulnerableTime = 0;
+            helper.assertTrue(!fireEcho.hurt(spell, 2), "A custom tag replaces the default magic tag");
+            float health = target.getHealth();
+            helper.assertTrue(fireEcho.hurt(target.damageSources().inFire(), 2) && target.getHealth() < health,
+                              "Refresh retains the original fire damage tag");
+            fireEcho.discard();
+            SoulDisplacementEvents.summonOrRefresh(target, true, DamageTypeTags.IS_FIRE);
+            CompoundTag saved = target.saveWithoutId(new CompoundTag());
+            helper.assertTrue(saved.getBoolean("NoAI"), "A paused mob saves NoAI");
+            target.discard();
+            Mob reloaded = EntityType.COW.create(helper.getLevel());
+            reloaded.load(saved);
+            helper.assertTrue(helper.getLevel().addFreshEntity(reloaded) && !reloaded.isNoAi(),
+                              "Reloading without the unsaved echo restores AI");
+            reloaded.discard();
         }
         assertMeltfallCreatesEcho(helper, EntityType.WARDEN);
         assertMeltfallCreatesEcho(helper, EntityType.byString("dummmmmmy:target_dummy").orElseThrow());
@@ -333,7 +361,7 @@ public final class SoulDisplacementTest {
         }
     }
 
-    private static LivingEntity target(GameTestHelper helper) {
+    private static Mob target(GameTestHelper helper) {
         var cow = helper.spawn(EntityType.COW, new BlockPos(3, 2, 3));
         cow.setNoAi(true);
         cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);

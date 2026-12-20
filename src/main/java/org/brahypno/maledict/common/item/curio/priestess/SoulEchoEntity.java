@@ -8,7 +8,9 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -26,7 +28,8 @@ import net.minecraft.world.scores.Team;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.network.NetworkHooks;
-import team.lodestar.lodestone.registry.common.tag.LodestoneDamageTypeTags;
+import org.brahypno.maledict.common.MaledictTags;
+import org.brahypno.maledict.registry.MaledictEntities;
 
 import javax.annotation.Nullable;
 import java.util.Collection;
@@ -51,6 +54,7 @@ public final class SoulEchoEntity extends LivingEntity {
             SynchedEntityData.defineId(SoulEchoEntity.class, EntityDataSerializers.INT);
 
     private UUID targetUuid;
+    private TagKey<DamageType> forwardedDamage = MaledictTags.SOUL_ECHO_FORWARDED;
     private boolean forwarding;
     private AttributeMap bodyAttributes;
 
@@ -67,6 +71,12 @@ public final class SoulEchoEntity extends LivingEntity {
         entityData.define(HEIGHT, 1.8F);
         entityData.define(EXPIRES, 0L);
         entityData.define(BODY_ID, -1);
+    }
+
+    SoulEchoEntity(ServerLevel level, LivingEntity target, TagKey<DamageType> forwardedDamage) {
+        this(MaledictEntities.SOUL_ECHO.get(), level);
+        this.forwardedDamage = forwardedDamage;
+        refresh(target);
     }
 
     void refresh(LivingEntity target) {
@@ -111,7 +121,7 @@ public final class SoulEchoEntity extends LivingEntity {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide() || forwarding || remainingTicks() == 0 || amount <= 0
-            || !source.is(LodestoneDamageTypeTags.IS_MAGIC))
+            || !source.is(forwardedDamage))
             return false;
         LivingEntity target = body();
         if (target == null || !target.isAlive()){

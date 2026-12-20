@@ -15,6 +15,8 @@ public final class MaledictConfig {
     public static final ForgeConfigSpec.IntValue HANGMAN_TRAP_LIFETIME;
     public static final ForgeConfigSpec.DoubleValue HANGMAN_TRAP_RADIUS;
 
+    public static final ForgeConfigSpec.BooleanValue SOUL_ECHO_DISABLE_BODY_AI;
+
     // Starwater Reflection
     public static final StarwaterTrackingConfig STARWATER_REFLECTION;
 
@@ -134,6 +136,11 @@ public final class MaledictConfig {
                                        .defineInRange("trapLifetime", 600, 1, 72000);
         HANGMAN_TRAP_RADIUS = builder.comment("Contact distance in blocks around the impact point.")
                                      .defineInRange("trapRadius", 1.0D, 0.1D, 16.0D);
+        builder.pop();
+
+        builder.push("highPriestess");
+        SOUL_ECHO_DISABLE_BODY_AI = builder.comment("Pause mob AI while a newly summoned soul echo exists.")
+                                          .define("disableBodyAi", true);
         builder.pop();
 
         STARWATER_REFLECTION = new StarwaterTrackingConfig(builder);

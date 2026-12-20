@@ -38,6 +38,7 @@ public final class MaledictDataGenerators {
         generator.addProvider(event.includeServer(), new MaledictReliquaryTemplates(output));
         generator.addProvider(event.includeServer(), new MaledictSpiritData(output));
         generator.addProvider(event.includeServer(), new MaledictBiomeTags(output, worldgen.getRegistryProvider(), existingFiles));
+        generator.addProvider(event.includeServer(), new MaledictDamageTypeTags(output, worldgen.getRegistryProvider(), existingFiles));
         generator.addProvider(event.includeServer(), new MaledictBiomeModifiers(output));
         generator.addProvider(event.includeServer(), new LootTableProvider(
                 output,

@@ -216,6 +216,8 @@ public final class MaledictLanguage extends LanguageProvider {
         addConfig("mode.VELOCITY_INTERPOLATION", "速度插值", "Velocity Interpolation");
         addConfig("mode.ACCELERATED_STEERING", "加速转向", "Accelerated Steering");
         addConfig("group.hangmanFool", "倒吊人的愚见", "Hangman's Fool");
+        addConfig("group.highPriestess", "女祭司之灵相", "Eidolon of the High Priestess");
+        addConfig("option.disableBodyAi", "灵魂离位时暂停本体 AI", "Pause Body AI During Soul Displacement");
         addConfig("group.starwaterReflection", "镜水映星", "Starwater Reflection");
         addConfig("group.pitchBlackTower", "漆黑之塔", "The Pitch-Black Tower");
         addConfig("group.incursusBlade", "神侵恶刃", "The Incursus Blade");

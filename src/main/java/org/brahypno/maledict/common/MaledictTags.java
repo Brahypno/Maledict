@@ -5,6 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -14,6 +15,9 @@ import org.brahypno.maledict.Maledict;
 
 /** Shared tag keys for Maledict's generated data. */
 public final class MaledictTags {
+    public static final TagKey<DamageType> SOUL_ECHO_FORWARDED = TagKey.create(Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "soul_echo_forwarded"));
+
     public static final TagKey<Biome> BLIGHT = TagKey.create(Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blight"));
 

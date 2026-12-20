@@ -30,7 +30,7 @@ public final class MaledictConfigScreen extends Screen {
     public MaledictConfigScreen(Screen parent) {
         this(parent, text("title"), List.of(
                 category("items", MaledictConfig.COMMON_SPEC,
-                        "hangmanFool", "starwaterReflection", "pitchBlackTower", "incursusBlade",
+                        "hangmanFool", "highPriestess", "starwaterReflection", "pitchBlackTower", "incursusBlade",
                         "incursusBlade.ageOfEnlightenment", "aufhebenLightward", "baronCeremonialStaff",
                         "emperorInTheEggshell", "lumenfall", "soulbinding", "gloamAntimony"),
                 category("creatures", MaledictConfig.COMMON_SPEC, "demiurge", "incursusBlade.firstVicissitude"),
