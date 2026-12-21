@@ -1,5 +1,6 @@
 package org.brahypno.maledict.compat.irons;
 
+import com.google.common.collect.ImmutableMultimap;
 import io.redspace.ironsspellbooks.api.attribute.MagicRangedAttribute;
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
@@ -32,12 +33,21 @@ import org.brahypno.maledict.common.erosion.Erosion;
 import org.brahypno.maledict.common.item.codex.LightfallCodexItem;
 import top.theillusivec4.curios.api.SlotContext;
 
+import java.util.UUID;
+
 public final class Transcendence {
     static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "transcendence");
 
     private static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(ForgeRegistries.ATTRIBUTES, Maledict.MODID);
     private static final RegistryObject<Attribute> POWER = ATTRIBUTES.register("transcendence_spell_power", () ->
             new MagicRangedAttribute("attribute.name.maledict.transcendence_spell_power", 1, 0, 100).setSyncable(true));
+
+    public static void addLightwardModifiers(ImmutableMultimap.Builder<Attribute, AttributeModifier> modifiers, UUID slotId) {
+        modifiers.put(AttributeRegistry.COOLDOWN_REDUCTION.get(), new AttributeModifier(
+                slotId, "Lightward cooldown reduction", 0.10, AttributeModifier.Operation.MULTIPLY_BASE));
+        modifiers.put(POWER.get(), new AttributeModifier(
+                slotId, "Lightward transcendence power", 0.10, AttributeModifier.Operation.MULTIPLY_BASE));
+    }
 
     public static Item createCodex() {
         return new SpellBook(5, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)) {

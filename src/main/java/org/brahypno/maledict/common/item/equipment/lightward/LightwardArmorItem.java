@@ -21,8 +21,10 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.brahypno.maledict.client.item.equipment.lightward.LightwardArmorClientExtensions;
+import org.brahypno.maledict.compat.irons.Transcendence;
 import org.brahypno.maledict.config.MaledictConfig;
 import org.jetbrains.annotations.Nullable;
 
@@ -60,12 +62,15 @@ public final class LightwardArmorItem extends ArmorItem {
     private static final double SOUL_WARD_RECOVERY_RATE_PER_PIECE = 0.2D;
     private static final double SOUL_WARD_INTEGRITY_PER_PIECE = 0.1D;
 
+    private final UUID spellModifierId;
     private final UUID soulWardCapId;
     private final UUID soulWardRecoveryRateId;
     private final UUID soulWardIntegrityId;
 
     public LightwardArmorItem(Type type, Item.Properties properties) {
         super(LightwardArmorMaterial.INSTANCE, type, properties);
+        this.spellModifierId = UUID.nameUUIDFromBytes(
+                ("maledict:aufheben_lightward/" + type.getName() + "/spell").getBytes(StandardCharsets.UTF_8));
         this.soulWardCapId = soulWardModifierId(type, "cap");
         this.soulWardRecoveryRateId = soulWardModifierId(type, "recovery_rate");
         this.soulWardIntegrityId = soulWardModifierId(type, "integrity");
@@ -92,6 +97,9 @@ public final class LightwardArmorItem extends ArmorItem {
         modifiers.put(AttributeRegistry.SOUL_WARD_INTEGRITY.get(), new AttributeModifier(
                 soulWardIntegrityId, "Lightward soul ward integrity", SOUL_WARD_INTEGRITY_PER_PIECE,
                 AttributeModifier.Operation.MULTIPLY_TOTAL));
+        if (ModList.get().isLoaded("irons_spellbooks")) {
+            Transcendence.addLightwardModifiers(modifiers, spellModifierId);
+        }
         return modifiers.build();
     }
 
