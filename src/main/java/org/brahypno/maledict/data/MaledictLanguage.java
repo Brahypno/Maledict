@@ -1612,6 +1612,14 @@ public final class MaledictLanguage extends LanguageProvider {
         add("school.maledict.transcendence", "超验", "Transcendence");
         add("attribute.name.maledict.transcendence_spell_power", "超验法术强度", "Transcendence Spell Power");
         add("attribute.name.maledict.transcendence_magic_resist", "超验魔法抗性", "Transcendence Magic Resist");
+        add("spell.maledict.command_flesh", "驱役血肉", "Command Flesh");
+        add("spell.maledict.command_flesh.stats", "增生者 × %s · 骨孳者 × %s · 10 分钟", "%s Proliferants · %s Ossiferous · 10 min");
+        add("spell.maledict.command_flesh.growth", "随从生命 +%s%% · 攻击 +%s%%", "Summon health +%s%% · Attack +%s%%");
+        add("spell.maledict.command_flesh.guide",
+            "唤起增生者与骨孳者，追随你并为你作战。增生者近身挥击，骨孳者在后方发射骨刺。持续 10 分钟，期间再次施法可解散全队。每级多召唤一名随从。等级和法强提高召唤时的生命上限、近战与骨刺伤害。",
+            "Raise Proliferants and Ossiferous to follow and defend you. Proliferants strike in melee while Ossiferous fire bone spikes from afar. Lasts 10 minutes. Cast again to dismiss the group. Each level adds one follower. Level and spell power increase maximum health, melee damage and spike damage at summoning.");
+        add("entity.maledict.bound_proliferant", "受役增生者", "Bound Proliferant");
+        add("entity.maledict.bound_ossiferous", "受役骨孳者", "Bound Ossiferous");
         add("spell.maledict.abandon_body", "弃身", "Abandon Body");
         add("spell.maledict.abandon_body.stats", "消耗 %s 点灵魂护盾，旁观与速度 II 持续 %s 秒",
             "Costs %s Soul Ward. Spectator mode and Speed II last %s seconds.");

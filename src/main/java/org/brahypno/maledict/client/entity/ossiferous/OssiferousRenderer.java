@@ -1,6 +1,8 @@
 package org.brahypno.maledict.client.entity.ossiferous;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.world.phys.Vec3;
+import org.brahypno.maledict.client.erosion.ErosionEffects;
 import net.minecraft.client.model.SkeletonModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -31,6 +33,11 @@ public final class OssiferousRenderer extends MobRenderer<Ossiferous, Ossiferous
 
     private static ResourceLocation texture(String name) {
         return ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "textures/entity/" + name + ".png");
+    }
+
+    @Override
+    public Vec3 getRenderOffset(Ossiferous mob, float partial) {
+        return ErosionEffects.riseOffset(mob, partial);
     }
 
     public OssiferousRenderer(EntityRendererProvider.Context context) {

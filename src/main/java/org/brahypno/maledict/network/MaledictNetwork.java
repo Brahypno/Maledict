@@ -64,7 +64,7 @@ public final class MaledictNetwork {
      * <p>35 -> 36: Disjunction chant start and cancellation.
      * <p>36 -> 37: Erosion stages, casting and collapse effects.
      */
-    private static final String PROTOCOL = "37";
+    private static final String PROTOCOL = "38";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,

@@ -32,6 +32,7 @@ public final class ErosionEffects {
             .applyAndCache(MalumRenderTypeTokens.CONCENTRATED_TRAIL);
     private static final Color IVORY = new Color(255, 239, 196), VIOLET = new Color(163, 94, 255),
             ICE = new Color(113, 218, 255), WHITE = new Color(255, 249, 255);
+    private static final Color BLOOD = new Color(238, 24, 57), EMBER = new Color(255, 122, 71);
     private static final double TAU = 2 * Math.PI;
 
     public static void receive(ErosionPacket p) {
@@ -45,12 +46,12 @@ public final class ErosionEffects {
             STAGES.remove(p.id());
             return;
         }
-        if (p.kind() == CANCEL || p.kind() == SEAL || p.kind() == CHANT)
-            CUES.removeIf(c -> c.packet.id() == p.id() && c.packet.kind() == CHANT);
+        if (p.kind() == CANCEL || p.kind() == SEAL || p.kind() == CHANT || p.kind() == FLESH_RITUAL)
+            CUES.removeIf(c -> c.packet.id() == p.id() && (c.packet.kind() == CHANT || c.packet.kind() == FLESH_RITUAL));
         if (p.kind() == CANCEL) return;
         if (CUES.size() >= 96) CUES.remove(0);
         CUES.add(new Cue(p, world.getGameTime(), switch (p.kind()) {
-            case CHANT -> p.value() + 2;
+            case CHANT, FLESH_RITUAL -> p.value() + 2;
             case SEAL -> 22;
             case LINK -> 9;
             case CLASP -> 15;
@@ -148,6 +149,44 @@ public final class ErosionEffects {
         Vec3 up = new Vec3(0, 1, 0);
         double u = sat(t / life), fade = 1 - u;
         switch (p.kind()) {
+            case FLESH_RITUAL -> {
+                if (entity == null) return;
+                Vec3 center = entity.getPosition(partial).add(0, .06, 0);
+                Vec3 x = radial(0), z = radial(TAU / 4);
+                double r = 3.8 * (1 - Math.pow(fade, 4));
+                double flash = .65 + .35 * Math.cos(t * .58);
+                ring(center, x, z, r, u, 72, 1, .13, BLOOD, .7);
+                ring(center, x, z, r * .96, u, 72, 1, .022, IVORY, flash);
+                ring(center, x, z, r * .83, -u, 8, 3, .05, EMBER, .8);
+                ring(center, x, z, r * .8, u, 8, 3, .035, BLOOD, 1);
+                for (int i = 0; i < 16; i++) {
+                    double a = i * TAU / 16 - u;
+                    Vec3 tip = center.add(radial(a).scale(r * .89));
+                    Vec3 tangent = radial(a + TAU / 4);
+                    ring(tip, radial(a), tangent, r * .067, 0, 4, 1, .024, IVORY, .95);
+                    Vec3 prev = tip;
+                    for (int j = 1; j <= 9; j++) {
+                        double h = j / 9.;
+                        Vec3 next = center.add(radial(a + h * .8).scale(r * (.89 - h * h * .33)))
+                                .add(0, h * u * (i % 2 == 0 ? 2.4 : 1.25), 0);
+                        line(prev, next, .066 * (1 - h * .85), BLOOD, .95);
+                        if (j == 9) line(next, next.add(0, .14, 0), .036, IVORY, flash);
+                        prev = next;
+                    }
+                }
+            }
+            case FLESH_RISE -> {
+                Vec3 center = o.add(0, .06, 0);
+                Vec3 x = radial(0), z = radial(TAU / 4);
+                ring(center, x, z, .87, t * .1, 28, 1, .11, BLOOD, fade);
+                ring(center, x, z, .78, -t * .1, 7, 3, .033, IVORY, fade);
+                for (int i = 0; i < 9; i++) {
+                    Vec3 q = center.add(radial(i * 2.4).scale(.67));
+                    Vec3 tip = q.add(0, (1.2 + i % 4 * .33) * Math.sin(u * Math.PI), 0);
+                    line(q, tip, .09 * fade, BLOOD, fade);
+                    line(tip, tip.add(0, .13, 0), .033, EMBER, fade);
+                }
+            }
             case CHANT, SEAL -> {
                 boolean charge = p.kind() == CHANT;
                 double progress = charge ? sat(t / Math.max(1, p.value())) : 1;
@@ -238,6 +277,15 @@ public final class ErosionEffects {
             }
             default -> {}
         }
+    }
+
+    public static Vec3 riseOffset(LivingEntity mob, float partial) {
+        for (var cue : CUES) {
+            if (cue.packet.kind() != FLESH_RISE || cue.packet.value() != mob.getId()) continue;
+            double u = sat((mob.level().getGameTime() - cue.start + partial) / 13.);
+            return new Vec3(0, -mob.getBbHeight() * (1 - u * u * (3 - 2 * u)), 0);
+        }
+        return Vec3.ZERO;
     }
 
     private void ghost(LivingEntity body, Vec3 shift, double alpha) {

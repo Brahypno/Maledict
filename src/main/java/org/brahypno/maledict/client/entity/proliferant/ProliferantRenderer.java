@@ -1,6 +1,8 @@
 package org.brahypno.maledict.client.entity.proliferant;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.world.phys.Vec3;
+import org.brahypno.maledict.client.erosion.ErosionEffects;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.ZombieModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -23,6 +25,11 @@ import org.brahypno.maledict.registry.MaledictEntities;
 public final class ProliferantRenderer extends MobRenderer<Proliferant, ProliferantRenderer.Model> {
     private static final ResourceLocation SKIN = ResourceLocation.fromNamespaceAndPath("maledict",
             "textures/entity/proliferant.png");
+
+    @Override
+    public Vec3 getRenderOffset(Proliferant mob, float partial) {
+        return ErosionEffects.riseOffset(mob, partial);
+    }
 
     public ProliferantRenderer(EntityRendererProvider.Context context) {
         super(context, new Model(), 0.55F);

@@ -7,6 +7,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -35,8 +36,15 @@ public final class BoneArrow extends AbstractArrow {
     static BoneArrow spike(Ossiferous owner) {
         BoneArrow arrow = new BoneArrow(owner.level(), owner);
         arrow.setSpike();
+        arrow.setBaseDamage(owner.spikeDamage());
         arrow.entityData.set(VARIANT, owner.variant().id);
         return arrow;
+    }
+
+    @Override
+    protected boolean canHitEntity(Entity target) {
+        if (isSpike() && getOwner() instanceof Ossiferous shooter && shooter.spikePassesThrough(target)) return false;
+        return super.canHitEntity(target);
     }
 
     private void setSpike() {
@@ -85,7 +93,7 @@ public final class BoneArrow extends AbstractArrow {
         if (!level().isClientSide) {
             if (hit instanceof EntityHitResult entityHit) {
                 var target = entityHit.getEntity();
-                if (target.hurt(damageSources().arrow(this, getOwner()), 4) && target instanceof LivingEntity living) {
+                if (target.hurt(damageSources().arrow(this, getOwner()), (float) getBaseDamage()) && target instanceof LivingEntity living) {
                     switch (variant()) {
                         case FROST -> living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80), getOwner());
                         case MARSH -> living.addEffect(new MobEffectInstance(MobEffects.POISON, 60), getOwner());

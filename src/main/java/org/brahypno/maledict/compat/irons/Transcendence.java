@@ -75,7 +75,9 @@ public final class Transcendence {
         spells.register("abandon_body", AbandonBodySpell::new);
         spells.register("somatic_discord", () -> new DissolutionSpell(false));
         spells.register("material_dissolution", () -> new DissolutionSpell(true));
+        spells.register("command_flesh", CommandFleshSpell::new);
         spells.register(bus);
+        FleshSummon.register(bus);
         Erosion.register();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (io.redspace.ironsspellbooks.api.events.SpellOnCastEvent event) -> Erosion.action(event.getEntity()));

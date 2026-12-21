@@ -26,7 +26,7 @@ import org.brahypno.maledict.common.entity.vicissitude.VicissitudeBossEntity;
 
 import java.util.EnumSet;
 
-public final class Ossiferous extends Monster {
+public class Ossiferous extends Monster {
     public static final int WINDUP = 16;
     public static final int REGROW = 40;
     private static final EntityDataAccessor<String> VARIANT =
@@ -95,6 +95,10 @@ public final class Ossiferous extends Monster {
             getAttribute(Attributes.ARMOR).setBaseValue(8);
         }
     }
+
+    protected float spikeDamage() {return 4;}
+
+    public boolean spikePassesThrough(Entity target) {return false;}
 
     public int phase() {
         return entityData.get(PHASE);

@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-public final class Proliferant extends Monster {
+public class Proliferant extends Monster {
     public static final int WINDUP = 12;
     private static final byte RAISE = 61;
     private static final byte FEED = 62;

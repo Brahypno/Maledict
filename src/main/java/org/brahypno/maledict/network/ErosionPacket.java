@@ -10,7 +10,7 @@ import org.brahypno.maledict.client.erosion.ErosionEffects;
 import java.util.function.Supplier;
 
 public record ErosionPacket(Kind kind, int id, Vec3 point, int value) {
-    public enum Kind { CHANT, CANCEL, SEAL, CLASP, STAGE, BREAK, LINK, REMOVE }
+    public enum Kind { CHANT, CANCEL, SEAL, CLASP, STAGE, BREAK, LINK, REMOVE, FLESH_RITUAL, FLESH_RISE }
 
     void encode(FriendlyByteBuf buf) {
         buf.writeEnum(kind);
