@@ -86,7 +86,9 @@ public final class Transcendence {
         spells.register("somatic_discord", () -> new DissolutionSpell(false));
         spells.register("material_dissolution", () -> new DissolutionSpell(true));
         spells.register("command_flesh", CommandFleshSpell::new);
+        spells.register("eightfold_manifestation", EightfoldSpell::new);
         spells.register(bus);
+        EightfoldSpell.register(bus);
         FleshSummon.register(bus);
         Erosion.register();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(

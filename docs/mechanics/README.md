@@ -5,6 +5,7 @@
 
 | 页面 | 内容 |
 | --- | --- |
+| [eightfold-manifestation.md](eightfold-manifestation.md) | 八重显现的精魂组合、主冠与触发规则 |
 | [blighted-spawns.md](blighted-spawns.md) | 腐枯界各群系的怪物权重与生成条件 |
 | [proliferant.md](proliferant.md) | 增生者的异变、自然生成与同类吞噬 |
 | [ossiferous.md](ossiferous.md) | 骨孳者的异变、骨甲防御、骨刺射击与骨箭 |

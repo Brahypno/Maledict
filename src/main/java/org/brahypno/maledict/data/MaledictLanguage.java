@@ -1612,6 +1612,44 @@ public final class MaledictLanguage extends LanguageProvider {
         add("school.maledict.transcendence", "超验", "Transcendence");
         add("attribute.name.maledict.transcendence_spell_power", "超验法术强度", "Transcendence Spell Power");
         add("attribute.name.maledict.transcendence_magic_resist", "超验魔法抗性", "Transcendence Magic Resist");
+        add("spell.maledict.eightfold_manifestation", "八重显现", "Eightfold Manifestation");
+        add("spell.maledict.eightfold_manifestation.stats", "最多选择 %s 种权柄 · 持续 %s 秒", "Up to %s spirits · %s s");
+        add("spell.maledict.eightfold_manifestation.configure", "按 %s 选择权柄", "Press %s to choose spirits");
+        add("spell.maledict.eightfold_manifestation.guide",
+            "按选择顺序显现精魂的权柄，每级可多选一种。法术强度提高权柄效果并延长显现时间。达到八级后，可擢升一种精魂，获得额外能力。",
+            "Manifest spirits in the order you chose them, one per level. Spell power strengthens their effects and extends the manifestation. At level VIII, exalt one spirit to gain an additional ability.");
+        add("entity.maledict.crown_mirage", "错位残影", "Displaced Mirage");
+        add("key.maledict.crown", "选择八重显现的权柄", "Choose Eightfold Manifestation spirits");
+        add("crown.maledict.help", "左键选择或移除 · 右键擢升精魂（八级生效）", "Left click to toggle · Right click to exalt at level VIII");
+        add("crown.maledict.cost", "%s/%s · %s 法力", "%s/%s · %s mana");
+        add("crown.maledict.0", "奥术 · 迸发", "Arcane · Surge");
+        add("crown.maledict.1", "神圣 · 存续", "Sacred · Endure");
+        add("crown.maledict.2", "邪恶 · 荼毒", "Wicked · Blight");
+        add("crown.maledict.3", "邪术 · 错位", "Eldritch · Displace");
+        add("crown.maledict.4", "澄空 · 自由", "Aerial · Freedom");
+        add("crown.maledict.5", "大地 · 恒常", "Earthen · Anchor");
+        add("crown.maledict.6", "碧水 · 适应", "Aqueous · Adapt");
+        add("crown.maledict.7", "狱火 · 燃耗", "Infernal · Immolate");
+        add("crown.maledict.tip.0", "下次攻击法术对主目标额外造成 %s%% 伤害。", "Your next offensive spell deals %s%% extra damage to its primary target.");
+        add("crown.maledict.tip.1", "受到重击时伤害减半，最多抵挡 %s 点。", "Halve a heavy blow, preventing up to %s damage.");
+        add("crown.maledict.tip.2", "击杀敌人时射出至多三枚碎片，每枚造成 %s 点伤害。", "Kills scatter up to three shards, each dealing %s damage.");
+        add("crown.maledict.tip.3", "吟唱时留下残影，引开追兵 %s 秒。", "Casting leaves a decoy that distracts pursuers for %s s.");
+        add("crown.maledict.tip.4", "施法时自由行走，并抵消一次至多 %s 点摔落伤害。", "Walk freely while casting and prevent up to %s damage from one fall.");
+        add("crown.maledict.tip.5", "抵抗两次击退，每次对附近敌人造成 %s 点反击伤害。", "Resist knockback twice, dealing %s damage to nearby enemies each time.");
+        add("crown.maledict.tip.6", "逐渐抵抗同类伤害，每次最多抵挡 %s 点。", "Adapt to repeated damage of one type, blocking up to %s per hit.");
+        add("crown.maledict.tip.7", "近战命中时释放半径 3 格的光焰，对至多 3 个敌人各造成 %s 点伤害。",
+            "Melee hits release a flare that deals %s damage to up to 3 enemies within 3 blocks.");
+        add("crown.maledict.fuel", "自动消耗 1 点灵魂护盾将伤害提高至 %s 点。始终保留 2 点灵魂护盾。",
+            "Spend 1 Soul Ward to raise damage to %s. Always keep 2 Soul Ward in reserve.");
+        add("crown.maledict.exalted.0", "擢升时，按实际附加伤害返还部分法力。", "When exalted, bonus damage restores mana.");
+        add("crown.maledict.exalted.1", "擢升时提供庇所，使自己和队友获得伤害吸收。", "When exalted, grant absorption to yourself and nearby allies.");
+        add("crown.maledict.exalted.2", "擢升时，碎片击杀敌人后继续散射，最多三轮。", "When exalted, shard kills trigger up to three waves in total.");
+        add("crown.maledict.exalted.3", "擢升时，残影会移动，继续引开首名攻击它的敌人。", "When exalted, the decoy moves away to lure its first attacker.");
+        add("crown.maledict.exalted.4", "擢升时提供悬停能力。在空中吟唱时按住 %s 即可悬停。", "When exalted, hold %s to hover while casting in midair.");
+        add("crown.maledict.exalted.5", "擢升时，首次反击展开岩环，帮助队友抵抗击退。", "When exalted, the first counter protects allies from knockback.");
+        add("crown.maledict.exalted.6", "擢升时，可同时适应两类伤害。", "When exalted, adapt to two damage types at once.");
+        add("crown.maledict.exalted.7", "擢升时，消耗 2 点灵魂护盾可将半径扩大至 5 格，至多命中 5 个敌人。",
+            "When exalted, spend 2 Soul Ward in total to hit up to 5 enemies within 5 blocks.");
         add("spell.maledict.command_flesh", "驱役血肉", "Command Flesh");
         add("spell.maledict.command_flesh.stats", "增生者 × %s · 骨孳者 × %s · 10 分钟", "%s Proliferants · %s Ossiferous · 10 min");
         add("spell.maledict.command_flesh.growth", "随从生命 +%s%% · 攻击 +%s%%", "Summon health +%s%% · Attack +%s%%");
