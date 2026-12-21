@@ -67,6 +67,7 @@ public final class ErosionLayer<T extends LivingEntity, M extends EntityModel<T>
         M model = getParentModel();
         RenderType[] pattern = model instanceof HumanoidModel<?> && !(model instanceof SkeletonModel<?>)
                 ? HUMANOID : BRANCHES;
+        buffers = org.brahypno.maledict.compat.irons.DenialSurface.colored(buffers);
         model.renderToBuffer(pose, buffers.getBuffer(pattern[Math.min(stage, 3) - 1]),
                 LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, alpha);
     }

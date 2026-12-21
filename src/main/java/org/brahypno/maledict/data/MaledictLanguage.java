@@ -1658,6 +1658,14 @@ public final class MaledictLanguage extends LanguageProvider {
             "Raise Proliferants and Ossiferous to follow and defend you. Proliferants strike in melee while Ossiferous fire bone spikes from afar. Lasts 10 minutes. Cast again to dismiss the group. Each level adds one follower. Level and spell power increase maximum health, melee damage and spike damage at summoning.");
         add("entity.maledict.bound_proliferant", "受役增生者", "Bound Proliferant");
         add("entity.maledict.bound_ossiferous", "受役骨孳者", "Bound Ossiferous");
+        add("spell.maledict.denial_of_creation", "拒绝凡造", "Denial of Creation");
+        add("spell.maledict.denial_of_creation.stats", "半径 %s 格，静止 %s 秒，首领减半",
+                "%s block radius, %s seconds of stasis, halved for bosses");
+        add("spell.maledict.denial_of_creation.defense", "压制 75% 护甲、韧性与魔抗，强化超验法术",
+                "Suppresses 75% of armor, toughness and magic resistance. Empowers Transcendence spells.");
+        add("spell.maledict.denial_of_creation.guide",
+                "令领域内的敌人与敌方投射物静止。敌人仍会受伤，无法格挡。首领提前恢复行动，防御压制持续至领域消散。析离全额转伤，失律自动积累失稳，崩解共享失稳增长。驱役的生物攻击加快并拦截投射物，弃身时仍可施放超验法术，八重显现暂停计时。",
+                "Stops enemies and hostile projectiles. Enemies still take damage and cannot block. Bosses resume moving early but remain weakened. Disjunction transfers all damage, Discord builds instability and Dissolution shares gains. Flesh summons attack faster and intercept shots. Abandon Body permits Transcendence casting and Eightfold Manifestation pauses its timer.");
         add("spell.maledict.abandon_body", "弃身", "Abandon Body");
         add("spell.maledict.abandon_body.stats", "消耗 %s 点灵魂护盾，旁观与速度 II 持续 %s 秒",
             "Costs %s Soul Ward. Spectator mode and Speed II last %s seconds.");

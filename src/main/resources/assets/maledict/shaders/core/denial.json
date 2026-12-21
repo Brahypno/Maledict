@@ -1,0 +1,13 @@
+{
+  "vertex": "maledict:denial",
+  "fragment": "maledict:denial",
+  "attributes": ["Position"],
+  "samplers": [{"name": "Scene"}, {"name": "Depth"}, {"name": "AfterColor"},
+               {"name": "AfterDepth"}, {"name": "CasterDepth"}],
+  "uniforms": [
+    {"name":"Pass","type":"int","count":1,"values":[0]},
+    {"name":"InverseViewProjection","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
+    {"name":"Sphere","type":"float","count":4,"values":[0,0,0,0]},
+    {"name":"Age","type":"float","count":1,"values":[0]}
+  ]
+}

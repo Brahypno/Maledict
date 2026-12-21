@@ -58,6 +58,7 @@ public final class SoulEchoEntity extends LivingEntity {
 
     private static final EntityDataAccessor<Float> ANGLE =
             SynchedEntityData.defineId(SoulEchoEntity.class, EntityDataSerializers.FLOAT);
+    private UUID disjunctionCaster;
     private float transfer = 1;
     boolean pausesAi;
     private UUID targetUuid;
@@ -102,6 +103,7 @@ public final class SoulEchoEntity extends LivingEntity {
     }
 
     void disjoin(LivingEntity caster, int duration, float transfer, boolean legendary) {
+        disjunctionCaster = caster.getUUID();
         this.transfer = transfer;
         pausesAi = legendary;
         entityData.set(EXPIRES, level().getGameTime() + duration);
@@ -159,7 +161,9 @@ public final class SoulEchoEntity extends LivingEntity {
         forwarding = true;
         try {
             target.invulnerableTime = 0;
-            return target.hurt(source, amount * transfer);
+            boolean full = disjunctionCaster != null
+                    && org.brahypno.maledict.compat.irons.Denial.inside(disjunctionCaster, target);
+            return target.hurt(source, full ? amount : amount * transfer);
         }
         finally {
             forwarding = false;

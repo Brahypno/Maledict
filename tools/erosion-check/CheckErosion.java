@@ -44,6 +44,16 @@ public class CheckErosion {
         area.action(13);
         area.refresh(stronger);
         check(area.tick(19).cast() == batch && area.stage() == 0);
+        var stopped = new ErosionState(original);
+        for (int t = 1; t <= 27; t++) stopped.domainGrowth(1.5f, t);
+        check(stopped.tick(32) == null && stopped.tick(33).cast() == original);
+        var linked = new ErosionState(batch);
+        linked.hurt(8, 1);
+        linked.action(1);
+        linked.domainGrowth(28, 2);
+        check(linked.stage() == 2 && linked.drainGrowth() == 28 && linked.drainGrowth() == 0);
+        check(linked.propagate(batch, 3) && linked.drainGrowth() == 0);
+        check(linked.tick(9).wound() == 2);
         System.out.println("Erosion sequence passed");
     }
 }

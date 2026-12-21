@@ -22,6 +22,37 @@ import java.util.*;
 final class CrownClient {
     static CrownChoice choice = CrownChoice.DEFAULT;
     private static final KeyMapping CONFIG = new KeyMapping(EightfoldSpell.CONFIG_KEY, GLFW.GLFW_KEY_K, "key.categories.gameplay");
+    static final Map<Integer, CrownPackets.Domain> DOMAINS = new HashMap<>();
+    static final Set<net.minecraft.world.entity.Entity> STOPPED = new HashSet<>();
+
+    static void domain(CrownPackets.Domain m) {
+        if (m.left() > 0) DOMAINS.put(m.owner(), m);
+        else DOMAINS.remove(m.owner());
+    }
+
+    static void freeze(CrownPackets.Freeze m) {
+        var world = Minecraft.getInstance().level;
+        if (world == null) return;
+        var entity = world.getEntity(m.id());
+        if (entity == null) return;
+        if (m.stopped()) STOPPED.add(entity);
+        else STOPPED.remove(entity);
+        if (entity instanceof net.minecraft.world.entity.projectile.Projectile) {
+            entity.canUpdate(!m.stopped());
+            entity.setDeltaMovement(m.velocity());
+        }
+        entity.setPos(m.pos());
+    }
+
+    @SubscribeEvent
+    public static void still(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent event) {
+        var entity = event.getEntity();
+        if (entity.level().isClientSide && STOPPED.contains(entity) && entity.isAlive()) {
+            event.setCanceled(true);
+            entity.baseTick();
+        }
+    }
+
     static final Map<Integer, State> ACTIVE = new HashMap<>();
     static final List<Effect> EFFECTS = new ArrayList<>();
     static final int[] COLORS = {0xce8cff, 0xffe2a0, 0xff427a, 0x9761ff, 0x8effea, 0xdeaa65, 0x479eff, 0xff602f};
@@ -43,6 +74,10 @@ final class CrownClient {
     static void register(IEventBus bus) {
         bus.addListener((RegisterKeyMappingsEvent e) -> e.register(CONFIG));
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(Mirage.TYPE.get(), NoopRenderer::new));
+        bus.addListener(DenialSurface::register);
+        MinecraftForge.EVENT_BUS.addListener(DenialSurface::render);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, DenialSurface::beforePlayer);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, DenialSurface::afterPlayer);
         MinecraftForge.EVENT_BUS.register(CrownClient.class);
         MinecraftForge.EVENT_BUS.addListener(CrownRender::render);
     }
@@ -60,6 +95,9 @@ final class CrownClient {
     @SubscribeEvent public static void unload(net.minecraftforge.event.level.LevelEvent.Unload e) {
         if (e.getLevel().isClientSide()) {
             ACTIVE.clear();
+            DOMAINS.clear();
+            DenialSurface.release();
+            STOPPED.clear();
             EFFECTS.clear();
             held = false;
         }
@@ -69,6 +107,9 @@ final class CrownClient {
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent e) {
         Minecraft mc = Minecraft.getInstance();
         if (e.phase != TickEvent.Phase.END || mc.player == null || mc.isPaused()) return;
+        STOPPED.removeIf(net.minecraft.world.entity.Entity::isRemoved);
+        DOMAINS.replaceAll((id, d) -> new CrownPackets.Domain(id, d.center(), d.radius(), d.left() - 1));
+        DOMAINS.values().removeIf(d -> d.left() <= 0);
         ACTIVE.values().removeIf(s -> { s.age++; return --s.left <= 0; });
         EFFECTS.removeIf(f -> ++f.age >= f.duration());
         if (CONFIG.consumeClick() && mc.screen == null) mc.setScreen(new Wheel());

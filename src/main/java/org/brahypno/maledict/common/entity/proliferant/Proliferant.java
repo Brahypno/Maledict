@@ -44,10 +44,17 @@ public class Proliferant extends Monster {
                 .add(Attributes.FOLLOW_RANGE, 24);
     }
 
+    protected boolean accelerated() { return false; }
+
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1, true) {
+            @Override
+            protected int getAttackInterval() {
+                return accelerated() ? 14 : super.getAttackInterval();
+            }
+
             @Override
             protected void checkAndPerformAttack(LivingEntity target, double distance) {
                 if (distance <= getAttackReachSqr(target) && isTimeToAttack() && getSensing().hasLineOfSight(target)) {

@@ -31,7 +31,7 @@ final class CrownRender {
     }
 
     static void render(RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || ACTIVE.isEmpty() && EFFECTS.isEmpty()) return;
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || ACTIVE.isEmpty() && EFFECTS.isEmpty() && DOMAINS.isEmpty()) return;
         var mc = Minecraft.getInstance();
         if (mc.level == null) return;
         var r = new CrownRender(e);
@@ -43,6 +43,14 @@ final class CrownRender {
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         r.out.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         try {
+            if (!DOMAINS.isEmpty()) {
+                RenderSystem.defaultBlendFunc();
+                for (var field : DOMAINS.values()) r.domain(field, dt);
+                BufferUploader.drawWithShader(r.out.end());
+                RenderSystem.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+                r.out.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            }
+            r.fade = 1;
             ACTIVE.forEach((id, s) -> {
                 if (s.age >= 56) return;
                 if (!(mc.level.getEntity(id) instanceof net.minecraft.world.entity.player.Player p) || p.isInvisible()) return;
@@ -72,6 +80,82 @@ final class CrownRender {
             RenderSystem.enableCull();
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableBlend();
+        }
+    }
+
+    // Facets are solid against the sky, unlike the additive light of the crown.
+    private void facet(double x, double y, double w, double h, double skew, int color, double alpha) {
+        var matrix = pose.last().pose();
+        vertex(matrix, x-skew, y+h, 0, color, alpha);
+        vertex(matrix, x+w, y+.09*h, 0, color, alpha);
+        vertex(matrix, x+skew, y-h, 0, color, alpha);
+        vertex(matrix, x-w, y-.09*h, 0, color, alpha);
+    }
+
+    private void domain(CrownPackets.Domain field, float dt) {
+        var owner = Minecraft.getInstance().level.getEntity(field.owner());
+        boolean casting = field.radius() == 0;
+        if (casting && owner == null) return;
+        double age = casting ? 40 - field.left() + dt : (field.radius()/2 + 1)*20 - field.left() + dt;
+        double rise = casting ? max(.05, min(1, age/40)) : 1;
+        double open = casting ? 0 : min(1, max(0, age/8));
+        Vec3 center = casting ? owner.getPosition(dt) : field.center();
+        at(center.add(0, 2.35 + rise * 1.35 + open * .65, 0));
+        billboard();
+        pose.mulPose(Axis.ZP.rotationDegrees(-13));
+        double h = .22 + rise * 1.12 + open * .44;
+        double w = .05 + open * .43;
+        // A slit of negative space opens between two banks of broken, gilded plates.
+        for (int side : new int[]{-1, 1}) {
+            for (int i = 0; i < 6; i++) {
+                double q = i / 6.0;
+                double x = side * (w + .17 + q * (1.14 + open * .7)) * rise;
+                double y = (.5 - q) * .46 * side;
+                double length = h * (1 - .81*q) * (i % 2 == 0 ? 1 : .74);
+                double skew = -side * length * (.15 + q * .68);
+                facet(x, y, .185 * rise, length, skew, i%2 == 0 ? 0x100c20 : 0x271b36, .97);
+                line(x-skew, y+length, x+side*.18*rise, y, .027, GOLD, .96);
+                line(x+skew, y-length, x-side*.18*rise, y, .013, 0xe6c3ff, .92);
+            }
+        }
+        facet(0, 0, w+.06, h+.09, 0, GOLD, 1);
+        facet(0, 0, w, h, 0, 0x0d0819, 1);
+        facet(0, 0, w*.38, h*.67, 0, PALE, 1);
+        facet(0, 0, w*.19, h*.52, 0, 0x27162d, 1);
+        pose.popPose();
+        if (casting) return;
+
+        // Fixed, uneven cuts at the boundary. No orbit or clock motion during stasis.
+        for (int n = 0; n < 58; n++) {
+            double a = n * 2.399963;
+            double y = .06 + .84 * ((n * 37) % 59) / 59.;
+            double r = sqrt(1-y*y);
+            double reach = field.radius() * (.55 + .45 * open);
+            at(center.add(cos(a)*r*reach, reach*y, sin(a)*r*reach));
+            billboard();
+            double height = (.26 + .68 * pow(cos(n*16), 4)) * open;
+            double skew = height * sin(n*7) * .55;
+            facet(0, 0, .095, height, skew, 0x211831, .89);
+            line(-skew, height, .095, 0, .026, GOLD, .96);
+            line(-.095, 0, skew, -height, .018, PALE, .86);
+            pose.popPose();
+        }
+        for (var e : STOPPED) {
+            if (e.distanceToSqr(center) > field.radius()*field.radius()+1) continue;
+            at(e.getBoundingBox().getCenter());
+            billboard();
+            if (e instanceof net.minecraft.world.entity.projectile.Projectile) {
+                for (int i = 0; i < 3; i++)
+                    line(-.16 + i*.11, -.14, -.06 + i*.11, .14, .019, PALE, .88);
+            } else {
+                double size = e.getBbHeight()*.5;
+                for (int sign : new int[]{-1, 1}) {
+                    double x = sign * (e.getBbWidth()*.5 + .12);
+                    facet(x, .18*sign, .046, size*.68, -.05, 0x1b1228, .94);
+                    line(x+.05, .18*sign+size*.68, x, .18*sign, .017, GOLD, 1);
+                }
+            }
+            pose.popPose();
         }
     }
 

@@ -8,7 +8,27 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 final class CrownPackets {
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            EightfoldSpell.ID, () -> "2", "2"::equals, "2"::equals);
+            EightfoldSpell.ID, () -> "3", "3"::equals, "3"::equals);
+
+    record Domain(int owner, Vec3 center, int radius, int left) {}
+    record Freeze(int id, boolean stopped, Vec3 pos, Vec3 velocity) {
+        Freeze(net.minecraft.world.entity.Entity e, boolean stopped) {
+            this(e.getId(), stopped, e.position(), e.getDeltaMovement());
+        }
+    }
+
+    static void domain(ServerPlayer p, Vec3 center, int radius, int left) {
+        CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(
+                center.x, center.y, center.z, 80, p.level().dimension())), new Domain(p.getId(), center, radius, left));
+    }
+
+    static void freeze(net.minecraft.world.entity.Entity e, boolean stopped) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> e), new Freeze(e, stopped));
+    }
+
+    static void freeze(ServerPlayer player, net.minecraft.world.entity.Entity e) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Freeze(e, true));
+    }
 
     record Edit(CrownChoice value) {}
     record Sync(CrownChoice value) {}
@@ -28,6 +48,19 @@ final class CrownPackets {
     }
 
     static void register() {
+        CHANNEL.messageBuilder(Domain.class, 4, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder((m,b) -> b.writeInt(m.owner).writeDouble(m.center.x).writeDouble(m.center.y)
+                        .writeDouble(m.center.z).writeInt(m.radius).writeInt(m.left))
+                .decoder(b -> new Domain(b.readInt(), new Vec3(b.readDouble(), b.readDouble(), b.readDouble()), b.readInt(), b.readInt()))
+                .consumerMainThread((m,c) -> CrownClient.domain(m)).add();
+        CHANNEL.messageBuilder(Freeze.class, 5, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder((m,b) -> {
+                    b.writeInt(m.id).writeBoolean(m.stopped);
+                    for (Vec3 v : new Vec3[]{m.pos, m.velocity}) b.writeDouble(v.x).writeDouble(v.y).writeDouble(v.z);
+                }).decoder(b -> new Freeze(b.readInt(), b.readBoolean(),
+                        new Vec3(b.readDouble(), b.readDouble(), b.readDouble()),
+                        new Vec3(b.readDouble(), b.readDouble(), b.readDouble())))
+                .consumerMainThread((m,c) -> CrownClient.freeze(m)).add();
         CHANNEL.messageBuilder(Edit.class, 0, NetworkDirection.PLAY_TO_SERVER)
                 .encoder((m,b) -> write(m.value, b)).decoder(b -> new Edit(read(b)))
                 .consumerMainThread((m,c) -> m.value.save(c.get().getSender())).add();

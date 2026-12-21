@@ -89,6 +89,8 @@ public interface FleshSummon extends IMagicSummon {
     }
 
     final class BoundProliferant extends Proliferant implements FleshSummon {
+        @Override protected boolean accelerated() { return Denial.hasted(this); }
+
         BoundProliferant(EntityType<? extends Proliferant> type, Level level) {
             super(type, level);
             xpReward = 0;
@@ -116,6 +118,8 @@ public interface FleshSummon extends IMagicSummon {
         }
 
         @Override public boolean spikePassesThrough(Entity other) {return isAlliedTo(other);}
+
+        @Override protected boolean accelerated() { return Denial.hasted(this); }
 
         BoundOssiferous(EntityType<? extends Ossiferous> type, Level level) {
             super(type, level);

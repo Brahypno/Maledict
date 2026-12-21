@@ -10,6 +10,8 @@ public final class ErosionState {
     private Cast cast;
     private Collapse pending;
     private float instability;
+    private float shareable;
+
     private float wound;
     private long nextAction, nextHurt, nextCollapse;
     private int received;
@@ -20,20 +22,40 @@ public final class ErosionState {
         instability = cast.area ? 30 : 60;
     }
 
+    public Cast cast() { return cast; }
+
+    public float drainGrowth() {
+        float growth = shareable;
+        shareable = 0;
+        return growth;
+    }
+
+    public void domainGrowth(float points, long now) {
+        add(points, now);
+    }
+
+    private void grow(float points, long now) {
+        if (cast.area) shareable += points;
+        add(points, now);
+    }
+
     public void refresh(Cast incoming) {
-        if (incoming.base > cast.base) cast = incoming;
+        if (incoming.base > cast.base) {
+            cast = incoming;
+            shareable = 0;
+        }
     }
 
     public int stage() {return pending != null ? 3 : instability >= 75 ? 2 : instability >= 40 ? 1 : 0;}
 
     public void movement(float distance, long now) {
-        add(distance * 2, now);
+        grow(distance * 2, now);
     }
 
     public void action(long now) {
         if (now < nextAction) return;
         nextAction = now + 10;
-        add(20, now);
+        grow(20, now);
     }
 
     public void hurt(float loss, long now) {
@@ -41,7 +63,7 @@ public final class ErosionState {
         wound = Math.min(cast.base * 2, wound + loss * .25F);
         if (now < nextHurt) return;
         nextHurt = now + 10;
-        add(8, now);
+        grow(8, now);
     }
 
     public boolean propagate(Cast group, long now) {

@@ -87,7 +87,9 @@ public final class Transcendence {
         spells.register("material_dissolution", () -> new DissolutionSpell(true));
         spells.register("command_flesh", CommandFleshSpell::new);
         spells.register("eightfold_manifestation", EightfoldSpell::new);
+        spells.register("denial_of_creation", DenialSpell::new);
         spells.register(bus);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(Denial.class);
         EightfoldSpell.register(bus);
         FleshSummon.register(bus);
         Erosion.register();

@@ -33,6 +33,10 @@ import java.util.Map;
 public final class AbandonBody {
     private static final String KEY = "maledict:abandon_body";
 
+    public static boolean active(ServerPlayer player) {
+        return player.isSpectator() && player.getPersistentData().contains(KEY);
+    }
+
     public static boolean begin(ServerPlayer player, int ticks) {
         if (player.isSpectator()) return false;
         CompoundTag state = new CompoundTag();

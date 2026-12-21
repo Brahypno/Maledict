@@ -163,11 +163,13 @@ final class Manifestation {
                 if (water.size() == (prime == AQUEOUS ? 2 : 1)
                         && water.values().stream().allMatch(a -> a.hits >= 2 || a.ticks <= 0)) spend(AQUEOUS);
             }
-            if (--ticks == 0 || live == 0 && decoyTime == 0 && (image == null || image.isRemoved())) {
+            boolean paused = Denial.inside(player.getUUID(), player);
+            if (!paused) ticks--;
+            if (ticks == 0 || live == 0 && decoyTime == 0 && (image == null || image.isRemoved())) {
                 ticks = 0;
                 if (image != null) image.dissolve();
                 visual(-1, player.position(), player.position());
-            } else if (ticks % 20 == 0) visual(-1, player.position(), player.position());
+            } else if ((paused ? player.tickCount : ticks) % (paused ? 5 : 20) == 0) visual(-1, player.position(), player.position());
         }
         return ticks == 0 && recover == 0 && arcaneTime == 0 && sanctuary == 0 && rampart == 0 && pending.isEmpty();
     }

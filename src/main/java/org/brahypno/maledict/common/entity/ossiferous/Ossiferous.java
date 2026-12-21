@@ -100,6 +100,8 @@ public class Ossiferous extends Monster {
 
     public boolean spikePassesThrough(Entity target) {return false;}
 
+    protected boolean accelerated() { return false; }
+
     public int phase() {
         return entityData.get(PHASE);
     }
@@ -182,7 +184,7 @@ public class Ossiferous extends Monster {
                 if (++closeTicks >= 8 && distance <= 5 && meleeCooldown == 0) {
                     swing(InteractionHand.MAIN_HAND);
                     doHurtTarget(target);
-                    meleeCooldown = 24;
+                    meleeCooldown = accelerated() ? 16 : 24;
                 }
                 return;
             }
@@ -202,7 +204,7 @@ public class Ossiferous extends Monster {
                 spike.shoot(direction.x, direction.y, direction.z, speed, 0);
                 level().addFreshEntity(spike);
                 playSound(SoundEvents.SKELETON_SHOOT, 1, 0.75F);
-                entityData.set(PHASE, -REGROW);
+                entityData.set(PHASE, accelerated() ? -REGROW / 2 : -REGROW);
                 aim = null;
             }
         }

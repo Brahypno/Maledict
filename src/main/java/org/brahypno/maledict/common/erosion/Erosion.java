@@ -78,6 +78,26 @@ public final class Erosion extends MobEffect {
         mark.sync(target);
     }
 
+    public static void domain(ServerPlayer owner, java.util.List<? extends LivingEntity> targets) {
+        long now = owner.level().getGameTime();
+        var area = new java.util.IdentityHashMap<ErosionState, Float>();
+        float total = 0;
+        for (var target : targets) {
+            Mark mark = MARKS.get(target);
+            if (mark == null || !owner.getUUID().equals(mark.state.cast().owner())) continue;
+            if (!mark.state.cast().area()) {
+                mark.state.domainGrowth(1.5f, now);
+            } else {
+                float growth = mark.state.drainGrowth();
+                total += growth;
+                area.put(mark.state, growth);
+            }
+        }
+        // Redistribute only original gains. Copies and legendary propagation cannot feed back.
+        if (total > 0) for (var entry : area.entrySet())
+            entry.getKey().domainGrowth(total - entry.getValue(), now);
+    }
+
     public static void action(LivingEntity actor) {
         if (resolving || actor.level().isClientSide) return;
         Mark mark = MARKS.get(actor);
@@ -127,6 +147,8 @@ public final class Erosion extends MobEffect {
         Mark mark = MARKS.get(target);
         if (mark == null) return;
         long now = world.getGameTime();
+        if (!org.brahypno.maledict.compat.irons.Denial.inside(mark.state.cast().owner(), target))
+            mark.state.drainGrowth();
         if (now - mark.sample >= 5) {
             if (now - mark.window >= 20) {
                 mark.window = now;
