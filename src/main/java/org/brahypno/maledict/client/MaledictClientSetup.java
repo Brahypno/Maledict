@@ -8,6 +8,9 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 import com.sammy.malum.common.item.IVoidItem;
 import com.sammy.malum.visual_effects.ScreenParticleEffects;
+import org.brahypno.maledict.client.entity.manylimb.ManylimbRenderer;
+import org.brahypno.maledict.client.entity.ossiferous.OssiferousRenderer;
+import org.brahypno.maledict.client.entity.proliferant.ProliferantRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.SpectralArrowRenderer;
 import net.minecraft.client.renderer.entity.TippableArrowRenderer;
@@ -114,6 +117,10 @@ public final class MaledictClientSetup {
         event.registerEntityRenderer(MaledictEntities.SPIRIT_ARROW.get(), SpiritArrowRenderer::new);
         event.registerEntityRenderer(MaledictEntities.PROBE_ARROW.get(), TippableArrowRenderer::new);
         event.registerEntityRenderer(MaledictEntities.PROBE_SPECTRAL_ARROW.get(), SpectralArrowRenderer::new);
+        event.registerEntityRenderer(MaledictEntities.MANYLIMB.get(), ManylimbRenderer::new);
+        event.registerEntityRenderer(MaledictEntities.OSSIFEROUS.get(), OssiferousRenderer::new);
+        event.registerEntityRenderer(MaledictEntities.BONE_ARROW.get(), OssiferousRenderer.Arrow::new);
+        event.registerEntityRenderer(MaledictEntities.PROLIFERANT.get(), ProliferantRenderer::new);
         event.registerEntityRenderer(MaledictEntities.RAVEN.get(), RavenRenderer::new);
         event.registerEntityRenderer(MaledictEntities.RAVEN_FEATHER.get(), RavenFeatherRenderer::new);
         event.registerEntityRenderer(MaledictEntities.FIRST_VICISSITUDE.get(), FirstVicissitudeBossRenderer::new);
@@ -217,6 +224,19 @@ public final class MaledictClientSetup {
 
     @SubscribeEvent
     public static void bakeLayers(EntityRenderersEvent.AddLayers event) {
+        var growth = new ManylimbRenderer.Growth();
+        for (var type : event.getEntityTypes()) {
+            Object renderer = event.getRenderer(type);
+            if (renderer instanceof net.minecraft.client.renderer.entity.MobRenderer<?, ?> mob) {
+                growth.attach(mob);
+            }
+            if (renderer instanceof net.minecraft.client.renderer.entity.SkeletonRenderer<?> skeleton) {
+                OssiferousRenderer.addGrowth(skeleton);
+            }
+            if (renderer instanceof net.minecraft.client.renderer.entity.AbstractZombieRenderer<?, ?> zombie) {
+                ProliferantRenderer.addGrowth(zombie);
+            }
+        }
         ageOfEnlightenmentModel = new AgeOfEnlightenmentModel(
                 event.getEntityModels().bakeLayer(AgeOfEnlightenmentModel.LAYER));
         org.brahypno.maledict.client.item.equipment.lightward.LightwardArmorClientExtensions

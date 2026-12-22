@@ -57,6 +57,7 @@ public final class MaledictItemTags extends ItemTagsProvider {
         tag(MaledictTags.TRACKING_CURIOS).addOptional(ResourceLocation.fromNamespaceAndPath("eidolon", "angels_sight"));
         tag(ItemTags.AXES).add(MaledictItems.LOVER_AXE.get(), MaledictItems.MELTFALL_AXE.get());
         tag(ItemTags.ARROWS)
+                .add(MaledictItems.BONE_ARROW.get())
                 .add(MaledictItems.SACRED_SPIRIT_ARROW.get())
                 .add(MaledictItems.WICKED_SPIRIT_ARROW.get())
                 .add(MaledictItems.ARCANE_SPIRIT_ARROW.get())

@@ -63,6 +63,9 @@ public final class MaledictCreativeTabs {
         output.accept(MaledictItems.LUMENFALL_BISMUTH_INGOT.get());
         output.accept(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
         output.accept(MaledictItems.LIGHT_FRAGMENT.get());
+        output.accept(MaledictItems.BONE_SPIKE.get());
+        output.accept(MaledictItems.BONE_ARROW.get());
+        output.accept(MaledictItems.HYLIC_MARROW.get());
         output.accept(MaledictItems.RAVEN_FEATHER.get());
         output.accept(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get());
 

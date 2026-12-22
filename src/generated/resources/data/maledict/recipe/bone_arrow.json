@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "item": "maledict:bone_spike"
+    },
+    "F": {
+      "item": "minecraft:feather"
+    }
+  },
+  "pattern": [
+    "B",
+    "F"
+  ],
+  "result": {
+    "count": 4,
+    "id": "maledict:bone_arrow"
+  }
+}

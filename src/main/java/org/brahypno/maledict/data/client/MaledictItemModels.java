@@ -73,6 +73,9 @@ public final class MaledictItemModels extends ItemModelProvider {
         basicItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get());
         basicItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
 
+        basicItem(MaledictItems.HYLIC_MARROW.get());
+        basicItem(MaledictItems.BONE_SPIKE.get());
+        basicItem(MaledictItems.BONE_ARROW.get());
         withExistingParent("raven_feather", mcLoc("item/generated"))
                 .texture("layer0", modLoc("entity/raven_feather"));
 

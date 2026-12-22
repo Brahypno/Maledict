@@ -66,6 +66,15 @@ public final class MaledictTags {
     /**
      * 不参与拘魂的生物；默认空着生成，数据包与整合包自行扩充。
      */
+    public static final TagKey<net.minecraft.world.level.biome.Biome> BLIGHT = TagKey.create(
+            Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blight"));
+    public static final TagKey<EntityType<?>> OSSIFEROUS_SOURCES = TagKey.create(
+            Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "mutation/ossiferous"));
+    public static final TagKey<EntityType<?>> MANYLIMB_SOURCES = TagKey.create(
+            Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "mutation/manylimb"));
+    public static final TagKey<EntityType<?>> PROLIFERANT_SOURCES = TagKey.create(
+            Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "mutation/proliferant"));
+
     public static final TagKey<EntityType<?>> SOUL_BINDING_BLACKLIST = TagKey.create(
             Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "soul_binding_blacklist"));
 

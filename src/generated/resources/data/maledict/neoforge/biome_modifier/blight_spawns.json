@@ -1,0 +1,39 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": {
+    "type": "neoforge:and",
+    "values": [
+      "#maledict:blight",
+      {
+        "type": "neoforge:not",
+        "value": [
+          "maledict:blighted_desert",
+          "maledict:blighted_mangrove_swamp",
+          "maledict:blighted_salt_flats",
+          "maledict:blighted_swamp",
+          "maledict:blighted_wastes"
+        ]
+      }
+    ]
+  },
+  "spawners": [
+    {
+      "type": "maledict:proliferant",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 35
+    },
+    {
+      "type": "maledict:ossiferous",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 30
+    },
+    {
+      "type": "maledict:manylimb",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 28
+    }
+  ]
+}

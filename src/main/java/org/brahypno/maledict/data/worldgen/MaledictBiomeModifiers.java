@@ -1,5 +1,11 @@
 package org.brahypno.maledict.data.worldgen;
 
+import com.google.gson.JsonElement;
+import java.util.ArrayList;
+import java.util.Map;
+import org.brahypno.maledict.common.realm.BlightedRealm;
+import org.brahypno.maledict.common.MaledictTags;
+import org.brahypno.maledict.registry.MaledictEntities;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.minecraft.data.CachedOutput;
@@ -10,7 +16,7 @@ import org.brahypno.maledict.Maledict;
 
 import java.util.concurrent.CompletableFuture;
 
-/** Raven spawning in the Crimson Forest and Nether Wastes, without light or difficulty restrictions. */
+/** Nether raven spawns and regional Blighted Realm monster pools. */
 public final class MaledictBiomeModifiers implements DataProvider {
     private final PackOutput.PathProvider output;
 
@@ -34,8 +40,63 @@ public final class MaledictBiomeModifiers implements DataProvider {
         raven.addProperty("maxCount", 6);
         spawns.add(raven);
         modifier.add("spawners", spawns);
-        return DataProvider.saveStable(cache, modifier, output.json(
-                ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "raven_spawns")));
+        var writes = new ArrayList<CompletableFuture<?>>();
+        writes.add(save(cache, "raven_spawns", modifier));
+
+        // One pool per biome. The fallback keeps other #blight biomes eligible without double entries.
+        var regions = Map.of(
+                BlightedRealm.WASTES,         new Pool(50, 20, 16),
+                BlightedRealm.DESERT,         new Pool(16, 28, 32),
+                BlightedRealm.SALT_FLATS,     new Pool(20, 62, 14),
+                BlightedRealm.SWAMP,          new Pool(25, 22, 52),
+                BlightedRealm.MANGROVE_SWAMP, new Pool(18, 18, 34));
+        JsonArray covered = new JsonArray();
+        regions.keySet().stream().map(key -> key.location().toString()).sorted().forEach(covered::add);
+        regions.forEach((biome, pool) -> {
+            var id = biome.location();
+            JsonArray region = new JsonArray();
+            region.add(id.toString());
+            writes.add(save(cache, id.getPath() + "_spawns", pool.modifier(region)));
+        });
+        JsonObject other = new JsonObject();
+        other.addProperty("type", "neoforge:not");
+        other.add("value", covered);
+        writes.add(save(cache, "blight_spawns", new Pool(35, 30, 28).modifier(other)));
+        return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
+    }
+
+    private CompletableFuture<?> save(CachedOutput cache, String name, JsonObject json) {
+        return DataProvider.saveStable(cache, json, output.json(ResourceLocation.fromNamespaceAndPath(Maledict.MODID, name)));
+    }
+
+    private record Pool(int proliferant, int ossiferous, int manylimb) {
+        JsonObject modifier(JsonElement region) {
+            JsonArray values = new JsonArray();
+            values.add("#" + MaledictTags.BLIGHT.location());
+            values.add(region);
+            JsonObject filter = new JsonObject();
+            filter.addProperty("type", "neoforge:and");
+            filter.add("values", values);
+
+            JsonArray monsters = new JsonArray();
+            monsters.add(monster(MaledictEntities.PROLIFERANT.getId(), proliferant));
+            monsters.add(monster(MaledictEntities.OSSIFEROUS.getId(), ossiferous));
+            monsters.add(monster(MaledictEntities.MANYLIMB.getId(), manylimb));
+            JsonObject modifier = new JsonObject();
+            modifier.addProperty("type", "neoforge:add_spawns");
+            modifier.add("biomes", filter);
+            modifier.add("spawners", monsters);
+            return modifier;
+        }
+    }
+
+    private static JsonObject monster(ResourceLocation type, int weight) {
+        JsonObject spawn = new JsonObject();
+        spawn.addProperty("type", type.toString());
+        spawn.addProperty("weight", weight);
+        spawn.addProperty("minCount", 1);
+        spawn.addProperty("maxCount", 2);
+        return spawn;
     }
 
     @Override

@@ -446,8 +446,7 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
             generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_ANTIMONY_OUTCROP);
         }
         var mobs = new MobSpawnSettings.Builder();
-        BiomeDefaultFeatures.commonSpawns(mobs);
-        addWaterSpawns(mobs);
+        addRealmSpawns(mobs, !saltFlats, saltFlats, false);
         return realmBiome(generation, mobs, false, 2.0F, 0.0F);
     }
 
@@ -463,17 +462,30 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_DETAILS);
         generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_GROWTH);
         var mobs = new MobSpawnSettings.Builder();
-        BiomeDefaultFeatures.plainsSpawns(mobs);
-        mobs.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(MaledictEntities.RAVEN.get(), 12, 2, 4));
-        addWaterSpawns(mobs);
+        addRealmSpawns(mobs, false, false, swamp);
         return realmBiome(generation, mobs, swamp, swamp ? (trees.equals(PLACED_SWAMP_SOULWOOD) ? 0.95F : 0.8F) : 0.7F,
                 swamp ? 0.9F : 0.0F);
     }
 
-    private static void addWaterSpawns(MobSpawnSettings.Builder mobs) {
+    private static void addRealmSpawns(MobSpawnSettings.Builder mobs, boolean desert, boolean saltFlats, boolean swamp) {
+        // commonSpawns and plainsSpawns would reintroduce zombies, skeletons and spiders.
+        BiomeDefaultFeatures.caveSpawns(mobs);
+        if (!desert && !saltFlats) {
+            BiomeDefaultFeatures.farmAnimals(mobs);
+            mobs.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.HORSE, 5, 2, 6));
+            mobs.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.DONKEY, 1, 1, 3));
+            mobs.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(MaledictEntities.RAVEN.get(), 12, 2, 4));
+        }
         mobs.addSpawn(MobCategory.WATER_CREATURE, new MobSpawnSettings.SpawnerData(EntityType.SQUID, 3, 1, 4));
         mobs.addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(EntityType.COD, 10, 3, 6));
-        mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.DROWNED, 5, 1, 1));
+        mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.CREEPER, desert ? 30 : 20, 1, 2));
+        mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.ENDERMAN, saltFlats ? 18 : 8, 1, 2));
+        mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.ZOMBIE_VILLAGER, 5, 1, 1));
+        if (swamp) {
+            mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.SLIME, 18, 1, 2));
+            mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.WITCH, 8, 1, 1));
+            mobs.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.DROWNED, 12, 1, 2));
+        }
     }
 
     private static Biome realmBiome(BiomeGenerationSettings.Builder generation, MobSpawnSettings.Builder mobs) {

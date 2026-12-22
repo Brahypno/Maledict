@@ -1,0 +1,14 @@
+{
+  "values": [
+    "minecraft:spider",
+    "minecraft:cave_spider",
+    {
+      "id": "goety:web_spider",
+      "required": false
+    },
+    {
+      "id": "goety:icy_spider",
+      "required": false
+    }
+  ]
+}

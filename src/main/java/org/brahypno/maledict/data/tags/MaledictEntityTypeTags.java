@@ -6,6 +6,8 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.brahypno.maledict.Maledict;
@@ -25,9 +27,22 @@ public final class MaledictEntityTypeTags extends TagsProvider<EntityType<?>> {
         super(output, Registries.ENTITY_TYPE, lookupProvider, Maledict.MODID, existingFiles);
     }
 
+    private static ResourceKey<EntityType<?>> key(EntityType<?> type) {
+        return BuiltInRegistries.ENTITY_TYPE.getResourceKey(type).orElseThrow();
+    }
+
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         tag(MaledictTags.SOUL_BINDING_BLACKLIST);
+        tag(MaledictTags.PROLIFERANT_SOURCES).add(key(EntityType.ZOMBIE), key(EntityType.HUSK), key(EntityType.DROWNED));
+        tag(MaledictTags.OSSIFEROUS_SOURCES).add(key(EntityType.SKELETON));
+        tag(MaledictTags.MANYLIMB_SOURCES).add(key(EntityType.SPIDER), key(EntityType.CAVE_SPIDER))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("goety", "web_spider"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("goety", "icy_spider"));
+        tag(EntityTypeTags.ZOMBIES).add(MaledictEntities.PROLIFERANT.getKey());
+        tag(EntityTypeTags.SKELETONS).add(MaledictEntities.OSSIFEROUS.getKey());
+        tag(EntityTypeTags.ARTHROPOD).add(MaledictEntities.MANYLIMB.getKey());
+        tag(EntityTypeTags.ARROWS).add(MaledictEntities.BONE_ARROW.getKey());
         tag(EntityTypeTags.ARROWS).add(MaledictEntities.PROBE_ARROW.getKey(), MaledictEntities.PROBE_SPECTRAL_ARROW.getKey());
         // 1.20.1 用 MobType.UNDEAD 判定亡灵，1.21 换成实体类型标签，而且标签是静态的——没有"重塑之后
         // 才变亡灵"这种动态类型。本模组的凋灵与凋灵骷髅都属于凋灵族，按已确认口径两个都常驻

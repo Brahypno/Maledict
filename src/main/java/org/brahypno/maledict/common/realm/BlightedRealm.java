@@ -18,6 +18,8 @@ public final class BlightedRealm {
     public static final ResourceKey<LevelStem> STEM = ResourceKey.create(Registries.LEVEL_STEM, ID);
     public static final ResourceKey<DimensionType> TYPE = ResourceKey.create(Registries.DIMENSION_TYPE, ID);
     public static final ResourceKey<NoiseGeneratorSettings> NOISE = ResourceKey.create(Registries.NOISE_SETTINGS, ID);
+    public static final ResourceKey<Biome> SNOWFIELDS = ResourceKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_snowfields"));
     public static final ResourceKey<Biome> WASTES = ResourceKey.create(Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_wastes"));
     public static final ResourceKey<Biome> SCARSTONE_PEAKS = ResourceKey.create(Registries.BIOME,

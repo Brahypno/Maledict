@@ -26,6 +26,13 @@ public final class MaledictSpiritData implements DataProvider {
     @Override
     public CompletableFuture<?> run(CachedOutput output) {
         return CompletableFuture.allOf(
+                DataProvider.saveStable(output, data("manylimb", "malum:aerial", spirit("malum:wicked", 1), spirit("malum:aerial", 2)),
+                        directory.resolve("manylimb.json")),
+                DataProvider.saveStable(output, data("ossiferous", "malum:arcane", spirit("malum:arcane", 2), spirit("malum:wicked", 1)),
+                        directory.resolve("ossiferous.json")),
+                DataProvider.saveStable(output, data("proliferant", "malum:wicked",
+                                spirit("malum:wicked", 1), spirit("malum:earthen", 1)),
+                        directory.resolve("proliferant.json")),
                 DataProvider.saveStable(output, data("weeping_wither", "malum:umbral", spirit("malum:umbral", 2)),
                         directory.resolve("weeping_wither.json")),
                 DataProvider.saveStable(output, data("demiurge_statue", "malum:eldritch", spirit("malum:sacred", 6),

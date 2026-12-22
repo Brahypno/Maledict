@@ -15,6 +15,10 @@ import org.brahypno.maledict.common.entity.demiurge.DemiurgePillarEntity;
 import org.brahypno.maledict.common.entity.demiurge.DemiurgeStatueEntity;
 import org.brahypno.maledict.common.entity.demiurge.DemiurgeTearEntity;
 import org.brahypno.maledict.common.entity.vicissitude.FirstVicissitudeBossEntity;
+import org.brahypno.maledict.common.entity.manylimb.Manylimb;
+import org.brahypno.maledict.common.entity.ossiferous.Ossiferous;
+import org.brahypno.maledict.common.entity.ossiferous.BoneArrow;
+import org.brahypno.maledict.common.entity.proliferant.Proliferant;
 import org.brahypno.maledict.common.entity.raven.RavenEntity;
 import org.brahypno.maledict.common.entity.raven.RavenFeatherEntity;
 import org.brahypno.maledict.common.item.weapon.remembrance.ProbeArrowEntity;
@@ -91,6 +95,22 @@ public final class MaledictEntities {
                     .clientTrackingRange(12)
                     .fireImmune()
                     .build("first_vicissitude"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Manylimb>> MANYLIMB =
+            ENTITY_TYPES.register("manylimb", () -> EntityType.Builder.of(Manylimb::new, MobCategory.MONSTER)
+                    .sized(1.35F, 0.9F).clientTrackingRange(8).build("manylimb"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Ossiferous>> OSSIFEROUS =
+            ENTITY_TYPES.register("ossiferous", () -> EntityType.Builder.of(Ossiferous::new, MobCategory.MONSTER)
+                    .sized(1.35F, 1.65F).clientTrackingRange(8).build("ossiferous"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BoneArrow>> BONE_ARROW =
+            ENTITY_TYPES.register("bone_arrow", () -> EntityType.Builder.<BoneArrow>of(BoneArrow::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(1).build("bone_arrow"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Proliferant>> PROLIFERANT =
+            ENTITY_TYPES.register("proliferant", () -> EntityType.Builder.of(Proliferant::new, MobCategory.MONSTER)
+                    .sized(0.94F, 2.05F).clientTrackingRange(8).build("proliferant"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<RavenEntity>> RAVEN =
             ENTITY_TYPES.register("raven", () -> EntityType.Builder
@@ -183,11 +203,23 @@ public final class MaledictEntities {
         event.put(DEMIURGE_STATUE.get(), DemiurgeStatueEntity.createAttributes().build());
         event.put(WEEPING_WITHER.get(), WeepingWitherEntity.createAttributes().build());
         event.put(WEEPING_WITHER_SKELETON.get(), WeepingWitherSkeletonEntity.createAttributes().build());
+        event.put(OSSIFEROUS.get(), Ossiferous.attributes().build());
+        event.put(MANYLIMB.get(), Manylimb.attributes().build());
+        event.put(PROLIFERANT.get(), Proliferant.attributes().build());
         event.put(RAVEN.get(), RavenEntity.createAttributes().build());
     }
 
     @SubscribeEvent
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        event.register(MANYLIMB.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Manylimb::canSpawn,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(OSSIFEROUS.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Ossiferous::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(PROLIFERANT.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Proliferant::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(RAVEN.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, RavenEntity::checkRavenSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);

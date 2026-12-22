@@ -157,6 +157,9 @@ public final class MaledictItems {
             ITEMS.register("weeping_wither_skeleton_spawn_egg", () ->
                     new DeferredSpawnEggItem(MaledictEntities.WEEPING_WITHER_SKELETON,
                             0xC9C5CB, 0x5A2E7A, new Item.Properties()));
+    public static final DeferredHolder<Item, Item> BONE_SPIKE = ITEMS.register("bone_spike", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, Item> BONE_ARROW = ITEMS.register("bone_arrow", org.brahypno.maledict.common.entity.ossiferous.BoneArrow.Ammo::new);
+    public static final DeferredHolder<Item, Item> HYLIC_MARROW = ITEMS.register("hylic_marrow", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, Item> RAVEN_FEATHER = ITEMS.register("raven_feather", () ->
             new Item(new Item.Properties()));
 

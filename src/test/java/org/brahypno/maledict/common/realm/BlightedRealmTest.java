@@ -42,6 +42,13 @@ import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
 import org.brahypno.maledict.common.realm.reliquary.InvertedReliquaryPiece;
 import org.brahypno.maledict.common.realm.reliquary.InvertedReliquaryStructure;
 import org.brahypno.maledict.data.worldgen.MaledictWorldgen;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.entity.EntityType;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import org.brahypno.maledict.common.entity.proliferant.Proliferant;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import org.brahypno.maledict.common.entity.proliferant.Proliferation;
+import org.brahypno.maledict.registry.MaledictEntities;
 import org.brahypno.maledict.registry.MaledictBlocks;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICurio;
@@ -86,6 +93,7 @@ public final class BlightedRealmTest {
         BlockPos sample = new BlockPos(512, 64, 512);
         realm.getChunk(sample);
         var biome = realm.getBiome(sample);
+        checkMutations(helper, realm, sample);
         checkAntimonyWorldgen(helper, realm);
         check(helper, biome.is(BiomeTags.IS_OVERWORLD),
                 "The realm biomes expose the overworld generation tag");
@@ -143,6 +151,44 @@ public final class BlightedRealmTest {
                 || state.is(MalumBlocks.SCARSTONE.get()) || state.is(MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get())
                 || state.is(MalumBlocks.BLIGHTED_SOULWOOD.get()) || state.is(MalumBlocks.SOULWOOD_LOG.get())
                 || state.is(BlockTags.LEAVES);
+    }
+
+    private static void checkMutations(GameTestHelper helper, ServerLevel realm, BlockPos sample) {
+        var zombie = EntityType.ZOMBIE.create(realm);
+        zombie.moveTo(sample, 0, 0);
+        zombie.setHealth(zombie.getMaxHealth() / 2);
+        check(helper, Proliferation.mutation(zombie) == MaledictEntities.PROLIFERANT.get()
+                && Proliferation.mutation(EntityType.SKELETON.create(realm)) == MaledictEntities.OSSIFEROUS.get()
+                && Proliferation.mutation(EntityType.CAVE_SPIDER.create(realm)) == MaledictEntities.MANYLIMB.get(),
+                "Source tags must resolve all three mutation families");
+        check(helper, MaledictEntities.PROLIFERANT.get().is(EntityTypeTags.UNDEAD)
+                && MaledictEntities.OSSIFEROUS.get().is(EntityTypeTags.UNDEAD)
+                && MaledictEntities.MANYLIMB.get().is(EntityTypeTags.ARTHROPOD),
+                "Mutations retain their original creature tags");
+        for (int stage = 1; stage <= 2; stage++) {
+            zombie.getPersistentData().putInt("MaledictProliferation", stage * 12000 - 1);
+            Proliferation.tick(new EntityTickEvent.Post(zombie));
+            check(helper, Proliferation.stage(zombie) == stage && zombie.getMaxHealth() == 20 + stage
+                    && zombie.getHealth() == zombie.getMaxHealth() / 2, "Growth must preserve health fraction");
+        }
+        // The sample chunk is generated but may be outside the server's entity tracking range.
+        var results = new java.util.ArrayList<Proliferant>();
+        java.util.function.Consumer<EntityJoinLevelEvent> observe = event -> {
+            if (event.getLevel() == realm && event.getEntity() instanceof Proliferant mob) results.add(mob);
+        };
+        NeoForge.EVENT_BUS.addListener(observe);
+        try {
+            zombie.getPersistentData().putInt("MaledictProliferation", 35999);
+            Proliferation.tick(new EntityTickEvent.Post(zombie));
+            check(helper, zombie.isRemoved(), "The source zombie must retire after conversion");
+            check(helper, results.size() == 1, "Expected one Proliferant, got " + results.size());
+            var mob = results.getFirst();
+            check(helper, mob.position().equals(zombie.position()), "Conversion must preserve position");
+            check(helper, mob.getHealth() == 12, "Expected half health, got " + mob.getHealth());
+        } finally {
+            NeoForge.EVENT_BUS.unregister(observe);
+            results.forEach(Proliferant::discard);
+        }
     }
 
     private static void checkAntimonyWorldgen(GameTestHelper helper, ServerLevel realm) {
