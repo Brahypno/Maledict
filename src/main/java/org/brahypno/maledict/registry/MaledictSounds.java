@@ -95,6 +95,13 @@ public final class MaledictSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> TOWER_CONTACT = register("item.pitch_black_tower.contact");
     public static final DeferredHolder<SoundEvent, SoundEvent> TOWER_RELEASE = register("item.pitch_black_tower.release");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> CONGREGATE_AMBIENT = register("entity.congregate.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CARNAL_AMBIENT = register("entity.carnal.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CONGREGATE_HURT = register("entity.congregate.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CARNAL_HURT = register("entity.carnal.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CONGREGATE_DEATH = register("entity.congregate.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CARNAL_DEATH = register("entity.carnal.death");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(
                 ResourceLocation.fromNamespaceAndPath(Maledict.MODID, name)));

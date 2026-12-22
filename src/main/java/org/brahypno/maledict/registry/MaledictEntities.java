@@ -15,6 +15,9 @@ import org.brahypno.maledict.common.entity.demiurge.DemiurgePillarEntity;
 import org.brahypno.maledict.common.entity.demiurge.DemiurgeStatueEntity;
 import org.brahypno.maledict.common.entity.demiurge.DemiurgeTearEntity;
 import org.brahypno.maledict.common.entity.vicissitude.FirstVicissitudeBossEntity;
+import org.brahypno.maledict.common.entity.congregate.Congregate;
+import org.brahypno.maledict.common.entity.carnal.Carnal;
+import org.brahypno.maledict.common.entity.insatiate.Insatiate;
 import org.brahypno.maledict.common.entity.manylimb.Manylimb;
 import org.brahypno.maledict.common.entity.ossiferous.Ossiferous;
 import org.brahypno.maledict.common.entity.ossiferous.BoneArrow;
@@ -95,6 +98,24 @@ public final class MaledictEntities {
                     .clientTrackingRange(12)
                     .fireImmune()
                     .build("first_vicissitude"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Congregate>> CONGREGATE =
+            ENTITY_TYPES.register("congregate", () -> EntityType.Builder.<Congregate>of(
+                    (type, level) -> new Congregate(type, level, false), MobCategory.MONSTER)
+                    .sized(1.38F, 1.24F).clientTrackingRange(8).updateInterval(2).build("congregate"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Congregate>> CONGREGATE_FRAGMENT =
+            ENTITY_TYPES.register("congregate_fragment", () -> EntityType.Builder.<Congregate>of(
+                    (type, level) -> new Congregate(type, level, true), MobCategory.MONSTER)
+                    .sized(0.57F, 0.58F).clientTrackingRange(8).updateInterval(2).build("congregate_fragment"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Carnal>> CARNAL =
+            ENTITY_TYPES.register("carnal", () -> EntityType.Builder.of(Carnal::new, MobCategory.MONSTER)
+                    .sized(0.85F, 1.9F).clientTrackingRange(8).updateInterval(2).build("carnal"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Insatiate>> INSATIATE =
+            ENTITY_TYPES.register("insatiate", () -> EntityType.Builder.of(Insatiate::new, MobCategory.MONSTER)
+                    .sized(1.65F, 1.7F).clientTrackingRange(10).updateInterval(2).build("insatiate"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Manylimb>> MANYLIMB =
             ENTITY_TYPES.register("manylimb", () -> EntityType.Builder.of(Manylimb::new, MobCategory.MONSTER)
@@ -204,6 +225,10 @@ public final class MaledictEntities {
         event.put(WEEPING_WITHER.get(), WeepingWitherEntity.createAttributes().build());
         event.put(WEEPING_WITHER_SKELETON.get(), WeepingWitherSkeletonEntity.createAttributes().build());
         event.put(OSSIFEROUS.get(), Ossiferous.attributes().build());
+        event.put(CONGREGATE.get(), Congregate.attributes(false).build());
+        event.put(CONGREGATE_FRAGMENT.get(), Congregate.attributes(true).build());
+        event.put(CARNAL.get(), Carnal.attributes().build());
+        event.put(INSATIATE.get(), Insatiate.attributes().build());
         event.put(MANYLIMB.get(), Manylimb.attributes().build());
         event.put(PROLIFERANT.get(), Proliferant.attributes().build());
         event.put(RAVEN.get(), RavenEntity.createAttributes().build());
@@ -211,6 +236,15 @@ public final class MaledictEntities {
 
     @SubscribeEvent
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        event.register(CONGREGATE.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Congregate::canSpawn,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(CARNAL.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Carnal::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(INSATIATE.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Insatiate::canSpawn,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(MANYLIMB.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Manylimb::canSpawn,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);

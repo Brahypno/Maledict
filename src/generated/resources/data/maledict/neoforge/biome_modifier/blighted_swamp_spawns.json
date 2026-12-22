@@ -27,6 +27,24 @@
       "maxCount": 2,
       "minCount": 1,
       "weight": 52
+    },
+    {
+      "type": "maledict:congregate",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 14
+    },
+    {
+      "type": "maledict:carnal",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 23
+    },
+    {
+      "type": "maledict:insatiate",
+      "maxCount": 1,
+      "minCount": 1,
+      "weight": 4
     }
   ]
 }

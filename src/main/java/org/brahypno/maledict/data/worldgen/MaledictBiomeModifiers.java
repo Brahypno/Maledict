@@ -45,12 +45,12 @@ public final class MaledictBiomeModifiers implements DataProvider {
 
         // One pool per biome. The fallback keeps other #blight biomes eligible without double entries.
         var regions = Map.of(
-                BlightedRealm.WASTES,         new Pool(50, 20, 16),
-                BlightedRealm.DESERT,         new Pool(16, 28, 32),
-                BlightedRealm.SNOWFIELDS,     new Pool(34, 54, 12),
-                BlightedRealm.SALT_FLATS,     new Pool(20, 62, 14),
-                BlightedRealm.SWAMP,          new Pool(25, 22, 52),
-                BlightedRealm.MANGROVE_SWAMP, new Pool(18, 18, 34));
+                BlightedRealm.WASTES,         new Pool(50, 20, 16, 14, 35, 5),
+                BlightedRealm.DESERT,         new Pool(16, 28, 32, 40, 16, 8),
+                BlightedRealm.SNOWFIELDS,     new Pool(34, 54, 12, 10, 26, 4),
+                BlightedRealm.SALT_FLATS,     new Pool(20, 62, 14, 18, 22, 4),
+                BlightedRealm.SWAMP,          new Pool(25, 22, 52, 14, 23, 4),
+                BlightedRealm.MANGROVE_SWAMP, new Pool(18, 18, 34, 46, 20, 4));
         JsonArray covered = new JsonArray();
         regions.keySet().stream().map(key -> key.location().toString()).sorted().forEach(covered::add);
         regions.forEach((biome, pool) -> {
@@ -62,7 +62,7 @@ public final class MaledictBiomeModifiers implements DataProvider {
         JsonObject other = new JsonObject();
         other.addProperty("type", "neoforge:not");
         other.add("value", covered);
-        writes.add(save(cache, "blight_spawns", new Pool(35, 30, 28).modifier(other)));
+        writes.add(save(cache, "blight_spawns", new Pool(35, 30, 28, 18, 24, 5).modifier(other)));
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
     }
 
@@ -70,7 +70,8 @@ public final class MaledictBiomeModifiers implements DataProvider {
         return DataProvider.saveStable(cache, json, output.json(ResourceLocation.fromNamespaceAndPath(Maledict.MODID, name)));
     }
 
-    private record Pool(int proliferant, int ossiferous, int manylimb) {
+    private record Pool(int proliferant, int ossiferous, int manylimb,
+                        int congregate, int carnal, int insatiate) {
         JsonObject modifier(JsonElement region) {
             JsonArray values = new JsonArray();
             values.add("#" + MaledictTags.BLIGHT.location());
@@ -83,6 +84,11 @@ public final class MaledictBiomeModifiers implements DataProvider {
             monsters.add(monster(MaledictEntities.PROLIFERANT.getId(), proliferant));
             monsters.add(monster(MaledictEntities.OSSIFEROUS.getId(), ossiferous));
             monsters.add(monster(MaledictEntities.MANYLIMB.getId(), manylimb));
+            monsters.add(monster(MaledictEntities.CONGREGATE.getId(), congregate));
+            monsters.add(monster(MaledictEntities.CARNAL.getId(), carnal));
+            var predator = monster(MaledictEntities.INSATIATE.getId(), insatiate);
+            predator.addProperty("maxCount", 1);
+            monsters.add(predator);
             JsonObject modifier = new JsonObject();
             modifier.addProperty("type", "neoforge:add_spawns");
             modifier.add("biomes", filter);

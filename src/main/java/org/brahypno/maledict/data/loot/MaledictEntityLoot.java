@@ -42,6 +42,16 @@ public final class MaledictEntityLoot implements LootTableSubProvider {
 
     @Override
     public void generate(BiConsumer<net.minecraft.resources.ResourceKey<LootTable>, LootTable.Builder> output) {
+        var congregate = MaledictEntities.CONGREGATE.get();
+        output.accept(congregate.getDefaultLootTable(), LootTable.lootTable()
+                .withPool(drop(congregate, Items.ROTTEN_FLESH, 3, 6)));
+        output.accept(MaledictEntities.CONGREGATE_FRAGMENT.get().getDefaultLootTable(), LootTable.lootTable());
+        var carnal = MaledictEntities.CARNAL.get();
+        output.accept(carnal.getDefaultLootTable(), LootTable.lootTable()
+                .withPool(drop(carnal, Items.ROTTEN_FLESH, 2, 5)));
+        var insatiate = MaledictEntities.INSATIATE.get();
+        output.accept(insatiate.getDefaultLootTable(), LootTable.lootTable()
+                .withPool(drop(insatiate, Items.ROTTEN_FLESH, 2, 5)));
         var manylimb = MaledictEntities.MANYLIMB.get();
         output.accept(manylimb.getDefaultLootTable(), LootTable.lootTable()
                 .withPool(drop(manylimb, Items.STRING, 2, 5))

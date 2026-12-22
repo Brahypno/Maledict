@@ -49,6 +49,11 @@ import org.brahypno.maledict.common.entity.proliferant.Proliferant;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import org.brahypno.maledict.common.entity.proliferant.Proliferation;
 import org.brahypno.maledict.registry.MaledictEntities;
+import com.sammy.malum.core.listeners.ReapingDataReloadListener;
+import com.sammy.malum.core.listeners.SpiritDataReloadListener;
+import net.minecraft.world.level.gameevent.GameEvent;
+import org.brahypno.maledict.common.entity.congregate.Congregate;
+import org.brahypno.maledict.common.entity.insatiate.Insatiate;
 import org.brahypno.maledict.common.block.AmalgamBlock;
 import org.brahypno.maledict.common.block.AmalgamPalette;
 import org.brahypno.maledict.registry.MaledictBlocks;
@@ -95,6 +100,7 @@ public final class BlightedRealmTest {
         BlockPos sample = new BlockPos(512, 64, 512);
         realm.getChunk(sample);
         var biome = realm.getBiome(sample);
+        checkWildMobs(helper, realm, sample.above(8));
         checkMutations(helper, realm, sample);
         checkAntimonyWorldgen(helper, realm);
         check(helper, biome.is(BiomeTags.IS_OVERWORLD),
@@ -153,6 +159,78 @@ public final class BlightedRealmTest {
                 || state.is(MalumBlocks.SCARSTONE.get()) || state.is(MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get())
                 || state.is(MalumBlocks.BLIGHTED_SOULWOOD.get()) || state.is(MalumBlocks.SOULWOOD_LOG.get())
                 || state.is(BlockTags.LEAVES);
+    }
+
+    private static void checkWildMobs(GameTestHelper helper, ServerLevel realm, BlockPos pos) {
+        var carnal = MaledictEntities.CARNAL.get().create(realm);
+        var dummy = EntityType.COW.create(realm);
+        carnal.moveTo(pos, 0, 0);
+        dummy.moveTo(pos, 0, 0);
+        check(helper, carnal.getMaxHealth() == 20 && carnal.getMainHandItem().isEmpty()
+                        && carnal.doHurtTarget(dummy) && dummy.getHealth() == dummy.getMaxHealth() - 4,
+                "Carnal claws should deal four damage unarmed");
+
+        var beast = MaledictEntities.INSATIATE.get().create(realm);
+        var prey = EntityType.RABBIT.create(realm);
+        beast.moveTo(pos, 0, 0);
+        prey.moveTo(pos.east(8), 0, 0);
+        var ears = beast.getVibrationUser();
+        var step = GameEvent.Context.of(prey);
+        check(helper, ears.canReceiveVibration(realm, prey.blockPosition(), GameEvent.STEP, step)
+                        && !ears.canReceiveVibration(realm, prey.blockPosition(), GameEvent.PROJECTILE_SHOOT, step),
+                "Prey footsteps count, projectile launches do not");
+        ears.onReceiveVibration(realm, prey.blockPosition(), GameEvent.STEP, prey, null, 8);
+        check(helper, beast.action() == Insatiate.Action.ALERT && beast.getTarget() == null,
+                "The first footstep alerts the predator");
+        beast.tickCount += 201;
+        ears.onReceiveVibration(realm, prey.blockPosition(), GameEvent.STEP, prey, null, 8);
+        check(helper, beast.action() == Insatiate.Action.ALERT && beast.getTarget() == null,
+                "After 201 ticks the previous footstep has expired");
+        beast.tickCount += 200;
+        ears.onReceiveVibration(realm, prey.blockPosition(), GameEvent.STEP, prey, null, 8);
+        check(helper, beast.action() == Insatiate.Action.HUNT && beast.getTarget() == prey,
+                "A second footstep from the same prey starts pursuit");
+        beast.killedEntity(realm, prey);
+        check(helper, beast.action() == Insatiate.Action.EAT && beast.getTarget() == null,
+                "Killing prey starts feeding");
+        beast.hurt(realm.damageSources().generic(), 3);
+        check(helper, beast.action() == Insatiate.Action.ROAM, "Damage interrupts feeding");
+
+        var buds = new java.util.ArrayList<Congregate>();
+        java.util.function.Consumer<EntityJoinLevelEvent> observe = event -> {
+            if (event.getLevel() == realm && event.getEntity() instanceof Congregate mob && mob.isFragment()) buds.add(mob);
+        };
+        NeoForge.EVENT_BUS.addListener(observe);
+        try {
+            var colony = MaledictEntities.CONGREGATE.get().create(realm);
+            colony.moveTo(pos, 0, 0);
+            colony.setTarget(dummy);
+            var source = realm.damageSources().generic();
+            colony.hurt(source, 18);
+            check(helper, colony.getHealth() == 6 && colony.shedCount() == 2 && buds.size() == 2
+                            && buds.stream().allMatch(bud -> bud.getTarget() == dummy && bud.getHealth() == 4),
+                    "A surviving hit across both thresholds detaches two buds carrying the target");
+            var restored = MaledictEntities.CONGREGATE.get().create(realm);
+            restored.load(colony.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+            restored.heal(18);
+            restored.invulnerableTime = 0;
+            restored.hurt(source, 16);
+            buds.getFirst().hurt(source, 2);
+            check(helper, restored.shedCount() == 2 && buds.size() == 2,
+                    "Reloading, healing and wounding a bud cannot produce more buds");
+        } finally {
+            NeoForge.EVENT_BUS.unregister(observe);
+            buds.forEach(Congregate::discard);
+        }
+        var reaping = ReapingDataReloadListener.REAPING_DATA;
+        check(helper, reaping.get(MaledictEntities.INSATIATE.getId()).size() == 2
+                        && reaping.containsKey(MaledictEntities.CARNAL.getId())
+                        && reaping.containsKey(MaledictEntities.CONGREGATE.getId())
+                        && !reaping.containsKey(MaledictEntities.CONGREGATE_FRAGMENT.getId()),
+                "Only the three full monsters have reaping rewards");
+        check(helper, SpiritDataReloadListener.HAS_NO_DATA.contains(MaledictEntities.CONGREGATE.getId())
+                        && SpiritDataReloadListener.HAS_NO_DATA.contains(MaledictEntities.CONGREGATE_FRAGMENT.getId()),
+                "Neither the colony nor its buds should receive default monster spirits");
     }
 
     private static void checkMutations(GameTestHelper helper, ServerLevel realm, BlockPos sample) {
