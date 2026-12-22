@@ -1,5 +1,9 @@
 package org.brahypno.maledict.registry;
 
+import org.brahypno.maledict.common.block.AmalgamBlock;
+import org.brahypno.maledict.common.block.MercurialRemnantBlock;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.entity.EntityType;
 import org.brahypno.maledict.common.realm.RealmGroundcoverBlock;
 import org.brahypno.maledict.common.realm.StrangeCrystalSpikeBlock;
 import org.brahypno.maledict.common.realm.WitherlightMushroomBlock;
@@ -35,6 +39,26 @@ public final class MaledictBlocks {
                     BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_PURPLE)));
     public static final DeferredHolder<Block, Block> BLIGHTED_SANDSTONE = BLOCKS.register("blighted_sandstone",
             () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.SANDSTONE).mapColor(MapColor.TERRACOTTA_PURPLE)));
+    public static final DeferredHolder<Block, Block> AMALGAM = BLOCKS.register("amalgam",
+            () -> new AmalgamBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+    public static final DeferredHolder<Block, LiquidBlock> MERCURIAL_REMNANT = BLOCKS.register("mercurial_remnant",
+            () -> new MercurialRemnantBlock(MaledictFluids.MERCURIAL_REMNANT.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.METAL)));
+    public static final DeferredHolder<Block, SnowLayerBlock> BLIGHTED_SNOW = BLOCKS.register("blighted_snow",
+            () -> new SnowLayerBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SNOW).mapColor(MapColor.TERRACOTTA_RED)
+                    .isViewBlocking((state, level, pos) -> state.getValue(SnowLayerBlock.LAYERS) == 8)));
+    public static final DeferredHolder<Block, IceBlock> BLIGHTED_ICE = BLOCKS.register("blighted_ice",
+            () -> new IceBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.ICE).mapColor(MapColor.TERRACOTTA_MAGENTA)
+                    .isValidSpawn((state, level, pos, type) -> type == EntityType.POLAR_BEAR)
+                    .isRedstoneConductor((state, level, pos) -> false)));
+    public static final DeferredHolder<Block, Block> VENTSTONE = BLOCKS.register("ventstone",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE)));
+    public static final DeferredHolder<Block, Block> SULFUROUS_SEDIMENT = BLOCKS.register("sulfurous_sediment",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE)));
+    public static final DeferredHolder<Block, net.minecraft.world.level.block.AmethystClusterBlock> ASHEN_SULFUR_CLUSTER =
+            BLOCKS.register("ashen_sulfur_cluster", () -> new net.minecraft.world.level.block.AmethystClusterBlock(12, 2,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).noOcclusion().noCollission()));
     public static final DeferredHolder<Block, Block> CRACKED_BLIGHTED_SOIL = BLOCKS.register("cracked_blighted_soil",
             () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).mapColor(MapColor.TERRACOTTA_GRAY)));
     public static final DeferredHolder<Block, Block> PALE_SALT_CRUST = BLOCKS.register("pale_salt_crust",

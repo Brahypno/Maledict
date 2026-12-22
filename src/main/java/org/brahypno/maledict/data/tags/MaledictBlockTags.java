@@ -1,5 +1,6 @@
 package org.brahypno.maledict.data.tags;
 
+import java.util.List;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -18,12 +19,30 @@ import org.brahypno.maledict.registry.MaledictBlocks;
 import java.util.concurrent.CompletableFuture;
 
 public final class MaledictBlockTags extends BlockTagsProvider {
+    static final List<String> OPTIONAL_AMALGAMATION_BLACKLIST = List.of(
+            "platinum", "tungsten", "wolfram", "tantalum", "niobium", "vanadium", "molybdenum",
+            "chromium", "chrome", "cobalt", "nickel", "iridium", "osmium", "ruthenium", "rhenium",
+            "stainless_steel", "stainlesssteel");
     public MaledictBlockTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, ExistingFileHelper existingFiles) {
         super(output, lookupProvider, Maledict.MODID, existingFiles);
     }
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
+        var blacklist = tag(MaledictTags.AMALGAMATION_BLACKLIST_BLOCKS).addTag(Tags.Blocks.STORAGE_BLOCKS_IRON);
+        for (String metal : OPTIONAL_AMALGAMATION_BLACKLIST) {
+            blacklist.addOptionalTag(ResourceLocation.fromNamespaceAndPath("c", "storage_blocks/" + metal));
+        }
+        tag(BlockTags.MINEABLE_WITH_SHOVEL).add(MaledictBlocks.BLIGHTED_SNOW.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.BLIGHTED_ICE.get());
+        tag(BlockTags.SNOW).add(MaledictBlocks.BLIGHTED_SNOW.get());
+        tag(BlockTags.ICE).add(MaledictBlocks.BLIGHTED_ICE.get());
+        // Malum's blighted soils have a full-height model and support shape, with a recessed collision box.
+        tag(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON).add(MalumBlocks.BLIGHTED_EARTH.get());
+        tag(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON).add(MaledictBlocks.BLIGHTED_ICE.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.VENTSTONE.get(),
+                MaledictBlocks.SULFUROUS_SEDIMENT.get(), MaledictBlocks.ASHEN_SULFUR_CLUSTER.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.AMALGAM.get());
         tag(MaledictTags.BLIGHTED_ARID_GROUND).add(MaledictBlocks.BLIGHTED_SAND.get(), MaledictBlocks.BLIGHTED_SANDSTONE.get(),
                 MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(), MaledictBlocks.PALE_SALT_CRUST.get());
         tag(BlockTags.SAND).add(MaledictBlocks.BLIGHTED_SAND.get());

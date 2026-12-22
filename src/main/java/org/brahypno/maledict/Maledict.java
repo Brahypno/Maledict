@@ -29,6 +29,8 @@ public final class Maledict {
         org.brahypno.maledict.registry.MaledictRites.EFFECTS.register(modBus);
         MaledictAttributes.ATTRIBUTES.register(modBus);
         MaledictEntities.ENTITY_TYPES.register(modBus);
+        org.brahypno.maledict.registry.MaledictFluids.TYPES.register(modBus);
+        org.brahypno.maledict.registry.MaledictFluids.FLUIDS.register(modBus);
         MaledictBlocks.BLOCKS.register(modBus);
         org.brahypno.maledict.registry.MaledictRealmFeatures.FEATURES.register(modBus);
         org.brahypno.maledict.registry.MaledictStructures.TYPES.register(modBus);

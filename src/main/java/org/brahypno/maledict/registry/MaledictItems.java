@@ -1,5 +1,6 @@
 package org.brahypno.maledict.registry;
 
+import org.brahypno.maledict.common.block.AmalgamBlock;
 import javax.annotation.Nullable;
 
 import com.sammy.malum.registry.common.magic.MalumSpiritTypes;
@@ -159,6 +160,28 @@ public final class MaledictItems {
                             0xC9C5CB, 0x5A2E7A, new Item.Properties()));
     public static final DeferredHolder<Item, Item> BONE_SPIKE = ITEMS.register("bone_spike", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, Item> BONE_ARROW = ITEMS.register("bone_arrow", org.brahypno.maledict.common.entity.ossiferous.BoneArrow.Ammo::new);
+    public static final DeferredHolder<Item, Item> BLIGHTED_SNOW = ITEMS.register("blighted_snow",
+            () -> new BlockItem(MaledictBlocks.BLIGHTED_SNOW.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, Item> AMALGAM = ITEMS.register("amalgam",
+            () -> new AmalgamBlock.Item(MaledictBlocks.AMALGAM.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, Item> MERCURIAL_REMNANT_BUCKET = ITEMS.register("mercurial_remnant_bucket",
+            () -> new BucketItem(MaledictFluids.MERCURIAL_REMNANT.get(),
+                    new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).rarity(Rarity.RARE)) {
+                @Override
+                public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+                    tooltip.add(Component.translatable("tooltip.maledict.mercurial_remnant.1").withStyle(net.minecraft.ChatFormatting.GRAY));
+                    tooltip.add(Component.translatable("tooltip.maledict.mercurial_remnant.2").withStyle(net.minecraft.ChatFormatting.GRAY));
+                }
+            });
+    public static final DeferredHolder<Item, Item> BLIGHTED_ICE = ITEMS.register("blighted_ice",
+            () -> new BlockItem(MaledictBlocks.BLIGHTED_ICE.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, Item> ASHEN_SULFUR = ITEMS.register("ashen_sulfur", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, Item> VENTSTONE = ITEMS.register("ventstone",
+            () -> new BlockItem(MaledictBlocks.VENTSTONE.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, Item> SULFUROUS_SEDIMENT = ITEMS.register("sulfurous_sediment",
+            () -> new BlockItem(MaledictBlocks.SULFUROUS_SEDIMENT.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, Item> ASHEN_SULFUR_CLUSTER = ITEMS.register("ashen_sulfur_cluster",
+            () -> new BlockItem(MaledictBlocks.ASHEN_SULFUR_CLUSTER.get(), new Item.Properties()));
     public static final DeferredHolder<Item, Item> HYLIC_MARROW = ITEMS.register("hylic_marrow", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, Item> RAVEN_FEATHER = ITEMS.register("raven_feather", () ->
             new Item(new Item.Properties()));

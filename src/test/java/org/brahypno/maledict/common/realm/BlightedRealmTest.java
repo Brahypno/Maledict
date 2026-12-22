@@ -49,6 +49,8 @@ import org.brahypno.maledict.common.entity.proliferant.Proliferant;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import org.brahypno.maledict.common.entity.proliferant.Proliferation;
 import org.brahypno.maledict.registry.MaledictEntities;
+import org.brahypno.maledict.common.block.AmalgamBlock;
+import org.brahypno.maledict.common.block.AmalgamPalette;
 import org.brahypno.maledict.registry.MaledictBlocks;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICurio;
@@ -194,7 +196,7 @@ public final class BlightedRealmTest {
     private static void checkAntimonyWorldgen(GameTestHelper helper, ServerLevel realm) {
         var biomes = realm.registryAccess().registryOrThrow(Registries.BIOME);
         for (var key : List.of(BlightedRealm.WASTES, BlightedRealm.SWAMP, BlightedRealm.MANGROVE_SWAMP,
-                BlightedRealm.DESERT, BlightedRealm.SALT_FLATS, BlightedRealm.SCARSTONE_PEAKS, BlightedRealm.SCARSTONE_CAVERNS)) {
+                BlightedRealm.DESERT, BlightedRealm.SALT_FLATS, BlightedRealm.SNOWFIELDS, BlightedRealm.SCARSTONE_PEAKS, BlightedRealm.SCARSTONE_CAVERNS)) {
             var placed = biomes.getOrThrow(key).getGenerationSettings().features().stream()
                     .flatMap(net.minecraft.core.HolderSet::stream).flatMap(holder -> holder.unwrapKey().stream())
                     .map(net.minecraft.resources.ResourceKey::location).toList();
@@ -220,6 +222,37 @@ public final class BlightedRealmTest {
         check(helper, generator.getBiomeSource() instanceof MultiNoiseBiomeSource,
                 "The realm uses three-dimensional climate distribution");
         var source = (MultiNoiseBiomeSource) generator.getBiomeSource();
+        var snow = source.getNoiseBiome(Climate.target(-0.8F, 0, 0.5F, -0.7F, 0, 0.65F));
+        check(helper, snow.is(BlightedRealm.SNOWFIELDS) && snow.value().hasPrecipitation()
+                        && snow.value().getBaseTemperature() == 0.0F,
+                "Cold inland ridges must receive snow");
+        var weather = realm.getLevelData();
+        check(helper, weather instanceof BlightedRealmLevelData, "The realm must persist its own weather");
+        var overworld = realm.getServer().overworld().getLevelData();
+        boolean rain = overworld.isRaining();
+        boolean previous = weather.isRaining();
+        try {
+            weather.setRaining(!rain);
+            check(helper, weather.isRaining() != rain && overworld.isRaining() == rain,
+                    "Realm rain must not change overworld weather");
+        } finally {
+            weather.setRaining(previous);
+        }
+        int gold = AmalgamPalette.id(realm, "gold");
+        check(helper, gold > 0 && AmalgamPalette.id(realm, "iron") == 0,
+                "The metal palette must accept gold and exclude iron");
+        var amalgam = AmalgamBlock.stack(gold, 1);
+        check(helper, AmalgamBlock.material(amalgam.copy()) == gold,
+                "The amalgam item must retain its material component");
+        var amalgamState = MaledictBlocks.AMALGAM.get().defaultBlockState().setValue(AmalgamBlock.MATERIAL, gold);
+        var drops = net.minecraft.world.level.block.Block.getDrops(amalgamState, realm, cave, null);
+        check(helper, drops.size() == 1 && AmalgamBlock.material(drops.getFirst()) == gold,
+                "Mining a gold amalgam must copy its material into the drop");
+        var snowFeatures = snow.value().getGenerationSettings().features().stream()
+                .flatMap(group -> group.stream()).map(holder -> holder.unwrapKey().orElseThrow().location().getPath()).toList();
+        check(helper, snowFeatures.containsAll(java.util.List.of("silent_vent", "mercurial_pool_frozen", "blighted_snow_cover"))
+                        && snowFeatures.indexOf("mercurial_pool_frozen") < snowFeatures.indexOf("blighted_snow_cover"),
+                "Frozen pools should generate before snow cover");
         var peaks = source.getNoiseBiome(Climate.target(0, 0, 0.5F, -0.7F, 0, 0.65F));
         var caverns = source.getNoiseBiome(Climate.target(0, 0, 0.85F, 0.2F, 0.6F, 0));
         var wastes = source.getNoiseBiome(Climate.target(0, 0, 0.85F, 0.2F, 0, 0));

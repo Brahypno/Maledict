@@ -141,6 +141,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         entries.add(buildEutectic());
         entries.add(buildUmbralGlass());
         entries.add(buildBlightedBeacon());
+        entries.add(buildAshenSulfur());
         entries.add(buildGloamAntimony());
         entries.add(buildLoverAxe());
         entries.add(buildLumenfallBismuthStudy());
@@ -304,6 +305,16 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         var obsidian = net.minecraft.world.item.Items.CRYING_OBSIDIAN;
         builder.addPage(new CraftingPage(beacon.get(), glass, glass, glass,
                 glass, MaledictItems.BLIGHTED_STAR.get(), glass, obsidian, obsidian, obsidian));
+        return builder.build();
+    }
+
+    private PlacedBookEntry buildAshenSulfur() {
+        String entry = "void.maledict.ashen_sulfur";
+        var sulfur = MaledictItems.ASHEN_SULFUR;
+        PlacedBookEntryBuilder builder = BookEntry.create(entry, -1, 5);
+        builder.configureWidget(soulwood().andThen(widget -> widget.setIcon(sulfur)));
+        builder.addPage(new HeadlineTextItemPage(entry, entry + ".1", sulfur.get()));
+        builder.addPage(new TextPage(entry + ".2"));
         return builder.build();
     }
 

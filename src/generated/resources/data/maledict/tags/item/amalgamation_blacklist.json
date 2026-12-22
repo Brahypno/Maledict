@@ -1,0 +1,73 @@
+{
+  "values": [
+    "#c:ingots/iron",
+    {
+      "id": "#c:ingots/platinum",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/tungsten",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/wolfram",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/tantalum",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/niobium",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/vanadium",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/molybdenum",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/chromium",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/chrome",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/cobalt",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/nickel",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/iridium",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/osmium",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/ruthenium",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/rhenium",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/stainless_steel",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/stainlesssteel",
+      "required": false
+    }
+  ]
+}

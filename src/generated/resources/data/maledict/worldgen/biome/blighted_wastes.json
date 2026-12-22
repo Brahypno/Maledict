@@ -57,7 +57,9 @@
       "maledict:ore_lumenfall_bismuth_large",
       "maledict:ore_lumenfall_bismuth_small"
     ],
-    [],
+    [
+      "maledict:silent_vent"
+    ],
     [
       "minecraft:spring_water",
       "minecraft:spring_lava"
@@ -68,6 +70,9 @@
       "maledict:fallen_soulwood",
       "maledict:blighted_details",
       "maledict:blighted_growth"
+    ],
+    [
+      "maledict:mercurial_pool_buried"
     ]
   ],
   "has_precipitation": false,

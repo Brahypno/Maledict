@@ -1,5 +1,21 @@
 package org.brahypno.maledict.data.loot;
 
+import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
+import net.minecraft.world.level.storage.loot.predicates.MatchTool;
+import net.minecraft.advancements.critereon.StatePropertiesPredicate;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.AlternativesEntry;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.functions.CopyBlockState;
+import org.brahypno.maledict.common.block.AmalgamBlock;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.level.block.Block;
@@ -21,6 +37,18 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
+        dropSelf(MaledictBlocks.VENTSTONE.get());
+        dropSelf(MaledictBlocks.SULFUROUS_SEDIMENT.get());
+        add(MaledictBlocks.ASHEN_SULFUR_CLUSTER.get(), cluster -> createSilkTouchDispatchTable(cluster,
+                applyExplosionDecay(cluster, LootItem.lootTableItem(MaledictItems.ASHEN_SULFUR.get())
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3))
+                                .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(net.minecraft.tags.ItemTags.PICKAXES))))
+                        .apply(ApplyBonusCount.addBonusBinomialDistributionCount(registries.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 0.5F, 0)))));
+        dropWhenSilkTouch(MaledictBlocks.BLIGHTED_ICE.get());
+        add(MaledictBlocks.BLIGHTED_SNOW.get(), this::snowLayers);
+        Block amalgam = MaledictBlocks.AMALGAM.get();
+        add(amalgam, createSingleItemTable(amalgam).apply(CopyBlockState.copyState(amalgam).copy(AmalgamBlock.MATERIAL)));
+
         dropSelf(MaledictBlocks.BLIGHTED_SAND.get());
         dropSelf(MaledictBlocks.BLIGHTED_SANDSTONE.get());
         dropSelf(MaledictBlocks.CRACKED_BLIGHTED_SOIL.get());
@@ -55,6 +83,17 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
         dropSelf(MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get());
     }
 
+    private LootTable.Builder snowLayers(Block snow) {
+        return LootTable.lootTable().withPool(LootPool.lootPool()
+                .when(LootItemEntityPropertyCondition.entityPresent(LootContext.EntityTarget.THIS))
+                .add(AlternativesEntry.alternatives(SnowLayerBlock.LAYERS.getPossibleValues(), layers -> {
+                    var count = SetItemCountFunction.setCount(ConstantValue.exactly(layers));
+                    return LootItem.lootTableItem(snow).when(hasSilkTouch()).apply(count)
+                            .otherwise(LootItem.lootTableItem(Items.SNOWBALL).apply(count))
+                            .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(snow)
+                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, layers)));
+                })));
+    }
     /**
      * 恶念之铅矿沿用 1.20.1 的写法（照抄 Malum 的阴金矿）：精准采集掉方块本身，否则均匀 3~4 个碎片
      * 并按爆炸衰减，<b>不吃时运</b>。原版的 {@code createOreDrop} 是 1 个 + {@code minecraft:ore_drops}
@@ -92,6 +131,12 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
                 MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(),
                 MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(),
                 MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get(),
+                MaledictBlocks.BLIGHTED_SNOW.get(),
+                MaledictBlocks.BLIGHTED_ICE.get(),
+                MaledictBlocks.AMALGAM.get(),
+                MaledictBlocks.VENTSTONE.get(),
+                MaledictBlocks.SULFUROUS_SEDIMENT.get(),
+                MaledictBlocks.ASHEN_SULFUR_CLUSTER.get(),
                 MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get(),
                 MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get(),

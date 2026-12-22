@@ -14,6 +14,25 @@
       "permutations": {
         "maledict_soulwood": "maledict:palette/soulwood_roots"
       }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/snow",
+        "minecraft:block/powder_snow",
+        "minecraft:block/ice",
+        "minecraft:block/packed_ice",
+        "minecraft:block/blue_ice",
+        "minecraft:block/frosted_ice_0",
+        "minecraft:block/frosted_ice_1",
+        "minecraft:block/frosted_ice_2",
+        "minecraft:block/frosted_ice_3",
+        "minecraft:item/snowball"
+      ],
+      "palette_key": "maledict:palette/vanilla_snow_and_ice",
+      "permutations": {
+        "maledict_blighted": "maledict:palette/blighted_snow_and_ice"
+      }
     }
   ]
 }

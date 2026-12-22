@@ -115,6 +115,10 @@ public final class MaledictNetwork {
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar(PROTOCOL);
+        registrar.playToClient(AmalgamPalettePacket.TYPE, AmalgamPalettePacket.CODEC,
+                (packet, context) -> org.brahypno.maledict.client.AmalgamColors.apply(packet));
+        registrar.playToClient(YaldabaothSkyPacket.TYPE, YaldabaothSkyPacket.CODEC,
+                (packet, context) -> org.brahypno.maledict.client.realm.BlightedRealmClientEvents.setYaldabaothSky(packet.enabled()));
         registrar.playToClient(WellTravelPacket.TYPE, WellTravelPacket.STREAM_CODEC, WellTravelPacket::handle);
         registrar.playToServer(RadialAttackPacket.TYPE, RadialAttackPacket.STREAM_CODEC, RadialAttackPacket::handle);
         registrar.playToServer(InfuseSpiritPacket.TYPE, InfuseSpiritPacket.STREAM_CODEC, InfuseSpiritPacket::handle);
@@ -416,5 +420,9 @@ public final class MaledictNetwork {
     }
 
     private MaledictNetwork() {
+    }
+
+    public static void sendYaldabaothSky(net.minecraft.server.level.ServerPlayer player, boolean enabled) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new YaldabaothSkyPacket(enabled));
     }
 }

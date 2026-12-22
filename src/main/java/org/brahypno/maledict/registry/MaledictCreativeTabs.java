@@ -65,6 +65,14 @@ public final class MaledictCreativeTabs {
         output.accept(MaledictItems.LIGHT_FRAGMENT.get());
         output.accept(MaledictItems.BONE_SPIKE.get());
         output.accept(MaledictItems.BONE_ARROW.get());
+        output.accept(MaledictItems.BLIGHTED_SNOW.get());
+        output.accept(MaledictItems.BLIGHTED_ICE.get());
+        output.accept(MaledictItems.AMALGAM.get());
+        output.accept(MaledictItems.MERCURIAL_REMNANT_BUCKET.get());
+        output.accept(MaledictItems.ASHEN_SULFUR.get());
+        output.accept(MaledictItems.VENTSTONE.get());
+        output.accept(MaledictItems.SULFUROUS_SEDIMENT.get());
+        output.accept(MaledictItems.ASHEN_SULFUR_CLUSTER.get());
         output.accept(MaledictItems.HYLIC_MARROW.get());
         output.accept(MaledictItems.RAVEN_FEATHER.get());
         output.accept(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get());

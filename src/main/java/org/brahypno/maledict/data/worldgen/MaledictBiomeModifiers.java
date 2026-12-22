@@ -47,6 +47,7 @@ public final class MaledictBiomeModifiers implements DataProvider {
         var regions = Map.of(
                 BlightedRealm.WASTES,         new Pool(50, 20, 16),
                 BlightedRealm.DESERT,         new Pool(16, 28, 32),
+                BlightedRealm.SNOWFIELDS,     new Pool(34, 54, 12),
                 BlightedRealm.SALT_FLATS,     new Pool(20, 62, 14),
                 BlightedRealm.SWAMP,          new Pool(25, 22, 52),
                 BlightedRealm.MANGROVE_SWAMP, new Pool(18, 18, 34));

@@ -34,15 +34,6 @@ public final class BlightedRealmEvents {
     private static final Set<EntityType<?>> FARM_ANIMALS = Set.of(EntityType.COW, EntityType.SHEEP,
             EntityType.PIG, EntityType.CHICKEN, EntityType.HORSE, EntityType.DONKEY);
 
-    @SubscribeEvent
-    public static void weather(LevelTickEvent.Post event) {
-        if (!event.getLevel().isClientSide() && BlightedRealm.is(event.getLevel())
-                && event.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
-            // Other dimensions can share the overworld's weather data; clear only this level's interpolation.
-            level.setRainLevel(0);
-            level.setThunderLevel(0);
-        }
-    }
 
     @SubscribeEvent
     public static void animalGround(MobSpawnEvent.SpawnPlacementCheck event) {

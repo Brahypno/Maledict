@@ -1,5 +1,6 @@
 package org.brahypno.maledict.registry;
 
+import org.brahypno.maledict.common.realm.*;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -46,5 +47,11 @@ public final class MaledictRealmFeatures {
     public static final DeferredHolder<Feature<?>, ScarstoneCaveFloorFeature> SCARSTONE_CAVE_FLOOR =
             FEATURES.register("scarstone_cave_floor", ScarstoneCaveFloorFeature::new);
 
+    public static final DeferredHolder<Feature<?>, BlightedSnowCoverFeature> SNOW_COVER =
+            FEATURES.register("blighted_snow_cover", BlightedSnowCoverFeature::new);
+    public static final DeferredHolder<Feature<?>, SilentVentFeature> SILENT_VENT =
+            FEATURES.register("silent_vent", SilentVentFeature::new);
+    public static final DeferredHolder<Feature<?>, MercurialPoolFeature> MERCURIAL_POOL =
+            FEATURES.register("mercurial_pool", MercurialPoolFeature::new);
     private MaledictRealmFeatures() {}
 }

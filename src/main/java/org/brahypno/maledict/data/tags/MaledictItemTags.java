@@ -51,6 +51,10 @@ public final class MaledictItemTags extends ItemTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         copy(net.minecraft.tags.BlockTags.SAND, ItemTags.SAND);
+        var blacklist = tag(MaledictTags.AMALGAMATION_BLACKLIST_ITEMS).addTag(Tags.Items.INGOTS_IRON);
+        for (String metal : MaledictBlockTags.OPTIONAL_AMALGAMATION_BLACKLIST) {
+            blacklist.addOptionalTag(ResourceLocation.fromNamespaceAndPath("c", "ingots/" + metal));
+        }
         tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "salt"))).add(MaledictItems.SALT.get());
         tag(CURIOS_HANDS).add(MaledictItems.STARWATER_REFLECTION.get());
         tag(CURIOS_HEAD).add(MaledictItems.LUNAR_MIDHEAVEN.get());

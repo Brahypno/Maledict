@@ -1,0 +1,5 @@
+{
+  "parent": "neoforge:item/bucket",
+  "fluid": "maledict:mercurial_remnant",
+  "loader": "neoforge:fluid_container"
+}

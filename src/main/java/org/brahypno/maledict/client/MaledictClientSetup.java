@@ -76,6 +76,7 @@ import java.io.IOException;
 public final class MaledictClientSetup {
     @SubscribeEvent
     public static void registerStaffShaders(RegisterShadersEvent event) throws IOException {
+        org.brahypno.maledict.client.realm.YaldabaothSky.registerShader(event);
         PitchBlackTowerStaffCircle.registerShader(event);
         PitchBlackTowerStaffCore.registerShader(event);
     }
@@ -87,6 +88,7 @@ public final class MaledictClientSetup {
 
     @SubscribeEvent
     public static void animateStaffModel(ModelEvent.ModifyBakingResult event) {
+        org.brahypno.maledict.client.realm.BlightedFrozenModels.wrapModels(event);
         PitchBlackTowerStaffModel.wrapModel(event);
     }
 

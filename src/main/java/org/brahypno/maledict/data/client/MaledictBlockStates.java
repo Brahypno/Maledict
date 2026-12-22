@@ -1,5 +1,7 @@
 package org.brahypno.maledict.data.client;
 
+import net.minecraft.server.packs.PackType;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -30,6 +32,39 @@ public final class MaledictBlockStates extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
+        simpleBlock(MaledictBlocks.MERCURIAL_REMNANT.get(), models().getBuilder("mercurial_remnant")
+                .texture("particle", modLoc("block/mercurial_remnant")));
+        var amalgam = models().withExistingParent("amalgam", mcLoc("block/block"))
+                .texture("particle", modLoc("block/amalgam")).renderType("cutout");
+        for (int layer = 0; layer < 3; layer++) {
+            int tint = layer;
+            String texture = "layer" + layer;
+            amalgam.texture(texture, modLoc("block/amalgam_" + layer));
+            amalgam.element().from(0, 0, 0).to(16, 16, 16)
+                    .allFaces((dir, face) -> face.texture("#" + texture).cullface(dir).tintindex(tint)).end();
+        }
+        simpleBlockWithItem(MaledictBlocks.AMALGAM.get(), amalgam);
+        simpleBlockWithItem(MaledictBlocks.VENTSTONE.get(), cubeAll(MaledictBlocks.VENTSTONE.get()));
+        simpleBlockWithItem(MaledictBlocks.SULFUROUS_SEDIMENT.get(), cubeAll(MaledictBlocks.SULFUROUS_SEDIMENT.get()));
+        clusterModel(MaledictBlocks.ASHEN_SULFUR_CLUSTER.get(), "ashen_sulfur_cluster");
+        var iceTexture = mcLoc("block/ice_maledict_blighted");
+        var snowTexture = mcLoc("block/snow_maledict_blighted");
+        // The block atlas takes these sprites from the current Minecraft snow and ice textures.
+        models().existingFileHelper.trackGenerated(iceTexture, PackType.CLIENT_RESOURCES, ".png", "textures");
+        models().existingFileHelper.trackGenerated(snowTexture, PackType.CLIENT_RESOURCES, ".png", "textures");
+        simpleBlockWithItem(MaledictBlocks.BLIGHTED_ICE.get(), models().cubeAll("blighted_ice", iceTexture).renderType("translucent"));
+
+        var snow = MaledictBlocks.BLIGHTED_SNOW.get();
+        var variants = getVariantBuilder(snow);
+        for (int layers : SnowLayerBlock.LAYERS.getPossibleValues()) {
+            int height = layers * 2;
+            var model = layers == 8 ? models().cubeAll("blighted_snow_full", snowTexture)
+                    : models().withExistingParent("blighted_snow_height" + height, mcLoc("block/snow_height" + height))
+                            .texture("texture", snowTexture).texture("particle", snowTexture);
+            variants.partialState().with(SnowLayerBlock.LAYERS, layers).setModels(new ConfiguredModel(model));
+            if (layers == 1) simpleBlockItem(snow, model);
+        }
+
         simpleBlockWithItem(MaledictBlocks.BLIGHTED_SAND.get(), cubeAll(MaledictBlocks.BLIGHTED_SAND.get()));
         simpleBlockWithItem(MaledictBlocks.BLIGHTED_SANDSTONE.get(), models().cubeColumn("blighted_sandstone",
                 modLoc("block/blighted_sandstone"), modLoc("block/blighted_sandstone_top")));
@@ -99,6 +134,19 @@ public final class MaledictBlockStates extends BlockStateProvider {
         simpleBlock(MaledictBlocks.SOULWOOD_OBELISK_COMPONENT.get(), soulwoodComponent);
     }
 
+    private void clusterModel(net.minecraft.world.level.block.Block cluster, String name) {
+        var clusterModel = models().cross(name, modLoc("block/" + name)).renderType("cutout");
+        getVariantBuilder(cluster).forAllStates(state -> {
+            var face = state.getValue(net.minecraft.world.level.block.AmethystClusterBlock.FACING);
+            int x = switch (face) {
+                case UP -> 0;
+                case DOWN -> 180;
+                default -> 90;
+            };
+            int y = face.getAxis().isHorizontal() ? ((int) face.toYRot() + 180) % 360 : 0;
+            return ConfiguredModel.builder().modelFile(clusterModel).rotationX(x).rotationY(y).build();
+        });
+    }
     private void strangeCrystalSpike() {
         var block = MaledictBlocks.STRANGE_CRYSTAL_SPIKE.get();
         Map<DripstoneThickness, ModelFile> modelsByThickness = new EnumMap<>(DripstoneThickness.class);

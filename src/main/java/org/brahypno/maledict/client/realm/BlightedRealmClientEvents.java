@@ -1,5 +1,6 @@
 package org.brahypno.maledict.client.realm;
 
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.event.tick.*;
@@ -29,13 +30,19 @@ public final class BlightedRealmClientEvents {
     private static SimpleSoundInstance ambientSound;
     private static int ambientDelay = 100;
 
+    private static boolean yaldabaothSky;
+
+    public static void setYaldabaothSky(boolean enabled) {
+        yaldabaothSky = enabled;
+    }
+
+    static boolean showYaldabaothSky() {
+        return yaldabaothSky;
+    }
+
     @SubscribeEvent
-    public static void weather(ClientTickEvent.Post event) {
-        var level = Minecraft.getInstance().level;
-        if (level != null && BlightedRealm.is(level)) {
-            level.setRainLevel(0);
-            level.setThunderLevel(0);
-        }
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        yaldabaothSky = false;
     }
 
     @SubscribeEvent

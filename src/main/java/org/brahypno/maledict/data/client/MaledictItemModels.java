@@ -1,5 +1,7 @@
 package org.brahypno.maledict.data.client;
 
+import org.brahypno.maledict.registry.MaledictFluids;
+import net.neoforged.neoforge.client.model.generators.loaders.DynamicFluidContainerModelBuilder;
 import com.google.gson.JsonObject;
 import net.minecraft.data.PackOutput;
 import net.minecraft.client.renderer.block.model.BlockModel;
@@ -29,6 +31,13 @@ public final class MaledictItemModels extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
+        withExistingParent("mercurial_remnant_bucket", "neoforge:item/bucket")
+                .customLoader(DynamicFluidContainerModelBuilder::begin)
+                .fluid(MaledictFluids.MERCURIAL_REMNANT.get());
+        withExistingParent("ashen_sulfur_cluster", mcLoc("item/generated"))
+                .texture("layer0", modLoc("block/ashen_sulfur_cluster"));
+        basicItem(MaledictItems.ASHEN_SULFUR.get());
+
         basicItem(MaledictItems.SALT.get());
         basicItem(MaledictItems.GLOAM_ANTIMONY.get());
         for (String tool : new String[]{"sword", "pickaxe", "axe", "shovel", "hoe", "knife"}) {

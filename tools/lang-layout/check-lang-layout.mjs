@@ -189,6 +189,8 @@ const PAGES = {
   "malum.gui.book.entry.page.text.void.maledict.lumenfall_bismuth.1": "headlineItem",
   "malum.gui.book.entry.page.text.void.maledict.lumenfall_bismuth.2": "text",
   "malum.gui.book.entry.page.text.void.maledict.lumenfall_bismuth.3": "text",
+  "malum.gui.book.entry.page.text.void.maledict.ashen_sulfur.1": "headlineItem",
+  "malum.gui.book.entry.page.text.void.maledict.ashen_sulfur.2": "text",
   "malum.gui.book.entry.page.text.void.maledict.gloam_antimony.1": "headlineItem",
   "malum.gui.book.entry.page.text.void.maledict.gloam_antimony.2": "text",
   // 折辉铅铋共晶：条目页是 HeadlineTextPage，正文两页 TextPage。

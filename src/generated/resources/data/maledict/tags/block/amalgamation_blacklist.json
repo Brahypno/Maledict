@@ -1,0 +1,73 @@
+{
+  "values": [
+    "#c:storage_blocks/iron",
+    {
+      "id": "#c:storage_blocks/platinum",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/tungsten",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/wolfram",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/tantalum",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/niobium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/vanadium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/molybdenum",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/chromium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/chrome",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/cobalt",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/nickel",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/iridium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/osmium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/ruthenium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/rhenium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/stainless_steel",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/stainlesssteel",
+      "required": false
+    }
+  ]
+}
