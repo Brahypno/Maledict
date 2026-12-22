@@ -1,7 +1,5 @@
 package org.brahypno.maledict.common.corruption;
 
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -13,6 +11,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.curio.rune.RuneOfTheFallenItem;
+import org.brahypno.maledict.network.MaledictNetwork;
 import org.brahypno.maledict.registry.MaledictMobEffects;
 import org.jetbrains.annotations.Nullable;
 import team.lodestar.lodestone.helpers.EntityHelper;
@@ -25,7 +24,7 @@ import java.util.UUID;
  *
  * <ol>
  *   <li><b>回血记账</b>（{@code LivingHealEvent}）：目标正在 {@code Fallen} 窗口里时，把**有效**回血量
- *       折算成休眠腐败记下来；治疗本身一分不减（这是这枚符文的身份，见原文 §3.1）。</li>
+ *       折算成腐败并立即按等级激活一部分；治疗本身一分不减（这是这枚符文的身份，见原文 §3.1）。</li>
  *   <li><b>命中收账</b>（{@code LivingDamageEvent}）：攻击方戴着符文时，先收走活性腐败、再落下/刷新
  *       {@code Fallen}、最后把账夹进这一记打完之后的血量里。</li>
  * </ol>
@@ -47,12 +46,10 @@ public final class CorruptionRuneEvents {
     /** 一记有效回血折算成多少腐败（点）。先按 1:1 起手，进游戏再调。 */
     public static final float CORRUPTION_PER_HEAL = 1.0F;
 
-    /**
-     * 单次收的上限（点）。
-     *
-     * <p>没有它，「治疗攒满 + 收一下」就是对任何会自愈的目标的一击处决：账夹到多少就能收多少。
-     */
-    public static final float MAX_COLLAPSE_PER_HIT = 6.0F;
+    private static final float BASE_ACTIVATION = 0.50F;
+    private static final float ACTIVATION_PER_EXTRA_LEVEL = 0.05F;
+    private static final float BASE_COLLAPSE_CAP = 6.0F;
+    private static final float MAX_HEALTH_CAP_RATIO = 0.02F;
 
     /** 收给目标留下的最低血量：收永远不致死，真正致命的是紧接着落地的那一记普通攻击。 */
     public static final float MIN_SURVIVABLE_HEALTH = 1.0F;
@@ -82,16 +79,15 @@ public final class CorruptionRuneEvents {
     public static final UUID FALLEN_MODIFIER_ID =
             UUID.nameUUIDFromBytes("maledict:fallen/malignant_conversion".getBytes(StandardCharsets.UTF_8));
 
-    private static final int COLLAPSE_PARTICLES = 12;
-
-    /** 回血记账：治疗照给，只把「有效的那一份」记成休眠腐败。 */
+    /** 回血记账：治疗照给，只把「有效的那一份」计入腐败并按等级激活。 */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onLivingHeal(LivingHealEvent event) {
         LivingEntity target = event.getEntity();
         if (target.level().isClientSide() || event.isCanceled()) {
             return;
         }
-        if (!target.hasEffect(MaledictMobEffects.FALLEN)) {
+        MobEffectInstance fallen = target.getEffect(MaledictMobEffects.FALLEN);
+        if (fallen == null) {
             return;
         }
         float effective = effectiveHeal(event.getAmount(), target.getHealth(), target.getMaxHealth());
@@ -105,7 +101,9 @@ public final class CorruptionRuneEvents {
         long now = target.level().getGameTime();
         CorruptionState state = data.state();
         state.purify(now);
-        state.gain(effective * CORRUPTION_PER_HEAL, now);
+        int amplifier = Math.max(0, Math.min(fallen.getAmplifier(), FALLEN_MAX_AMPLIFIER));
+        float ratio = BASE_ACTIVATION + amplifier * ACTIVATION_PER_EXTRA_LEVEL;
+        state.gain(effective * CORRUPTION_PER_HEAL, ratio, now);
         state.clamp(target.getHealth());
     }
 
@@ -184,17 +182,14 @@ public final class CorruptionRuneEvents {
 
     /** 收一笔，返回收完之后目标的血量。收不动就原样返回。 */
     private static float collapse(LivingEntity victim, CorruptionState state, float health) {
-        float taken = state.harvest(MAX_COLLAPSE_PER_HIT, health, MIN_SURVIVABLE_HEALTH);
+        float cap = BASE_COLLAPSE_CAP + victim.getMaxHealth() * MAX_HEALTH_CAP_RATIO;
+        float taken = state.harvest(cap, health, MIN_SURVIVABLE_HEALTH);
         if (taken <= 0.0F) {
             return health;
         }
         float left = health - taken;
         victim.setHealth(left);
-        if (victim.level() instanceof ServerLevel level) {
-            level.sendParticles(ParticleTypes.SCULK_SOUL,
-                                victim.getX(), victim.getY() + victim.getBbHeight() * 0.5D, victim.getZ(),
-                                COLLAPSE_PARTICLES, 0.3D, 0.4D, 0.3D, 0.02D);
-        }
+        MaledictNetwork.sendFallenCollapse(victim);
         return left;
     }
 

@@ -1,5 +1,7 @@
 package org.brahypno.maledict.common.item.equipment.lightward;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import com.sammy.malum.common.data.attachment.SoulWardData;
 import com.sammy.malum.registry.common.MalumAttachmentTypes;
 import com.sammy.malum.registry.common.MalumAttributes;
@@ -21,8 +23,11 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.brahypno.maledict.client.item.equipment.lightward.LightwardClientState;
 import org.brahypno.maledict.common.MaledictTags;
+import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
+import org.brahypno.maledict.registry.MaledictItems;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * 扬弃逐光六件套：四件护甲 + 神侵恶刃 + 一把斧；只算穿戴 / 手持的件数。
@@ -67,23 +72,49 @@ public final class LightwardSet {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
 
+    // Max durability can itself depend on enchantments (e.g. SMC's netherite cladding).
+    // Only nested lookups on the same stack should read the stored levels directly.
+    private static final ThreadLocal<Set<ItemStack>> CHECKING_DURABILITY =
+            ThreadLocal.withInitial(() -> Collections.newSetFromMap(new IdentityHashMap<>()));
+
+    static boolean checkingDurability(ItemStack stack) {
+        return CHECKING_DURABILITY.get().contains(stack);
+    }
+
     private LightwardSet() {
     }
 
+    public static boolean retainsLastPoint(ItemStack stack) {
+        return stack.getItem() instanceof LightwardArmorItem
+                || stack.getItem() instanceof IncursusBladeItem
+                || stack.is(MaledictItems.LOVER_AXE.get());
+    }
+
+    public static boolean isBroken(ItemStack stack) {
+        if (!retainsLastPoint(stack)) return false;
+        Set<ItemStack> checking = CHECKING_DURABILITY.get();
+        if (!checking.add(stack)) return false;
+        try {
+            return stack.getDamageValue() >= stack.getMaxDamage() - 1;
+        } finally {
+            checking.remove(stack);
+        }
+    }
+
     public static boolean isArmor(ItemStack stack) {
-        return !stack.isEmpty() && stack.is(MaledictTags.AUFHEBEN_LIGHTWARD_ARMOR);
+        return !stack.isEmpty() && stack.is(MaledictTags.AUFHEBEN_LIGHTWARD_ARMOR) && !isBroken(stack);
     }
 
     public static boolean isWeapon(ItemStack stack) {
-        return !stack.isEmpty() && stack.is(MaledictTags.AUFHEBEN_LIGHTWARD_WEAPONS);
+        return !stack.isEmpty() && stack.is(MaledictTags.AUFHEBEN_LIGHTWARD_WEAPONS) && !isBroken(stack);
     }
 
     public static boolean isBlade(ItemStack stack) {
-        return !stack.isEmpty() && stack.is(MaledictTags.AUFHEBEN_LIGHTWARD_BLADES);
+        return !stack.isEmpty() && stack.is(MaledictTags.AUFHEBEN_LIGHTWARD_BLADES) && !isBroken(stack);
     }
 
     public static boolean isAxe(ItemStack stack) {
-        return !stack.isEmpty() && stack.is(MaledictTags.AUFHEBEN_LIGHTWARD_AXES);
+        return !stack.isEmpty() && stack.is(MaledictTags.AUFHEBEN_LIGHTWARD_AXES) && !isBroken(stack);
     }
 
     public static boolean isSetPiece(ItemStack stack) {

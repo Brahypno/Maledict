@@ -21,6 +21,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.client.item.weapon.antimony.GloamAntimonyTooltip;
 import org.brahypno.maledict.config.MaledictConfig;
+import org.brahypno.maledict.network.BestialClawPacket;
 import org.brahypno.maledict.network.MaledictNetwork;
 
 import java.util.List;
@@ -41,7 +42,7 @@ public final class BestialObsession {
         }
     }
 
-    private record Attack(ItemStack weapon, UUID target, long tick, int step, boolean evaluated) {
+    private record Attack(ItemStack weapon, UUID target, long tick, int step, BestialClawPacket impact, boolean evaluated) {
         boolean matches(Player player, LivingEntity entity, ItemStack held) {
             return weapon == held && tick == player.level().getGameTime() && target.equals(entity.getUUID());
         }
@@ -72,7 +73,10 @@ public final class BestialObsession {
             chain = null;
         }
         int step = chain == null ? 0 : Math.min(chain.hits, MAX_BONUS_STEPS);
-        ATTACKS.put(player, new Attack(weapon, target.getUUID(), now, step, false));
+        // Capture the struck part before knockback, but publish only once the main hit lands.
+        var impact = BestialClawPacket.capture(player, entity, target, weapon, step,
+                chain != null && chain.hits == MAX_BONUS_STEPS);
+        ATTACKS.put(player, new Attack(weapon, target.getUUID(), now, step, impact, false));
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -82,7 +86,7 @@ public final class BestialObsession {
                 || !source.is(DamageTypes.PLAYER_ATTACK)) return;
         Attack attack = ATTACKS.get(player);
         if (attack == null || attack.evaluated || !attack.matches(player, event.getEntity(), player.getMainHandItem())) return;
-        ATTACKS.put(player, new Attack(attack.weapon, attack.target, attack.tick, attack.step, true));
+        ATTACKS.put(player, new Attack(attack.weapon, attack.target, attack.tick, attack.step, attack.impact, true));
         double bonus = attack.step * MaledictConfig.BESTIAL_OBSESSION_DAMAGE_PER_HIT.get() / 100.0;
         event.setAmount((float) (event.getAmount() * (1 + bonus)));
     }
@@ -95,6 +99,7 @@ public final class BestialObsession {
         CHAINS.put(player, new Chain(target.getUUID(), target.level().dimension(), attack.step + 1,
                 attack.tick + WINDOW_TICKS));
         sync(player, attack.step);
+        MaledictNetwork.sendBestialClaw(player.serverLevel(), attack.impact);
     }
 
     private static void sync(Player player, int step) {

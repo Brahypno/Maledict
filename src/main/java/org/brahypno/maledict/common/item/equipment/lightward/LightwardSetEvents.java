@@ -1,5 +1,9 @@
 package org.brahypno.maledict.common.item.equipment.lightward;
 
+import net.minecraft.tags.EnchantmentTags;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import com.sammy.malum.common.data.attachment.SoulWardData;
 import com.sammy.malum.registry.common.MalumAttachmentTypes;
 import com.sammy.malum.registry.common.MalumAttributes;
@@ -11,6 +15,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -140,7 +145,14 @@ public final class LightwardSetEvents {
      */
     @SubscribeEvent
     public static void onGetEnchantmentLevel(GetEnchantmentLevelEvent event) {
-        int bonus = LightwardSet.enchantBonus(event.getStack());
+        var stack = event.getStack();
+        if (!LightwardSet.retainsLastPoint(stack) && !LightwardSet.isSetPiece(stack)) return;
+        if (LightwardSet.checkingDurability(stack)) return;
+        if (LightwardSet.isBroken(stack)) {
+            event.getEnchantments().removeIf(e -> !e.is(Enchantments.MENDING) && !e.is(EnchantmentTags.CURSE));
+            return;
+        }
+        int bonus = LightwardSet.enchantBonus(stack);
         if (bonus <= 0) {
             return;
         }
@@ -151,6 +163,21 @@ public final class LightwardSetEvents {
                 enchantments.set(enchantment, level + bonus);
             }
         }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void removeBrokenAttributes(ItemAttributeModifierEvent event) {
+        if (LightwardSet.isBroken(event.getItemStack())) event.clearModifiers();
+    }
+
+    @SubscribeEvent
+    public static void preventBrokenAttack(AttackEntityEvent event) {
+        if (LightwardSet.isBroken(event.getEntity().getMainHandItem())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void preventBrokenMining(PlayerInteractEvent.LeftClickBlock event) {
+        if (LightwardSet.isBroken(event.getItemStack())) event.setCanceled(true);
     }
 
     private LightwardSetEvents() {

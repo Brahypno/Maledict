@@ -1,5 +1,6 @@
 package org.brahypno.maledict.network;
 
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import org.brahypno.maledict.network.clientbound.BossBarStylePacket;
 import org.brahypno.maledict.network.clientbound.AfterglowPacket;
 import org.brahypno.maledict.common.beacon.BeaconPowers;
@@ -100,8 +101,9 @@ public final class MaledictNetwork {
      * <p>16 -> 17: 同步黯辉锑配置与兽性的执迷当前连击。
      * <p>17 -> 18: 新增神侵恶刃精魂祭坛的演出报文。
      * <p>18 -> 19: 祭坛演出同步恋人之斧配方标记和成品实体 ID。
+     * <p>19 -> 20: 新增兽性爪痕、堕落裂纹、神侵黑洞及弓箭尾迹与穿墙同步。
      */
-    private static final String PROTOCOL = "19";
+    private static final String PROTOCOL = "20";
 
     /**
      * 隐藏锋刃裂隙的广播半径；与客户端 {@code IncursusRiftClientManager} 的绘制视距保持一致。
@@ -115,6 +117,10 @@ public final class MaledictNetwork {
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar(PROTOCOL);
+        registrar.playToClient(BowFlightPacket.TYPE, BowFlightPacket.CODEC, BowFlightPacket::handle);
+        registrar.playToClient(IncursusCollapsePacket.TYPE, IncursusCollapsePacket.CODEC, IncursusCollapsePacket::handle);
+        registrar.playToClient(FallenCollapsePacket.TYPE, FallenCollapsePacket.CODEC, FallenCollapsePacket::handle);
+        registrar.playToClient(BestialClawPacket.TYPE, BestialClawPacket.CODEC, BestialClawPacket::handle);
         registrar.playToClient(AmalgamPalettePacket.TYPE, AmalgamPalettePacket.CODEC,
                 (packet, context) -> org.brahypno.maledict.client.AmalgamColors.apply(packet));
         registrar.playToClient(YaldabaothSkyPacket.TYPE, YaldabaothSkyPacket.CODEC,
@@ -424,5 +430,30 @@ public final class MaledictNetwork {
 
     public static void sendYaldabaothSky(net.minecraft.server.level.ServerPlayer player, boolean enabled) {
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new YaldabaothSkyPacket(enabled));
+    }
+
+    public static void trackBowArrow(ServerPlayer viewer, BowFlightPacket packet) {
+        PacketDistributor.sendToPlayer(viewer, packet);
+    }
+
+    public static void sendBowPassage(AbstractArrow arrow, BowFlightPacket packet) {
+        PacketDistributor.sendToPlayersTrackingEntity(arrow, packet);
+    }
+
+    public static void sendBestialClaw(ServerLevel level, BestialClawPacket packet) {
+        Vec3 at = packet.anchor();
+        PacketDistributor.sendToPlayersNear(level, null, at.x, at.y, at.z, 40, packet);
+    }
+
+    public static void sendIncursusCollapse(ServerLevel level, LivingEntity victim) {
+        Vec3 center = victim.getBoundingBox().getCenter();
+        float radius = Mth.clamp(Math.max(victim.getBbHeight(), victim.getBbWidth()) * 0.64F, 1.5F, 4.5F);
+        long seed = victim.getUUID().getLeastSignificantBits() ^ level.getGameTime();
+        PacketDistributor.sendToPlayersNear(level, null, center.x, center.y, center.z, RIFT_BROADCAST_RADIUS,
+                new IncursusCollapsePacket(victim.getId(), center, radius, seed));
+    }
+
+    public static void sendFallenCollapse(LivingEntity victim) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(victim, new FallenCollapsePacket(victim.getId()));
     }
 }

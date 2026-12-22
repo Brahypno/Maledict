@@ -17,10 +17,12 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 import org.brahypno.changelib.DamageHelper.LivingTargetHelper;
 import org.brahypno.changelib.DamageHelper.method.EncodedHealthPool;
 import org.brahypno.changelib.DamageHelper.pipeline.PostHealthZeroFinalizer;
+import org.brahypno.changelib.HealthHelper.LedgerHealth;
 import org.brahypno.maledict.common.item.equipment.lightward.LightwardSet;
 import org.brahypno.maledict.network.MaledictNetwork;
 import org.brahypno.maledict.registry.MaledictSounds;
@@ -53,7 +55,7 @@ public final class IncursusBladeAttack {
 
     public static void perform(ServerPlayer player) {
         ItemStack weapon = player.getMainHandItem();
-        if (player.isSpectator() || !(weapon.getItem() instanceof IncursusBladeItem)){
+        if (player.isSpectator() || LightwardSet.isBroken(weapon) || !(weapon.getItem() instanceof IncursusBladeItem)){
             return;
         }
 
@@ -91,15 +93,17 @@ public final class IncursusBladeAttack {
         boolean attacked = false;
         boolean critical = false;
         for (Entity target : targets) {
+            if (LightwardSet.isBroken(weapon)) break;
             boolean finishing = !target.isAlive();
             if (finishing && (!finalTier || !canFinishDepletedTarget(target))) continue;
             Swing swing = calculateDamage(player, weapon, target, channels.attack(), attackStrength, sweepingLevel);
             float damage = swing.damage();
             if (damage > 0.0f){
-                boolean reachedHurtEvent = applyScytheMeleeDamage(player, weapon, target, damage, weaponTruth);
+                boolean reachedHurtEvent = applyScytheMeleeDamage(player, weapon, target, swing, weaponTruth);
                 if (finishing) continue;
                 if (target instanceof LivingEntity livingTarget){
-                    weapon.hurtEnemy(livingTarget, player);
+                    // LodestoneCombatItem moved durability loss to postHurtEnemy in 1.21.
+                    if (weapon.hurtEnemy(livingTarget, player)) weapon.postHurtEnemy(livingTarget, player);
                     IncursusBladeEffects.applySacredEffect(player, livingTarget, weapon);
                     applyChannelDamage(player, weapon, livingTarget, channels, reachedHurtEvent);
                 }
@@ -109,7 +113,7 @@ public final class IncursusBladeAttack {
                     LivingEntity master = ownerOf(target);
                     if (master != null){
                         boolean masterHurtEvent =
-                                applyScytheMeleeDamage(player, weapon, master, damage, weaponTruth);
+                                applyScytheMeleeDamage(player, weapon, master, new Swing(damage, false), weaponTruth);
                         // 奥术与碧水两条属性通道都由 ChangeLib 的 per-probe flush 跟着这次 probe 自己派发
                         // （ProbeScope → AttributeDamageDispatcher），主人也不例外；这里只补主伤害没走进
                         // hurt 事件时奥术少掉的那一发。
@@ -181,16 +185,22 @@ public final class IncursusBladeAttack {
      * 开关，否则主人与宠物会在防御结算上各走一条路。
      */
     private static boolean applyScytheMeleeDamage(
-            ServerPlayer player, ItemStack weapon, Entity target, float damage, boolean compensateDamage) {
+            ServerPlayer player, ItemStack weapon, Entity target, Swing swing, boolean compensateDamage) {
+        if (!IncursusBladeItem.canTakeDamage(target)) return false;
         pendingMeleeTargetId = target.getId();
         pendingMeleeHurtEventSeen = false;
         try {
-            IncursusBladeItem.applyTieredDamage(
+            var result = IncursusBladeItem.dealTieredDamage(
                     weapon,
                     target,
                     DamageTypeHelper.create(player.level(), MalumDamageTypes.SCYTHE_MELEE, player),
-                    damage,
+                    swing.damage(),
                     compensateDamage);
+            if (swing.critical() && target instanceof LivingEntity victim
+                    && (victim instanceof LedgerHealth.Owner || victim.getType().is(Tags.EntityTypes.BOSSES))
+                    && result.killConfirmed()) {
+                MaledictNetwork.sendIncursusCollapse(player.serverLevel(), victim);
+            }
             return pendingMeleeHurtEventSeen;
         }
         finally {

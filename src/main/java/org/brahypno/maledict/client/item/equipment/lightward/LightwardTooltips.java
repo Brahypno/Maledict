@@ -50,6 +50,10 @@ public final class LightwardTooltips {
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
+        if (LightwardSet.isBroken(stack)) {
+            event.getToolTip().add(Component.translatable("tooltip.maledict.aufheben_lightward.broken").withStyle(net.minecraft.ChatFormatting.RED));
+            return;
+        }
         if (!LightwardSet.isSetPiece(stack)) {
             return;
         }

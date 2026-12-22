@@ -1,5 +1,6 @@
 package org.brahypno.maledict.common.item.weapon.remembrance;
 
+import org.brahypno.maledict.registry.MaledictItems;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -117,7 +118,7 @@ public final class RemembranceBowItem extends BowItem {
             AbstractArrow arrow = customArrow(arrowItem.createArrow(level, ammunition, player, bow), ammunition, bow);
             RemembranceBowProjectileEffect.markForSoulExposure(arrow);
             int reminiscenceLevel = org.brahypno.maledict.registry.MaledictEnchantments.level(bow, MaledictEnchantments.REMINISCENCE);
-            RemembranceBowProjectileEffect.markForPhasing(arrow, 2.0D + reminiscenceLevel);
+            RemembranceBowProjectileEffect.markForPhasing(arrow, 2.0D + reminiscenceLevel, bow.is(MaledictItems.ELEGY_BOW.get()));
             arrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F,
                                     power * 3.0F * ARROW_SPEED_MULTIPLIER, 1.0F);
             if (power == 1.0F){

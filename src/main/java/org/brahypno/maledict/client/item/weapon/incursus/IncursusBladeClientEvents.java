@@ -1,5 +1,6 @@
 package org.brahypno.maledict.client.item.weapon.incursus;
 
+import org.brahypno.maledict.common.item.equipment.lightward.LightwardSet;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.sammy.malum.core.systems.spirit.type.SpiritLike;
 import com.sammy.malum.registry.common.magic.MalumSpiritTypes;
@@ -168,7 +169,7 @@ public final class IncursusBladeClientEvents {
         // 所以按住期间重复来的那一份只压掉原版出手：不再发包、不摆手、也不清蓄力。
         // 一次按下仍然是一刀，轻点照原版规则出弱刀——出伤层不加频率闸。
         event.setCanceled(true);
-        if (attackLatched){
+        if (attackLatched || LightwardSet.isBroken(minecraft.player.getMainHandItem())){
             // 摆手开关默认是 true，而且取消与否都生效；不显式关掉的话，按住时手臂仍会每 tick 摆一次。
             event.setSwingHand(false);
             return;

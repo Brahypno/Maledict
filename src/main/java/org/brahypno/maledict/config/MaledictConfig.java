@@ -10,6 +10,7 @@ public final class MaledictConfig {
     public static final ModConfigSpec COMMON_SPEC;
     public static final IConfigSpec COMMON_FILE_SPEC;
     public static final ModConfigSpec CLIENT_SPEC;
+    public static final ModConfigSpec.BooleanValue INCURSUS_BOSS_COLLAPSE;
     public static final StarwaterTrackingConfig STARWATER_REFLECTION;
     public static final ModConfigSpec.DoubleValue PITCH_BLACK_TOWER_STAFF_DAMAGE_MULTIPLIER;
     public static final ModConfigSpec.DoubleValue BESTIAL_OBSESSION_DAMAGE_PER_HIT;
@@ -436,6 +437,10 @@ public final class MaledictConfig {
                          "straight through walls; false keeps that behaviour and is the faithful",
                          "default. Turn this on to make the rift respect world depth instead.")
                 .define("respectWorldDepth", false);
+        clientBuilder.pop();
+        clientBuilder.push("incursusBlade");
+        INCURSUS_BOSS_COLLAPSE = clientBuilder.comment("Show the black hole on Incursus Blade melee critical boss kills.")
+                .define("bossCollapse", true);
         clientBuilder.pop();
         CLIENT_SPEC = clientBuilder.build();
     }

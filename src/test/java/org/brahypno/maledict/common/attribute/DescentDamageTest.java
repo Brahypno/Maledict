@@ -1,5 +1,12 @@
 package org.brahypno.maledict.common.attribute;
 
+import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.type.capability.ICurio;
+import top.theillusivec4.curios.common.inventory.CurioStacksHandler;
+import java.util.Map;
+import org.brahypno.maledict.registry.MaledictMobEffects;
+import org.brahypno.maledict.registry.MaledictItems;
+import org.brahypno.maledict.common.corruption.CorruptionData;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -30,6 +37,7 @@ public final class DescentDamageTest {
             Cow victim = cow(helper, row[1]);
             hit(helper, victim, victim.damageSources().mobAttack(attacker), 10, row[2]);
         }
+        checkFallenHealing(helper);
         helper.succeed();
     }
 
@@ -70,5 +78,47 @@ public final class DescentDamageTest {
     private static void equal(GameTestHelper helper, double expected, double actual, String message) {
         helper.assertTrue(Math.abs(expected - actual) < 0.0001,
                 message + ": expected " + expected + ", actual " + actual);
+    }
+
+    private static void checkFallenHealing(GameTestHelper helper) {
+        var player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "FallenTest"));
+        var inventory = CuriosApi.getCuriosInventory(player).orElseThrow();
+        var slot = new CurioStacksHandler(inventory, "rune", 1, true, true, true, ICurio.DropRule.DEFAULT);
+        inventory.setCurios(Map.of("rune", slot));
+        slot.getStacks().setStackInSlot(0, MaledictItems.RUNE_OF_THE_FALLEN.get().getDefaultInstance());
+        var victim = EntityType.COW.create(helper.getLevel());
+        victim.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+        victim.setHealth(50);
+
+        hit(helper, player, victim, 1, 49);
+        victim.heal(10);
+        check(helper, victim, 59, 5, 5);
+        hit(helper, player, victim, 2, 53);
+        check(helper, victim, 53, 5, 0);
+        victim.heal(10);
+        check(helper, victim, 63, 6.75F, 8.25F);
+        hit(helper, player, victim, 3, 54);
+        check(helper, victim, 54, 6.75F, 0.25F);
+
+        for (int level = 4; level <= 10; level++) {
+            hit(helper, player, victim, level, 53.75F - (level - 3));
+        }
+        victim.heal(10);
+        check(helper, victim, 56.75F, 0.8375F, 15.9125F);
+    }
+
+    private static void hit(GameTestHelper helper, FakePlayer player, LivingEntity victim, int level, float health) {
+        victim.invulnerableTime = 0;
+        victim.hurt(player.damageSources().playerAttack(player), 1);
+        var effect = victim.getEffect(MaledictMobEffects.FALLEN);
+        helper.assertTrue(effect != null && effect.getAmplifier() == level - 1, "Expected Fallen " + level);
+        equal(helper, health, victim.getHealth(), "health after hit");
+    }
+
+    private static void check(GameTestHelper helper, LivingEntity victim, float health, float dormant, float active) {
+        var tag = CorruptionData.get(victim).state().save();
+        equal(helper, health, victim.getHealth(), "health");
+        equal(helper, dormant, tag.getFloat("Dormant"), "dormant");
+        equal(helper, active, tag.getFloat("Active"), "active");
     }
 }

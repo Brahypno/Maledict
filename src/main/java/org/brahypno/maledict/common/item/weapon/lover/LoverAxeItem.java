@@ -1,5 +1,6 @@
 package org.brahypno.maledict.common.item.weapon.lover;
 
+import net.minecraft.world.InteractionResult;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -17,9 +18,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
 import org.brahypno.changelib.DamageHelper.DamageProbe;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.ItemAbility;
 import org.brahypno.maledict.common.item.equipment.lightward.LightwardSet;
 import org.brahypno.maledict.registry.MaledictAttributes;
 import org.brahypno.maledict.network.MaledictNetwork;
@@ -48,7 +51,18 @@ public final class LoverAxeItem extends AxeItem {
     }
 
     @Override
+    public boolean canPerformAction(ItemStack stack, ItemAbility action) {
+        return !LightwardSet.isBroken(stack) && super.canPerformAction(stack, action);
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        return LightwardSet.isBroken(context.getItemInHand()) ? InteractionResult.FAIL : super.useOn(context);
+    }
+
+    @Override
     public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {
+        if (LightwardSet.isBroken(stack)) return true;
         if (!(entity instanceof LivingEntity)) return false;
         if (player.level().isClientSide()) {
             player.resetAttackStrengthTicker();

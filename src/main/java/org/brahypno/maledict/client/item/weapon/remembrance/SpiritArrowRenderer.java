@@ -33,19 +33,20 @@ public class SpiritArrowRenderer extends ArrowRenderer<SpiritArrowEntity> {
     public void render(SpiritArrowEntity entity, float entityYaw, float partialTick,
                        PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         var spiritType = entity.getArrowType().getSpiritType();
-        var trailRenderType = LodestoneRenderTypes.ADDITIVE_TEXTURE_TRIANGLE
-                .apply(MalumRenderTypeTokens.CONCENTRATED_TRAIL).getRenderType();
-        var trailBuilder = VFXBuilders.createWorld().setRenderType(trailRenderType);
-        float visualScale = Math.min(1.0F, entity.tickCount / 5.0F);
-        RenderUtils.renderEntityTrail(
-                poseStack, trailBuilder, entity.trailPointBuilder, entity,
-                spiritType.getPrimaryColor(), spiritType.getSecondaryColor(),
-                visualScale, partialTick);
-        RenderUtils.renderEntityTrail(
-                poseStack, trailBuilder, entity.spinningTrailPointBuilder, entity,
-                spiritType.getPrimaryColor(), spiritType.getSecondaryColor(),
-                visualScale, partialTick);
-
+        if (!BowFlightEffects.hasBowTrail(entity)) {
+            var trailRenderType = LodestoneRenderTypes.ADDITIVE_TEXTURE_TRIANGLE
+                    .apply(MalumRenderTypeTokens.CONCENTRATED_TRAIL).getRenderType();
+            var trailBuilder = VFXBuilders.createWorld().setRenderType(trailRenderType);
+            float visualScale = Math.min(1.0F, entity.tickCount / 5.0F);
+            RenderUtils.renderEntityTrail(
+                    poseStack, trailBuilder, entity.trailPointBuilder, entity,
+                    spiritType.getPrimaryColor(), spiritType.getSecondaryColor(),
+                    visualScale, partialTick);
+            RenderUtils.renderEntityTrail(
+                    poseStack, trailBuilder, entity.spinningTrailPointBuilder, entity,
+                    spiritType.getPrimaryColor(), spiritType.getSecondaryColor(),
+                    visualScale, partialTick);
+        }
         renderColor = spiritType.getItemColor();
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
     }

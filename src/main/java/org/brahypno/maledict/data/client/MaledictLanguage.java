@@ -1249,6 +1249,7 @@ public final class MaledictLanguage extends LanguageProvider {
                     : "4: Unfulfilled Ascension: enchantment levels +1 / +2 / +3 by Soul Ward fill");
         add("tooltip.maledict.aufheben_lightward.effect.5",
             chinese ? "5：武器攻击更加真实" : "5: Weapon attacks land more truly");
+        add("tooltip.maledict.aufheben_lightward.broken", "已损坏，修复后可用", "Broken — repair to use");
         add("tooltip.maledict.aufheben_lightward.enchantment",
             chinese ? "%s（%s+%s）" : "%s (%s+%s)");
 

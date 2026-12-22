@@ -1,6 +1,7 @@
 package org.brahypno.maledict.common.item.weapon.incursus;
 
 import org.brahypno.maledict.common.item.MaledictItemData;
+import org.brahypno.maledict.common.item.equipment.lightward.LightwardSet;
 import com.sammy.malum.registry.common.MalumAttachmentTypes;
 import com.sammy.malum.common.item.curiosities.weapons.scythe.MagicScytheItem;
 import com.sammy.malum.common.item.spirit.SpiritShardItem;
@@ -84,6 +85,7 @@ public final class IncursusBladeItem extends MagicScytheItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (LightwardSet.isBroken(stack)) return InteractionResultHolder.fail(stack);
         if (org.brahypno.maledict.registry.MaledictEnchantments.level(stack, EnchantmentKeys.REBOUND) > 0){
             IncursusBladeEnchantments.throwScythe(level, player, hand, stack);
             return InteractionResultHolder.success(stack);
@@ -180,7 +182,7 @@ public final class IncursusBladeItem extends MagicScytheItem {
      */
     @Override
     public void outgoingDamageEvent(LivingIncomingDamageEvent event, LivingEntity attacker, LivingEntity target, ItemStack stack) {
-        if (attacker.level().isClientSide() || attacker.getMainHandItem() != stack){
+        if (attacker.level().isClientSide() || attacker.getMainHandItem() != stack || LightwardSet.isBroken(stack)){
             return;
         }
 
@@ -221,7 +223,7 @@ public final class IncursusBladeItem extends MagicScytheItem {
      */
     @Override
     public void outgoingDamageEvent(LivingDamageEvent.Pre event, LivingEntity attacker, LivingEntity target, ItemStack stack) {
-        if (attacker.level().isClientSide() || attacker.getMainHandItem() != stack){
+        if (attacker.level().isClientSide() || attacker.getMainHandItem() != stack || LightwardSet.isBroken(stack)){
             return;
         }
 
@@ -397,7 +399,7 @@ public final class IncursusBladeItem extends MagicScytheItem {
         dealTieredDamage(stack, target, source, damage, compensateDamage);
     }
 
-    private static boolean canTakeDamage(Entity target) {
+    static boolean canTakeDamage(Entity target) {
         return !(target instanceof LivingEntity livingTarget) || !livingTarget.isDeadOrDying();
     }
 
@@ -478,7 +480,10 @@ public final class IncursusBladeItem extends MagicScytheItem {
         return MalumSpiritTypes.UMBRAL_SPIRIT;
     }
 
-    public boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {return true;}
+    @Override
+    public boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
+        return !LightwardSet.isBroken(stack);
+    }
 
     public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<Item> onBroken) {
         return Math.min(amount, 20);

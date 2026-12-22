@@ -55,7 +55,10 @@ public final class LightwardTransferTest {
         Vec3 arena = freeArena(helper);
 
         Fixture bare = fixture(helper, arena, false);
+        ItemStack blade = bare.player().getMainHandItem();
+        blade.setDamageValue(blade.getMaxDamage() - 2);
         IncursusBladeAttack.perform(bare.player());
+        helper.assertTrue(LightwardSet.isBroken(blade), "The last melee hit consumes one durability");
         float barePetLoss = bare.petBefore() - bare.pet().getHealth();
         float bareMasterLoss = bare.masterBefore() - bare.master().getHealth();
         helper.assertTrue(barePetLoss > 0.0F, "The swing itself must wound the pet: loss=" + barePetLoss);

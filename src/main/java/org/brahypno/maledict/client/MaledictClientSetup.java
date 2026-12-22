@@ -85,6 +85,7 @@ public final class MaledictClientSetup {
     @SubscribeEvent
     public static void registerStaffShaders(RegisterShadersEvent event) throws IOException {
         org.brahypno.maledict.client.realm.YaldabaothSky.registerShader(event);
+        org.brahypno.maledict.client.item.weapon.remembrance.BowFlightEffects.registerShader(event);
         PitchBlackTowerStaffCircle.registerShader(event);
         PitchBlackTowerStaffCore.registerShader(event);
     }

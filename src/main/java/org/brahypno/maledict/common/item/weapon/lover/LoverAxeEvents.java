@@ -7,6 +7,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.item.equipment.lightward.LightwardSet;
 import org.brahypno.maledict.registry.MaledictAttributes;
 
 @EventBusSubscriber(modid = Maledict.MODID)
@@ -20,8 +21,10 @@ public final class LoverAxeEvents {
         if (entity.level().isClientSide() || !entity.isAlive() || entity.tickCount % 20 != 0) return;
         var descent = entity.getAttribute(MaledictAttributes.DESCENT);
         if (descent == null) return;
-        boolean holding = entity.getMainHandItem().getItem() instanceof LoverAxeItem
-                || entity.getOffhandItem().getItem() instanceof LoverAxeItem;
+        var main = entity.getMainHandItem();
+        var off = entity.getOffhandItem();
+        boolean holding = main.getItem() instanceof LoverAxeItem && !LightwardSet.isBroken(main)
+                || off.getItem() instanceof LoverAxeItem && !LightwardSet.isBroken(off);
         double previous = descent.getBaseValue();
         double next = Math.max(0.0D, previous + (holding ? 0.1D : -0.1D));
         if (next != previous) descent.setBaseValue(next);
