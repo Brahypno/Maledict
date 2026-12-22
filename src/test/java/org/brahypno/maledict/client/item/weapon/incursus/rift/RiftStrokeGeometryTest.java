@@ -61,12 +61,18 @@ class RiftStrokeGeometryTest {
         List<RiftStroke> spin = new AscensionSpinPattern(1L, forward, 0.0F, false, FADE_START).generate();
         assertEquals(48, spin.size(), "ascension spin is 3 layers of 16, never fewer");
         assertEquals(0.0F, spin.get(0).startTick());
-        assertEquals(3.0F, spin.get(0).lifetimeTicks());
+        assertEquals(5.0F, spin.get(0).lifetimeTicks());
         assertEquals(1.75, spin.get(0).offset().z, 1.0E-6, "the first stroke of the first layer points forward");
-        assertEquals(1.75, spin.get(0).offset().length(), 1.0E-6, "the innermost ring sits 1.75 blocks out");
+        for (int layer = 0; layer < 3; layer++) {
+            RiftStroke first = spin.get(layer * 16);
+            assertEquals(1.75 + layer * 0.5, first.offset().horizontalDistance(), 1.0E-6);
+            assertEquals(-0.8 + layer * 0.32, first.offset().y, 1.0E-6);
+            assertEquals(2 * layer, first.startTick(), 1.0E-6);
+            assertEquals(0.08 + layer * 0.06, first.velocity().y, 1.0E-6);
+        }
         RiftStroke spinTail = spin.get(spin.size() - 1);
-        assertEquals(2 + 15 / 4, spinTail.startTick(), 1.0E-6, "lifeDelay is i + j/4 with integer division");
-        assertEquals(5.0F, spinTail.lifetimeTicks());
+        assertEquals(7.0F, spinTail.startTick());
+        assertEquals(7.0F, spinTail.lifetimeTicks());
 
         List<RiftStroke> uppercut = new AscensionUppercutPattern(1L, forward, 1.57F, true, FADE_START).generate();
         assertEquals(12, uppercut.size(), "the enhanced uppercut is 6 layers of 2");

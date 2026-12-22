@@ -63,8 +63,9 @@ public final class MaledictNetwork {
      * <p>29 -> 30: World-specific amalgam palette and representative ingots.
      * <p>35 -> 36: Disjunction chant start and cancellation.
      * <p>36 -> 37: Erosion stages, casting and collapse effects.
+     * <p>38 -> 39: AscensionJumpPacket requests and confirms individual air jumps.
      */
-    private static final String PROTOCOL = "38";
+    private static final String PROTOCOL = "39";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -182,6 +183,8 @@ public final class MaledictNetwork {
                                 ErosionPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(29, DisjunctionPacket.class, DisjunctionPacket::encode, DisjunctionPacket::decode,
                                 DisjunctionPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(31, AscensionJumpPacket.class, AscensionJumpPacket::encode,
+                                AscensionJumpPacket::decode, AscensionJumpPacket::handle);
         CHANNEL.registerMessage(28, BowFlightPacket.class, BowFlightPacket::encode, BowFlightPacket::decode,
                                 BowFlightPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
@@ -276,6 +279,14 @@ public final class MaledictNetwork {
     public static void sendMelancholiaAdaptation(ServerPlayer wearer, DamageSource source, float multiplier) {
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> wearer),
                 MelancholiaAdaptationPacket.of(wearer, source, multiplier));
+    }
+
+    public static void requestAscensionJump() {
+        CHANNEL.sendToServer(new AscensionJumpPacket());
+    }
+
+    static void confirmAscensionJump(ServerPlayer player) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new AscensionJumpPacket());
     }
 
     public static void sendRadialAttack() {
