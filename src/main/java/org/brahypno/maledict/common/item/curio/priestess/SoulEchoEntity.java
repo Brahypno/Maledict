@@ -6,7 +6,9 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -21,9 +23,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.scores.PlayerTeam;
 import net.neoforged.neoforge.fluids.FluidType;
+import org.brahypno.changelib.DamageHelper.state.HurtCooldownSnapshot;
+import org.brahypno.maledict.common.MaledictTags;
 import org.brahypno.maledict.common.item.curio.priestess.SoulDisplacementEvents;
+import org.brahypno.maledict.registry.MaledictEntities;
 import org.jetbrains.annotations.Nullable;
-import team.lodestar.lodestone.registry.common.tag.LodestoneDamageTypeTags;
 
 import java.util.Collection;
 import java.util.List;
@@ -63,6 +67,7 @@ public final class SoulEchoEntity extends LivingEntity {
             SynchedEntityData.defineId(SoulEchoEntity.class, EntityDataSerializers.INT);
 
     private UUID targetUuid;
+    private TagKey<DamageType> forwardedDamage = MaledictTags.SOUL_ECHO_FORWARDED;
     private boolean forwarding;
     private AttributeMap bodyAttributes;
 
@@ -81,7 +86,13 @@ public final class SoulEchoEntity extends LivingEntity {
         builder.define(BODY_ID, -1);
     }
 
-    public void refresh(LivingEntity target) {
+    SoulEchoEntity(ServerLevel level, LivingEntity target, TagKey<DamageType> forwardedDamage) {
+        this(MaledictEntities.SOUL_ECHO.get(), level);
+        this.forwardedDamage = forwardedDamage;
+        refresh(target);
+    }
+
+    void refresh(LivingEntity target) {
         targetUuid = target.getUUID();
         entityData.set(BODY_ID, target.getId());
         entityData.set(WIDTH, target.getBbWidth());
@@ -101,7 +112,9 @@ public final class SoulEchoEntity extends LivingEntity {
 
     /** The tracked runtime ID lets the client reuse the body's renderer, skin, and equipment. */
     public LivingEntity visualBody() {
-        Entity entity = level().getEntity(entityData.get(BODY_ID));
+        int id = entityData.get(BODY_ID);
+        if (id == -1) return null;
+        Entity entity = level().getEntity(id);
         return entity instanceof LivingEntity living && !(living instanceof SoulEchoEntity) ? living : null;
     }
 
@@ -109,8 +122,7 @@ public final class SoulEchoEntity extends LivingEntity {
     private LivingEntity body() {
         if (!(level() instanceof ServerLevel level) || targetUuid == null) return visualBody();
         Entity entity = level.getEntity(targetUuid);
-        return entity instanceof LivingEntity living && !(living instanceof SoulEchoEntity) && living.isAlive()
-               ? living : null;
+        return entity instanceof LivingEntity living && !(living instanceof SoulEchoEntity) ? living : null;
     }
 
     // ------------------------------------------------------------------ 伤害与死亡
@@ -118,17 +130,20 @@ public final class SoulEchoEntity extends LivingEntity {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide() || forwarding || remainingTicks() == 0 || amount <= 0
-                || !source.is(LodestoneDamageTypeTags.IS_MAGIC)) return false;
+                || !source.is(forwardedDamage)) return false;
         LivingEntity target = body();
-        if (target == null) {
+        if (target == null || !target.isAlive()) {
             discard();
             return false;
         }
+        var cooldown = HurtCooldownSnapshot.capture(target);
         forwarding = true;
         try {
+            target.invulnerableTime = 0;
             return target.hurt(source, amount);
         } finally {
             forwarding = false;
+            cooldown.restore(target);
         }
     }
 
@@ -162,14 +177,14 @@ public final class SoulEchoEntity extends LivingEntity {
     @Override
     public float getHealth() {
         LivingEntity target = body();
-        return target == null ? super.getHealth() : target.getHealth();
+        // An unbound echo has no independent health. Superclass hooks can re-enter this method.
+        return target == null ? 0.0F : target.getHealth();
     }
 
     @Override
     public void setHealth(float health) {
         LivingEntity target = body();
-        if (target == null) super.setHealth(health);
-        else target.setHealth(health);
+        if (target != null) target.setHealth(health);
     }
 
     @Override
@@ -407,7 +422,7 @@ public final class SoulEchoEntity extends LivingEntity {
         // 回声这里要跑的只有存活期限与本体校验。
         if (!level().isClientSide()) {
             LivingEntity target = body();
-            if (remainingTicks() == 0 || target == null) discard();
+            if (remainingTicks() == 0 || target == null || !target.isAlive()) discard();
         }
     }
 
@@ -419,7 +434,7 @@ public final class SoulEchoEntity extends LivingEntity {
     // this overload once per fluid block, and the no-arg read it also performs lands in a local that is
     // never used, so this single override covers the whole fluid push pass.
     @Override public boolean isPushedByFluid(FluidType type) { return false; }
-    @Override public boolean isPickable() { return !isRemoved(); }
+    @Override public boolean isPickable() { return !isRemoved() && body() != null; }
     @Override public void kill() { discard(); }
 
     @Override

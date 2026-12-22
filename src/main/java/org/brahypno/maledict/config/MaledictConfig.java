@@ -8,6 +8,7 @@ import java.util.List;
 
 public final class MaledictConfig {
     public static final ModConfigSpec COMMON_SPEC;
+    public static final ModConfigSpec.BooleanValue SOUL_ECHO_DISABLE_BODY_AI;
     public static final IConfigSpec COMMON_FILE_SPEC;
     public static final ModConfigSpec CLIENT_SPEC;
     public static final ModConfigSpec.BooleanValue INCURSUS_BOSS_COLLAPSE;
@@ -100,6 +101,10 @@ public final class MaledictConfig {
                 .defineInRange("stubbornFleshAttackSpeed", 1.0, 0.0, 100.0);
         STUBBORN_FLESH_TOUGHNESS = builder.comment("Armor toughness bonus per piece at 25% missing health; scales linearly.")
                 .defineInRange("stubbornFleshToughness", 1.5, 0.0, 100.0);
+        builder.pop();
+        builder.push("highPriestess");
+        SOUL_ECHO_DISABLE_BODY_AI = builder.comment("Pause mob AI while a newly summoned soul echo exists.")
+                .define("disableBodyAi", true);
         builder.pop();
         builder.push("hangmanFool");
         HANGMAN_REFLECTION_BASE = builder.comment("Base reflection chance, plus lost health fraction, capped at 100%.")

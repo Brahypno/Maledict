@@ -1,5 +1,8 @@
 package org.brahypno.maledict.common.item.curio.priestess;
 
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.nbt.CompoundTag;
+import org.brahypno.changelib.DamageHelper.state.HurtCooldownSnapshot;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -37,11 +40,13 @@ public final class SoulDisplacementTest {
     @GameTest(template = "test_empty", batch = "priestess_soul", timeoutTicks = 130)
     public static void confirmedSequenceForwardsWithoutRefreshingThenDirectHitRefreshes(GameTestHelper helper) {
         Caster caster = new Caster(helper, 3);
-        LivingEntity target = target(helper);
+        Mob target = target(helper);
+        target.setNoAi(false);
         DamageSource spell = spell(target, caster.player);
         target.hurt(spell, 4);
         SoulEchoEntity echo = echoes(helper, target).get(0);
         assertOffset(helper, target, echo);
+        helper.assertTrue(target.isNoAi(), "A third-stage echo pauses AI by default");
         Vec3 origin = echo.position();
         // 身体要离锚点足够远（> 锚点偏移上限 0.8）才说明转发不靠位置，但 test_empty 是个 1×1×1 的
         // 空结构：挪出加载区后 GameTest 会把身体按 DISCARDED 收走，20 tick 后就没得打了。2 格已经
@@ -66,9 +71,10 @@ public final class SoulDisplacementTest {
             helper.assertTrue(echo.remainingTicks() == 60,
                     "A direct hit refreshes the full lifetime");
         });
-        helper.runAtTickTime(99, () -> helper.assertTrue(!echo.isRemoved(), "The refreshed echo lives until its new deadline"));
+        helper.runAtTickTime(99, () -> helper.assertTrue(!echo.isRemoved() && target.isNoAi(), "The refreshed echo lives until its new deadline"));
         helper.runAtTickTime(102, () -> {
             helper.assertTrue(echo.isRemoved(), "The echo expires at the refreshed deadline");
+            helper.assertTrue(!target.isNoAi(), "Expiration releases the original pause");
             caster.close();
             helper.succeed();
         });
@@ -77,22 +83,25 @@ public final class SoulDisplacementTest {
     @GameTest(template = "test_empty", batch = "priestess_soul")
     public static void forwardingPreservesSourceAndUsesBodyDefensesOnce(GameTestHelper helper) {
         try (Caster caster = new Caster(helper, 3)) {
-            LivingEntity target = target(helper);
+            Mob target = target(helper);
             DamageSource spell = spell(target, caster.player);
             target.hurt(spell, 4);
             SoulEchoEntity echo = echoes(helper, target).get(0);
             target.getAttribute(team.lodestar.lodestone.registry.common.LodestoneAttributes.MAGIC_RESISTANCE).setBaseValue(1.25);
-            target.invulnerableTime = 0;
+            var cooldown = HurtCooldownSnapshot.capture(target);
+            helper.assertTrue(target.invulnerableTime > 0, "Direct hit must start cooldown");
             HitObserver observer = new HitObserver(target, spell);
             NeoForge.EVENT_BUS.register(observer);
             try {
                 float before = target.getHealth();
                 helper.assertTrue(!echo.hurt(target.damageSources().mobAttack(caster.player), 4),
                         "Physical damage cannot use the echo");
-                helper.assertTrue(echo.hurt(spell, 4), "Magic damage must reach the body");
-                equal(helper, 3.2, before - target.getHealth(), "The body's resistance reduces forwarded damage once");
-                helper.assertTrue(observer.hits == 1 && observer.sameSource, "One body damage event retains the original spell source");
-                echo.tick();
+                for (int hit = 1; hit <= 2; hit++) {
+                    helper.assertTrue(echo.hurt(spell, 4), "Magic damage must reach the body");
+                    equal(helper, 3.2 * hit, before - target.getHealth(), "Resistance applies once per hit");
+                    helper.assertTrue(cooldown.equals(HurtCooldownSnapshot.capture(target)), "Body cooldown restored");
+                    helper.assertTrue(observer.hits == hit && observer.sameSource, "One original-source event per hit");
+                }
                 equal(helper, target.getHealth(), echo.getHealth(), "The echo displays the body's health after damage");
                 equal(helper, target.getMaxHealth(), echo.getMaxHealth(), "The echo displays the body's maximum health");
                 target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(120);
@@ -104,6 +113,28 @@ public final class SoulDisplacementTest {
                 NeoForge.EVENT_BUS.unregister(observer);
             }
             echo.discard();
+            helper.assertTrue(target.isNoAi(), "Pre-existing NoAI survives echo removal");
+            target.setNoAi(false);
+            SoulDisplacementEvents.summonOrRefresh(target, false, DamageTypeTags.IS_FIRE);
+            SoulEchoEntity fireEcho = echoes(helper, target).get(0);
+            SoulDisplacementEvents.summonOrRefresh(target, true, DamageTypeTags.IS_PROJECTILE);
+            helper.assertTrue(!target.isNoAi(), "Refresh keeps the original AI policy");
+            helper.assertTrue(!fireEcho.hurt(spell, 2), "Custom tag replaces the magic tag");
+            float health = target.getHealth();
+            helper.assertTrue(fireEcho.hurt(target.damageSources().inFire(), 2) && target.getHealth() < health,
+                    "Refresh retains the original fire tag");
+            fireEcho.discard();
+            SoulDisplacementEvents.summonOrRefresh(target, true, DamageTypeTags.IS_FIRE);
+            SoulEchoEntity last = echoes(helper, target).get(0);
+            CompoundTag saved = target.saveWithoutId(new CompoundTag());
+            helper.assertTrue(saved.getBoolean("NoAI"), "Paused AI is saved");
+            target.discard();
+            helper.assertTrue(last.isRemoved(), "Unloading the body removes its echo");
+            Mob reloaded = EntityType.COW.create(helper.getLevel());
+            reloaded.load(saved);
+            helper.assertTrue(helper.getLevel().addFreshEntity(reloaded) && !reloaded.isNoAi(),
+                    "An unsaved echo cannot lock AI after reload");
+            reloaded.discard();
         }
         assertMeltfallCreatesEcho(helper, EntityType.WARDEN);
         assertMeltfallCreatesEcho(helper, EntityType.byString("dummmmmmy:target_dummy").orElseThrow());
@@ -135,8 +166,11 @@ public final class SoulDisplacementTest {
                         "A direct push cannot move the echo");
                 // Reconstruct the tracked spawn data: the client must be able to find the original model.
                 SoulEchoEntity replica = new SoulEchoEntity(MaledictEntities.SOUL_ECHO.get(), helper.getLevel());
+                replica.setHealth(10);
+                equal(helper, 0, replica.getHealth(), "No independent health before binding");
+                helper.assertTrue(!replica.isPickable(), "Unbound echo is not a target");
                 replica.getEntityData().assignValues(echo.getEntityData().getNonDefaultValues());
-                helper.assertTrue(replica.visualBody() == body,
+                helper.assertTrue(replica.isPickable() && replica.visualBody() == body,
                         "Synced echo data identifies the original body for rendering " + type);
                 replica.discard();
                 echo.discard();
@@ -157,7 +191,7 @@ public final class SoulDisplacementTest {
         }
     }
 
-    private static LivingEntity target(GameTestHelper helper) {
+    private static Mob target(GameTestHelper helper) {
         var cow = helper.spawn(EntityType.COW, new BlockPos(3, 2, 3));
         cow.setNoAi(true);
         // test_empty 没有地板：这一次要把身体挪离锚点，不带 noGravity 的物体会直接掉进虚空并在

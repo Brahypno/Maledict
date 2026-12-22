@@ -10,7 +10,9 @@ import net.minecraft.world.damagesource.DamageType;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.MaledictDamageTypes;
+import org.brahypno.maledict.common.MaledictTags;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -36,6 +38,10 @@ public final class MaledictDamageTypeTags extends TagsProvider<DamageType> {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
+        var forwarded = tag(MaledictTags.SOUL_ECHO_FORWARDED).addTag(C_IS_MAGIC);
+        for (String school : List.of("blood", "eldritch", "ender", "evocation", "fire", "holy", "ice", "lightning", "nature")) {
+            forwarded.addOptionalTag(ResourceLocation.fromNamespaceAndPath("irons_spellbooks", school + "_magic"));
+        }
         tag(C_IS_MAGIC).add(MaledictDamageTypes.LUMENFALL_RELEASE, MaledictDamageTypes.REFULGENCE);
     }
 

@@ -1768,6 +1768,8 @@ public final class MaledictLanguage extends LanguageProvider {
         addLocalized("maledict.config.mode.CONSTANT_SPEED", "保速转向", "Constant-Speed Turning");
         addLocalized("maledict.config.mode.VELOCITY_INTERPOLATION", "速度插值", "Velocity Interpolation");
         addLocalized("maledict.config.mode.ACCELERATED_STEERING", "加速转向", "Accelerated Steering");
+        addLocalized("maledict.config.group.highPriestess", "女祭司之灵相", "Eidolon of the High Priestess");
+        addLocalized("maledict.config.option.disableBodyAi", "灵魂离位时暂停本体 AI", "Pause Body AI During Soul Displacement");
         addLocalized("maledict.config.group.hangmanFool", "倒吊人的愚见", "Hangman's Fool");
         addLocalized("maledict.config.group.starwaterReflection", "镜水映星", "Starwater Reflection");
         addLocalized("maledict.config.group.pitchBlackTower", "漆黑之塔", "The Pitch-Black Tower");

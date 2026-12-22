@@ -102,8 +102,9 @@ public final class MaledictNetwork {
      * <p>17 -> 18: 新增神侵恶刃精魂祭坛的演出报文。
      * <p>18 -> 19: 祭坛演出同步恋人之斧配方标记和成品实体 ID。
      * <p>19 -> 20: 新增兽性爪痕、堕落裂纹、神侵黑洞及弓箭尾迹与穿墙同步。
+     * <p>20 -> 21: 召唤印记的仪式阵与成功凝实同步。
      */
-    private static final String PROTOCOL = "20";
+    private static final String PROTOCOL = "21";
 
     /**
      * 隐藏锋刃裂隙的广播半径；与客户端 {@code IncursusRiftClientManager} 的绘制视距保持一致。
@@ -117,6 +118,7 @@ public final class MaledictNetwork {
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar(PROTOCOL);
+        registrar.playToClient(InvocationPacket.TYPE, InvocationPacket.CODEC, InvocationPacket::handle);
         registrar.playToClient(BowFlightPacket.TYPE, BowFlightPacket.CODEC, BowFlightPacket::handle);
         registrar.playToClient(IncursusCollapsePacket.TYPE, IncursusCollapsePacket.CODEC, IncursusCollapsePacket::handle);
         registrar.playToClient(FallenCollapsePacket.TYPE, FallenCollapsePacket.CODEC, FallenCollapsePacket::handle);
@@ -455,5 +457,10 @@ public final class MaledictNetwork {
 
     public static void sendFallenCollapse(LivingEntity victim) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(victim, new FallenCollapsePacket(victim.getId()));
+    }
+
+    public static void sendInvocation(ServerLevel level, InvocationPacket packet) {
+        BlockPos base = packet.base();
+        PacketDistributor.sendToPlayersNear(level, null, base.getX() + .5, base.getY(), base.getZ() + .5, 48, packet);
     }
 }

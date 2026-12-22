@@ -1,10 +1,11 @@
 package org.brahypno.maledict.common;
 
-import net.minecraft.tags.BlockTags;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -13,6 +14,8 @@ import org.brahypno.maledict.Maledict;
 
 /** Shared tag keys; generated JSON lives under {@code data/maledict/tags/items}. */
 public final class MaledictTags {
+    public static final TagKey<DamageType> SOUL_ECHO_FORWARDED = TagKey.create(Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "soul_echo_forwarded"));
     public static final TagKey<Block> BLIGHTED_ARID_GROUND = TagKey.create(
             Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "blighted_arid_ground"));
     public static final TagKey<Item> TRACKING_CURIOS = ItemTags.create(
