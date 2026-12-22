@@ -1,4 +1,14 @@
 {
   "registry_name": "maledict:witless_smith",
-  "primary_type": "none"
+  "primary_type": "earthen",
+  "spirits": [
+    {
+      "spirit": "earthen",
+      "count": 2
+    },
+    {
+      "spirit": "infernal",
+      "count": 1
+    }
+  ]
 }

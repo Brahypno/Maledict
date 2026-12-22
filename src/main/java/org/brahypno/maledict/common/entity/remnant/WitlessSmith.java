@@ -62,6 +62,11 @@ public final class WitlessSmith extends Monster {
     }
 
     // Positive counts down to impact. Negative counts back up to free movement.
+    boolean canRallyTo(LivingEntity target) {
+        Vec3 center = Vec3.atBottomCenterOf(workshop == null ? blockPosition() : workshop);
+        return stroke() == 0 && distanceToSqr(center) <= 144 && target.distanceToSqr(center) <= 144;
+    }
+
     public int stroke() { return entityData.get(STROKE); }
     public boolean working() { return entityData.get(WORKING); }
 

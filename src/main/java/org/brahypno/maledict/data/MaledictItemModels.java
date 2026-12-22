@@ -82,6 +82,14 @@ public final class MaledictItemModels extends ItemModelProvider {
 
         basicItem(MaledictItems.BLEEDING_EYE.get());
         basicItem(MaledictItems.HYLIC_MARROW.get());
+        var scepterIcon = withExistingParent("hollow_scepter_gui", mcLoc("item/generated"))
+                .texture("layer0", modLoc("item/hollow_scepter"));
+        var scepter = withExistingParent("hollow_scepter_hand", modLoc("item/hollow_scepter_3d"));
+        withExistingParent("hollow_scepter", mcLoc("item/handheld"))
+                .texture("particle", modLoc("item/hollow_scepter"))
+                .customLoader(SeparateTransformsModelBuilder::begin)
+                .base(scepter)
+                .perspective(ItemDisplayContext.GUI, scepterIcon);
         basicItem(MaledictItems.VESTIGE_OF_MEANING.get());
         basicItem(MaledictItems.BLIGHTED_STAR.get());
         registerLightFragmentModel();

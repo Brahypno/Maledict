@@ -107,6 +107,7 @@ public final class MaledictCreativeTabs {
         output.accept(MaledictItems.EARTHEN_SPIRIT_ARROW.get());
         output.accept(MaledictItems.INFERNAL_SPIRIT_ARROW.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY_SWORD.get());
+        output.accept(MaledictItems.HOLLOW_SCEPTER.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY_PICKAXE.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY_AXE.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY_SHOVEL.get());

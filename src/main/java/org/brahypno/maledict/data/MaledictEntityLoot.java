@@ -15,6 +15,8 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.LootingEnchantFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemKilledByPlayerCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceWithLootingCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import org.brahypno.maledict.common.entity.vicissitude.FirstVicissitudeBossEntity.BossDifficulty;
@@ -44,6 +46,15 @@ public final class MaledictEntityLoot implements LootTableSubProvider {
         output.accept(congregate.getDefaultLootTable(), LootTable.lootTable()
                 .withPool(drop(congregate, Items.ROTTEN_FLESH, 3, 6)));
         output.accept(MaledictEntities.CONGREGATE_FRAGMENT.get().getDefaultLootTable(), LootTable.lootTable());
+        var crowned = MaledictEntities.HOLLOW_CROWNED.get();
+        output.accept(crowned.getDefaultLootTable(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                        .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                        .when(LootItemRandomChanceWithLootingCondition.randomChanceAndLootingBoost(0.25F, 0.05F))
+                        .add(LootItem.lootTableItem(MaledictItems.HOLLOW_SCEPTER.get())))
+                .withPool(drop(crowned, MaledictItems.SALT.get(), 2, 5))
+                .withPool(drop(crowned, Items.IRON_NUGGET, 3, 8))
+                .withPool(drop(crowned, Items.POLISHED_BLACKSTONE_BRICKS, 1, 3)));
         var keeper = MaledictEntities.KEEPER.get();
         output.accept(keeper.getDefaultLootTable(), LootTable.lootTable()
                 .withPool(drop(keeper, MaledictItems.SALT.get(), 1, 3))

@@ -74,6 +74,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.MaledictTags;
 import org.brahypno.maledict.data.MaledictWorldgen;
+import org.brahypno.maledict.common.entity.remnant.HollowCrowned;
 import org.brahypno.maledict.common.entity.remnant.MindlessRemnant;
 import org.brahypno.maledict.common.entity.remnant.VoicelessPriest;
 import org.brahypno.maledict.registry.MaledictBlocks;
@@ -236,6 +237,7 @@ public final class BlightedAridTest {
         verifySmith(helper, realm, pos.above(12));
         verifyPriest(helper, realm, pos.above(12));
         verifyKeeper(helper, realm, pos.above(12));
+        verifyCrowned(helper, realm, pos.above(12));
         var zombie = EntityType.ZOMBIE.create(realm);
         zombie.moveTo(pos, 0, 0);
         zombie.setHealth(10);
@@ -439,6 +441,91 @@ public final class BlightedAridTest {
         cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(50);
         cow.setHealth(50);
         return cow;
+    }
+
+    private static void verifyCrowned(GameTestHelper helper, ServerLevel realm, BlockPos pos) {
+        var id = MaledictEntities.HOLLOW_CROWNED.getId();
+        var vestige = ReapingDataReloadListener.REAPING_DATA.get(id);
+        helper.assertTrue(vestige.size() == 1 && vestige.get(0).chance == 0.5F
+                && vestige.get(0).min == 1 && vestige.get(0).max == 1
+                && vestige.get(0).drop.test(MaledictItems.VESTIGE_OF_MEANING.get().getDefaultInstance()),
+                "Crowned reaping yields one vestige at 50%");
+        helper.assertTrue(SpiritDataReloadListener.SPIRIT_DATA.get(id).totalSpirits == 6
+                && SpiritDataReloadListener.SPIRIT_DATA.get(MaledictEntities.PRIEST.getId()).totalSpirits == 3
+                && SpiritDataReloadListener.SPIRIT_DATA.get(MaledictEntities.SMITH.getId()).totalSpirits == 3
+                && SpiritDataReloadListener.SPIRIT_DATA.get(MaledictEntities.KEEPER.getId()).totalSpirits == 4,
+                "Civilization spirit rewards");
+        var king = MaledictEntities.HOLLOW_CROWNED.get().create(realm);
+        helper.assertTrue(king.getMaxHealth() == 320 && king.getBbHeight() == 4
+                && king.getAttributeValue(Attributes.ATTACK_DAMAGE) == 28, "Crowned elite attributes");
+        var scepter = MaledictItems.HOLLOW_SCEPTER.get();
+        var stack = scepter.getDefaultInstance();
+        var stats = stack.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        helper.assertTrue(stack.getMaxDamage() == 1561
+                && stats.get(Attributes.ATTACK_DAMAGE).iterator().next().getAmount() == 11
+                && Math.abs(stats.get(Attributes.ATTACK_SPEED).iterator().next().getAmount() + 3.1) < 0.001,
+                "Player scepter adds 11 damage and subtracts 3.1 attack speed");
+        var player = new net.minecraftforge.common.util.FakePlayer(realm,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "ScepterTest"));
+        var loot = realm.getServer().getLootData().getLootTable(king.getType().getDefaultLootTable());
+        var params = new LootParams.Builder(realm)
+                .withParameter(LootContextParams.THIS_ENTITY, king)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atBottomCenterOf(pos))
+                .withParameter(LootContextParams.DAMAGE_SOURCE, realm.damageSources().generic());
+        var environment = params.create(LootContextParamSets.ENTITY);
+        var killed = new LootParams.Builder(realm)
+                .withParameter(LootContextParams.THIS_ENTITY, king)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atBottomCenterOf(pos))
+                .withParameter(LootContextParams.DAMAGE_SOURCE, realm.damageSources().playerAttack(player))
+                .withParameter(LootContextParams.KILLER_ENTITY, player)
+                .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, player).create(LootContextParamSets.ENTITY);
+        int previous = 0;
+        for (int level : new int[]{0, 3}) {
+            var sword = Items.DIAMOND_SWORD.getDefaultInstance();
+            if (level > 0) sword.enchant(net.minecraft.world.item.enchantment.Enchantments.MOB_LOOTING, level);
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sword);
+            int hits = 0;
+            // Adjacent low Java RNG seeds have strongly correlated first rolls.
+            var seeds = new java.util.Random(0x5CE97E2L);
+            for (int roll = 0; roll < 512; roll++) {
+                long seed = seeds.nextLong();
+                if (level == 0) helper.assertTrue(loot.getRandomItems(environment, seed).stream()
+                        .noneMatch(item -> item.is(scepter)), "No environmental scepter drop");
+                int count = loot.getRandomItems(killed, seed).stream().filter(item -> item.is(scepter))
+                        .mapToInt(ItemStack::getCount).sum();
+                helper.assertTrue(count <= 1, "Looting must not multiply the scepter");
+                hits += count;
+            }
+            helper.assertTrue(hits > previous && Math.abs(hits / 512.0 - (0.25 + level * 0.05)) < 0.07,
+                    "Scepter drop rate at Looting " + level + " got " + hits + "/512");
+            previous = hits;
+        }
+        var target = combatTarget(realm);
+        king.moveTo(pos, 0, 0);
+        target.moveTo(pos.south(3), 0, 0);
+        king.setTarget(target);
+        king.customServerAiStep();
+        helper.assertTrue(king.move() == HollowCrowned.Move.SWEEP && king.phase() == 20, "Solo sweep");
+        king.hurt(realm.damageSources().genericKill(), 60);
+        for (int i = 0; i < 20; i++) king.customServerAiStep();
+        helper.assertTrue(king.phase() == -24 && king.move() == HollowCrowned.Move.SWEEP,
+                "60 damage cannot interrupt the sweep");
+        for (int i = 0; i < 24; i++) king.customServerAiStep();
+        helper.assertTrue(king.phase() == 0, "Complete recovery before resonance");
+        king.customServerAiStep();
+        helper.assertTrue(king.move() == HollowCrowned.Move.RESONATE && king.phase() == 12,
+                "One queued resonance");
+        king.setTarget(null);
+        for (int i = 0; i < 28; i++) king.customServerAiStep();
+        king.heal(20);
+        king.invulnerableTime = 0;
+        king.hurt(realm.damageSources().genericKill(), 39);
+        king.customServerAiStep();
+        helper.assertTrue(king.phase() == 0, "10 carried over plus 39 stays below threshold");
+        king.invulnerableTime = 0;
+        king.hurt(realm.damageSources().genericKill(), 1);
+        king.customServerAiStep();
+        helper.assertTrue(king.move() == HollowCrowned.Move.RESONATE, "Healing preserves the remainder");
     }
 
     private static void verifyKeeper(GameTestHelper helper, ServerLevel realm, BlockPos gate) {
@@ -646,8 +733,8 @@ public final class BlightedAridTest {
                         && mob.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) == 13
                         && mob.getMainHandItem().is(Items.IRON_PICKAXE)
                         && mob.getMainHandItem().getDamageValue() == 187, "Remnant starts with its old tool");
-        helper.assertTrue(com.sammy.malum.core.handlers.SpiritHarvestHandler.getSpiritData(mob).isEmpty(),
-                "Remnant has no fallback spirit");
+        helper.assertTrue(com.sammy.malum.core.handlers.SpiritHarvestHandler.getSpiritData(mob).orElseThrow().totalSpirits == 2,
+                "Remnant now yields two spirits");
     }
 
     private static void verifyCongregate(GameTestHelper helper, ServerLevel realm, BlockPos pos,

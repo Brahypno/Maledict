@@ -325,6 +325,7 @@ public final class MaledictLanguage extends LanguageProvider {
         add("biome.maledict.blighted_desert", "腐枯沙漠", "Blighted Desert");
         add("biome.maledict.blighted_salt_flats", "腐枯盐原", "Blighted Salt Flats");
         add("biome.maledict.blighted_snowfields", "腐枯雪原", "Blighted Snowfields");
+        addItem(MaledictItems.HOLLOW_SCEPTER, "空冕权杖", "Hollow Scepter");
         addItem(MaledictItems.VESTIGE_OF_MEANING, "失义残痕", "Vestige of Meaning");
         addItem(MaledictItems.HYLIC_MARROW, "凡性髓质", "Hylic Marrow");
         addItem(MaledictItems.ASHEN_SULFUR, "烬硫", "Ashen Sulfur");
@@ -554,6 +555,12 @@ public final class MaledictLanguage extends LanguageProvider {
         add("entity.maledict.manylimb", "群肢者", "The Manylimb");
         add("entity.maledict.congregate", "群肉", "The Congregate");
         add("entity.maledict.congregate_fragment", "群肉分体", "Congregate Bud");
+        add("entity.maledict.hollow_crowned", "空冕者", "The Hollow-Crowned");
+        add("sounds.maledict.entity.hollow_crowned.roar", "空冕者威吓咆哮", "The Hollow-Crowned roars");
+        add("sounds.maledict.entity.hollow_crowned.sweep", "空冕者横扫", "The Hollow-Crowned sweeps");
+        add("sounds.maledict.entity.hollow_crowned.resonate", "空冕者空腔震鸣", "The Hollow-Crowned resonates");
+        add("sounds.maledict.entity.hollow_crowned.hurt", "空冕者受伤", "The Hollow-Crowned hurts");
+        add("sounds.maledict.entity.hollow_crowned.death", "空冕者死亡", "The Hollow-Crowned dies");
         add("entity.maledict.ruin_keeper", "守墟者", "Ruin Keeper");
         add("entity.maledict.voiceless_priest", "失语祭司", "Voiceless Priest");
         add("entity.maledict.witless_smith", "无智工匠", "Witless Smith");

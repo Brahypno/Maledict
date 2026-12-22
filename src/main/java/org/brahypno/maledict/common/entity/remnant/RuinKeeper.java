@@ -56,6 +56,11 @@ public final class RuinKeeper extends Monster {
         entityData.define(ACTION, 0);
     }
 
+    boolean canRallyTo(LivingEntity target) {
+        Vec3 center = Vec3.atBottomCenterOf(gate == null ? blockPosition() : gate);
+        return !returning && action() == 0 && distanceToSqr(center) <= 144 && target.distanceToSqr(center) <= 144;
+    }
+
     public boolean guarding() { return entityData.get(SHIELD); }
     public boolean returning() { return returning; }
     // Positive ticks count down to impact. Negative ticks count back up to guard.

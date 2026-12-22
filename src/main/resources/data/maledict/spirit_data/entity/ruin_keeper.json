@@ -1,4 +1,14 @@
 {
   "registry_name": "maledict:ruin_keeper",
-  "primary_type": "none"
+  "primary_type": "earthen",
+  "spirits": [
+    {
+      "spirit": "earthen",
+      "count": 3
+    },
+    {
+      "spirit": "wicked",
+      "count": 1
+    }
+  ]
 }

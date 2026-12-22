@@ -79,6 +79,11 @@ public final class MaledictSounds {
     public static final RegistryObject<SoundEvent> TOWER_RELEASE = register("item.pitch_black_tower.release");
 
     public static final RegistryObject<SoundEvent> CONGREGATE_AMBIENT = register("entity.congregate.ambient");
+    public static final RegistryObject<SoundEvent> HOLLOW_ROAR = register("entity.hollow_crowned.roar");
+    public static final RegistryObject<SoundEvent> HOLLOW_SWEEP = register("entity.hollow_crowned.sweep");
+    public static final RegistryObject<SoundEvent> HOLLOW_RESONATE = register("entity.hollow_crowned.resonate");
+    public static final RegistryObject<SoundEvent> HOLLOW_HURT = register("entity.hollow_crowned.hurt");
+    public static final RegistryObject<SoundEvent> HOLLOW_DEATH = register("entity.hollow_crowned.death");
     public static final RegistryObject<SoundEvent> KEEPER_GUARD = register("entity.ruin_keeper.guard");
     public static final RegistryObject<SoundEvent> KEEPER_BASH = register("entity.ruin_keeper.bash");
     public static final RegistryObject<SoundEvent> PRIEST_BELL = register("entity.voiceless_priest.bell");

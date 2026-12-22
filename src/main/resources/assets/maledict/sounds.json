@@ -1,4 +1,24 @@
 {
+  "entity.hollow_crowned.roar": {
+    "subtitle": "sounds.maledict.entity.hollow_crowned.roar",
+    "sounds": ["maledict:entity/hollow_crowned/roar"]
+  },
+  "entity.hollow_crowned.sweep": {
+    "subtitle": "sounds.maledict.entity.hollow_crowned.sweep",
+    "sounds": ["maledict:entity/hollow_crowned/sweep"]
+  },
+  "entity.hollow_crowned.resonate": {
+    "subtitle": "sounds.maledict.entity.hollow_crowned.resonate",
+    "sounds": ["maledict:entity/hollow_crowned/resonate"]
+  },
+  "entity.hollow_crowned.hurt": {
+    "subtitle": "sounds.maledict.entity.hollow_crowned.hurt",
+    "sounds": ["maledict:entity/hollow_crowned/hurt"]
+  },
+  "entity.hollow_crowned.death": {
+    "subtitle": "sounds.maledict.entity.hollow_crowned.death",
+    "sounds": ["maledict:entity/hollow_crowned/death"]
+  },
   "entity.ruin_keeper.guard": {
     "subtitle": "sounds.maledict.entity.ruin_keeper.guard",
     "sounds": ["maledict:entity/ruin_keeper/guard"]
