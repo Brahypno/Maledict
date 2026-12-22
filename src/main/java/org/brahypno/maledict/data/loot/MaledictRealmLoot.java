@@ -1,5 +1,9 @@
 package org.brahypno.maledict.data.loot;
 
+import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.critereon.PlayerPredicate;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import com.sammy.malum.registry.common.item.MalumItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -109,7 +113,11 @@ public final class MaledictRealmLoot implements LootTableSubProvider {
         for (int page = 1; page <= pageCount; page++) {
             pages.add(Filterable.passThrough(Component.translatable("book.maledict.realm." + kind + "." + page)));
         }
+        var advancement = ResourceLocation.fromNamespaceAndPath("maledict", kind + "_notes");
+        var reader = PlayerPredicate.Builder.player().checkAdvancementDone(advancement, true).build();
         return LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                .when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS,
+                        EntityPredicate.Builder.entity().subPredicate(reader)).invert())
                 .add(LootItem.lootTableItem(Items.WRITTEN_BOOK)
                         .apply(SetComponentsFunction.setComponent(DataComponents.WRITTEN_BOOK_CONTENT,
                                 new WrittenBookContent(Filterable.passThrough("Field Notes"), "?", 0, pages, false)))

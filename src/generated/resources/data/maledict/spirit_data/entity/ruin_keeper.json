@@ -1,0 +1,14 @@
+{
+  "primary_type": "malum:earthen",
+  "registry_name": "maledict:ruin_keeper",
+  "spirits": [
+    {
+      "count": 3,
+      "spirit": "malum:earthen"
+    },
+    {
+      "count": 1,
+      "spirit": "malum:wicked"
+    }
+  ]
+}

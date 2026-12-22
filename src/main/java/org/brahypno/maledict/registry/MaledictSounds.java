@@ -102,6 +102,25 @@ public final class MaledictSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CONGREGATE_DEATH = register("entity.congregate.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> CARNAL_DEATH = register("entity.carnal.death");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOLLOW_ROAR = register("entity.hollow_crowned.roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOLLOW_SWEEP = register("entity.hollow_crowned.sweep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOLLOW_RESONATE = register("entity.hollow_crowned.resonate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOLLOW_HURT = register("entity.hollow_crowned.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOLLOW_DEATH = register("entity.hollow_crowned.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KEEPER_GUARD = register("entity.ruin_keeper.guard");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KEEPER_BASH = register("entity.ruin_keeper.bash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRIEST_BELL = register("entity.voiceless_priest.bell");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SMITH_AMBIENT = register("entity.witless_smith.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REMNANT_AMBIENT = register("entity.mindless_remnant.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KEEPER_HURT = register("entity.ruin_keeper.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRIEST_HURT = register("entity.voiceless_priest.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SMITH_HURT = register("entity.witless_smith.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REMNANT_HURT = register("entity.mindless_remnant.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KEEPER_DEATH = register("entity.ruin_keeper.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRIEST_DEATH = register("entity.voiceless_priest.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SMITH_DEATH = register("entity.witless_smith.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REMNANT_DEATH = register("entity.mindless_remnant.death");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(
                 ResourceLocation.fromNamespaceAndPath(Maledict.MODID, name)));

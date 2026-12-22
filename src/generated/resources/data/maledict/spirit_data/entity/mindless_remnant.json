@@ -1,0 +1,14 @@
+{
+  "primary_type": "malum:earthen",
+  "registry_name": "maledict:mindless_remnant",
+  "spirits": [
+    {
+      "count": 1,
+      "spirit": "malum:earthen"
+    },
+    {
+      "count": 1,
+      "spirit": "malum:wicked"
+    }
+  ]
+}

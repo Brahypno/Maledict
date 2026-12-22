@@ -73,6 +73,23 @@
     },
     {
       "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "maledict:rite_notes": true
+                }
+              }
+            }
+          }
+        }
+      ],
       "entries": [
         {
           "type": "minecraft:item",

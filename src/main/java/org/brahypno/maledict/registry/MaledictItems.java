@@ -182,6 +182,10 @@ public final class MaledictItems {
             () -> new BlockItem(MaledictBlocks.SULFUROUS_SEDIMENT.get(), new Item.Properties()));
     public static final DeferredHolder<Item, Item> ASHEN_SULFUR_CLUSTER = ITEMS.register("ashen_sulfur_cluster",
             () -> new BlockItem(MaledictBlocks.ASHEN_SULFUR_CLUSTER.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, Item> HOLLOW_SCEPTER = ITEMS.register("hollow_scepter",
+            () -> new SwordItem(Tiers.DIAMOND, new Item.Properties()
+                    .attributes(SwordItem.createAttributes(Tiers.DIAMOND, 8, -3.1F)).rarity(Rarity.RARE)));
+    public static final DeferredHolder<Item, Item> VESTIGE_OF_MEANING = ITEMS.register("vestige_of_meaning", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, Item> HYLIC_MARROW = ITEMS.register("hylic_marrow", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, Item> RAVEN_FEATHER = ITEMS.register("raven_feather", () ->
             new Item(new Item.Properties()));

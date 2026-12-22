@@ -16,6 +16,11 @@ import org.brahypno.maledict.common.entity.demiurge.DemiurgeStatueEntity;
 import org.brahypno.maledict.common.entity.demiurge.DemiurgeTearEntity;
 import org.brahypno.maledict.common.entity.vicissitude.FirstVicissitudeBossEntity;
 import org.brahypno.maledict.common.entity.congregate.Congregate;
+import org.brahypno.maledict.common.entity.remnant.HollowCrowned;
+import org.brahypno.maledict.common.entity.remnant.RuinKeeper;
+import org.brahypno.maledict.common.entity.remnant.VoicelessPriest;
+import org.brahypno.maledict.common.entity.remnant.WitlessSmith;
+import org.brahypno.maledict.common.entity.remnant.MindlessRemnant;
 import org.brahypno.maledict.common.entity.carnal.Carnal;
 import org.brahypno.maledict.common.entity.insatiate.Insatiate;
 import org.brahypno.maledict.common.entity.manylimb.Manylimb;
@@ -98,6 +103,25 @@ public final class MaledictEntities {
                     .clientTrackingRange(12)
                     .fireImmune()
                     .build("first_vicissitude"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<HollowCrowned>> HOLLOW_CROWNED =
+            ENTITY_TYPES.register("hollow_crowned", () -> EntityType.Builder.of(HollowCrowned::new, MobCategory.MONSTER)
+                    .sized(1.69F, 4F).clientTrackingRange(10).updateInterval(2).build("hollow_crowned"));
+    public static final DeferredHolder<EntityType<?>, EntityType<RuinKeeper>> KEEPER =
+            ENTITY_TYPES.register("ruin_keeper", () -> EntityType.Builder.of(RuinKeeper::new, MobCategory.MONSTER)
+                    .sized(1.32F, 2.55F).clientTrackingRange(8).updateInterval(2).build("ruin_keeper"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<VoicelessPriest>> PRIEST =
+            ENTITY_TYPES.register("voiceless_priest", () -> EntityType.Builder.of(VoicelessPriest::new, MobCategory.MONSTER)
+                    .sized(0.86F, 2.18F).clientTrackingRange(8).updateInterval(2).build("voiceless_priest"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<WitlessSmith>> SMITH =
+            ENTITY_TYPES.register("witless_smith", () -> EntityType.Builder.of(WitlessSmith::new, MobCategory.MONSTER)
+                    .sized(1.18F, 2.18F).clientTrackingRange(8).updateInterval(2).build("witless_smith"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<MindlessRemnant>> REMNANT =
+            ENTITY_TYPES.register("mindless_remnant", () -> EntityType.Builder.of(MindlessRemnant::new, MobCategory.MONSTER)
+                    .sized(0.76F, 1.96F).clientTrackingRange(8).updateInterval(2).build("mindless_remnant"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Congregate>> CONGREGATE =
             ENTITY_TYPES.register("congregate", () -> EntityType.Builder.<Congregate>of(
@@ -225,6 +249,11 @@ public final class MaledictEntities {
         event.put(WEEPING_WITHER.get(), WeepingWitherEntity.createAttributes().build());
         event.put(WEEPING_WITHER_SKELETON.get(), WeepingWitherSkeletonEntity.createAttributes().build());
         event.put(OSSIFEROUS.get(), Ossiferous.attributes().build());
+        event.put(HOLLOW_CROWNED.get(), HollowCrowned.attributes().build());
+        event.put(KEEPER.get(), RuinKeeper.attributes().build());
+        event.put(PRIEST.get(), VoicelessPriest.attributes().build());
+        event.put(SMITH.get(), WitlessSmith.attributes().build());
+        event.put(REMNANT.get(), MindlessRemnant.attributes().build());
         event.put(CONGREGATE.get(), Congregate.attributes(false).build());
         event.put(CONGREGATE_FRAGMENT.get(), Congregate.attributes(true).build());
         event.put(CARNAL.get(), Carnal.attributes().build());
@@ -236,6 +265,15 @@ public final class MaledictEntities {
 
     @SubscribeEvent
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        event.register(PRIEST.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, VoicelessPriest::canSpawn,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(SMITH.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WitlessSmith::canSpawn,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(REMNANT.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MindlessRemnant::canSpawn,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(CONGREGATE.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Congregate::canSpawn,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);

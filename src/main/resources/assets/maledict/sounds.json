@@ -166,5 +166,115 @@
     "sounds": [
       "maledict:entity/carnal/death"
     ]
+  },
+  "entity.hollow_crowned.roar": {
+    "subtitle": "sounds.maledict.entity.hollow_crowned.roar",
+    "sounds": [
+      "maledict:entity/hollow_crowned/roar"
+    ]
+  },
+  "entity.hollow_crowned.sweep": {
+    "subtitle": "sounds.maledict.entity.hollow_crowned.sweep",
+    "sounds": [
+      "maledict:entity/hollow_crowned/sweep"
+    ]
+  },
+  "entity.hollow_crowned.resonate": {
+    "subtitle": "sounds.maledict.entity.hollow_crowned.resonate",
+    "sounds": [
+      "maledict:entity/hollow_crowned/resonate"
+    ]
+  },
+  "entity.hollow_crowned.hurt": {
+    "subtitle": "sounds.maledict.entity.hollow_crowned.hurt",
+    "sounds": [
+      "maledict:entity/hollow_crowned/hurt"
+    ]
+  },
+  "entity.hollow_crowned.death": {
+    "subtitle": "sounds.maledict.entity.hollow_crowned.death",
+    "sounds": [
+      "maledict:entity/hollow_crowned/death"
+    ]
+  },
+  "entity.ruin_keeper.guard": {
+    "subtitle": "sounds.maledict.entity.ruin_keeper.guard",
+    "sounds": [
+      "maledict:entity/ruin_keeper/guard"
+    ]
+  },
+  "entity.ruin_keeper.bash": {
+    "subtitle": "sounds.maledict.entity.ruin_keeper.bash",
+    "sounds": [
+      "maledict:entity/ruin_keeper/bash"
+    ]
+  },
+  "entity.ruin_keeper.hurt": {
+    "subtitle": "sounds.maledict.entity.ruin_keeper.hurt",
+    "sounds": [
+      "maledict:entity/ruin_keeper/hurt"
+    ]
+  },
+  "entity.ruin_keeper.death": {
+    "subtitle": "sounds.maledict.entity.ruin_keeper.death",
+    "sounds": [
+      "maledict:entity/ruin_keeper/death"
+    ]
+  },
+  "entity.voiceless_priest.bell": {
+    "subtitle": "sounds.maledict.entity.voiceless_priest.bell",
+    "sounds": [
+      "maledict:entity/voiceless_priest/bell"
+    ]
+  },
+  "entity.voiceless_priest.hurt": {
+    "subtitle": "sounds.maledict.entity.voiceless_priest.hurt",
+    "sounds": [
+      "maledict:entity/voiceless_priest/hurt"
+    ]
+  },
+  "entity.voiceless_priest.death": {
+    "subtitle": "sounds.maledict.entity.voiceless_priest.death",
+    "sounds": [
+      "maledict:entity/voiceless_priest/death"
+    ]
+  },
+  "entity.witless_smith.ambient": {
+    "subtitle": "sounds.maledict.entity.witless_smith.ambient",
+    "sounds": [
+      "maledict:entity/witless_smith/ambient",
+      "maledict:entity/witless_smith/ambient_2"
+    ]
+  },
+  "entity.witless_smith.hurt": {
+    "subtitle": "sounds.maledict.entity.witless_smith.hurt",
+    "sounds": [
+      "maledict:entity/witless_smith/hurt"
+    ]
+  },
+  "entity.witless_smith.death": {
+    "subtitle": "sounds.maledict.entity.witless_smith.death",
+    "sounds": [
+      "maledict:entity/witless_smith/death"
+    ]
+  },
+  "entity.mindless_remnant.ambient": {
+    "subtitle": "sounds.maledict.entity.mindless_remnant.ambient",
+    "sounds": [
+      "maledict:entity/mindless_remnant/ambient",
+      "maledict:entity/mindless_remnant/ambient_2"
+    ]
+  },
+  "entity.mindless_remnant.hurt": {
+    "subtitle": "sounds.maledict.entity.mindless_remnant.hurt",
+    "sounds": [
+      "maledict:entity/mindless_remnant/hurt"
+    ]
+  },
+  "entity.mindless_remnant.death": {
+    "subtitle": "sounds.maledict.entity.mindless_remnant.death",
+    "sounds": [
+      "maledict:entity/mindless_remnant/death"
+    ]
   }
 }

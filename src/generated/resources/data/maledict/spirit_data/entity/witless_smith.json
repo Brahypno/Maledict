@@ -1,0 +1,14 @@
+{
+  "primary_type": "malum:earthen",
+  "registry_name": "maledict:witless_smith",
+  "spirits": [
+    {
+      "count": 2,
+      "spirit": "malum:earthen"
+    },
+    {
+      "count": 1,
+      "spirit": "malum:infernal"
+    }
+  ]
+}

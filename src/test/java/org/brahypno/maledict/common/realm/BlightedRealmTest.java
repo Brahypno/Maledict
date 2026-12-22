@@ -100,6 +100,7 @@ public final class BlightedRealmTest {
         BlockPos sample = new BlockPos(512, 64, 512);
         realm.getChunk(sample);
         var biome = realm.getBiome(sample);
+        RemnantChecks.verify(helper, realm, sample.atY(270));
         checkWildMobs(helper, realm, sample.above(8));
         checkMutations(helper, realm, sample);
         checkAntimonyWorldgen(helper, realm);

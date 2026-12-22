@@ -41,6 +41,24 @@
       "weight": 16
     },
     {
+      "type": "maledict:mindless_remnant",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 24
+    },
+    {
+      "type": "maledict:witless_smith",
+      "maxCount": 1,
+      "minCount": 1,
+      "weight": 8
+    },
+    {
+      "type": "maledict:voiceless_priest",
+      "maxCount": 1,
+      "minCount": 1,
+      "weight": 10
+    },
+    {
       "type": "maledict:insatiate",
       "maxCount": 1,
       "minCount": 1,

@@ -1,0 +1,6 @@
+{
+  "registry_name": "maledict:witless_smith",
+  "drops": [
+    { "ingredient": { "item": "maledict:vestige_of_meaning" }, "chance": 0.25, "min": 1, "max": 1 }
+  ]
+}

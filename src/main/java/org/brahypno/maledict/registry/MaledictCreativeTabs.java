@@ -73,6 +73,7 @@ public final class MaledictCreativeTabs {
         output.accept(MaledictItems.VENTSTONE.get());
         output.accept(MaledictItems.SULFUROUS_SEDIMENT.get());
         output.accept(MaledictItems.ASHEN_SULFUR_CLUSTER.get());
+        output.accept(MaledictItems.HOLLOW_SCEPTER.get());
         output.accept(MaledictItems.HYLIC_MARROW.get());
         output.accept(MaledictItems.RAVEN_FEATHER.get());
         output.accept(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get());

@@ -301,7 +301,7 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
                 RarityFilter.onAverageOnceEvery(32), InSquarePlacement.spread(),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR_WG), BiomeFilter.biome())));
         context.register(PLACED_ABANDONED_DIG, new PlacedFeature(features.getOrThrow(ABANDONED_DIG), List.of(
-                RarityFilter.onAverageOnceEvery(24), InSquarePlacement.spread(),
+                RarityFilter.onAverageOnceEvery(64), InSquarePlacement.spread(),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR_WG), BiomeFilter.biome())));
         context.register(PLACED_WELL_STATION, new PlacedFeature(features.getOrThrow(WELL_STATION), List.of(
                 RarityFilter.onAverageOnceEvery(64), InSquarePlacement.spread(),

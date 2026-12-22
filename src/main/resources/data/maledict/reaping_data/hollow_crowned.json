@@ -1,0 +1,6 @@
+{
+  "registry_name": "maledict:hollow_crowned",
+  "drops": [
+    { "ingredient": { "item": "maledict:vestige_of_meaning" }, "chance": 0.5, "min": 1, "max": 1 }
+  ]
+}

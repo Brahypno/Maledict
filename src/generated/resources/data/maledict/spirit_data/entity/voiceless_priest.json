@@ -1,0 +1,14 @@
+{
+  "primary_type": "malum:arcane",
+  "registry_name": "maledict:voiceless_priest",
+  "spirits": [
+    {
+      "count": 2,
+      "spirit": "malum:arcane"
+    },
+    {
+      "count": 1,
+      "spirit": "malum:wicked"
+    }
+  ]
+}

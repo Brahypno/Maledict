@@ -1,5 +1,7 @@
 package org.brahypno.maledict.data.loot;
 
+import net.minecraft.world.level.storage.loot.predicates.LootItemKilledByPlayerCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceWithEnchantedBonusCondition;
 import com.sammy.malum.registry.common.item.MalumItems;
 import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.world.item.Item;
@@ -42,6 +44,31 @@ public final class MaledictEntityLoot implements LootTableSubProvider {
 
     @Override
     public void generate(BiConsumer<net.minecraft.resources.ResourceKey<LootTable>, LootTable.Builder> output) {
+        var crowned = MaledictEntities.HOLLOW_CROWNED.get();
+        output.accept(crowned.getDefaultLootTable(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                        .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                        .when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(registries, 0.25F, 0.05F))
+                        .add(LootItem.lootTableItem(MaledictItems.HOLLOW_SCEPTER.get())))
+                .withPool(drop(crowned, MaledictItems.SALT.get(), 2, 5))
+                .withPool(drop(crowned, Items.IRON_NUGGET, 3, 8))
+                .withPool(drop(crowned, Items.POLISHED_BLACKSTONE_BRICKS, 1, 3)));
+        var keeper = MaledictEntities.KEEPER.get();
+        output.accept(keeper.getDefaultLootTable(), LootTable.lootTable()
+                .withPool(drop(keeper, MaledictItems.SALT.get(), 1, 3))
+                .withPool(drop(keeper, Items.POLISHED_BLACKSTONE_BRICKS, 0, 2)));
+        var priest = MaledictEntities.PRIEST.get();
+        output.accept(priest.getDefaultLootTable(), LootTable.lootTable()
+                .withPool(drop(priest, MaledictItems.SALT.get(), 1, 2))
+                .withPool(drop(priest, Items.DEEPSLATE, 0, 2)));
+        var smith = MaledictEntities.SMITH.get();
+        output.accept(smith.getDefaultLootTable(), LootTable.lootTable()
+                .withPool(drop(smith, MaledictItems.SALT.get(), 1, 2))
+                .withPool(drop(smith, Items.TUFF, 0, 2)));
+        var remnant = MaledictEntities.REMNANT.get();
+        output.accept(remnant.getDefaultLootTable(), LootTable.lootTable()
+                .withPool(drop(remnant, MaledictItems.SALT.get(), 1, 2))
+                .withPool(drop(remnant, Items.BONE, 0, 2)));
         var congregate = MaledictEntities.CONGREGATE.get();
         output.accept(congregate.getDefaultLootTable(), LootTable.lootTable()
                 .withPool(drop(congregate, Items.ROTTEN_FLESH, 3, 6)));
