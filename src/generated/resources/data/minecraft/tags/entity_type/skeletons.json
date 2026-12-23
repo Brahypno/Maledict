@@ -1,5 +1,9 @@
 {
   "values": [
-    "maledict:ossiferous"
+    "maledict:ossiferous",
+    {
+      "id": "maledict:bound_ossiferous",
+      "required": false
+    }
   ]
 }

@@ -77,6 +77,8 @@ public final class MaledictItemModels extends ItemModelProvider {
         registerLightFragmentModel();
         basicItem(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get());
         basicItem(MaledictItems.LIGHTFALL_CODEX.get());
+        for (String name : new String[]{"scroll_transcendence", "affinity_ring_transcendence"})
+            withExistingParent(name, mcLoc("item/generated")).texture("layer0", modLoc("item/" + name));
         basicItem(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get());
         registerCankerbringerModels();
         basicItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get());

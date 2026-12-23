@@ -1,5 +1,9 @@
 {
   "values": [
-    "maledict:proliferant"
+    "maledict:proliferant",
+    {
+      "id": "maledict:bound_proliferant",
+      "required": false
+    }
   ]
 }

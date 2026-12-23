@@ -108,4 +108,9 @@ public final class OssiferousRenderer extends MobRenderer<Ossiferous, Ossiferous
             }
         }
     }
+
+    @Override
+    public net.minecraft.world.phys.Vec3 getRenderOffset(Ossiferous mob, float partial) {
+        return org.brahypno.maledict.client.erosion.ErosionEffects.riseOffset(mob, partial);
+    }
 }

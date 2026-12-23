@@ -140,4 +140,9 @@ public final class ProliferantRenderer extends MobRenderer<Proliferant, Prolifer
             arm.zRot = -0.14F;
         }
     }
+
+    @Override
+    public net.minecraft.world.phys.Vec3 getRenderOffset(Proliferant mob, float partial) {
+        return org.brahypno.maledict.client.erosion.ErosionEffects.riseOffset(mob, partial);
+    }
 }

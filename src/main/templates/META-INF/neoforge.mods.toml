@@ -68,3 +68,10 @@ type="optional"
 versionRange="[1.2.11,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.maledict]]
+modId="irons_spellbooks"
+type="optional"
+versionRange="[1.21.1-3.16.5,)"
+ordering="AFTER"
+side="BOTH"

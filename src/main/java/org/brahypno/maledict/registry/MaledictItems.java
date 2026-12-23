@@ -457,7 +457,10 @@ public final class MaledictItems {
             ITEMS.register("genesis_of_microconsciousness", () -> new Item(new Item.Properties()));
 
     public static final DeferredHolder<Item, Item> LIGHTFALL_CODEX =
-            ITEMS.register("lightfall_codex", org.brahypno.maledict.common.item.codex.LightfallCodexItem::new);
+            ITEMS.register("lightfall_codex", () ->
+                    net.neoforged.fml.ModList.get().isLoaded("irons_spellbooks")
+                            ? org.brahypno.maledict.compat.irons.Transcendence.createCodex()
+                            : new org.brahypno.maledict.common.item.codex.LightfallCodexItem());
 
     /**
      * 东方女仆联动：赠礼之剑（眷恋）与其拘魂转化形态（弃约）。

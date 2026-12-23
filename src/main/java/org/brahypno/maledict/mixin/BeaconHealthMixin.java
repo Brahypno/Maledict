@@ -15,7 +15,9 @@ abstract class BeaconHealthMixin {
     private void maledict$health(EntityDataAccessor<?> key,CallbackInfo ci) {
         if (key==DATA_HEALTH_ID) {
             LivingEntity entity=(LivingEntity)(Object)this;
-            BeaconPowers.observeHealth(entity,entity.getEntityData().get(DATA_HEALTH_ID));
+            float health = entity.getEntityData().get(DATA_HEALTH_ID);
+            BeaconPowers.observeHealth(entity, health);
+            org.brahypno.maledict.common.erosion.Erosion.health(entity, health);
         }
     }
 }

@@ -103,8 +103,9 @@ public final class MaledictNetwork {
      * <p>18 -> 19: 祭坛演出同步恋人之斧配方标记和成品实体 ID。
      * <p>19 -> 20: 新增兽性爪痕、堕落裂纹、神侵黑洞及弓箭尾迹与穿墙同步。
      * <p>20 -> 21: 召唤印记的仪式阵与成功凝实同步。
+     * <p>21 -> 22: 灵肉析离、腐枯侵蚀与驱役血肉的特效同步。
      */
-    private static final String PROTOCOL = "21";
+    private static final String PROTOCOL = "22";
 
     /**
      * 隐藏锋刃裂隙的广播半径；与客户端 {@code IncursusRiftClientManager} 的绘制视距保持一致。
@@ -118,6 +119,8 @@ public final class MaledictNetwork {
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar(PROTOCOL);
+        registrar.playToClient(DisjunctionPacket.TYPE, DisjunctionPacket.CODEC, DisjunctionPacket::handle);
+        registrar.playToClient(ErosionPacket.TYPE, ErosionPacket.CODEC, ErosionPacket::handle);
         registrar.playToClient(InvocationPacket.TYPE, InvocationPacket.CODEC, InvocationPacket::handle);
         registrar.playToClient(BowFlightPacket.TYPE, BowFlightPacket.CODEC, BowFlightPacket::handle);
         registrar.playToClient(IncursusCollapsePacket.TYPE, IncursusCollapsePacket.CODEC, IncursusCollapsePacket::handle);
@@ -462,5 +465,19 @@ public final class MaledictNetwork {
     public static void sendInvocation(ServerLevel level, InvocationPacket packet) {
         BlockPos base = packet.base();
         PacketDistributor.sendToPlayersNear(level, null, base.getX() + .5, base.getY(), base.getZ() + .5, 48, packet);
+    }
+
+    public static void erosion(LivingEntity entity, ErosionPacket.Kind kind, Vec3 point, int value) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity,
+                new ErosionPacket(kind, entity.getId(), point, value));
+    }
+
+    public static void trackErosion(ServerPlayer viewer, ErosionPacket packet) {
+        PacketDistributor.sendToPlayer(viewer, packet);
+    }
+
+    public static void disjunction(LivingEntity caster, LivingEntity target, int duration) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster,
+                new DisjunctionPacket(caster.getId(), target.getId(), caster.level().getGameTime(), duration));
     }
 }

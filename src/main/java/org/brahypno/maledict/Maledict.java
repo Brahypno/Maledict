@@ -28,6 +28,9 @@ public final class Maledict {
         org.brahypno.maledict.registry.MaledictAttachments.TYPES.register(modBus);
         org.brahypno.maledict.registry.MaledictRites.EFFECTS.register(modBus);
         MaledictAttributes.ATTRIBUTES.register(modBus);
+        if (net.neoforged.fml.ModList.get().isLoaded("irons_spellbooks")) {
+            org.brahypno.maledict.compat.irons.Transcendence.register(modBus);
+        }
         MaledictEntities.ENTITY_TYPES.register(modBus);
         org.brahypno.maledict.registry.MaledictFluids.TYPES.register(modBus);
         org.brahypno.maledict.registry.MaledictFluids.FLUIDS.register(modBus);

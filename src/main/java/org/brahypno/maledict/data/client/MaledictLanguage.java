@@ -17,6 +17,7 @@ public final class MaledictLanguage extends LanguageProvider {
 
     @Override
     protected void addTranslations() {
+        addTranscendence();
         addInvocationTranslations();
         addDemiurgeTranslations();
         addWeepingWitherTranslations();
@@ -1861,5 +1862,95 @@ public final class MaledictLanguage extends LanguageProvider {
         addLocalized("maledict.config.option.screenshakeIntensity", "屏幕震动强度", "Screen Shake Intensity");
         addLocalized("maledict.config.option.bossMusic", "启用无常战斗音乐", "Enable Vicissitude Battle Music");
         addLocalized("maledict.config.option.bossMusicVolume", "无常战斗音乐音量", "Vicissitude Battle Music Volume");
+    }
+
+    private void addTranscendence() {
+        addLocalized("school.maledict.transcendence", "超验", "Transcendence");
+        addLocalized("attribute.name.maledict.transcendence_spell_power", "超验法术强度", "Transcendence Spell Power");
+        addLocalized("attribute.name.maledict.transcendence_magic_resist", "超验魔法抗性", "Transcendence Magic Resist");
+        addLocalized("spell.maledict.eightfold_manifestation", "八重显现", "Eightfold Manifestation");
+        addLocalized("spell.maledict.eightfold_manifestation.stats", "最多选择 %s 种权柄 · 持续 %s 秒", "Up to %s spirits · %s s");
+        addLocalized("spell.maledict.eightfold_manifestation.configure", "按 %s 选择权柄", "Press %s to choose spirits");
+        addLocalized("spell.maledict.eightfold_manifestation.guide",
+            "按选择顺序显现精魂的权柄，每级可多选一种。法术强度提高权柄效果并延长显现时间。达到八级后，可擢升一种精魂，获得额外能力。",
+            "Manifest spirits in the order you chose them, one per level. Spell power strengthens their effects and extends the manifestation. At level VIII, exalt one spirit to gain an additional ability.");
+        addLocalized("entity.maledict.crown_mirage", "错位残影", "Displaced Mirage");
+        addLocalized("key.maledict.crown", "选择八重显现的权柄", "Choose Eightfold Manifestation spirits");
+        addLocalized("crown.maledict.help", "左键选择或移除 · 右键擢升精魂（八级生效）", "Left click to toggle · Right click to exalt at level VIII");
+        addLocalized("crown.maledict.cost", "%s/%s · %s 法力", "%s/%s · %s mana");
+        addLocalized("crown.maledict.0", "奥术 · 迸发", "Arcane · Surge");
+        addLocalized("crown.maledict.1", "神圣 · 存续", "Sacred · Endure");
+        addLocalized("crown.maledict.2", "邪恶 · 荼毒", "Wicked · Blight");
+        addLocalized("crown.maledict.3", "邪术 · 错位", "Eldritch · Displace");
+        addLocalized("crown.maledict.4", "澄空 · 自由", "Aerial · Freedom");
+        addLocalized("crown.maledict.5", "大地 · 恒常", "Earthen · Anchor");
+        addLocalized("crown.maledict.6", "碧水 · 适应", "Aqueous · Adapt");
+        addLocalized("crown.maledict.7", "狱火 · 燃耗", "Infernal · Immolate");
+        addLocalized("crown.maledict.tip.0", "下次攻击法术对主目标额外造成 %s%% 伤害。", "Your next offensive spell deals %s%% extra damage to its primary target.");
+        addLocalized("crown.maledict.tip.1", "受到重击时伤害减半，最多抵挡 %s 点。", "Halve a heavy blow, preventing up to %s damage.");
+        addLocalized("crown.maledict.tip.2", "击杀敌人时射出至多三枚碎片，每枚造成 %s 点伤害。", "Kills scatter up to three shards, each dealing %s damage.");
+        addLocalized("crown.maledict.tip.3", "吟唱时留下残影，引开追兵 %s 秒。", "Casting leaves a decoy that distracts pursuers for %s s.");
+        addLocalized("crown.maledict.tip.4", "施法时自由行走，并抵消一次至多 %s 点摔落伤害。", "Walk freely while casting and prevent up to %s damage from one fall.");
+        addLocalized("crown.maledict.tip.5", "抵抗两次击退，每次对附近敌人造成 %s 点反击伤害。", "Resist knockback twice, dealing %s damage to nearby enemies each time.");
+        addLocalized("crown.maledict.tip.6", "逐渐抵抗同类伤害，每次最多抵挡 %s 点。", "Adapt to repeated damage of one type, blocking up to %s per hit.");
+        addLocalized("crown.maledict.tip.7", "近战命中时释放半径 3 格的光焰，对至多 3 个敌人各造成 %s 点伤害。",
+            "Melee hits release a flare that deals %s damage to up to 3 enemies within 3 blocks.");
+        addLocalized("crown.maledict.fuel", "自动消耗 1 点灵魂护盾将伤害提高至 %s 点。始终保留 2 点灵魂护盾。",
+            "Spend 1 Soul Ward to raise damage to %s. Always keep 2 Soul Ward in reserve.");
+        addLocalized("crown.maledict.exalted.0", "擢升时，按实际附加伤害返还部分法力。", "When exalted, bonus damage restores mana.");
+        addLocalized("crown.maledict.exalted.1", "擢升时提供庇所，使自己和队友获得伤害吸收。", "When exalted, grant absorption to yourself and nearby allies.");
+        addLocalized("crown.maledict.exalted.2", "擢升时，碎片击杀敌人后继续散射，最多三轮。", "When exalted, shard kills trigger up to three waves in total.");
+        addLocalized("crown.maledict.exalted.3", "擢升时，残影会移动，继续引开首名攻击它的敌人。", "When exalted, the decoy moves away to lure its first attacker.");
+        addLocalized("crown.maledict.exalted.4", "擢升时提供悬停能力。在空中吟唱时按住 %s 即可悬停。", "When exalted, hold %s to hover while casting in midair.");
+        addLocalized("crown.maledict.exalted.5", "擢升时，首次反击展开岩环，帮助队友抵抗击退。", "When exalted, the first counter protects allies from knockback.");
+        addLocalized("crown.maledict.exalted.6", "擢升时，可同时适应两类伤害。", "When exalted, adapt to two damage types at once.");
+        addLocalized("crown.maledict.exalted.7", "擢升时，消耗 2 点灵魂护盾可将半径扩大至 5 格，至多命中 5 个敌人。",
+            "When exalted, spend 2 Soul Ward in total to hit up to 5 enemies within 5 blocks.");
+        addLocalized("spell.maledict.command_flesh", "驱役血肉", "Command Flesh");
+        addLocalized("spell.maledict.command_flesh.stats", "增生者 × %s · 骨孳者 × %s · 10 分钟", "%s Proliferants · %s Ossiferous · 10 min");
+        addLocalized("spell.maledict.command_flesh.growth", "随从生命 +%s%% · 攻击 +%s%%", "Summon health +%s%% · Attack +%s%%");
+        addLocalized("spell.maledict.command_flesh.guide",
+            "唤起增生者与骨孳者，追随你并为你作战。增生者近身挥击，骨孳者在后方发射骨刺。持续 10 分钟，期间再次施法可解散全队。每级多召唤一名随从。等级和法强提高召唤时的生命上限、近战与骨刺伤害。",
+            "Raise Proliferants and Ossiferous to follow and defend you. Proliferants strike in melee while Ossiferous fire bone spikes from afar. Lasts 10 minutes. Cast again to dismiss the group. Each level adds one follower. Level and spell power increase maximum health, melee damage and spike damage at summoning.");
+        addLocalized("entity.maledict.bound_proliferant", "受役增生者", "Bound Proliferant");
+        addLocalized("entity.maledict.bound_ossiferous", "受役骨孳者", "Bound Ossiferous");
+        addLocalized("spell.maledict.denial_of_creation", "拒绝凡造", "Denial of Creation");
+        addLocalized("spell.maledict.denial_of_creation.stats", "半径 %s 格，静止 %s 秒，首领减半",
+                "%s block radius, %s seconds of stasis, halved for bosses");
+        addLocalized("spell.maledict.denial_of_creation.defense", "压制 75% 护甲、韧性与魔抗，强化超验法术",
+                "Suppresses 75% of armor, toughness and magic resistance. Empowers Transcendence spells.");
+        addLocalized("spell.maledict.denial_of_creation.guide",
+                "令领域内的敌人与敌方投射物静止。敌人仍会受伤，无法格挡。首领提前恢复行动，防御压制持续至领域消散。析离全额转伤，失律自动积累失稳，崩解共享失稳增长。驱役的生物攻击加快并拦截投射物，弃身时仍可施放超验法术，八重显现暂停计时。",
+                "Stops enemies and hostile projectiles. Enemies still take damage and cannot block. Bosses resume moving early but remain weakened. Disjunction transfers all damage, Discord builds instability and Dissolution shares gains. Flesh summons attack faster and intercept shots. Abandon Body permits Transcendence casting and Eightfold Manifestation pauses its timer.");
+        addLocalized("spell.maledict.abandon_body", "弃身", "Abandon Body");
+        addLocalized("spell.maledict.abandon_body.stats", "消耗 %s 点灵魂护盾，旁观与速度 II 持续 %s 秒",
+            "Costs %s Soul Ward. Spectator mode and Speed II last %s seconds.");
+        addLocalized("spell.maledict.abandon_body.ward", "灵魂护盾不足，弃身需要 %s 点灵魂护盾。", "Abandon Body requires %s Soul Ward.");
+        addLocalized("spell.maledict.abandon_body.guide",
+            "消耗 2 点灵魂护盾，立即进入旁观模式并获得速度 II。时间一到，在当前位置恢复原来的游戏模式。卡墙时清除与身体重叠的方块，不产生掉落物。若有方块不能破坏，则保留全部方块，在周围 4×4×4 范围内寻找最近的安全位置。找不到时原地恢复，可能受到挤压伤害。",
+            "Spend 2 Soul Ward to enter Spectator mode instantly and gain Speed II. When the spell ends, resume your previous game mode where you are. If trapped in a wall, clear the blocks overlapping your body without drops. If any cannot be broken, leave them intact and seek the nearest safe spot in a 4×4×4 area. If none exists, you return in place and may suffocate.");
+        addLocalized("spell.maledict.somatic_discord", "形骸失律", "Somatic Discord");
+        addLocalized("spell.maledict.material_dissolution", "凡质崩解", "Material Dissolution");
+        addLocalized("effect.maledict.blighted_erosion", "腐枯侵蚀", "Blighted Erosion");
+        addLocalized("spell.maledict.erosion.stats", "侵蚀 %s 秒 · 初始失稳 %s · 基础伤害 %s",
+            "%ss erosion · %s initial instability · %s base damage");
+        addLocalized("spell.maledict.somatic_discord.legendary", "首次崩解后返还 50 点失稳", "The first collapse restores 50 instability.");
+        addLocalized("spell.maledict.material_dissolution.legendary", "首次崩解向周围同批目标传播 20 点失稳，最多接收 40 点",
+            "First collapse spreads 20 instability to nearby targets of this cast. Each can receive up to 40.");
+        addLocalized("spell.maledict.somatic_discord.guide",
+            "令准星所指的非友方目标遭受腐枯侵蚀，射程 20 格。移动、攻击、施法与受伤积累失稳。每损失 4 点生命就留下 1 点缺损，上限为基础伤害的两倍。每满 100 点失稳，形骸崩裂，造成基础伤害与积存的缺损。崩解能够破碎灵魂。传说级首次崩解返还 50 点失稳。",
+            "Instantly erode a non-allied target within 20 blocks. Movement, attacks, spells and wounds build instability. Every 4 health lost stores 1 point of damage, up to twice the base damage. At 100 instability the body fractures for base plus stored damage. Collapses can shatter souls. At Legendary the first collapse returns 50 instability.");
+        addLocalized("spell.maledict.material_dissolution.guide",
+            "在 20 格内展开半径 5 格的法阵，使其中的非友方目标遭受腐枯侵蚀。行动与受伤积累失稳，每满 100 点引发崩解，额外造成实际损血的四分之一，额外伤害上限为基础伤害的两倍。崩解能够破碎灵魂。传说级首次崩解向 5 格内同批目标传播 20 点失稳，每个目标最多接收 40 点。",
+            "Raise a seal within 20 blocks. Non-allies within 5 blocks suffer Blighted Erosion. Actions and wounds build instability. At 100 the body collapses, adding a quarter of lost health up to twice the base damage. Collapses can shatter souls. At Legendary each first collapse spreads 20 instability within 5 blocks to others marked by this cast, up to 40 per recipient.");
+        addLocalized("death.attack.maledict.transcendence", "%1$s的形骸崩解了", "%1$s fell apart");
+        addLocalized("death.attack.maledict.somatic_discord", "%1$s的形骸在%2$s面前崩解了", "%1$s came apart before %2$s");
+        addLocalized("death.attack.maledict.material_dissolution", "%1$s的形骸被%2$s瓦解了", "%2$s dissolved %1$s");
+        addLocalized("spell.maledict.disjunction", "灵肉析离", "Disjunction");
+        addLocalized("spell.maledict.disjunction.stats", "转伤 %s%%，持续 %s 秒", "%s%% damage transferred for %s seconds");
+        addLocalized("spell.maledict.disjunction.pause", "回响存在期间暂停目标 AI", "Suspends the target’s AI while the echo is active");
+        addLocalized("spell.maledict.disjunction.guide",
+            "点按施法，锁定准星所指的单个非友方生物（射程 20 格）。吟唱完成后，剥离出一个跟随目标的灵魂回响。任何人攻击回响时，本体都会按比例承受伤害。传说级还会在回响存在期间暂停目标的 AI。",
+            "Tap to lock onto a single non-allied creature under your crosshair within 20 blocks. When the cast completes, a Soul Echo separates from the target and follows it. The target takes a share of the damage dealt to its echo by any attacker. At Legendary rarity, the target’s AI is suspended while the echo lasts.");
     }
 }

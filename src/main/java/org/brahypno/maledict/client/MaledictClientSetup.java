@@ -1,5 +1,7 @@
 package org.brahypno.maledict.client;
 
+import org.brahypno.maledict.client.erosion.ErosionLayer;
+import org.brahypno.maledict.compat.irons.FleshSummon;
 import org.brahypno.maledict.client.item.equipment.GloamAntimonyArmorModel;
 import org.brahypno.maledict.client.item.weapon.antimony.BestialObsessionOverlay;
 import org.brahypno.maledict.client.config.MaledictConfigScreen;
@@ -138,6 +140,10 @@ public final class MaledictClientSetup {
         event.registerEntityRenderer(MaledictEntities.CARNAL.get(), CarnalRenderer::new);
         event.registerEntityRenderer(MaledictEntities.INSATIATE.get(), InsatiateRenderer::new);
         event.registerEntityRenderer(MaledictEntities.MANYLIMB.get(), ManylimbRenderer::new);
+        if (net.neoforged.fml.ModList.get().isLoaded("irons_spellbooks")) {
+            event.registerEntityRenderer(FleshSummon.MELEE.get(), ProliferantRenderer::new);
+            event.registerEntityRenderer(FleshSummon.RANGED.get(), OssiferousRenderer::new);
+        }
         event.registerEntityRenderer(MaledictEntities.OSSIFEROUS.get(), OssiferousRenderer::new);
         event.registerEntityRenderer(MaledictEntities.BONE_ARROW.get(), OssiferousRenderer.Arrow::new);
         event.registerEntityRenderer(MaledictEntities.PROLIFERANT.get(), ProliferantRenderer::new);
@@ -247,6 +253,9 @@ public final class MaledictClientSetup {
         var growth = new ManylimbRenderer.Growth();
         for (var type : event.getEntityTypes()) {
             Object renderer = event.getRenderer(type);
+            if (renderer instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?> living) {
+                ErosionLayer.attach(living);
+            }
             if (renderer instanceof net.minecraft.client.renderer.entity.MobRenderer<?, ?> mob) {
                 growth.attach(mob);
             }
@@ -265,6 +274,7 @@ public final class MaledictClientSetup {
         for (var skin : event.getSkins()) {
             PlayerRenderer renderer = event.getSkin(skin);
             if (renderer != null){
+                ErosionLayer.attach(renderer);
                 renderer.addLayer(new RavenShoulderLayer(renderer, event.getEntityModels()));
                 renderer.addLayer(new PitchBlackTowerStaffMirrors(renderer));
             }

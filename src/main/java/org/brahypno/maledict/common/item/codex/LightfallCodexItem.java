@@ -26,11 +26,15 @@ public final class LightfallCodexItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        return open(level, player, hand);
+    }
+
+    public static InteractionResultHolder<ItemStack> open(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player instanceof ServerPlayer serverPlayer) {
             MaledictNetwork.openLightfallCodex(serverPlayer);
         }
-        player.awardStat(Stats.ITEM_USED.get(this));
+        player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
         // 1.21 的 isClientSide 是 Level 的字段，不再是方法。
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }

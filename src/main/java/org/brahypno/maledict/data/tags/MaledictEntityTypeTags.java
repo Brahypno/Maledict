@@ -39,8 +39,10 @@ public final class MaledictEntityTypeTags extends TagsProvider<EntityType<?>> {
         tag(MaledictTags.MANYLIMB_SOURCES).add(key(EntityType.SPIDER), key(EntityType.CAVE_SPIDER))
                 .addOptional(ResourceLocation.fromNamespaceAndPath("goety", "web_spider"))
                 .addOptional(ResourceLocation.fromNamespaceAndPath("goety", "icy_spider"));
-        tag(EntityTypeTags.ZOMBIES).add(MaledictEntities.PROLIFERANT.getKey());
-        tag(EntityTypeTags.SKELETONS).add(MaledictEntities.OSSIFEROUS.getKey());
+        tag(EntityTypeTags.ZOMBIES).add(MaledictEntities.PROLIFERANT.getKey())
+                .addOptional(ResourceLocation.fromNamespaceAndPath("maledict", "bound_proliferant"));
+        tag(EntityTypeTags.SKELETONS).add(MaledictEntities.OSSIFEROUS.getKey())
+                .addOptional(ResourceLocation.fromNamespaceAndPath("maledict", "bound_ossiferous"));
         tag(EntityTypeTags.ARTHROPOD).add(MaledictEntities.MANYLIMB.getKey());
         tag(EntityTypeTags.ARROWS).add(MaledictEntities.BONE_ARROW.getKey());
         tag(EntityTypeTags.ARROWS).add(MaledictEntities.PROBE_ARROW.getKey(), MaledictEntities.PROBE_SPECTRAL_ARROW.getKey());

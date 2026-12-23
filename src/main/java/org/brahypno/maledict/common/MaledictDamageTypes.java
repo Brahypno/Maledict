@@ -25,6 +25,7 @@ public final class MaledictDamageTypes {
     public static final ResourceKey<DamageType> LUMENFALL_RELEASE = create("lumenfall_release");
 
     /** 反照把充能带回目标身上的那一记，按魔法伤害注册。 */
+    public static final ResourceKey<DamageType> TRANSCENDENCE = create("transcendence");
     public static final ResourceKey<DamageType> REFULGENCE = create("refulgence");
 
     private static ResourceKey<DamageType> create(String name) {

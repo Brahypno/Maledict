@@ -9,6 +9,13 @@ version = mod_version
 group = mod_group_id
 
 repositories {
+    ivy {
+        name = 'ModrinthFiles'
+        url = 'https://cdn.modrinth.com/data/'
+        patternLayout { artifact '[organisation]/versions/[revision]/[module].[ext]' }
+        metadataSources { artifact() }
+        content { includeGroup 's4OWxYQQ'; includeGroup '9nfaJPtX'; includeGroup 'gedNE4y2'; includeGroup '8BmcQJ2H' }
+    }
     mavenLocal()
     mavenCentral()
     maven { url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
@@ -121,6 +128,17 @@ dependencies {
     }
     implementation 'curse.maven:malum-484064:7307339'
     implementation 'curse.maven:lodestone-616457:7264731'
+    // Modrinth project and version IDs pin these optional integration artifacts.
+    def irons = [
+        's4OWxYQQ:irons_spellbooks-1.21.1-3.16.5:ZRR0xe46@jar',
+        '9nfaJPtX:irons_lib-1.21.1-2.5.0:UhUo5Pkj@jar',
+        'gedNE4y2:player-animation-lib-forge-2.0.4+1.21.1:HJZB6bmA@jar',
+        '8BmcQJ2H:geckolib-neoforge-1.21.1-4.9.6:k7D9pAsm@jar'
+    ]
+    irons.each { dep ->
+        compileOnly dep
+        if (providers.gradleProperty('withIrons').isPresent()) runtimeOnly dep
+    }
     def goety = 'curse.maven:goety-586095:9668015' // Vivideru 3.2.3, MC 1.21.1
     compileOnly goety
     if (providers.gradleProperty('withGoety').isPresent() || generatingData) {

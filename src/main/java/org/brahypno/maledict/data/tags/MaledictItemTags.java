@@ -89,6 +89,10 @@ public final class MaledictItemTags extends ItemTagsProvider {
                                                  MaledictItems.INCURSUS_BLADE.get());
         // 坠光秘典是可上书架的书；同时照 1.20.1 藏到虚空阶段之后。
         tag(ItemTags.BOOKSHELF_BOOKS).add(MaledictItems.LIGHTFALL_CODEX.get());
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("curios", "spellbook")))
+                .add(MaledictItems.LIGHTFALL_CODEX.get());
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "school_focus")))
+                .addTag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "ingots/lumenfall_bismuth")));
         tag(MalumTags.ItemTags.SCYTHES_COMMON).add(MaledictItems.INCURSUS_BLADE.get());
         // 1.20.1 还额外写了出站 forge:scythe 给别的 mod 读；1.21.1 没有 forge 命名空间，NeoForge 21.1 的
         // Tags.Items 里也没有 SCYTHE（没有 c:scythe 等价物），所以只保留入站 malum:scythe 那条 1:1 搬运。

@@ -38,6 +38,8 @@ public final class SoulEchoRenderer extends EntityRenderer<SoulEchoEntity> {
         // Living renderers read the body's rotation themselves; compensate so the anchor keeps its facing.
         float bodyYaw = Mth.rotLerp(partialTick, body.yBodyRotO, body.yBodyRot);
         pose.mulPose(Axis.YP.rotationDegrees(bodyYaw - echo.getYRot()));
+        if (net.neoforged.fml.ModList.get().isLoaded("irons_spellbooks"))
+            buffers = org.brahypno.maledict.compat.irons.DenialSurface.colored(buffers);
         renderBody(body, yaw, partialTick, pose, buffers, alpha);
         pose.popPose();
     }

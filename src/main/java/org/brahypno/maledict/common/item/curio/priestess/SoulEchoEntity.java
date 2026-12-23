@@ -1,5 +1,7 @@
 package org.brahypno.maledict.common.item.curio.priestess;
 
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -67,6 +69,11 @@ public final class SoulEchoEntity extends LivingEntity {
             SynchedEntityData.defineId(SoulEchoEntity.class, EntityDataSerializers.INT);
 
     private UUID targetUuid;
+    private static final EntityDataAccessor<Float> ANGLE =
+            SynchedEntityData.defineId(SoulEchoEntity.class, EntityDataSerializers.FLOAT);
+    private UUID disjunctionCaster;
+    private float transfer = 1;
+    boolean pausesAi;
     private TagKey<DamageType> forwardedDamage = MaledictTags.SOUL_ECHO_FORWARDED;
     private boolean forwarding;
     private AttributeMap bodyAttributes;
@@ -82,6 +89,7 @@ public final class SoulEchoEntity extends LivingEntity {
         super.defineSynchedData(builder);
         builder.define(WIDTH, 0.6F);
         builder.define(HEIGHT, 1.8F);
+        builder.define(ANGLE, Float.NaN);
         builder.define(EXPIRES, 0L);
         builder.define(BODY_ID, -1);
     }
@@ -130,7 +138,7 @@ public final class SoulEchoEntity extends LivingEntity {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide() || forwarding || remainingTicks() == 0 || amount <= 0
-                || !source.is(forwardedDamage)) return false;
+                || (isDisjunction() ? source.getEntity() == null : !source.is(forwardedDamage))) return false;
         LivingEntity target = body();
         if (target == null || !target.isAlive()) {
             discard();
@@ -140,7 +148,9 @@ public final class SoulEchoEntity extends LivingEntity {
         forwarding = true;
         try {
             target.invulnerableTime = 0;
-            return target.hurt(source, amount);
+            boolean full = disjunctionCaster != null
+                    && org.brahypno.maledict.compat.irons.Denial.inside(disjunctionCaster, target);
+            return target.hurt(source, full ? amount : amount * transfer);
         } finally {
             forwarding = false;
             cooldown.restore(target);
@@ -417,6 +427,7 @@ public final class SoulEchoEntity extends LivingEntity {
 
     @Override
     public void tick() {
+        if (isDisjunction() && body() != null) follow(body());
         // 不调用 super.tick()：LivingEntity 的 baseTick 会照着转发给本体的空气/燃烧/冻结值再 tick 一遍，
         // 等于把本体的这些计时器推两倍。效果表本身用的是自己的字段（空的），不会双 tick，但代价为零；
         // 回声这里要跑的只有存活期限与本体校验。
@@ -452,5 +463,25 @@ public final class SoulEchoEntity extends LivingEntity {
     public void remove(RemovalReason reason) {
         super.remove(reason);
         if (!level().isClientSide()) SoulDisplacementEvents.forget(this);
+    }
+
+    void disjoin(LivingEntity caster, int duration, float transfer, boolean legendary) {
+        disjunctionCaster = caster.getUUID();
+        this.transfer = transfer;
+        pausesAi = legendary;
+        entityData.set(EXPIRES, level().getGameTime() + duration);
+        entityData.set(ANGLE, caster.getYRot() * Mth.DEG_TO_RAD);
+        follow(body());
+    }
+
+    public boolean isDisjunction() {return !Float.isNaN(entityData.get(ANGLE));}
+
+    public static Vec3 offset(LivingEntity target, float angle) {
+        double distance = target.getBbWidth() + 0.85;
+        return new Vec3(-Math.cos(angle) * distance, 0, -Math.sin(angle) * distance);
+    }
+
+    private void follow(LivingEntity target) {
+        setPos(target.position().add(offset(target, entityData.get(ANGLE))));
     }
 }
