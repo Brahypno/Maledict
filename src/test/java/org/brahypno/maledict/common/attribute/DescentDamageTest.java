@@ -12,6 +12,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.Difficulty;
+import org.brahypno.maledict.common.entity.demiurge.DemiurgeDifficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -37,6 +39,19 @@ public final class DescentDamageTest {
             Cow victim = cow(helper, row[1]);
             hit(helper, victim, victim.damageSources().mobAttack(attacker), 10, row[2]);
         }
+        // Demiurge outgoing damage must be scaled exactly once, even against players.
+        equal(helper, 0, DemiurgeDifficulty.damage(10, Difficulty.PEACEFUL), "Peaceful");
+        equal(helper, 5, DemiurgeDifficulty.damage(10, Difficulty.EASY), "Easy");
+        equal(helper, 10, DemiurgeDifficulty.damage(10, Difficulty.NORMAL), "Normal");
+        equal(helper, 15, DemiurgeDifficulty.damage(10, Difficulty.HARD), "Hard");
+        Cow boss = cow(helper, 0);
+        var original = boss.damageSources().mobAttack(boss);
+        var scaled = DemiurgeDifficulty.source(original);
+        var target = player(helper);
+        helper.assertTrue(scaled.typeHolder() == original.typeHolder() && scaled.getEntity() == boss
+                        && scaled.getDirectEntity() == boss, "Preserve damage attribution");
+        equal(helper, 15, scaled.type().scaling().getScalingFunction().scaleDamage(
+                scaled, target, 15, Difficulty.HARD), "Player must not apply difficulty twice");
         checkFallenHealing(helper);
         helper.succeed();
     }

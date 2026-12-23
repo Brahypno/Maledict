@@ -1,6 +1,5 @@
 package org.brahypno.maledict.common.item.weapon.incursus;
 
-import com.sammy.malum.core.handlers.enchantment.AscensionHandler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import com.sammy.malum.common.item.spirit.ISpiritAffiliatedItem;
@@ -34,7 +33,36 @@ import team.lodestar.lodestone.helpers.DamageTypeHelper;
 import team.lodestar.lodestone.helpers.RandomHelper;
 import team.lodestar.lodestone.helpers.SoundHelper;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 public final class IncursusBladeEnchantments {
+    private static final int ASCENSION_TICKS = 80;
+    private static final Map<ServerPlayer, JumpWindow> JUMPS = new WeakHashMap<>();
+
+    // The same Malum effect can be granted by other weapons. Bind jumps to this hit and effect instance.
+    private record JumpWindow(MobEffectInstance effect, int expires, int lastJump) {}
+
+    public static boolean tryAirJump(ServerPlayer player) {
+        JumpWindow window = JUMPS.get(player);
+        if (window == null || player.tickCount >= window.expires()
+                || player.getEffect(MalumMobEffects.ASCENSION) != window.effect()) {
+            JUMPS.remove(player);
+            return false;
+        }
+        if (window.lastJump() == player.tickCount || !canAirJump(player)) return false;
+        JUMPS.put(player, new JumpWindow(window.effect(), window.expires(), player.tickCount));
+        player.resetFallDistance();
+        return true;
+    }
+
+    public static boolean canAirJump(Player player) {
+        return player.isAlive() && !player.onGround() && !player.getAbilities().flying
+                && !player.isSpectator() && !player.isPassenger() && !player.isFallFlying()
+                && !player.isInWater() && !player.isInLava() && !player.onClimbable()
+                && player.hasEffect(MalumMobEffects.ASCENSION);
+    }
+
     private static final float THROWN_DAMAGE_MULTIPLIER = 1.5f;
     private static final float ASCENSION_DAMAGE_MULTIPLIER = 1.25f;
 
@@ -83,12 +111,9 @@ public final class IncursusBladeEnchantments {
     }
 
     public static void triggerAscension(Level level, Player player, InteractionHand hand, ItemStack stack) {
-        boolean enhanced = isEnhanced(player);
         player.resetFallDistance();
-        if (level.isClientSide()){
-            AscensionHandler.triggerAscension(level, player, hand, stack);
-        }else {
-            performAscensionAttack(level, player, stack, enhanced);
+        if (!level.isClientSide()) {
+            performAscensionAttack(level, player, stack, isEnhanced(player));
         }
 
         if (!player.isCreative()){
@@ -146,7 +171,11 @@ public final class IncursusBladeEnchantments {
             }
         }
         if (hitAnything){
-            player.addEffect(new MobEffectInstance(MalumMobEffects.ASCENSION, 80, 0));
+            var effect = MalumMobEffects.ASCENSION;
+            player.addEffect(new MobEffectInstance(effect, ASCENSION_TICKS, 0));
+            if (player instanceof ServerPlayer server && player.hasEffect(effect)) {
+                JUMPS.put(server, new JumpWindow(player.getEffect(effect), player.tickCount + ASCENSION_TICKS, -1));
+            }
         }
 
         Vec3 particlePosition = player.position().add(0.0, player.getBbHeight() * 0.75, 0.0);

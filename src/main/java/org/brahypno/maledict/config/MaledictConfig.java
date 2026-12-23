@@ -60,6 +60,9 @@ public final class MaledictConfig {
     public static final ModConfigSpec.DoubleValue LUMENFALL_SPREAD_RADIANCE_STRENGTH;
     public static final ModConfigSpec.DoubleValue LUMENFALL_RELEASE_RADIANCE_STRENGTH;
     public static final ModConfigSpec.DoubleValue LUMENFALL_RELEASE_RADIANCE_RADIUS;
+    public static final ModConfigSpec.DoubleValue DEMIURGE_EASY_DAMAGE_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue DEMIURGE_NORMAL_DAMAGE_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue DEMIURGE_HARD_DAMAGE_MULTIPLIER;
     public static final ModConfigSpec.DoubleValue DEMIURGE_CHARGE_DAMAGE;
     public static final ModConfigSpec.DoubleValue DEMIURGE_LASER_DAMAGE;
     public static final ModConfigSpec.DoubleValue DEMIURGE_RAIN_DAMAGE;
@@ -299,6 +302,12 @@ public final class MaledictConfig {
                 .comment("Per-hit cap before armor, as a fraction of max HP. 0.03 means 3%.")
                 .defineInRange("baseDamageCapFraction", 0.03D, 0.0D, 1.0D);
         DEMIURGE_INCOMING_DAMAGE = new BossDamageLimitConfig(builder);
+        DEMIURGE_EASY_DAMAGE_MULTIPLIER = builder.comment("Outgoing damage multiplier on Easy.")
+                .defineInRange("easyDamageMultiplier", 0.5D, 0.0D, 100.0D);
+        DEMIURGE_NORMAL_DAMAGE_MULTIPLIER = builder.comment("Outgoing damage multiplier on Normal.")
+                .defineInRange("normalDamageMultiplier", 1.0D, 0.0D, 100.0D);
+        DEMIURGE_HARD_DAMAGE_MULTIPLIER = builder.comment("Outgoing damage multiplier on Hard.")
+                .defineInRange("hardDamageMultiplier", 1.5D, 0.0D, 100.0D);
         DEMIURGE_CHARGE_DAMAGE = builder.comment("Base charge damage before the world difficulty multiplier.")
                                         .defineInRange("chargeDamage", 7.0D, 0.0D, 10000.0D);
         DEMIURGE_LASER_DAMAGE = builder.comment("Base damage per laser pulse before the world difficulty multiplier.")

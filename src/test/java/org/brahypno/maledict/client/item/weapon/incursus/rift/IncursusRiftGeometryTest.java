@@ -1,6 +1,7 @@
 package org.brahypno.maledict.client.item.weapon.incursus.rift;
 
 import net.minecraft.world.phys.Vec3;
+import org.brahypno.maledict.client.item.weapon.incursus.rift.patterns.AscensionSpinPattern;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,7 +15,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class IncursusRiftGeometryTest {
     @Test
-    void petalShapeIsStableAndInsideTheAuthoredRanges() {
+    void petalAndSpinShapesStayInsideTheAuthoredRanges() {
+        var spin = new AscensionSpinPattern(1L, new Vec3(0, 0, 1), 0, false, 0.95F).generate();
+        assertEquals(48, spin.size());
+        for (int layer = 0; layer < 3; layer++) {
+            RiftStroke first = spin.get(layer * 16);
+            assertEquals(1.75 + layer * 0.5, first.offset().horizontalDistance(), 1.0E-6);
+            assertEquals(-0.8 + layer * 0.32, first.offset().y, 1.0E-6);
+            assertEquals(2 * layer, first.startTick(), 1.0E-6);
+            assertEquals(0.08 + layer * 0.06, first.velocity().y, 1.0E-6);
+            assertEquals(5 + layer, first.lifetimeTicks(), 1.0E-6);
+        }
+        assertEquals(7.0F, spin.getLast().startTick());
+
         long seed = IncursusRiftGeometry.petalSeed(42L, 3);
         assertEquals(seed, IncursusRiftGeometry.petalSeed(42L, 3));
         for (int salt = 1; salt <= 8; salt++) {

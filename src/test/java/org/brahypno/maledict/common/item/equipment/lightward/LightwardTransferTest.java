@@ -21,6 +21,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.brahypno.changelib.DamageHelper.DamageRequestEvent;
+import org.brahypno.changelib.DamageHelper.attribute.AttributeChargeScaling;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeAttack;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusSwingReach;
@@ -57,7 +58,19 @@ public final class LightwardTransferTest {
         Fixture bare = fixture(helper, arena, false);
         ItemStack blade = bare.player().getMainHandItem();
         blade.setDamageValue(blade.getMaxDamage() - 2);
-        IncursusBladeAttack.perform(bare.player());
+        bare.player().charge = 0.5F;
+        List<DamageRequestEvent> halfCharge = new ArrayList<>();
+        Consumer<DamageRequestEvent> capture = event -> {
+            if (event.attribute() != null && event.target() == bare.pet()) halfCharge.add(event);
+        };
+        NeoForge.EVENT_BUS.addListener(capture);
+        try {
+            IncursusBladeAttack.perform(bare.player());
+        } finally {
+            NeoForge.EVENT_BUS.unregister(capture);
+        }
+        helper.assertTrue(freezeRequests(halfCharge) == 1 && Math.abs(freezeAmount(halfCharge) - 3.2F) < 0.01F,
+                          "Half charge must apply 40% of the 8-point freeze channel");
         helper.assertTrue(LightwardSet.isBroken(blade), "The last melee hit consumes one durability");
         float barePetLoss = bare.petBefore() - bare.pet().getHealth();
         float bareMasterLoss = bare.masterBefore() - bare.master().getHealth();
@@ -110,6 +123,8 @@ public final class LightwardTransferTest {
         helper.assertTrue(masterHits.get(0).getSource().is(MalumDamageTypes.SCYTHE_MELEE),
                           "The master's main hit must be the blade's own SCYTHE_MELEE hit: "
                           + masterHits.get(0).getSource().getMsgId());
+        helper.assertTrue(masterHits.getFirst().getSource().is(AttributeChargeScaling.PLAYER_MELEE),
+                          "Scythe melee must participate in ChangeLib attack charge scaling");
         helper.assertTrue(!petHits.isEmpty() && petHits.get(0).getAmount() == masterHits.get(0).getAmount(),
                           "Both must be asked for the same damage value: pet=" + amounts(petHits)
                           + ", master=" + amounts(masterHits));
@@ -285,13 +300,15 @@ public final class LightwardTransferTest {
     }
 
     private static final class SwingPlayer extends FakePlayer {
+        private float charge = 1.0F;
+
         SwingPlayer(ServerLevel level) {
             super(level, new GameProfile(UUID.randomUUID(), "LightwardTransferTest"));
         }
 
         @Override
         public float getAttackStrengthScale(float partialTick) {
-            return 1.0F;
+            return charge;
         }
     }
 

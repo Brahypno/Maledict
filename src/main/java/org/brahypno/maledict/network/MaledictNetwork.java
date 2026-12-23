@@ -104,8 +104,9 @@ public final class MaledictNetwork {
      * <p>19 -> 20: 新增兽性爪痕、堕落裂纹、神侵黑洞及弓箭尾迹与穿墙同步。
      * <p>20 -> 21: 召唤印记的仪式阵与成功凝实同步。
      * <p>21 -> 22: 灵肉析离、腐枯侵蚀与驱役血肉的特效同步。
+     * <p>22 -> 23: 飞腾空中连跳请求与确认。
      */
-    private static final String PROTOCOL = "22";
+    private static final String PROTOCOL = "23";
 
     /**
      * 隐藏锋刃裂隙的广播半径；与客户端 {@code IncursusRiftClientManager} 的绘制视距保持一致。
@@ -119,6 +120,7 @@ public final class MaledictNetwork {
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar(PROTOCOL);
+        registrar.playBidirectional(AscensionJumpPacket.TYPE, AscensionJumpPacket.CODEC, AscensionJumpPacket::handle);
         registrar.playToClient(DisjunctionPacket.TYPE, DisjunctionPacket.CODEC, DisjunctionPacket::handle);
         registrar.playToClient(ErosionPacket.TYPE, ErosionPacket.CODEC, ErosionPacket::handle);
         registrar.playToClient(InvocationPacket.TYPE, InvocationPacket.CODEC, InvocationPacket::handle);
@@ -479,5 +481,9 @@ public final class MaledictNetwork {
     public static void disjunction(LivingEntity caster, LivingEntity target, int duration) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster,
                 new DisjunctionPacket(caster.getId(), target.getId(), caster.level().getGameTime(), duration));
+    }
+
+    public static void requestAscensionJump() {
+        PacketDistributor.sendToServer(new AscensionJumpPacket());
     }
 }

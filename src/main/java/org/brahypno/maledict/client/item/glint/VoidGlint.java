@@ -32,7 +32,7 @@ import java.io.IOException;
 import java.util.Set;
 
 @EventBusSubscriber(modid = Maledict.MODID, value = Dist.CLIENT)
-public final class VoidGlint extends RenderStateShard {
+public final class VoidGlint {
     private static final String PREVIEW_TAG = "maledict:void_glint";
     private static final ResourceLocation SHADER_ID = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "void_glint");
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -42,9 +42,6 @@ public final class VoidGlint extends RenderStateShard {
             .add("UV0", VertexFormatElement.UV0)
             .add("UV1", VertexFormatElement.UV1)
             .add("UV2", VertexFormatElement.UV2).build();
-    private static final ShaderStateShard SHADER_STATE = new ShaderStateShard(VoidGlint::shaderForDraw);
-    private static final RenderType MAIN = overlay("maledict_void_glint", MAIN_TARGET);
-    private static final RenderType ITEM_ENTITY = overlay("maledict_void_glint_item_entity", ITEM_ENTITY_TARGET);
     private static ShaderInstance shader;
 
     @SubscribeEvent
@@ -75,7 +72,7 @@ public final class VoidGlint extends RenderStateShard {
         if (buffers != standard.bufferSource() && buffers != standard.outlineBufferSource()) {
             return null;
         }
-        RenderType glint = base == Sheets.translucentItemSheet() ? ITEM_ENTITY : MAIN;
+        RenderType glint = base == Sheets.translucentItemSheet() ? GlintState.ITEM_ENTITY : GlintState.MAIN;
         VertexConsumer overlay = buffers.getBuffer(glint);
         return new VoidGlintVertexConsumer(buffers.getBuffer(base), overlay);
     }
@@ -89,12 +86,12 @@ public final class VoidGlint extends RenderStateShard {
 
     @SubscribeEvent
     public static void registerBuffers(RegisterRenderBuffersEvent event) {
-        event.registerRenderBuffer(MAIN);
-        event.registerRenderBuffer(ITEM_ENTITY);
+        event.registerRenderBuffer(GlintState.MAIN);
+        event.registerRenderBuffer(GlintState.ITEM_ENTITY);
     }
     public static void endBatch(MultiBufferSource.BufferSource buffers) {
-        buffers.endBatch(MAIN);
-        buffers.endBatch(ITEM_ENTITY);
+        buffers.endBatch(GlintState.MAIN);
+        buffers.endBatch(GlintState.ITEM_ENTITY);
     }
 
     private static ShaderInstance shaderForDraw() {
@@ -104,18 +101,6 @@ public final class VoidGlint extends RenderStateShard {
         return shader;
     }
 
-    private static RenderType overlay(String name, OutputStateShard target) {
-        return RenderType.create(name, FORMAT, VertexFormat.Mode.QUADS, 256, false, false,
-                RenderType.CompositeState.builder()
-                        .setShaderState(SHADER_STATE)
-                        .setTextureState(BLOCK_SHEET)
-                        .setOutputState(target)
-                        .setDepthTestState(EQUAL_DEPTH_TEST)
-                        .setWriteMaskState(COLOR_WRITE)
-                        .setCullState(NO_CULL)
-                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                        .createCompositeState(false));
-    }
 
     // Forge subscribes this class before registries are populated. Resolve Sheets on first use in the renderer.
     private static final class BlockAtlasTypes {
@@ -127,7 +112,29 @@ public final class VoidGlint extends RenderStateShard {
                 NeoForgeRenderTypes.ITEM_UNSORTED_UNLIT_TRANSLUCENT.get());
     }
 
-    private VoidGlint() {
-        super("maledict_void_glint", () -> {}, () -> {});
+    // Registering the event subscriber must not initialize RenderStateShard during mod loading.
+    private static final class GlintState extends RenderStateShard {
+        private static final ShaderStateShard SHADER_STATE = new ShaderStateShard(VoidGlint::shaderForDraw);
+        private static final RenderType MAIN = overlay("maledict_void_glint", MAIN_TARGET);
+        private static final RenderType ITEM_ENTITY = overlay("maledict_void_glint_item_entity", ITEM_ENTITY_TARGET);
+
+        private static RenderType overlay(String name, OutputStateShard target) {
+            return RenderType.create(name, FORMAT, VertexFormat.Mode.QUADS, 256, false, false,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(SHADER_STATE)
+                            .setTextureState(BLOCK_SHEET)
+                            .setOutputState(target)
+                            .setDepthTestState(EQUAL_DEPTH_TEST)
+                            .setWriteMaskState(COLOR_WRITE)
+                            .setCullState(NO_CULL)
+                            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                            .createCompositeState(false));
+        }
+
+        private GlintState() {
+            super("maledict_void_glint", () -> {}, () -> {});
+        }
     }
+
+    private VoidGlint() {}
 }

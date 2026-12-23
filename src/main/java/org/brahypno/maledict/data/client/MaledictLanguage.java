@@ -1832,6 +1832,9 @@ public final class MaledictLanguage extends LanguageProvider {
         addLocalized("maledict.config.option.pillarRiseDamage", "石柱升起基础伤害", "Base Pillar Rise Damage");
         addLocalized("maledict.config.option.pillarExplosionDamage", "石柱爆炸基础伤害", "Base Pillar Explosion Damage");
         addLocalized("maledict.config.option.pillarEmpoweredDamage", "强化石柱爆炸基础伤害", "Base Empowered Pillar Damage");
+        addLocalized("maledict.config.option.easyDamageMultiplier", "简单难度攻击倍率", "Easy Outgoing Damage Multiplier");
+        addLocalized("maledict.config.option.normalDamageMultiplier", "普通难度攻击倍率", "Normal Outgoing Damage Multiplier");
+        addLocalized("maledict.config.option.hardDamageMultiplier", "困难难度攻击倍率", "Hard Outgoing Damage Multiplier");
         addLocalized("maledict.config.option.pillarHealth", "石柱生命值", "Pillar Health");
         addLocalized("maledict.config.option.baseMaxHealth", "基础最大生命值", "Base Max HP");
         addLocalized("maledict.config.option.baseDamageCapFraction", "基础单击限伤比例", "Base Per-Hit Cap Fraction");

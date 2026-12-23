@@ -1,5 +1,7 @@
 package org.brahypno.maledict.data.tags;
 
+import com.sammy.malum.registry.common.MalumDamageTypes;
+import org.brahypno.changelib.DamageHelper.attribute.AttributeChargeScaling;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -38,6 +40,7 @@ public final class MaledictDamageTypeTags extends TagsProvider<DamageType> {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
+        tag(AttributeChargeScaling.PLAYER_MELEE).add(MalumDamageTypes.SCYTHE_MELEE);
         var forwarded = tag(MaledictTags.SOUL_ECHO_FORWARDED).addTag(C_IS_MAGIC);
         for (String school : List.of("blood", "eldritch", "ender", "evocation", "fire", "holy", "ice", "lightning", "nature")) {
             forwarded.addOptionalTag(ResourceLocation.fromNamespaceAndPath("irons_spellbooks", school + "_magic"));
