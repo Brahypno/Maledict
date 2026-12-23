@@ -14,6 +14,7 @@ import org.brahypno.maledict.Maledict;
 
 import java.util.List;
 
+@AutoSpellConfig
 public final class DenialSpell extends AbstractSpell {
     static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "denial_of_creation");
     private final DefaultConfig config = new DefaultConfig().setSchoolResource(Transcendence.ID)

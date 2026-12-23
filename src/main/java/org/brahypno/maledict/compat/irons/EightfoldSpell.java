@@ -16,6 +16,7 @@ import net.minecraftforge.api.distmarker.Dist;
 
 import java.util.List;
 
+@AutoSpellConfig
 public final class EightfoldSpell extends AbstractSpell {
     static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("maledict", "eightfold_manifestation");
     static final String CONFIG_KEY = "key.maledict.crown";

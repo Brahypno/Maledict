@@ -25,9 +25,11 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.EntityAttributeModificationEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.erosion.Erosion;
 import org.brahypno.maledict.common.item.codex.LightfallCodexItem;
@@ -36,6 +38,9 @@ import top.theillusivec4.curios.api.SlotContext;
 import java.util.UUID;
 
 public final class Transcendence {
+    public static final boolean MODERN = ModList.get().getModContainerById("irons_spellbooks")
+            .map(mod -> mod.getModInfo().getVersion().compareTo(new DefaultArtifactVersion("1.20.1-3.15.0")) >= 0)
+            .orElse(false);
     static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "transcendence");
 
     private static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(ForgeRegistries.ATTRIBUTES, Maledict.MODID);
@@ -50,6 +55,7 @@ public final class Transcendence {
     }
 
     public static Item createCodex() {
+        if (!MODERN) return new LegacyIrons.Codex(POWER);
         return new SpellBook(5, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)) {
             @Override
             public boolean canEquipFromUse(SlotContext context, ItemStack stack) {
@@ -75,23 +81,28 @@ public final class Transcendence {
         }));
 
         var schools = DeferredRegister.create(SchoolRegistry.SCHOOL_REGISTRY_KEY, Maledict.MODID);
-        schools.register(ID.getPath(), () -> new SchoolType(ID,
-                TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "ingots/lumenfall_bismuth")),
-                Component.translatable("school.maledict.transcendence").withStyle(s -> s.withColor(0xD4EEFF)),
-                POWER, resist, () -> SoundEvents.AMETHYST_BLOCK_CHIME, MaledictDamageTypes.TRANSCENDENCE));
+        schools.register(ID.getPath(), () -> {
+            var focus = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "ingots/lumenfall_bismuth"));
+            var name = Component.translatable("school.maledict.transcendence").withStyle(s -> s.withColor(0xD4EEFF));
+            if (!MODERN) return LegacyIrons.school(focus, name, POWER, resist);
+            return new SchoolType(ID, focus, name, POWER, resist,
+                    () -> SoundEvents.AMETHYST_BLOCK_CHIME, MaledictDamageTypes.TRANSCENDENCE);
+        });
         schools.register(bus);
         var spells = DeferredRegister.create(SpellRegistry.SPELL_REGISTRY_KEY, Maledict.MODID);
         spells.register("disjunction", DisjunctionSpell::new);
         spells.register("abandon_body", AbandonBodySpell::new);
-        spells.register("somatic_discord", () -> new DissolutionSpell(false));
-        spells.register("material_dissolution", () -> new DissolutionSpell(true));
-        spells.register("command_flesh", CommandFleshSpell::new);
+        spells.register("somatic_discord", DissolutionSpell.SomaticDiscord::new);
+        spells.register("material_dissolution", DissolutionSpell.MaterialDissolution::new);
+        if (MODERN) {
+            spells.register("command_flesh", CommandFleshSpell::new);
+            FleshSummon.register(bus);
+        }
         spells.register("eightfold_manifestation", EightfoldSpell::new);
         spells.register("denial_of_creation", DenialSpell::new);
         spells.register(bus);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(Denial.class);
         EightfoldSpell.register(bus);
-        FleshSummon.register(bus);
         Erosion.register();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (io.redspace.ironsspellbooks.api.events.SpellOnCastEvent event) -> Erosion.action(event.getEntity()));

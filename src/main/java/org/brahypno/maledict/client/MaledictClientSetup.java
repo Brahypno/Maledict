@@ -21,6 +21,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.compat.irons.FleshSummon;
+import org.brahypno.maledict.compat.irons.Transcendence;
 import org.brahypno.maledict.client.combat.vitals.DelayedVitalsOverlay;
 import org.brahypno.maledict.client.config.MaledictConfigScreen;
 import org.brahypno.maledict.client.erosion.ErosionLayer;
@@ -171,7 +172,7 @@ public final class MaledictClientSetup {
         event.registerEntityRenderer(MaledictEntities.OSSIFEROUS.get(), OssiferousRenderer::new);
         event.registerEntityRenderer(MaledictEntities.BONE_ARROW.get(), OssiferousRenderer.Arrow::new);
         event.registerEntityRenderer(MaledictEntities.PROLIFERANT.get(), ProliferantRenderer::new);
-        if (ModList.get().isLoaded("irons_spellbooks")) {
+        if (ModList.get().isLoaded("irons_spellbooks") && Transcendence.MODERN) {
             event.registerEntityRenderer(FleshSummon.MELEE.get(), ProliferantRenderer::new);
             event.registerEntityRenderer(FleshSummon.RANGED.get(), OssiferousRenderer::new);
         }

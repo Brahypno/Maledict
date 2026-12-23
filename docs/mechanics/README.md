@@ -5,6 +5,7 @@
 
 | 页面 | 内容 |
 | --- | --- |
+| [command-flesh.md](command-flesh.md) | 铁魔法版本要求、驱役血肉的召唤数量与法强成长 |
 | [eightfold-manifestation.md](eightfold-manifestation.md) | 八重显现的精魂组合、主冠与触发规则 |
 | [blighted-spawns.md](blighted-spawns.md) | 腐枯界各群系的怪物权重与生成条件 |
 | [proliferant.md](proliferant.md) | 增生者的异变、自然生成与同类吞噬 |

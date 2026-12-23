@@ -5,6 +5,7 @@ import com.sammy.malum.core.handlers.SoulWardHandler;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
+import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
@@ -19,6 +20,7 @@ import org.brahypno.maledict.common.effect.AbandonBody;
 
 import java.util.List;
 
+@AutoSpellConfig
 public final class AbandonBodySpell extends AbstractSpell {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "abandon_body");
     private static final int WARD_COST = 2;

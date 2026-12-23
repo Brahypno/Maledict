@@ -3,6 +3,7 @@ package org.brahypno.maledict.compat.irons;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
+import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
@@ -26,6 +27,7 @@ import org.brahypno.maledict.common.item.curio.priestess.SoulEchoEntity;
 import java.util.ArrayList;
 import java.util.List;
 
+@AutoSpellConfig
 public final class DisjunctionSpell extends AbstractSpell {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "disjunction");
     private final DefaultConfig config = new DefaultConfig().setSchoolResource(Transcendence.ID)
