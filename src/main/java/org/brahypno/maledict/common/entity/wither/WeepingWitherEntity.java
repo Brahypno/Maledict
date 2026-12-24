@@ -139,6 +139,12 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
     public final boolean ownsLedgerHealth(LedgerHealth candidate) {return candidate == vitality;}
 
     @Override
+    public void onRemovedFromWorld() {
+        super.onRemovedFromWorld();
+        vitality.releaseOnRemoval();
+    }
+
+    @Override
     public float ledgerHealthFloor() {return isReforming() ? 1.0F : 0.0F;}
 
     @Override

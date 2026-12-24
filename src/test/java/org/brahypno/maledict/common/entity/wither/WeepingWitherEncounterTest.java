@@ -53,6 +53,7 @@ import org.brahypno.maledict.common.realm.reliquary.InvertedReliquaryPiece;
 import org.brahypno.maledict.common.realm.reliquary.ReliquaryEvents;
 import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictEntities;
+import org.brahypno.changelib.HealthHelper.HealthLedgerProbe;
 import org.brahypno.maledict.registry.MaledictItems;
 
 import java.util.UUID;
@@ -288,6 +289,10 @@ public final class WeepingWitherEncounterTest {
             try {
                 helper.assertTrue(explosions.get() == 1, "Saving and the final death do not replay the revival explosion");
                 encounter.get().discard();
+                // The removed entity alone cannot show whether its world record survived.
+                helper.assertTrue(!HealthLedgerProbe.hasStoredRecord(HealthLedgerProbe.ledger(realm),
+                        MaledictEntities.WEEPING_WITHER.getId(), encounter.get().getUUID()),
+                        "Final wither removal deletes the ledger record");
                 blastTarget.get().discard();
                 outsideTarget.get().discard();
                 helper.succeed();

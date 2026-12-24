@@ -184,7 +184,17 @@ public final class FirstVicissitudeEntityTest {
                               && loaded.getVitalityMaximum() == 1500, "Real entity reload must retain both wounds and its captured pool");
             loaded.heal(100);
             helper.assertTrue(loaded.getHealth() == 1500, "Authoritative healing must reach 1500 despite the vanilla attribute cap");
-            loaded.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            loaded.kill();
+            helper.runAtTickTime(3, loaded::kill);
+            helper.runAtTickTime(4, () -> {
+                loaded.kill();
+                helper.assertTrue(loaded.isDeadOrDying() && loaded.hasSavedVitality(helper.getLevel()),
+                        "The death sequence still owns the pool");
+                loaded.remove(Entity.RemovalReason.KILLED);
+                helper.assertTrue(loaded.isRemoved() && !loaded.hasSavedVitality(helper.getLevel()),
+                        "Final Vicissitude removal deletes the ledger record");
+                helper.succeed();
+            });
 
             FirstVicissitudeBossEntity existing = MaledictEntities.FIRST_VICISSITUDE.get().create(helper.getLevel());
             existing.readAdditionalSaveData(setup);
@@ -218,7 +228,6 @@ public final class FirstVicissitudeEntityTest {
                               + shrunken.getHealth() + "/" + shrunken.getVitalityMaximum());
             shrunken.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
             attacker.discard();
-            helper.succeed();
         });
     }
 

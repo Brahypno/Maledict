@@ -5,6 +5,8 @@
 
 ## 权威池
 
+第一化身、巨匠、腐枯凋灵与[空冕者](hollow-crowned.md)在卸载区块或跨维度时解除旧实例的绑定，保留账本记录。重聚和死亡动画期间仍需读取血量。死亡完成或实体被永久丢弃时删除对应记录。
+
 - 三个 Boss 都使用 ChangeLib 的世界 `HealthLedger` 作为唯一权威。第一化身和巨匠继承 `LedgerBoss`，腐枯凋灵保留原版父类并通过 `LedgerHealth.Owner` 接入。
 - 第一化身与巨匠的生命池在**首次加入世界**时捕获一次：取「难度表上限」与「当时的 `MAX_HEALTH` 最终值」
   的**较大值**（`LedgerBoss.initialVitalityMaximum`）。难度表是地板，

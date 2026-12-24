@@ -630,6 +630,10 @@ public final class DemiurgeAwakeningTest {
                                    .mapToInt(drop -> drop.getItem().getCount()).sum() == 1,
                               "A real death must drop exactly one Fragment of Light next to the statue");
             drops.forEach(ItemEntity::discard);
+            helper.assertTrue(victim.hasSavedVitality(level), "Keep the pool through the death animation");
+            victim.remove(Entity.RemovalReason.KILLED);
+            helper.assertTrue(victim.isRemoved() && !victim.hasSavedVitality(level),
+                    "Final statue removal deletes the ledger record");
             verifyIncursusDamage(helper, scene, incursusFixturePosition);
             helper.succeed();
         });
