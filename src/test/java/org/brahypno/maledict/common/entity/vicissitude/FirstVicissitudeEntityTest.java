@@ -190,8 +190,15 @@ public final class FirstVicissitudeEntityTest {
                 loaded.kill();
                 helper.assertTrue(loaded.isDeadOrDying() && loaded.hasSavedVitality(helper.getLevel()),
                         "The death sequence still owns the pool");
-                loaded.remove(Entity.RemovalReason.KILLED);
-                helper.assertTrue(loaded.isRemoved() && !loaded.hasSavedVitality(helper.getLevel()),
+                var dying = loaded.saveWithoutId(new CompoundTag());
+                dying.remove("LedgerBossDeathHandled");
+                loaded.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+                var resumed = MaledictEntities.FIRST_VICISSITUDE.get().create(helper.getLevel());
+                resumed.load(dying);
+                helper.assertTrue(helper.getLevel().addFreshEntity(resumed) && resumed.getHealth() == 0,
+                        "A confirmed death survives unloading without relying on the entity death flag");
+                resumed.remove(Entity.RemovalReason.KILLED);
+                helper.assertTrue(resumed.isRemoved() && !resumed.hasSavedVitality(helper.getLevel()),
                         "Final Vicissitude removal deletes the ledger record");
                 helper.succeed();
             });

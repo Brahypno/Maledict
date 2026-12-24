@@ -19,6 +19,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -217,6 +218,10 @@ public final class WeepingWitherEncounterTest {
             saved.putShort("DeathTime", (short) 19);
             wither.setPose(Pose.DYING);
             wither.readAdditionalSaveData(saved);
+            wither.setRemoved(RemovalReason.KILLED);
+            wither.discard();
+            helper.assertTrue(!wither.isRemoved() && realm.getEntity(wither.getUUID()) == wither
+                    && wither.getHealth() == 1, "Reformation never authorizes forced removal");
             helper.assertTrue(wither.isReforming() && wither.deathTime == 0 && wither.getPose() == Pose.STANDING,
                               "A saved reformation clears stale DeathTime and pose while retaining its remaining duration");
             // Simulate a zero-health animation state arriving before the next normal entity tick.
@@ -339,7 +344,7 @@ public final class WeepingWitherEncounterTest {
                                               && level.getBlockState(base.above(2).relative(across, offset)).isAir(),
                                               "Summoning consumes all three crossbar stones and all three skulls");
                         }
-                        spawned.get(0).discard();
+                        releaseFixture(spawned.get(0));
                     }
                 }
             }
@@ -458,6 +463,13 @@ public final class WeepingWitherEncounterTest {
         return target;
     }
 
+    private static void releaseFixture(WeepingWitherEntity target) {
+        // Live owners reject discard. Unload the fixture before deleting its test-only record.
+        target.remove(RemovalReason.UNLOADED_TO_CHUNK);
+        HealthLedgerProbe.forget(HealthLedgerProbe.ledger((ServerLevel) target.level()),
+                MaledictEntities.WEEPING_WITHER.getId(), target.getUUID());
+    }
+
     private static WeepingWitherEntity damageTarget(GameTestHelper helper) {
         var target = MaledictEntities.WEEPING_WITHER.get().create(helper.getLevel());
         target.setNoAi(true);
@@ -496,7 +508,7 @@ public final class WeepingWitherEncounterTest {
                 }
             }
             finally {
-                target.discard();
+                releaseFixture(target);
             }
         }
         var scaled = damageTarget(helper);
@@ -511,7 +523,7 @@ public final class WeepingWitherEncounterTest {
                               + scaled.getMaxHealth() + ", pool=" + scaled.getVitalityMaximum());
         }
         finally {
-            scaled.discard();
+            releaseFixture(scaled);
         }
         for (int level : new int[]{0, 7, 11}) {
             var target = damageTarget(helper);
@@ -530,7 +542,7 @@ public final class WeepingWitherEncounterTest {
                                   "An external setter or direct death call cannot turn a positive pool into a kill");
             }
             finally {
-                target.discard();
+                releaseFixture(target);
             }
         }
         var nested = damageTarget(helper);
@@ -553,7 +565,7 @@ public final class WeepingWitherEncounterTest {
         finally {
             MinecraftForge.EVENT_BUS.unregister(extraChannel);
             MinecraftForge.EVENT_BUS.unregister(amplify);
-            nested.discard();
+            releaseFixture(nested);
         }
         var cooldown = damageTarget(helper);
         cooldown.hurt(cooldown.damageSources().generic(), 80);
@@ -573,7 +585,7 @@ public final class WeepingWitherEncounterTest {
                 helper.assertTrue(cooldown.getHealth() == maxHealth - 2.0F * cap, "The next accepted tick gets a fresh damage budget");
             }
             finally {
-                cooldown.discard();
+                releaseFixture(cooldown);
             }
         });
     }

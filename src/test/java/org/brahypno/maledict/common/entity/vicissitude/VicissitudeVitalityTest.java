@@ -116,6 +116,26 @@ public final class VicissitudeVitalityTest {
             var restored = HealthLedgerProbe.find(ledger, owner, boss.getUUID());
             helper.assertTrue(restored != null && restored.committed() == initial - 100,
                               "The binding must restore its own last committed record");
+            UUID identity = boss.getUUID();
+            CompoundTag forged = boss.saveWithoutId(new CompoundTag());
+            forged.putFloat("Health", 0);
+            forged.putShort("DeathTime", (short) 19);
+            forged.putBoolean("LedgerBossDeathHandled", true);
+            forged.putBoolean("DeathConfirmed", true);
+            forged.putUUID("UUID", UUID.randomUUID());
+            boss.load(forged);
+            boss.die(boss.damageSources().genericKill());
+            boss.remove(Entity.RemovalReason.KILLED);
+            boss.setRemoved(Entity.RemovalReason.KILLED);
+            boss.setRemoved(Entity.RemovalReason.DISCARDED);
+            boss.discard();
+            var access = (org.brahypno.changelib.DamageHelper.removal.EntityRemovalAccess) (Object) boss;
+            access.changelib$levelCallback().onRemove(Entity.RemovalReason.KILLED);
+            helper.assertTrue(!boss.isRemoved() && boss.getUUID().equals(identity)
+                    && helper.getLevel().getEntity(identity) == boss && boss.getHealth() == initial - 100
+                    && boss.finalDeaths == 0 && boss.lootDrops == 0
+                    && restored.equals(HealthLedgerProbe.find(ledger, owner, identity)),
+                    "Forged death NBT and forced removal cannot change a living owner or its record");
             boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
             helper.succeed();
         });
@@ -161,7 +181,14 @@ public final class VicissitudeVitalityTest {
         TestBoss boss = spawn(helper);
         boss.restoreTestHealth(5);
         Events listener = new Events(boss);
-        listener.death = event -> event.setCanceled(true);
+        listener.death = event -> {
+            equal(helper, 0, boss.getHealth(), "The death event observes a zero pool before confirmation");
+            boss.setRemoved(Entity.RemovalReason.KILLED);
+            boss.discard();
+            helper.assertTrue(!boss.isRemoved() && boss.hasSavedVitality(helper.getLevel()),
+                    "A pending death event cannot authorize removal at zero health");
+            event.setCanceled(true);
+        };
         withListener(listener, () -> boss.hurt(boss.damageSources().generic(), 10));
         equal(helper, 1, boss.getHealth(), "Canceled death must restore one health");
         var display = HealthDataAccess.changelib$healthKey();

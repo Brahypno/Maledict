@@ -92,6 +92,7 @@ public final class HollowCrowned extends Monster implements LedgerHealth.Owner {
             float initial = Float.isFinite(legacyHealth) ? Mth.clamp(legacyHealth, 0, maximum) : maximum;
             vitality.bind(server, MaledictEntities.HOLLOW_CROWNED.getId(), DamageStage.D3_STORAGE_WRITE,
                     maximum, initial, () -> Float.POSITIVE_INFINITY);
+            dead = vitality.deathConfirmed();
         }
     }
 
@@ -156,8 +157,19 @@ public final class HollowCrowned extends Monster implements LedgerHealth.Owner {
     }
 
     @Override public void die(DamageSource source) {
-        if (level().isClientSide || (!vitality.isPaused() && getHealth() <= 0 && CombatProtection.allowDeath(this)))
-            super.die(source);
+        if (!CombatProtection.allowDeath(this) || dead) return;
+        super.die(source);
+        if (!level().isClientSide) {
+            if (dead) vitality.confirmDeath();
+            else vitality.commitHealth(1.0F);
+        }
+    }
+
+    @Override public void tick() {
+        // A penetrating write may reach zero outside LivingEntity.hurt.
+        if (!level().isClientSide && !dead && !vitality.isPaused() && getHealth() <= 0)
+            die(getLastDamageSource() != null ? getLastDamageSource() : damageSources().generic());
+        super.tick();
     }
 
     private List<Mob> followers(LivingEntity target) {

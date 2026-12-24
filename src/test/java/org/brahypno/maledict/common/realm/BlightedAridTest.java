@@ -521,11 +521,15 @@ public final class BlightedAridTest {
             float before = king.getHealth();
             IncursusBladeItem.dealTieredDamage(blade, king, realm.damageSources().generic(), 200, true);
             helper.assertTrue(before - king.getHealth() > 160, "Compensated higher tier penetrates D3");
-        } finally {
             king.discard();
+            king.setRemoved(RemovalReason.KILLED);
+            helper.assertTrue(king.isAlive() && realm.getEntity(king.getUUID()) == king
+                    && HealthLedgerProbe.hasStoredRecord(ledger, id, king.getUUID()),
+                    "Forced removal cannot discard a living crowned pool");
+        } finally {
+            king.remove(RemovalReason.UNLOADED_TO_CHUNK);
+            HealthLedgerProbe.forget(ledger, id, king.getUUID());
         }
-        helper.assertTrue(!HealthLedgerProbe.hasStoredRecord(ledger, id, king.getUUID())
-                && CombatProtection.state(king) == null, "Discard releases crowned health");
 
         var original = MaledictEntities.HOLLOW_CROWNED.get().create(realm);
         original.moveTo(pos, 0, 0);
@@ -550,8 +554,8 @@ public final class BlightedAridTest {
             helper.assertTrue(!HealthLedgerProbe.hasStoredRecord(ledger, id, original.getUUID())
                     && CombatProtection.state(restored) == null, "Death permanently deletes crowned pool");
         } finally {
-            if (!original.isRemoved()) original.discard();
-            if (!restored.isRemoved()) restored.discard();
+            if (!original.isRemoved()) original.remove(RemovalReason.UNLOADED_TO_CHUNK);
+            if (!restored.isRemoved()) restored.remove(RemovalReason.UNLOADED_TO_CHUNK);
             HealthLedgerProbe.forget(ledger, id, original.getUUID());
         }
     }

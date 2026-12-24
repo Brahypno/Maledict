@@ -124,6 +124,7 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
                 float maximum = getMaxHealth();
                 vitality.bind(serverLevel, BuiltInRegistries.ENTITY_TYPE.getKey(getType()),
                               DamageStage.D3_STORAGE_WRITE, maximum, maximum, () -> Float.POSITIVE_INFINITY);
+                dead = vitality.deathConfirmed();
             }
         }
     }
@@ -573,7 +574,7 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
 
     @Override
     public void die(DamageSource source) {
-        if (!CombatProtection.allowDeath(this))
+        if (dead || !CombatProtection.allowDeath(this))
             return;
         if (!level().isClientSide && (combat.isReforming() || combat.beginReformation())){
             vitality.commitHealth(1.0F);
@@ -587,7 +588,12 @@ public class WeepingWitherEntity extends WitherBoss implements ProtectedAiEntity
             return;
         }
         super.die(source);
-        skills.onFinalDeath();
+        if (!level().isClientSide && !dead) {
+            vitality.commitHealth(1.0F);
+            clearDeathAnimation();
+        } else if (level().isClientSide || vitality.confirmDeath()) {
+            skills.onFinalDeath();
+        }
     }
 
     private void finishReformation() {
