@@ -3,6 +3,7 @@ package org.brahypno.maledict.data;
 import com.google.gson.JsonObject;
 import com.Polarice3.Goety.common.items.ModItems;
 import net.minecraftforge.fml.ModList;
+import org.brahypno.maledict.compat.irons.Transcendence;
 import com.sammy.malum.data.recipe.builder.RunicWorkbenchRecipeBuilder;
 import com.sammy.malum.data.recipe.builder.SpiritInfusionRecipeBuilder;
 import com.sammy.malum.data.recipe.builder.SpiritRepairRecipeBuilder;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.crafting.ConditionalRecipe;
 import net.minecraftforge.common.crafting.StrictNBTIngredient;
+import net.minecraftforge.common.crafting.conditions.ItemExistsCondition;
 import net.minecraftforge.common.crafting.conditions.ModLoadedCondition;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.brahypno.maledict.Maledict;
@@ -37,6 +39,20 @@ public final class MaledictRecipes extends RecipeProvider {
     @Override
     protected void buildRecipes(Consumer<FinishedRecipe> recipes) {
         gloamAntimonyRecipes(recipes);
+        if (ModList.get().isLoaded("irons_spellbooks") && Transcendence.MODERN) {
+            Consumer<FinishedRecipe> optional = recipe -> ConditionalRecipe.builder()
+                    .addCondition(new ItemExistsCondition(recipe.getId())).addRecipe(recipe).build(recipes, recipe.getId());
+            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Transcendence.Upgrades.RUNE.get())
+                    .define('#', MaledictItemTags.FORGE_INGOTS_LUMENFALL_BISMUTH)
+                    .define('R', ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "blank_rune")))
+                    .pattern("###").pattern("#R#").pattern("###")
+                    .unlockedBy("has_bismuth", has(MaledictItems.LUMENFALL_BISMUTH_INGOT.get())).save(optional);
+            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Transcendence.Upgrades.ORB.get())
+                    .define('#', Transcendence.Upgrades.RUNE.get())
+                    .define('O', ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "upgrade_orb")))
+                    .pattern("###").pattern("#O#").pattern("###")
+                    .unlockedBy("has_rune", has(Transcendence.Upgrades.RUNE.get())).save(optional);
+        }
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, MaledictItems.BONE_ARROW.get(), 4)
                 .pattern("B").pattern("F")
                 .define('B', MaledictItems.BONE_SPIKE.get()).define('F', Items.FEATHER)

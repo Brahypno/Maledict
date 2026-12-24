@@ -51,7 +51,7 @@ public final class MaledictItemTags extends ItemTagsProvider {
     private static final TagKey<Item> FORGE_STORAGE_BLOCKS_LUMENFALL_BISMUTH = TagKey.create(Registries.ITEM,
                                                                                              ResourceLocation.fromNamespaceAndPath("forge",
                                                                                                                                    "storage_blocks/lumenfall_bismuth"));
-    private static final TagKey<Item> FORGE_INGOTS_LUMENFALL_BISMUTH = TagKey.create(Registries.ITEM,
+    static final TagKey<Item> FORGE_INGOTS_LUMENFALL_BISMUTH = TagKey.create(Registries.ITEM,
                                                                                      ResourceLocation.fromNamespaceAndPath("forge",
                                                                                                                            "ingots/lumenfall_bismuth"));
     private static final TagKey<Item> FORGE_GEMS_REFRACTED_LEAD_BISMUTH_EUTECTIC = TagKey.create(Registries.ITEM,
@@ -83,6 +83,8 @@ public final class MaledictItemTags extends ItemTagsProvider {
                 .add(MaledictItems.EARTHEN_SPIRIT_ARROW.get())
                 .add(MaledictItems.INFERNAL_SPIRIT_ARROW.get());
         tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "spellbook"))).add(MaledictItems.LIGHTFALL_CODEX.get());
+        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "inscribed_rune")))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("maledict", "transcendence_rune"));
         tag(ItemTags.BOOKSHELF_BOOKS).add(MaledictItems.LIGHTFALL_CODEX.get());
         tag(ItemTags.SWORDS).add(MaledictItems.YEARNING_SWORD.get(), MaledictItems.FORSAKEN_VOW.get(),
                                  MaledictItems.BARON_CEREMONIAL_STAFF.get());

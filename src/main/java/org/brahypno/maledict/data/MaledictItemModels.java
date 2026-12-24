@@ -125,6 +125,13 @@ public final class MaledictItemModels extends ItemModelProvider {
         basicItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get());
         for (String name : new String[]{"scroll_transcendence", "affinity_ring_transcendence"})
             withExistingParent(name, mcLoc("item/generated")).texture("layer0", modLoc("item/" + name));
+        withExistingParent("transcendence_rune", mcLoc("item/generated"))
+                .texture("layer0", "irons_spellbooks:item/blank_rune")
+                .texture("layer1", modLoc("item/transcendence_rune"));
+        withExistingParent("transcendence_upgrade_orb", mcLoc("item/generated"))
+                .texture("layer0", "irons_spellbooks:item/upgrade_orb_base")
+                .texture("layer1", "irons_spellbooks:item/upgrade_orb_swirl")
+                .texture("layer2", modLoc("item/transcendence_upgrade_orb"));
         basicItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
         basicItem(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get());
 

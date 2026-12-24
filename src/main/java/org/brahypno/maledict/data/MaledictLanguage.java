@@ -1616,6 +1616,8 @@ public final class MaledictLanguage extends LanguageProvider {
     }
 
     private void addLumenfallMaterialsTranslations() {
+        add("item.maledict.transcendence_rune", "超验符文", "Transcendence Rune");
+        add("item.maledict.transcendence_upgrade_orb", "超验升级法球", "Transcendence Upgrade Orb");
         add("school.maledict.transcendence", "超验", "Transcendence");
         add("attribute.name.maledict.transcendence_spell_power", "超验法术强度", "Transcendence Spell Power");
         add("attribute.name.maledict.transcendence_magic_resist", "超验魔法抗性", "Transcendence Magic Resist");

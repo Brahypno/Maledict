@@ -4,6 +4,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraftforge.fml.ModList;
+import org.brahypno.maledict.compat.irons.Transcendence;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import org.brahypno.maledict.Maledict;
@@ -51,6 +52,10 @@ public final class MaledictCreativeTabs {
 
     private static void displayMainItems(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
         output.accept(MaledictItems.LIGHTFALL_CODEX.get());
+        if (ModList.get().isLoaded("irons_spellbooks") && Transcendence.MODERN) {
+            output.accept(Transcendence.Upgrades.RUNE.get());
+            output.accept(Transcendence.Upgrades.ORB.get());
+        }
         output.accept(MaledictItems.ASHEN_SULFUR.get());
         output.accept(MaledictItems.VENTSTONE.get());
         output.accept(MaledictItems.SULFUROUS_SEDIMENT.get());

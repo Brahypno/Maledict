@@ -7,9 +7,12 @@ import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.SchoolType;
 import io.redspace.ironsspellbooks.item.SpellBook;
+import io.redspace.ironsspellbooks.item.UpgradeOrbItem;
+import io.redspace.ironsspellbooks.registries.UpgradeOrbTypeRegistry;
 import io.redspace.ironsspellbooks.item.weapons.AttributeContainer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
@@ -54,6 +57,15 @@ public final class Transcendence {
                 slotId, "Lightward transcendence power", 0.10, AttributeModifier.Operation.MULTIPLY_BASE));
     }
 
+    public static final class Upgrades {
+        private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, Maledict.MODID);
+        private static final ResourceLocation TYPE = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "transcendence_power");
+        public static final RegistryObject<Item> RUNE = ITEMS.register("transcendence_rune", () -> new Item(new Item.Properties()));
+        public static final RegistryObject<Item> ORB = ITEMS.register("transcendence_upgrade_orb", () ->
+                new UpgradeOrbItem(new Item.Properties().rarity(Rarity.UNCOMMON),
+                        ResourceKey.create(UpgradeOrbTypeRegistry.UPGRADE_ORB_REGISTRY_KEY, TYPE)));
+    }
+
     public static Item createCodex() {
         if (!MODERN) return new LegacyIrons.Codex(POWER);
         return new SpellBook(5, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)) {
@@ -75,6 +87,7 @@ public final class Transcendence {
         var resist = ATTRIBUTES.register("transcendence_magic_resist", () ->
                 new MagicRangedAttribute("attribute.name.maledict.transcendence_magic_resist", 1, 0, 100).setSyncable(true));
         ATTRIBUTES.register(bus);
+        if (MODERN) Upgrades.ITEMS.register(bus);
         bus.addListener((EntityAttributeModificationEvent event) -> event.getTypes().forEach(type -> {
             event.add(type, POWER.get());
             event.add(type, resist.get());

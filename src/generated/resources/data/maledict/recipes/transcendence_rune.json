@@ -1,0 +1,34 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:item_exists",
+          "item": "maledict:transcendence_rune"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "category": "misc",
+        "key": {
+          "#": {
+            "tag": "forge:ingots/lumenfall_bismuth"
+          },
+          "R": {
+            "item": "irons_spellbooks:blank_rune"
+          }
+        },
+        "pattern": [
+          "###",
+          "#R#",
+          "###"
+        ],
+        "result": {
+          "item": "maledict:transcendence_rune"
+        },
+        "show_notification": true
+      }
+    }
+  ]
+}
