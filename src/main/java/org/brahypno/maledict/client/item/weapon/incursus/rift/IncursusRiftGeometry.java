@@ -5,7 +5,7 @@ package org.brahypno.maledict.client.item.weapon.incursus.rift;
  *
  * <p>旧斩击是 8 张 {@code malum:slash/heavy_slash_0X} 贴图按 45° 交叠出的黑花。这里不重建
  * 花瓣网格，只负责复现它的节奏：每瓣的固定随机量、向外位移、开合、透明度与动画帧号。
- * 形态本身仍由同一套刀痕贴图承担。
+ * 自定义着色器按帧画出收尖刀痕，降级时使用原贴图。
  *
  * <p>所有公式都对齐旧效果实测值，不是新设计：寿命 5 tick × 2.5 = 12 tick，
  * 位移走原版 {@code Particle.tick()} 的 0.98 摩擦积分，透明度整段为 1。
@@ -196,12 +196,17 @@ public final class IncursusRiftGeometry {
     }
 
     /**
-     * 动画帧号；与旧贴图 WITH_AGE 采样一致，按寿命等分切段。
+     * 普通挥砍第 1 帧是八瓣相扣的花形。把重复尾帧的 1/12 生命周期让给它，
+     * 第 2 帧整体后移，径向运动、淡出和技能刀痕仍按原进度播放。
      */
-    public static int maskFrame(float ageFraction, int frameCount) {
-        int frames = Math.max(1, frameCount);
-        int frame = (int) (clamp01(ageFraction) * frames);
-        return Math.min(frame, frames - 1);
+    public static int meleeMaskFrame(float ageFraction) {
+        float age = clamp01(ageFraction);
+        float bloomExtension = 1.0F / 12.0F;
+        if (age < 0.20F) return 0;
+        if (age < 0.40F + bloomExtension) return 1;
+        if (age < 0.60F + bloomExtension) return 2;
+        if (age < 0.80F) return 3;
+        return 4;
     }
 
     private IncursusRiftGeometry() {

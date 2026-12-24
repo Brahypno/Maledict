@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * 裂隙花唯一的绘制通道与它绑定的刀痕贴图。
  *
- * <p>贴图直接引用 Malum 的 {@code heavy_slash_00..03}（末帧重复），所以 Maledict 的 jar 里
+ * <p>自定义着色器按帧绘制收尖弧线，降级时直接引用 Malum 的 {@code heavy_slash_00..03}（末帧重复），所以 Maledict 的 jar 里
  * 不含任何 Malum 资源文件；文件缺失时这里返回 null，由调用方退回旧的粒子斩击。
  *
  * <p>只有一层：裂口内部的内容。早先还有一层边缘高光，会额外给裂口描一圈颜色，
@@ -39,7 +39,6 @@ public final class IncursusRiftRenderTypes extends RenderStateShard {
     private static final RenderType[] CORE = new RenderType[MASK_TEXTURES.length * 4];
     private static final Boolean[] MASK_PRESENT = new Boolean[MASK_TEXTURES.length];
 
-    private static ShaderStateShard customShader;
     private static ShaderStateShard vanillaShader;
 
     public static int frameCount() {
@@ -87,7 +86,7 @@ public final class IncursusRiftRenderTypes extends RenderStateShard {
     private static RenderType create(
             int frame, boolean custom, boolean depthTest, ResourceLocation texture) {
         RenderType.CompositeState state = RenderType.CompositeState.builder()
-                                                                   .setShaderState(shaderState(custom))
+                                                                   .setShaderState(shaderState(custom, frame))
                                                                    .setTextureState(new TextureStateShard(texture, false, false))
                                                                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                                                                    .setDepthTestState(depthState(depthTest))
@@ -110,13 +109,11 @@ public final class IncursusRiftRenderTypes extends RenderStateShard {
         return depthTest ? LEQUAL_DEPTH_TEST : NO_DEPTH_TEST;
     }
 
-    private static ShaderStateShard shaderState(boolean custom) {
+    private static ShaderStateShard shaderState(boolean custom, int frame) {
         if (custom){
-            if (customShader == null){
-                customShader = new ShaderStateShard(() -> IncursusRiftShaders.shaderForDraw(
-                        IncursusRiftClientManager.widen(), IncursusRiftClientManager.starStrength(), 0));
-            }
-            return customShader;
+            // RenderType 按帧缓存，绑定时再传入该帧的弧线参数。
+            return new ShaderStateShard(() -> IncursusRiftShaders.shaderForDraw(
+                    IncursusRiftClientManager.widen(), IncursusRiftClientManager.starStrength(), frame));
         }
         if (vanillaShader == null){
             vanillaShader = new ShaderStateShard(GameRenderer::getPositionColorTexShader);
@@ -147,7 +144,6 @@ public final class IncursusRiftRenderTypes extends RenderStateShard {
         for (int frame = 0; frame < MASK_PRESENT.length; frame++) {
             MASK_PRESENT[frame] = null;
         }
-        customShader = null;
         vanillaShader = null;
     }
 

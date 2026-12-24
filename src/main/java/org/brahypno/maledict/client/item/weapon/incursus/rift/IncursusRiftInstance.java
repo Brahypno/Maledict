@@ -130,7 +130,7 @@ public final class IncursusRiftInstance {
     }
 
     public int maskFrame(float partialTick) {
-        return IncursusRiftGeometry.maskFrame(ageFraction(partialTick), IncursusRiftGeometry.MASK_FRAMES);
+        return IncursusRiftGeometry.meleeMaskFrame(ageFraction(partialTick));
     }
 
     public int ownerId() {
