@@ -422,9 +422,15 @@ public final class FirstVicissitudeBossEntity extends VicissitudeBossEntity {
         return VicissitudeBossStage.byId(entityData.get(DATA_STAGE));
     }
 
+    @Override
+    public int protectionPhase() {
+        return stage.ordinal();
+    }
+
     private void setStage(VicissitudeBossStage value) {
         stage = value;
         entityData.set(DATA_STAGE, (byte) value.ordinal());
+        if (!level().isClientSide) refreshBossPhase();
     }
 
     public enum BossSpawnPhase {

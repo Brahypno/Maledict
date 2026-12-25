@@ -276,7 +276,7 @@ public final class DemiurgeAwakeningTest {
             helper.assertTrue(healthFixture.getHealth() == DemiurgeDifficulty.maxHealth(difficulty)
                               && healthFixture.getMaxHealth() == DemiurgeDifficulty.maxHealth(difficulty),
                               "The ledger and vanilla attribute must agree on the captured difficulty health: " + difficulty);
-            healthFixture.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(healthFixture);
         }
         var baseHealth = MaledictConfig.DEMIURGE_BASE_MAX_HEALTH;
         double originalBaseHealth = baseHealth.get();
@@ -293,7 +293,7 @@ public final class DemiurgeAwakeningTest {
             helper.assertTrue(scene.spawn(configured), "The configured statue must enter the world");
             helper.assertTrue(configured.getVitalityMaximum() == 660.0F && statue.getVitalityMaximum() == dormantHealth,
                               "The configured health floor must affect new statues and preserve existing pools");
-            configured.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(configured);
         } finally {
             baseHealth.set(originalBaseHealth);
         }
@@ -373,7 +373,7 @@ public final class DemiurgeAwakeningTest {
             var old = current[0];
             float age = old.awakeningAge(0);
             var saved = old.saveWithoutId(new CompoundTag());
-            old.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(old);
             var restored = MaledictEntities.DEMIURGE_STATUE.get().create(level);
             restored.load(saved);
             try {
@@ -533,7 +533,7 @@ public final class DemiurgeAwakeningTest {
             // walls must not obstruct an unrelated autonomous casting check.
             var combatSave = awake.saveWithoutId(new CompoundTag());
             Vec3 combatOrigin = new Vec3(awake.getX(), level.getMaxBuildHeight() - 40, awake.getZ());
-            awake.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(awake);
             awake = MaledictEntities.DEMIURGE_STATUE.get().create(level);
             awake.load(combatSave);
             awake.setPos(combatOrigin);
@@ -599,7 +599,7 @@ public final class DemiurgeAwakeningTest {
             combatTarget[0].discard();
             combatTarget[0] = null;
             DemiurgePillarEntity.discardOwned(current[0]);
-            current[0].remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(current[0]);
             verifyGroundCombat(helper, scene, floor);
         });
         // False Creation: the state machine must advance from WARNING to ARMED,
@@ -753,7 +753,7 @@ public final class DemiurgeAwakeningTest {
                               "By the ninth tick of recovery the boss must have chained into a different available spell");
             targetFixture[0].discard();
             DemiurgePillarEntity.discardOwned(fixture[0]);
-            fixture[0].remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(fixture[0]);
         });
     }
 
@@ -861,7 +861,7 @@ public final class DemiurgeAwakeningTest {
                           + ", cowPos=" + bystander.position() + ", distance=" + distance
                           + ", alive=" + bystander.isAlive() + ", removed=" + bystander.isRemoved());
         bystander.discard();
-        owner.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+        org.brahypno.maledict.common.entity.BossUnload.unload(owner);
 
         var flyer = MaledictEntities.DEMIURGE_PILLAR.get().create(level);
         helper.assertTrue(flyer != null, "The launch fixture pillar must be registered");
@@ -1010,7 +1010,7 @@ public final class DemiurgeAwakeningTest {
                 helper.assertTrue(loss > 0,
                                   "Incursus melee must debit real D5-owned health through the boss cap, loss=" + loss);
             }
-            victim.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(victim);
         }
     }
 

@@ -210,7 +210,7 @@ public final class VicissitudeCurioReturnsTest {
             helper.assertTrue(ItemStack.matches(dependent, f.stack("head", 4)), "Dependent must return to head[4], never another slot");
             f.assertBackpackStillFull();
             f.assertNoDrops();
-            boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(boss);
             helper.succeed();
         });
     }

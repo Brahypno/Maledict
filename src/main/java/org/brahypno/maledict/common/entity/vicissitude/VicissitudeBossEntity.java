@@ -8,10 +8,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import org.brahypno.changelib.HealthHelper.LedgerBoss;
+import org.brahypno.changelib.HealthHelper.ProtectedBoss;
 import org.brahypno.maledict.Maledict;
 
 /** Shared encounter settings for the First Vicissitude and the Demiurge. */
-public abstract class VicissitudeBossEntity extends LedgerBoss {
+public abstract class VicissitudeBossEntity extends LedgerBoss implements ProtectedBoss {
     public static final MobType VICISSITUDE = new MobType();
     public static final double BASE_MAX_HEALTH = 1000.0D;
     static final ResourceLocation VITALITY_OWNER =

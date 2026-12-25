@@ -136,7 +136,7 @@ public final class VicissitudeVitalityTest {
                     && boss.finalDeaths == 0 && boss.lootDrops == 0
                     && restored.equals(HealthLedgerProbe.find(ledger, owner, identity)),
                     "Forged death NBT and forced removal cannot change a living owner or its record");
-            boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(boss);
             helper.succeed();
         });
     }
@@ -169,8 +169,8 @@ public final class VicissitudeVitalityTest {
         helper.runAtTickTime(2, () -> {
             equal(helper, canceledInitial - 6, canceled.getHealth(), "No deferred canceled damage");
             equal(helper, nestedInitial - 10, nested.getHealth(), "A nested transaction must settle exactly once");
-            canceled.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
-            nested.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(canceled);
+            org.brahypno.maledict.common.entity.BossUnload.unload(nested);
             helper.succeed();
         });
     }
@@ -204,7 +204,7 @@ public final class VicissitudeVitalityTest {
                 helper.assertTrue(boss.finalDeaths == 0 && boss.lootDrops == 0, "No death callbacks or rewards");
                 equal(helper, 1, boss.getEntityData().get(display), "A stale zero display must recover without a new health commit");
             } finally {
-                boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+                org.brahypno.maledict.common.entity.BossUnload.unload(boss);
             }
             helper.succeed();
         });
@@ -232,7 +232,7 @@ public final class VicissitudeVitalityTest {
             equal(helper, first, before - probed.getHealth(),
                   tier + " must settle the same mitigated loss as a direct hit");
             helper.assertTrue(result.instantEffective(), tier + " must recognize a capped authoritative hit");
-            probed.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(probed);
         }
         // 刀没有「自有血池内部等级」：final 档提交的仍是自己的 D4，不再有私表把这一笔的上限换成 D5，
         // 所以打自己的 D4 池和打别人的 D4 池都按对方防御等级结算。
@@ -253,9 +253,9 @@ public final class VicissitudeVitalityTest {
             equal(helper, 92, external.getHealth(), "The light probe respects an external D4 pool");
         }
         finally {
-            owned.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(owned);
             external.discard();
-            boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(boss);
         }
         helper.succeed();
     }
@@ -283,7 +283,7 @@ public final class VicissitudeVitalityTest {
             helper.assertTrue(CombatProtection.rhythmRemaining(boss) == 0, "The own-hook cut must open the window too");
             boss.hurt(boss.damageSources().mobAttack(boss), 6);
             equal(helper, initial - 18, boss.getHealth(), "The hit after the own-hook cut must land");
-            boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(boss);
             helper.succeed();
         });
     }
