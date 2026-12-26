@@ -37,6 +37,7 @@
 | [high-priestess.md](high-priestess.md) | 女祭司之灵相的能力阶段与未至之伤的结算 |
 | [vision-curio-recipes.md](vision-curio-recipes.md) | 视界饰品的制作与升级配方 |
 | [transcend-omen.md](transcend-omen.md) | 超越预兆：恶念抵消、反向转化增幅与防御扣除 |
+| [offering-pedestal.md](offering-pedestal.md) | 供奉台存取、图腾布置、共用与中断 |
 | [soulbinding.md](soulbinding.md) | 拘魂仪式完成与精魂入器时的视觉反馈 |
 | [inverted-reliquary.md](inverted-reliquary.md) | 倒悬灵柩祭坛的一次性召唤与显现演出 |
 

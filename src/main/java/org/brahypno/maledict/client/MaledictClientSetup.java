@@ -1,7 +1,6 @@
 package org.brahypno.maledict.client;
 
 import org.brahypno.maledict.client.ritual.offering.OfferingRenderer;
-import org.brahypno.maledict.registry.MaledictBlockEntities;
 import com.sammy.malum.common.item.IVoidItem;
 import com.sammy.malum.registry.common.entity.EntityRegistry;
 import com.sammy.malum.visual_effects.ScreenParticleEffects;
@@ -81,6 +80,7 @@ import org.brahypno.maledict.client.realm.YaldabaothSky;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowItem;
 import org.brahypno.maledict.common.realm.BlightedRealm;
 import org.brahypno.maledict.common.ritual.invocation.InvocationDefinition;
+import org.brahypno.maledict.registry.MaledictBlockEntities;
 import org.brahypno.maledict.registry.MaledictEntities;
 import org.brahypno.maledict.registry.MaledictItems;
 import org.brahypno.maledict.registry.MaledictParticles;

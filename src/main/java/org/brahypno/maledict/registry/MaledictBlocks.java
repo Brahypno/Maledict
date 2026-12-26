@@ -1,6 +1,5 @@
 package org.brahypno.maledict.registry;
 
-import org.brahypno.maledict.common.ritual.offering.OfferingPedestalBlock;
 import com.sammy.malum.common.block.curiosities.obelisk.ObeliskComponentBlock;
 import com.sammy.malum.registry.common.block.MalumBlockProperties;
 import org.brahypno.maledict.common.block.UmbralSpiritedGlassBlock;
@@ -27,6 +26,7 @@ import org.brahypno.maledict.common.block.SoulwoodObeliskCoreBlock;
 import org.brahypno.maledict.common.entity.wither.BlightedWitherSkullBlock;
 import org.brahypno.maledict.common.realm.RealmGroundcoverBlock;
 import org.brahypno.maledict.common.realm.WitherlightMushroomBlock;
+import org.brahypno.maledict.common.ritual.offering.OfferingPedestalBlock;
 
 public final class MaledictBlocks {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, Maledict.MODID);

@@ -12,12 +12,16 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.animal.MushroomCow;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.animal.horse.SkeletonHorse;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Predicate;
 
 /**
  * Explicit adapters for the six supported entities; item NBT is never loaded onto a mob.
@@ -55,6 +59,26 @@ public final class InvocationSpawns {
     public static Vec3 findSpace(
             ServerLevel level, BlockPos base, Direction direction,
             InvocationDefinition definition, Mob mob) {
+        BlockPos pos = search(base, direction, candidate -> {
+            mob.moveTo(candidate.getX() + .5D, candidate.getY(), candidate.getZ() + .5D, direction.toYRot(), 0);
+            return validSpace(level, definition, mob);
+        });
+        return pos == null ? null : mob.position();
+    }
+
+    /** Predict from dimensions and loaded blocks only. Never create or move a client entity. */
+    @Nullable
+    public static AABB preview(Level level, BlockPos base, Direction direction, InvocationDefinition definition) {
+        if (!supports(definition) || definition.soulwood() && level.getDifficulty() == Difficulty.PEACEFUL)
+            return null;
+        var size = ForgeRegistries.ENTITY_TYPES.getValue(definition.entity()).getDimensions();
+        BlockPos pos = search(base, direction, candidate -> validSpace(level, definition, null, candidate,
+                size.makeBoundingBox(Vec3.atBottomCenterOf(candidate))));
+        return pos == null ? null : size.makeBoundingBox(Vec3.atBottomCenterOf(pos));
+    }
+
+    @Nullable
+    private static BlockPos search(BlockPos base, Direction direction, Predicate<BlockPos> valid) {
         BlockPos center = base.relative(direction, 3);
         for (int radius = 0; radius <= 2; radius++) {
             for (int dx = -radius; dx <= radius; dx++) {
@@ -63,10 +87,8 @@ public final class InvocationSpawns {
                         continue;
                     for (int dy : new int[]{0, 1, -1}) {
                         BlockPos candidate = center.offset(dx, dy, dz);
-                        mob.moveTo(candidate.getX() + .5D, candidate.getY(), candidate.getZ() + .5D,
-                                   direction.toYRot(), 0);
-                        if (validSpace(level, definition, mob))
-                            return mob.position();
+                        if (valid.test(candidate))
+                            return candidate;
                     }
                 }
             }
@@ -75,7 +97,11 @@ public final class InvocationSpawns {
     }
 
     static boolean validSpace(ServerLevel level, InvocationDefinition definition, Mob mob) {
-        AABB box = mob.getBoundingBox();
+        return validSpace(level, definition, mob, mob.blockPosition(), mob.getBoundingBox());
+    }
+
+    private static boolean validSpace(Level level, InvocationDefinition definition, @Nullable Mob mob,
+                                      BlockPos origin, AABB box) {
         BlockPos first = BlockPos.containing(box.minX, box.minY, box.minZ);
         BlockPos last = BlockPos.containing(Math.nextDown(box.maxX), Math.nextDown(box.maxY), Math.nextDown(box.maxZ));
         if (box.minY < level.getMinBuildHeight() || box.maxY > level.getMaxBuildHeight()
@@ -94,15 +120,16 @@ public final class InvocationSpawns {
         }
         if (definition.profile() == InvocationDefinition.Profile.GROUND
             || definition.profile() == InvocationDefinition.Profile.ATTACHED){
-            BlockPos floor = mob.blockPosition().below();
+            BlockPos floor = origin.below();
             if (harmful(level.getBlockState(floor))
-                || !level.loadedAndEntityCanStandOnFace(floor, mob, Direction.UP))
+                || !(mob == null ? level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)
+                                 : level.loadedAndEntityCanStandOnFace(floor, mob, Direction.UP)))
                 return false;
         }
         // Shulkers start attached downwards. Reserve their full upward opening volume too.
         if (definition.profile() == InvocationDefinition.Profile.ATTACHED){
-            AABB opened = new AABB(mob.blockPosition()).expandTowards(0, 1, 0).deflate(1.0E-6D);
-            return level.isEmptyBlock(mob.blockPosition()) && level.noCollision(mob, opened);
+            AABB opened = new AABB(origin).expandTowards(0, 1, 0).deflate(1.0E-6D);
+            return level.isEmptyBlock(origin) && level.noCollision(mob, opened);
         }
         return true;
     }

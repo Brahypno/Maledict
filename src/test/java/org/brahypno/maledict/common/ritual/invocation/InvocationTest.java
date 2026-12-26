@@ -23,15 +23,19 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.items.IItemHandler;
 import org.brahypno.maledict.common.ritual.invocation.InvocationDefinition;
 import org.brahypno.maledict.common.ritual.invocation.InvocationLedger;
 import org.brahypno.maledict.common.ritual.invocation.InvocationRite;
 import org.brahypno.maledict.common.ritual.invocation.InvocationSigilItem;
+import org.brahypno.maledict.common.ritual.offering.OfferingPedestal;
+import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictItems;
 import org.brahypno.maledict.test.GameTestScene;
 
@@ -74,7 +78,7 @@ public final class InvocationTest {
                 "{\"entity\":\"minecraft:shulker\",\"medium\":\"soulwood\",\"spawn_profile\":\"arbitrary_nbt\"}").getAsJsonObject()));
     }
 
-    @GameTest(template = "test_empty", batch = "invocation", timeoutTicks = 160)
+    @GameTest(template = "test_empty", batch = "invocation", timeoutTicks = 270)
     public static void paysOnRightClickAndCompletesOnceAfterChangingHands(GameTestHelper helper) {
         var scene = new GameTestScene(helper);
         var base = arena(helper, scene, 0);
@@ -109,6 +113,45 @@ public final class InvocationTest {
             helper.assertTrue(helper.getLevel().getBlockEntity(base.getBlockPos()) == base
                               && helper.getLevel().getBlockEntity(base.getBlockPos().above(4)) instanceof TotemPoleBlockEntity,
                               "Ordinary summons must preserve the totem");
+            summoned.get(0).discard();
+            var table = pedestal(helper, scene, base);
+            var handler = table.getCapability(ForgeCapabilities.ITEM_HANDLER).orElseThrow(AssertionError::new);
+            player.setItemInHand(InteractionHand.MAIN_HAND, InvocationSigilItem.create("allay"));
+            click(helper, player, base, InteractionHand.MAIN_HAND);
+            helper.assertTrue(!base.isActiveOrAssembling() && !player.getMainHandItem().isEmpty(),
+                    "An empty center must not fall back to a held sigil");
+            handler.insertItem(0, InvocationSigilItem.create("sniffer").copyWithCount(2), false);
+            click(helper, player, base, InteractionHand.MAIN_HAND);
+            helper.assertTrue(base.getBlockPos().equals(table.owner()) && table.stack().getCount() == 2
+                    && handler.extractItem(0, 1, false).isEmpty()
+                    && !handler.insertItem(0, InvocationSigilItem.create("sniffer"), false).isEmpty(),
+                    "Cached automation must respect the reservation without prepayment");
+            BlockPos other = base.getBlockPos().north(4);
+            scene.setBlock(other, BlockRegistry.RUNEWOOD_TOTEM_BASE.get().defaultBlockState());
+            for (int i = 1; i <= 4; i++) {
+                scene.setBlock(other.above(i), BlockRegistry.RUNEWOOD_TOTEM_POLE.get().defaultBlockState()
+                        .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+                ((TotemPoleBlockEntity) helper.getLevel().getBlockEntity(other.above(i))).type = InvocationRite.get().spirits.get(i - 1);
+            }
+            var rival = (TotemBaseBlockEntity) helper.getLevel().getBlockEntity(other);
+            FakePlayer second = player(helper, rival, "sniffer", 1);
+            click(helper, second, rival, InteractionHand.MAIN_HAND);
+            helper.assertTrue(!rival.isActiveOrAssembling() && !second.getMainHandItem().isEmpty()
+                    && base.getBlockPos().equals(table.owner()), "Another totem cannot steal a reserved center");
+        });
+        helper.runAfterDelay(220, () -> {
+            var table = (OfferingPedestal) helper.getLevel().getBlockEntity(base.getBlockPos().north(2));
+            helper.assertTrue(summoned.size() == 2 && table.stack().getCount() == 1 && table.owner() == null
+                    && !player.getMainHandItem().isEmpty(), "A pedestal summon must spend only one stored sigil");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            click(helper, player, base, InteractionHand.MAIN_HAND);
+            helper.assertTrue(table.owner() != null, "The empty-hand path must start a second assembly");
+            scene.setBlock(base.getBlockPos().above(4), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        });
+        helper.runAfterDelay(230, () -> {
+            var table = (OfferingPedestal) helper.getLevel().getBlockEntity(base.getBlockPos().north(2));
+            helper.assertTrue(table.owner() == null && table.stack().getCount() == 1 && drops(helper, base).isEmpty(),
+                    "An interrupted offering must unlock without making a refund");
             helper.succeed();
         });
     }
@@ -133,7 +176,7 @@ public final class InvocationTest {
         });
     }
 
-    @GameTest(template = "test_empty", batch = "invocation", timeoutTicks = 160)
+    @GameTest(template = "test_empty", batch = "invocation", timeoutTicks = 270)
     public static void cancelledMobJoinRefundsAndCancelledDropWaitsForRetry(GameTestHelper helper) {
         var scene = new GameTestScene(helper);
         var base = arena(helper, scene, 2);
@@ -166,8 +209,28 @@ public final class InvocationTest {
             helper.assertTrue(drops(helper, base).size() == 1 && mobs(helper, base, EntityType.SNIFFER).isEmpty()
                               && !InvocationLedger.get(helper.getLevel()).contains(base.getBlockPos()),
                               "Once the item join is allowed, exactly one physical refund must complete");
+            blockedSniffer.set(false);
+            var table = pedestal(helper, scene, base);
+            table.getCapability(ForgeCapabilities.ITEM_HANDLER).orElseThrow(AssertionError::new)
+                    .insertItem(0, InvocationSigilItem.create("sniffer"), false);
+            click(helper, player, base, InteractionHand.MAIN_HAND);
+        });
+        helper.runAfterDelay(245, () -> {
+            var table = (OfferingPedestal) helper.getLevel().getBlockEntity(base.getBlockPos().north(2));
+            helper.assertTrue(blockedSniffer.get() && table.owner() == null && table.stack().getCount() == 1
+                    && drops(helper, base).size() == 1 && !InvocationLedger.get(helper.getLevel()).contains(base.getBlockPos()),
+                    "A refused pedestal spawn must leave the sigil in place with no new refund");
             helper.succeed();
         });
+    }
+
+    private static OfferingPedestal pedestal(GameTestHelper helper, GameTestScene scene, TotemBaseBlockEntity base) {
+        BlockPos pos = base.getBlockPos().north(2);
+        scene.setBlock(pos, MaledictBlocks.OFFERING_PEDESTAL.get().defaultBlockState());
+        var table = (OfferingPedestal) helper.getLevel().getBlockEntity(pos);
+        IItemHandler handler = table.getCapability(ForgeCapabilities.ITEM_HANDLER).orElseThrow(AssertionError::new);
+        scene.onCleanup(() -> handler.extractItem(0, 16, false));
+        return table;
     }
 
     private static TotemBaseBlockEntity arena(GameTestHelper helper, GameTestScene scene, int layer) {

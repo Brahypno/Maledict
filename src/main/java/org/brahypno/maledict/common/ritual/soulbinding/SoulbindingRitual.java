@@ -130,7 +130,7 @@ public final class SoulbindingRitual {
         return null;
     }
 
-    private static boolean isSoulBindable(ItemStack stack) {
+    public static boolean isSoulBindable(ItemStack stack) {
         return !stack.isEmpty() && stack.is(MaledictTags.SOUL_BINDABLE)
                && !stack.is(MaledictTags.SOUL_BINDING_TOOL_BLACKLIST);
     }
