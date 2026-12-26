@@ -48,6 +48,12 @@ public final class MaledictRecipes extends RecipeProvider {
                            .define('#', MaledictItems.BLIGHTED_SAND.get()).pattern("##").pattern("##")
                            .unlockedBy("has_blighted_sand", has(MaledictItems.BLIGHTED_SAND.get())).save(recipes);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MaledictItems.OFFERING_PEDESTAL.get(), 2)
+                .pattern("SAS").pattern("BCB").pattern("BWB")
+                .define('S', ItemRegistry.TAINTED_ROCK_SLAB.get()).define('A', Items.AMETHYST_SHARD)
+                .define('B', ItemRegistry.TAINTED_ROCK_BRICKS.get()).define('C', Items.COPPER_INGOT)
+                .define('W', ItemRegistry.RUNEWOOD_PLANKS.get())
+                .unlockedBy("has_tainted_bricks", has(ItemRegistry.TAINTED_ROCK_BRICKS.get())).save(recipes);
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MaledictItems.BLIGHTED_BEACON.get())
                            .pattern("GGG").pattern("GSG").pattern("OOO")
                            .define('G', MaledictItems.UMBRAL_SPIRITED_GLASS.get()).define('S', MaledictItems.BLIGHTED_STAR.get())

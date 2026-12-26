@@ -1,5 +1,6 @@
 package org.brahypno.maledict.registry;
 
+import org.brahypno.maledict.common.ritual.offering.OfferingPedestalBlock;
 import com.sammy.malum.common.block.curiosities.obelisk.ObeliskComponentBlock;
 import com.sammy.malum.registry.common.block.MalumBlockProperties;
 import org.brahypno.maledict.common.block.UmbralSpiritedGlassBlock;
@@ -53,6 +54,7 @@ public final class MaledictBlocks {
                     .isValidSpawn((state, level, pos, type) -> type == EntityType.POLAR_BEAR)
                     .isRedstoneConductor((state, level, pos) -> false)));
 
+    public static final RegistryObject<Block> OFFERING_PEDESTAL = BLOCKS.register("offering_pedestal", OfferingPedestalBlock::new);
     public static final RegistryObject<Block> BLIGHTED_BEACON = BLOCKS.register("blighted_beacon", org.brahypno.maledict.common.beacon.BlightedBeaconBlock::new);
     public static final RegistryObject<Block> UMBRAL_SPIRITED_GLASS = BLOCKS.register("umbral_spirited_glass",
             () -> new UmbralSpiritedGlassBlock(BlockBehaviour.Properties.copy(Blocks.GLASS).explosionResistance(6.0F)));

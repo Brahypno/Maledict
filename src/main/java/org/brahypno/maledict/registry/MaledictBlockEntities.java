@@ -1,5 +1,6 @@
 package org.brahypno.maledict.registry;
 
+import org.brahypno.maledict.common.ritual.offering.OfferingPedestal;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -23,6 +24,10 @@ public final class MaledictBlockEntities {
     public static final RegistryObject<BlockEntityType<org.brahypno.maledict.common.beacon.BlightedBeacon>> BLIGHTED_BEACON =
             BLOCK_ENTITY_TYPES.register("blighted_beacon", () -> BlockEntityType.Builder.of(
                     org.brahypno.maledict.common.beacon.BlightedBeacon::new, MaledictBlocks.BLIGHTED_BEACON.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<OfferingPedestal>> OFFERING_PEDESTAL =
+            BLOCK_ENTITY_TYPES.register("offering_pedestal", () -> BlockEntityType.Builder.of(
+                    OfferingPedestal::new, MaledictBlocks.OFFERING_PEDESTAL.get()).build(null));
 
     private MaledictBlockEntities() {
     }

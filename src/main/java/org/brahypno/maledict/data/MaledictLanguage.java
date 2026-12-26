@@ -415,6 +415,17 @@ public final class MaledictLanguage extends LanguageProvider {
         add("malum.gui.book.entry.page.text.void.maledict.blighted_beacon.3",
             "轻触信标，选定权能后按下对 勾。三层基座可维系两项权能 ，四层可维系三项。众生之恸 可用悲伤滋养灵魂护盾，或强 化同座信标的另一项权能。",
             "Open the beacon, choose its powers and confirm. Three layers sustain two powers, four layers sustain three. Collective Grief spends stored grief to restore Soul Ward or strengthen another power of this beacon.");
+        addBlock(MaledictBlocks.OFFERING_PEDESTAL, "供奉台", "Offering Pedestal");
+        add("message.maledict.offering.busy", "供奉台正由 %s 处的图腾占用。", "Reserved by the totem at %s.");
+        add("message.maledict.offering.full", "台上放不下这件供物。", "This offering does not fit.");
+        add("message.maledict.offering.empty", "请先将供物置于中央台。", "Place an offering on the central pedestal.");
+        add("message.maledict.offering.tool", "中央台需要一件可拘魂的工具。", "Place one bindable tool on the central pedestal.");
+        add("message.maledict.offering.seal", "请在任一侧的辅台放置拘魂封印。", "Place a Soulbinding Seal on either side pedestal.");
+        add("message.maledict.offering.both", "请只在一侧放置拘魂封印。", "Leave seals on only one side.");
+        add("message.maledict.offering.release", "台上工具没有可解除的拘魂。", "The offering has no binding to release.");
+        add("message.maledict.offering.started", "图腾已接受供奉。", "The totem has accepted the offering.");
+        add("message.maledict.offering.failed", "仪式中断，供物未消耗。", "Rite interrupted. No offering was spent.");
+        add("message.maledict.offering.denied", "无法在此使用图腾或供奉台。", "You cannot use this totem or its pedestals.");
         addBlock(MaledictBlocks.BLIGHTED_BEACON, "腐枯信标", "Blighted Beacon");
         add("gui.maledict.beacon.tip.0", "延缓限时正面效果消退，保留其触发频率。", "Timed beneficial effects last longer and keep their usual pulse rate.");
         add("gui.maledict.beacon.tip.1", "生命越低，承受的伤害越少。", "The more health you have lost, the less damage you take.");

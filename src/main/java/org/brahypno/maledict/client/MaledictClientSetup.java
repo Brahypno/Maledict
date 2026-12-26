@@ -1,5 +1,7 @@
 package org.brahypno.maledict.client;
 
+import org.brahypno.maledict.client.ritual.offering.OfferingRenderer;
+import org.brahypno.maledict.registry.MaledictBlockEntities;
 import com.sammy.malum.common.item.IVoidItem;
 import com.sammy.malum.registry.common.entity.EntityRegistry;
 import com.sammy.malum.visual_effects.ScreenParticleEffects;
@@ -146,6 +148,7 @@ public final class MaledictClientSetup {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(MaledictBlockEntities.OFFERING_PEDESTAL.get(), OfferingRenderer::new);
         event.registerEntityRenderer(MaledictEntities.WEEPING_WITHER.get(),
                                      WeepingWitherRenderer::new);
         event.registerEntityRenderer(MaledictEntities.WEEPING_WITHER_SKULL.get(),
