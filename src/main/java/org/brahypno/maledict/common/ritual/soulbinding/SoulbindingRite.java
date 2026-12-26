@@ -18,6 +18,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.ritual.offering.OfferingRitual;
 import org.brahypno.maledict.network.MaledictNetwork;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,11 +29,8 @@ import java.util.List;
  * The one Rite of Soulbinding. Malum registers a single rite with a natural (Runewood) and a
  * corrupted (Soulwood) effect, so both halves live here instead of being two separate rites.
  *
- * <p>The rite's actual work is performed by {@link SoulbindingRitual} when the totem base is
- * activated: that is the only place Malum exposes the player who started the rite. By the time a
- * one-time rite effect runs, Malum has already dropped that player context, and the specification
- * requires the checks to happen at activation against a player with a definite identity. The
- * one-time effect presents the completed rite at the totem.
+ * <p>Hand interactions bind immediately. An offering is checked on activation and changed
+ * only by the one-time effect, while its pedestal is still reserved.
  *
  * <p>Spirit order is bottom-to-top: Eldritch, Wicked, Arcane. It is registered here only if no
  * other rite already owns the sequence; a collision fails loudly instead of silently shadowing
@@ -136,6 +134,8 @@ public final class SoulbindingRite extends TotemicRiteType {
 
         @Override
         protected void doRiteEffect(TotemBaseBlockEntity totem, ServerLevel level) {
+            if (Boolean.FALSE.equals(OfferingRitual.complete(level, totem)))
+                return;
             // Emerge just above the third pole as the assembled totem fires.
             Vec3 crown = Vec3.atBottomCenterOf(totem.getBlockPos().above(SPIRITS.length + 1));
             MaledictNetwork.sendSoulbindingRite(level, crown, totem.isSoulwood);

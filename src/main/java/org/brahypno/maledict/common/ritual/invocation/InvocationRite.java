@@ -17,6 +17,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.ritual.offering.OfferingRitual;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -104,7 +105,8 @@ public final class InvocationRite extends TotemicRiteType {
 
         @Override
         protected void doRiteEffect(TotemBaseBlockEntity totem, ServerLevel level) {
-            InvocationLedger.get(level).complete(level, totem);
+            if (OfferingRitual.complete(level, totem) == null)
+                InvocationLedger.get(level).complete(level, totem);
         }
     }
 }

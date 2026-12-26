@@ -7,6 +7,7 @@ import net.minecraftforge.registries.RegistryObject;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.block.MnemonicObeliskBlockEntity;
 import org.brahypno.maledict.common.block.SoulwoodObeliskBlockEntity;
+import org.brahypno.maledict.common.ritual.offering.OfferingPedestal;
 
 public final class MaledictBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
@@ -23,6 +24,10 @@ public final class MaledictBlockEntities {
     public static final RegistryObject<BlockEntityType<org.brahypno.maledict.common.beacon.BlightedBeacon>> BLIGHTED_BEACON =
             BLOCK_ENTITY_TYPES.register("blighted_beacon", () -> BlockEntityType.Builder.of(
                     org.brahypno.maledict.common.beacon.BlightedBeacon::new, MaledictBlocks.BLIGHTED_BEACON.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<OfferingPedestal>> OFFERING_PEDESTAL =
+            BLOCK_ENTITY_TYPES.register("offering_pedestal", () -> BlockEntityType.Builder.of(
+                    OfferingPedestal::new, MaledictBlocks.OFFERING_PEDESTAL.get()).build(null));
 
     private MaledictBlockEntities() {
     }

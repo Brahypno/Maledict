@@ -91,10 +91,7 @@ public final class InvocationLedger extends SavedData {
                 return;
             success = true;
             entries.remove(pos);
-            MaledictNetwork.sendInvocation(level, new InvocationPacket(pos, mob.position(),
-                    entry.definition.soulwood(), mob.getId()));
-            level.sendParticles(ParticleTypes.SOUL, at.x, at.y + .8D, at.z, 40, .6D, .7D, .6D, .03D);
-            level.playSound(null, pos, SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.BLOCKS, .7F, 1.2F);
+            showSummon(level, pos, entry.definition, mob);
         }
         finally {
             if (!success)
@@ -102,6 +99,14 @@ public final class InvocationLedger extends SavedData {
             entry.settling = false;
             setDirty();
         }
+    }
+
+    public static void showSummon(ServerLevel level, BlockPos pos, InvocationDefinition definition, Mob mob) {
+        Vec3 at = mob.position();
+        MaledictNetwork.sendInvocation(level, new InvocationPacket(pos, mob.position(),
+                definition.soulwood(), mob.getId()));
+        level.sendParticles(ParticleTypes.SOUL, at.x, at.y + .8D, at.z, 40, .6D, .7D, .6D, .03D);
+        level.playSound(null, pos, SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.BLOCKS, .7F, 1.2F);
     }
 
     public void tick(ServerLevel level) {
