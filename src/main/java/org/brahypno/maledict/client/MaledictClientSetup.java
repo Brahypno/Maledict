@@ -1,6 +1,5 @@
 package org.brahypno.maledict.client;
 
-import org.brahypno.maledict.client.ritual.offering.OfferingRenderer;
 import com.sammy.malum.common.item.IVoidItem;
 import com.sammy.malum.registry.common.entity.EntityRegistry;
 import com.sammy.malum.visual_effects.ScreenParticleEffects;
@@ -21,6 +20,7 @@ import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.client.ritual.offering.OfferingRenderer;
 import org.brahypno.maledict.compat.irons.FleshSummon;
 import org.brahypno.maledict.client.combat.vitals.DelayedVitalsOverlay;
 import org.brahypno.maledict.client.config.MaledictConfigScreen;
