@@ -29,7 +29,7 @@ import java.util.List;
  * The one Rite of Soulbinding. Malum registers a single rite with a natural (Runewood) and a
  * corrupted (Soulwood) effect, so both halves live here instead of being two separate rites.
  *
- * <p>Hand interactions bind immediately. An offering is checked on activation and changed
+ * <p>An offering is checked on activation and changed
  * only by the one-time effect, while its pedestal is still reserved.
  *
  * <p>Spirit order is bottom-to-top: Eldritch, Wicked, Arcane. It is registered here only if no
@@ -134,7 +134,7 @@ public final class SoulbindingRite extends TotemicRiteType {
 
         @Override
         protected void doRiteEffect(TotemBaseBlockEntity totem, ServerLevel level) {
-            if (Boolean.FALSE.equals(OfferingRitual.complete(level, totem)))
+            if (!OfferingRitual.complete(level, totem))
                 return;
             // Emerge just above the third pole as the assembled totem fires.
             Vec3 crown = Vec3.atBottomCenterOf(totem.getBlockPos().above(SPIRITS.length + 1));

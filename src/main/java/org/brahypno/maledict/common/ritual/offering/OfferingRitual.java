@@ -2,6 +2,10 @@ package org.brahypno.maledict.common.ritual.offering;
 
 import com.sammy.malum.common.block.curiosities.totem.TotemBaseBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,7 +26,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.ritual.invocation.InvocationDefinition;
-import org.brahypno.maledict.common.ritual.invocation.InvocationLedger;
+import org.brahypno.maledict.network.InvocationPacket;
+import org.brahypno.maledict.network.MaledictNetwork;
 import org.brahypno.maledict.common.ritual.invocation.InvocationSpawns;
 import org.brahypno.maledict.common.ritual.soulbinding.Soulbinding;
 import org.brahypno.maledict.common.ritual.soulbinding.SoulbindingData;
@@ -34,7 +39,7 @@ import java.util.Map;
 
 import static org.brahypno.maledict.common.ritual.offering.OfferingLayout.Kind;
 
-/** One transient reservation per assembling base. Only the legacy hand path prepays a sigil. */
+/** One transient reservation per assembling base. */
 @Mod.EventBusSubscriber(modid = Maledict.MODID)
 public final class OfferingRitual {
     private static final Map<ServerLevel, Map<BlockPos, OfferingRitual>> ACTIVE = new IdentityHashMap<>();
@@ -67,7 +72,7 @@ public final class OfferingRitual {
         this.started = level.getGameTime();
     }
 
-    // The old hand handlers run at LOWEST. A present center owns even a failed attempt.
+    // Claim only these two spirit sequences, including attempts without a pedestal.
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void click(PlayerInteractEvent.RightClickBlock event) {
         if (event.getUseBlock() == Event.Result.DENY || event.getUseItem() == Event.Result.DENY
@@ -77,65 +82,41 @@ public final class OfferingRitual {
         if (layout == null)
             return;
         var center = OfferingLayout.at(event.getLevel(), layout.center());
-        if (center == null && event.getLevel().hasChunkAt(layout.center()))
-            return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.CONSUME);
         if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer player)
                 || player.isSpectator())
             return;
-        if (center == null || !player.mayUseItemAt(event.getPos(), event.getFace(), event.getItemStack())
-                || !player.serverLevel().mayInteract(player, event.getPos())){
-            tell(player, "offering.denied");
+        if (center == null || !player.mayUseItemAt(event.getPos(), event.getFace(), ItemStack.EMPTY)
+                || !player.serverLevel().mayInteract(player, event.getPos()))
             return;
-        }
         var level = player.serverLevel();
-        if (base.isActiveOrAssembling() || InvocationLedger.get(level).contains(event.getPos())
-                || ACTIVE.getOrDefault(level, Map.of()).containsKey(event.getPos())){
-            tell(player, "invocation.busy");
+        if (base.isActiveOrAssembling()
+                || ACTIVE.getOrDefault(level, Map.of()).containsKey(event.getPos()))
             return;
-        }
-        if (busy(player, center))
+        if (center.owner() != null)
             return;
         if (layout.kind() != Kind.INVOKE && !Soulbinding.knows(player)){
-            tell(player, "soulbinding.no_advancement");
+            player.displayClientMessage(Component.translatable("message.maledict.soulbinding.no_advancement"), true);
             return;
         }
-        String problem = layout.problem(level, center.stack());
-        if (problem != null){
-            tell(player, problem);
+        if (!layout.accepts(level, center.stack()))
             return;
-        }
         List<Slot> inputs = List.of(new Slot(center));
         if (layout.kind() == Kind.ARM){
-            if (!level.hasChunkAt(layout.side(true)) || !level.hasChunkAt(layout.side(false))){
-                tell(player, "offering.denied");
+            if (!level.hasChunkAt(layout.side(true)) || !level.hasChunkAt(layout.side(false)))
                 return;
-            }
             var left = OfferingLayout.at(level, layout.side(true));
             var right = OfferingLayout.at(level, layout.side(false));
             boolean useLeft = OfferingLayout.hasSeal(left);
-            if (useLeft == OfferingLayout.hasSeal(right)){
-                tell(player, useLeft ? "offering.both" : "offering.seal");
+            if (useLeft == OfferingLayout.hasSeal(right))
                 return;
-            }
             var seal = useLeft ? left : right;
-            if (busy(player, seal))
+            if (seal.owner() != null)
                 return;
             inputs = List.of(new Slot(center), new Slot(seal));
         }
         new OfferingRitual(player, layout, inputs).begin();
-    }
-
-    private static void tell(ServerPlayer player, String key, Object... args) {
-        player.displayClientMessage(Component.translatable("message.maledict." + key, args), true);
-    }
-
-    private static boolean busy(ServerPlayer player, OfferingPedestal table) {
-        if (table.owner() == null)
-            return false;
-        tell(player, "offering.busy", table.owner().toShortString());
-        return true;
     }
 
     private Mob findMob(InvocationDefinition definition) {
@@ -145,33 +126,25 @@ public final class OfferingRitual {
     }
 
     private void begin() {
-        if (slots.stream().anyMatch(s -> !level.mayInteract(player, s.table.getBlockPos()))){
-            tell(player, "offering.denied");
+        if (slots.stream().anyMatch(s -> !level.mayInteract(player, s.table.getBlockPos())))
             return;
-        }
         if (layout.kind() == Kind.INVOKE){
             var definition = InvocationDefinition.find(level, slots.get(0).before);
             if (definition.soulwood() && level.getDifficulty() == Difficulty.PEACEFUL){
-                tell(player, "invocation.peaceful");
+                player.displayClientMessage(Component.translatable("message.maledict.invocation.peaceful"), true);
                 return;
             }
-            if (findMob(definition) == null){
-                tell(player, "invocation.space");
+            if (findMob(definition) == null)
                 return;
-            }
         }
         var active = ACTIVE.computeIfAbsent(level, key -> new HashMap<>());
-        if (slots.stream().anyMatch(s -> s.table.owner() != null) || active.putIfAbsent(basePos, this) != null){
-            tell(player, "invocation.busy");
+        if (slots.stream().anyMatch(s -> s.table.owner() != null) || active.putIfAbsent(basePos, this) != null)
             return;
-        }
         boolean startedAssembly = false;
         try {
             slots.forEach(s -> s.table.reserve(basePos));
             layout.base().onUse(player, InteractionHand.MAIN_HAND);
             startedAssembly = assembling();
-            if (startedAssembly)
-                tell(player, "offering.started");
         } finally {
             if (!startedAssembly)
                 release(false);
@@ -190,12 +163,9 @@ public final class OfferingRitual {
                 && slots.stream().allMatch(s -> s.intact(level, basePos));
     }
 
-    /** Return null for an ordinary hand rite, otherwise whether this reservation committed. */
-    public static Boolean complete(ServerLevel level, TotemBaseBlockEntity base) {
+    public static boolean complete(ServerLevel level, TotemBaseBlockEntity base) {
         OfferingRitual run = ACTIVE.getOrDefault(level, Map.of()).get(base.getBlockPos());
-        if (run == null)
-            return null;
-        if (run.settling || run.layout.base() != base)
+        if (run == null || run.settling || run.layout.base() != base)
             return false;
         run.settling = true;
         boolean success = false;
@@ -210,7 +180,7 @@ public final class OfferingRitual {
     private boolean apply() {
         Slot center = slots.get(0);
         ItemStack result = center.before.copy();
-        if (layout.problem(level, result) != null)
+        if (!layout.accepts(level, result))
             return false;
         if (layout.kind() == Kind.INVOKE){
             var definition = InvocationDefinition.find(level, result);
@@ -219,7 +189,7 @@ public final class OfferingRitual {
                 return false;
             result.shrink(1);
             center.table.replace(result);
-            InvocationLedger.showSummon(level, basePos, definition, mob);
+            showSummon(level, basePos, definition, mob);
             return true;
         }
         if (!Soulbinding.knows(player))
@@ -235,6 +205,14 @@ public final class OfferingRitual {
         return true;
     }
 
+    private static void showSummon(ServerLevel level, BlockPos pos, InvocationDefinition definition, Mob mob) {
+        Vec3 at = mob.position();
+        MaledictNetwork.sendInvocation(level, new InvocationPacket(pos, mob.position(),
+                definition.soulwood(), mob.getId()));
+        level.sendParticles(ParticleTypes.SOUL, at.x, at.y + .8D, at.z, 40, .6D, .7D, .6D, .03D);
+        level.playSound(null, pos, SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.BLOCKS, .7F, 1.2F);
+    }
+
     private void release(boolean success) {
         var map = ACTIVE.get(level);
         if (map == null || !map.remove(basePos, this))
@@ -245,8 +223,8 @@ public final class OfferingRitual {
             if (basePos.equals(slot.table.owner()))
                 slot.table.reserve(null);
         }
-        if (!success && !player.isRemoved())
-            tell(player, "offering.failed");
+        if (!success && !settling && assembling() && !layout.base().isRemoved() && level.hasChunkAt(basePos))
+            layout.base().setState(TotemBaseBlockEntity.TotemRiteState.IDLE);
     }
 
     private static List<OfferingRitual> runs(ServerLevel level) {
@@ -257,8 +235,15 @@ public final class OfferingRitual {
     public static void tick(TickEvent.LevelTickEvent event) {
         if (event.phase == TickEvent.Phase.START && event.level instanceof ServerLevel level){
             for (var run : runs(level)) {
-                if (!run.settling && (!run.assembling() || !run.intact()))
+                if (run.settling)
+                    continue;
+                if (!run.assembling() || !run.intact()){
                     run.release(false);
+                }else if (run.layout.kind() == Kind.INVOKE && level.getGameTime() % 5 == 0){
+                    BlockPos center = run.basePos.relative(run.layout.front(), 3);
+                    MaledictNetwork.sendInvocation(level, new InvocationPacket(run.basePos,
+                            Vec3.atBottomCenterOf(center), run.layout.base().isSoulwood, InvocationPacket.ASSEMBLING));
+                }
             }
         }
     }

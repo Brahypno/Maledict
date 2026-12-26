@@ -55,9 +55,5 @@ public final class InvocationSigilItem extends Item {
             tooltip.add(Component.translatable("tooltip.maledict.invocation.variant",
                                                Component.translatable("invocation.maledict.variant." + definition.variant())));
         }
-        tooltip.add(Component.translatable("tooltip.maledict.invocation." + (definition.soulwood() ? "soulwood" : "runewood"))
-                             .withStyle(definition.soulwood() ? ChatFormatting.RED : ChatFormatting.GREEN));
-        tooltip.add(Component.translatable("tooltip.maledict.invocation.use").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.maledict.invocation.consume").withStyle(ChatFormatting.GRAY));
     }
 }

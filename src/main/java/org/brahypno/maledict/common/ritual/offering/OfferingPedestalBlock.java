@@ -1,7 +1,6 @@
 package org.brahypno.maledict.common.ritual.offering;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -49,25 +48,19 @@ public final class OfferingPedestalBlock extends BaseEntityBlock {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
         if (!level.isClientSide && !player.isSpectator() && level.getBlockEntity(pos) instanceof OfferingPedestal table){
-            if (table.owner() != null){
-                player.displayClientMessage(Component.translatable("message.maledict.offering.busy",
-                        table.owner().toShortString()), true);
-            }else{
-                ItemStack held = player.getItemInHand(hand);
-                if (held.isEmpty()){
-                    ItemStack stack = table.stack();
-                    if (!stack.isEmpty()){
-                        player.getInventory().add(stack);
-                        table.replace(stack);
-                    }
-                }else{
-                    ItemStack rest = table.insert(held, false);
-                    if (rest.getCount() == held.getCount()){
-                        player.displayClientMessage(Component.translatable("message.maledict.offering.full"), true);
-                    }else{
-                        player.setItemInHand(hand, rest);
-                    }
+            if (table.owner() != null)
+                return InteractionResult.CONSUME;
+            ItemStack held = player.getItemInHand(hand);
+            if (held.isEmpty()){
+                ItemStack stack = table.stack();
+                if (!stack.isEmpty()){
+                    player.getInventory().add(stack);
+                    table.replace(stack);
                 }
+            }else{
+                ItemStack rest = table.insert(held, false);
+                if (rest.getCount() != held.getCount())
+                    player.setItemInHand(hand, rest);
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

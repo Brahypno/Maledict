@@ -175,7 +175,6 @@ public final class MaledictCodexEntries {
         builder.configureWidget(widget -> widget.setIcon(MaledictItems.INVOCATION_SIGIL).setStyle(BookWidgetStyle.RUNEWOOD));
         builder.addPage(new HeadlineTextPage(identifier, identifier + ".1"));
         builder.addPage(new TextPage(identifier + ".2"));
-        builder.addPage(new TextPage(identifier + ".3"));
         builder.addPage(new SpiritRiteRecipePage(rite));
         builder.addPage(new SoulwoodSpiritRiteRecipePage(rite));
         ArcanaProgressionScreen.ENTRIES.add(builder.build());

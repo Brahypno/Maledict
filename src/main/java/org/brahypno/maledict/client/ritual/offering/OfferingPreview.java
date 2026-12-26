@@ -9,14 +9,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -29,24 +27,6 @@ import org.brahypno.maledict.common.ritual.offering.OfferingPedestal;
 @Mod.EventBusSubscriber(modid = Maledict.MODID, value = Dist.CLIENT)
 public final class OfferingPreview {
     private static final int READY = 0xC29AFF, WRONG = 0xED525F, BUSY = 0xFFBC38, MISSING = 0xFFFFFF;
-
-    @SubscribeEvent
-    public static void count(RenderGuiEvent.Post event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || mc.options.hideGui || !(mc.hitResult instanceof BlockHitResult hit)
-                || hit.getType() != HitResult.Type.BLOCK)
-            return;
-        var table = OfferingLayout.at(mc.level, hit.getBlockPos());
-        if (table == null)
-            return;
-        var stack = table.stack();
-        if (stack.isEmpty())
-            return;
-        var gui = event.getGuiGraphics();
-        Component name = stack.getHoverName().copy().append(" × " + stack.getCount());
-        gui.drawCenteredString(mc.font, name, gui.guiWidth() / 2, gui.guiHeight() / 2 + 12,
-                table.owner() == null ? MISSING : BUSY);
-    }
 
     @SubscribeEvent
     public static void preview(RenderLevelStageEvent event) {
@@ -81,7 +61,7 @@ public final class OfferingPreview {
     private static void draw(Level level, OfferingLayout layout, PoseStack pose, VertexConsumer out) {
         BlockPos base = layout.base().getBlockPos();
         var center = OfferingLayout.at(level, layout.center());
-        boolean valid = center != null && layout.problem(level, center.stack()) == null;
+        boolean valid = center != null && layout.accepts(level, center.stack());
         mark(level, pose, out, base, layout.center(), valid);
         if (layout.kind() == OfferingLayout.Kind.ARM){
             boolean left = OfferingLayout.hasSeal(OfferingLayout.at(level, layout.side(true)));

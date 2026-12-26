@@ -14,7 +14,6 @@ import org.brahypno.maledict.registry.MaledictRecipeTypes;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 
 record OfferingDisplay(boolean soulwood, boolean invocation, List<ItemStack> center, Component result) {
     boolean needsSeal() {
@@ -44,7 +43,6 @@ record OfferingDisplay(boolean soulwood, boolean invocation, List<ItemStack> cen
         var name = ForgeRegistries.ENTITY_TYPES.getValue(definition.entity()).getDescription().copy();
         if (!definition.variant().equals("default"))
             name.append(" (").append(Component.translatable("invocation.maledict.variant." + definition.variant())).append(")");
-        var result = Component.translatable("jei.maledict.offering." + definition.profile().name().toLowerCase(Locale.ROOT), name);
-        return new OfferingDisplay(definition.soulwood(), true, List.of(InvocationSigilItem.create(definition.id())), result);
+        return new OfferingDisplay(definition.soulwood(), true, List.of(InvocationSigilItem.create(definition.id())), name);
     }
 }

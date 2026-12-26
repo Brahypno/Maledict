@@ -52,23 +52,17 @@ public record OfferingLayout(TotemBaseBlockEntity base, Direction front, Kind ki
         return table != null && table.stack().is(MaledictItems.SOULBINDING_SEAL.get());
     }
 
-    @Nullable
-    public String problem(Level level, ItemStack stack) {
+    public boolean accepts(Level level, ItemStack stack) {
         if (stack.isEmpty())
-            return "offering.empty";
+            return false;
         if (kind == Kind.INVOKE){
             InvocationDefinition definition = InvocationDefinition.find(level, stack);
-            if (definition == null || !InvocationSpawns.supports(definition))
-                return "invocation.invalid";
-            if (definition.soulwood() != base.isSoulwood)
-                return definition.soulwood() ? "invocation.soulwood" : "invocation.runewood";
-            return null;
+            return definition != null && InvocationSpawns.supports(definition) && definition.soulwood() == base.isSoulwood;
         }
         if (stack.getCount() != 1 || !SoulbindingRitual.isSoulBindable(stack))
-            return "offering.tool";
+            return false;
         var state = SoulbindingData.state(stack);
-        if (kind == Kind.ARM)
-            return state == SoulbindingData.State.EMPTY ? null : "soulbinding.already_armed";
-        return state == SoulbindingData.State.ARMED || state == SoulbindingData.State.BOUND ? null : "offering.release";
+        return kind == Kind.ARM ? state == SoulbindingData.State.EMPTY
+                : state == SoulbindingData.State.ARMED || state == SoulbindingData.State.BOUND;
     }
 }
