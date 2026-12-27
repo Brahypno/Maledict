@@ -249,7 +249,7 @@ public final class OfferingRitual {
     }
 
     @SubscribeEvent
-    public static void unload(ChunkEvent.Unload event) {
+    public static void onChunkUnload(ChunkEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel level){
             ChunkPos chunk = event.getChunk().getPos();
             for (var run : runs(level)) {
@@ -268,7 +268,7 @@ public final class OfferingRitual {
     }
 
     @SubscribeEvent
-    public static void unload(LevelEvent.Unload event) {
+    public static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel level)
             ACTIVE.remove(level);
     }
