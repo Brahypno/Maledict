@@ -33,7 +33,8 @@
     "HiddenTagRegistryMixin",
     "client.IncursusAltarRendererMixin",
     "client.IncursusAltarParticlesMixin",
-    "client.LoverAltarResultMixin"
+    "client.LoverAltarResultMixin",
+    "client.OfferingRiteCategoryMixin"
   ],
   "injectors": {
     "defaultRequire": 1

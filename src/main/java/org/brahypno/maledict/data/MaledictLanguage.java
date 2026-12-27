@@ -415,7 +415,6 @@ public final class MaledictLanguage extends LanguageProvider {
         add("malum.gui.book.entry.page.text.void.maledict.blighted_beacon.3",
             "轻触信标，选定权能后按下对 勾。三层基座可维系两项权能 ，四层可维系三项。众生之恸 可用悲伤滋养灵魂护盾，或强 化同座信标的另一项权能。",
             "Open the beacon, choose its powers and confirm. Three layers sustain two powers, four layers sustain three. Collective Grief spends stored grief to restore Soul Ward or strengthen another power of this beacon.");
-        add("jei.maledict.offering.title", "图腾供奉", "Totemic Offerings");
         add("jei.maledict.offering.arm", "拘魂", "Soulbinding");
         add("jei.maledict.offering.release", "解除拘魂", "Release");
         addBlock(MaledictBlocks.OFFERING_PEDESTAL, "供奉台", "Offering Pedestal");
