@@ -415,9 +415,10 @@ public final class MaledictLanguage extends LanguageProvider {
         add("malum.gui.book.entry.page.text.void.maledict.blighted_beacon.3",
             "轻触信标，选定权能后按下对 勾。三层基座可维系两项权能 ，四层可维系三项。众生之恸 可用悲伤滋养灵魂护盾，或强 化同座信标的另一项权能。",
             "Open the beacon, choose its powers and confirm. Three layers sustain two powers, four layers sustain three. Collective Grief spends stored grief to restore Soul Ward or strengthen another power of this beacon.");
+        add("jei.maledict.offering.invoke", "生命召回/禁忌召唤", "Recall/Forbidden Invocation");
         add("jei.maledict.offering.arm", "拘魂", "Soulbinding");
         add("jei.maledict.offering.release", "解除拘魂", "Release");
-        addBlock(MaledictBlocks.OFFERING_PEDESTAL, "供奉台", "Offering Pedestal");
+        addBlock(MaledictBlocks.OFFERING_PEDESTAL, "仪式供奉台", "Ritual Offering Pedestal");
         addBlock(MaledictBlocks.BLIGHTED_BEACON, "腐枯信标", "Blighted Beacon");
         add("gui.maledict.beacon.tip.0", "延缓限时正面效果消退，保留其触发频率。", "Timed beneficial effects last longer and keep their usual pulse rate.");
         add("gui.maledict.beacon.tip.1", "生命越低，承受的伤害越少。", "The more health you have lost, the less damage you take.");
@@ -1481,11 +1482,11 @@ public final class MaledictLanguage extends LanguageProvider {
             "A form remembered, a life recalled");
         add("malum.gui.book.entry.page.headline.maledict.invocation_sigil", "召唤印记", "Invocation Sigils");
         add("malum.gui.book.entry.page.text.maledict.invocation_sigil.1",
-            "精魂灌注能将生物的形态封入 印记。从图腾基座向东、南、 西、北任选一面，隔一格放下 供奉台。将印记置于台上，再 轻触基座，精魂便会依照印记 凝聚为活物。",
-            "Spirit infusion seals a living form in a sigil. Place a pedestal two blocks north, south, east or west of the base. Lay the sigil on it and touch the base to call the creature forth.");
+            "精魂灌注能将生物的形态封入 印记。任选图腾一面，隔一格 安放仪式供奉台。将印记置于 台上，轻触基座，精魂便会依 照印记凝聚为活物。",
+            "Spirit infusion seals a living form in a sigil. Set a Ritual Offering Pedestal two blocks from any face of the totem. Lay the sigil on it and touch the base to call the creature forth.");
         add("malum.gui.book.entry.page.text.maledict.invocation_sigil.2",
-            "自下而上排列奥术、大地、神 圣、澄空精魂。中立与友善生 物使用符文木，怪物使用灵魂 木。供奉台外侧需留出空间。 水生生物需要水，附着生物需 要坚实支撑与足够的活动空间 。",
-            "From bottom to top, use Arcane, Earthen, Sacred and Aerial spirits. Use Runewood for friendly or neutral creatures and Soulwood for hostile ones. Leave room beyond the pedestal. Aquatic creatures need water and clinging ones need solid support.");
+            "自下而上排列奥术、大地、神 圣、澄空精魂。中立与友善生 物使用符文木，怪物使用灵魂 木。仪式供奉台外侧须留足空 间。水生生物需要水，附着生 物还需坚实的支撑。",
+            "From bottom to top, use Arcane, Earthen, Sacred and Aerial spirits. Use Runewood for friendly or neutral creatures and Soulwood for hostile ones. Leave room beyond the Ritual Offering Pedestal. Aquatic creatures need water and clinging ones need solid support.");
     }
 
     private void addMaidBondTranslations() {
@@ -1551,11 +1552,11 @@ public final class MaledictLanguage extends LanguageProvider {
             + "Blighted Realm. It is the same transgression as Lumenfall Bismuth: sealing away another's light "
             + "and claiming it as one's own. Such a rite is far too wicked. So I will not record it here.");
         add("malum.gui.book.entry.page.text." + SOULBINDING_ATTACH_PAGE,
-            "从灵魂木图腾向东、南、西、 北任选一面，隔一格设台，放 上工具。从台子向左或向右两 格另设一台，献上拘魂封印。 轻触基座，待仪式结束，取回 工具。你用它杀死的下一个生 灵，其精魂便会被封入这件工 具。",
-            "Lay the tool on a pedestal two blocks north, south, east or west of a Soulwood totem. Offer a seal two blocks to either side. Touch the base. After the rite, take the tool. It will bind the spirit of your next kill.");
+            "任选灵魂木图腾一面，隔一格 安放仪式供奉台，置工具于其 上。在此台左侧或右侧两格处 另设一座仪式供奉台，献上拘 魂封印。轻触基座，待仪式结 束后取回工具。用它击杀的下 一个生灵，其精魂便会被封入 工具。",
+            "Set a Ritual Offering Pedestal two blocks from any face of a Soulwood totem. Lay the tool on it and a seal on another two blocks to either side. Touch the base. After the rite, take the tool. It will bind the spirit of your next kill.");
         add("malum.gui.book.entry.page.text." + SOULBINDING_RELEASE_PAGE,
-            "我又做了点改动。将工具放在 符文木图腾的供奉台上，轻触 基座，便能解开封印，放走困 在其中的精魂。",
-            "I made a small change. Lay the tool on the pedestal of a Runewood totem and touch its base. The seal will break, setting the spirit free.");
+            "我又做了点改动。将工具置于 符文木图腾的仪式供奉台上， 轻触基座，便能解开封印，放 走困在其中的精魂。",
+            "I made a small change. Lay the tool on the Ritual Offering Pedestal of a Runewood totem and touch its base. The seal will break, setting the spirit free.");
     }
 
     private void addLightfallCodexTranslations() {

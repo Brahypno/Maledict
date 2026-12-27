@@ -17,6 +17,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.brahypno.maledict.common.ritual.invocation.InvocationRite;
 import org.brahypno.maledict.common.ritual.invocation.InvocationSigilItem;
 import org.brahypno.maledict.common.ritual.invocation.InvocationSpawns;
+import org.brahypno.maledict.common.ritual.offering.OfferingLayout.Kind;
 import org.brahypno.maledict.common.ritual.soulbinding.SoulbindingData;
 import org.brahypno.maledict.common.ritual.soulbinding.SoulbindingRite;
 import org.brahypno.maledict.common.ritual.soulbinding.SoulbindingRitual;
@@ -37,24 +38,26 @@ public final class OfferingDisplay extends TotemicRiteType {
     }
 
     private final Frames frames;
-    private final boolean soulwood;
+    private final Kind kind;
     private final List<ItemStack> offerings;
 
-    private OfferingDisplay(Frames frames, TotemicRiteType rite, boolean soulwood, List<ItemStack> offerings) {
+    private OfferingDisplay(Frames frames, TotemicRiteType rite, Kind kind, List<ItemStack> offerings) {
         super(rite.identifier, rite.spirits.toArray(MalumSpiritType[]::new));
         this.frames = frames;
-        this.soulwood = soulwood;
+        this.kind = kind;
         this.offerings = offerings;
     }
 
     static List<TotemicRiteType> pages(Level level, IGuiHelper gui) {
         var frames = Frames.create(gui);
         var pages = new ArrayList<TotemicRiteType>();
-        level.getRecipeManager().getAllRecipesFor(MaledictRecipeTypes.INVOCATION.get()).stream()
+        var sigils = level.getRecipeManager().getAllRecipesFor(MaledictRecipeTypes.INVOCATION.get()).stream()
                 .filter(InvocationSpawns::supports)
                 .sorted(Comparator.comparing(definition -> definition.id()))
-                .forEach(definition -> pages.add(new OfferingDisplay(frames, InvocationRite.get(), definition.soulwood(),
-                        List.of(InvocationSigilItem.create(definition.id())))));
+                .map(definition -> InvocationSigilItem.create(definition.id()))
+                .toList();
+        if (!sigils.isEmpty())
+            pages.add(new OfferingDisplay(frames, InvocationRite.get(), Kind.INVOKE, sigils));
         // Malum hides a whole recipe if even one of its rotating examples is gated.
         var hidden = HiddenTagHandler.tagsToHide();
         var tools = ForgeRegistries.ITEMS.getValues().stream()
@@ -63,8 +66,8 @@ public final class OfferingDisplay extends TotemicRiteType {
                 .filter(stack -> hidden.stream().noneMatch(stack::is))
                 .toList();
         if (!tools.isEmpty()){
-            pages.add(new OfferingDisplay(frames, SoulbindingRite.get(), true, tools));
-            pages.add(new OfferingDisplay(frames, SoulbindingRite.get(), false, tools.stream().map(stack -> {
+            pages.add(new OfferingDisplay(frames, SoulbindingRite.get(), Kind.ARM, tools));
+            pages.add(new OfferingDisplay(frames, SoulbindingRite.get(), Kind.RELEASE, tools.stream().map(stack -> {
                 ItemStack tool = stack.copy();
                 SoulbindingData.arm(tool);
                 return tool;
@@ -74,15 +77,17 @@ public final class OfferingDisplay extends TotemicRiteType {
     }
 
     public void addOfferings(IRecipeLayoutBuilder builder) {
-        var base = soulwood ? ItemRegistry.SOULWOOD_TOTEM_BASE : ItemRegistry.RUNEWOOD_TOTEM_BASE;
-        builder.addInvisibleIngredients(RecipeIngredientRole.CATALYST)
-                .addItemStack(base.get().getDefaultInstance())
+        var catalysts = builder.addInvisibleIngredients(RecipeIngredientRole.CATALYST)
                 .addItemStack(MaledictItems.OFFERING_PEDESTAL.get().getDefaultInstance());
+        if (kind != Kind.RELEASE)
+            catalysts.addItemStack(ItemRegistry.SOULWOOD_TOTEM_BASE.get().getDefaultInstance());
+        if (kind != Kind.ARM)
+            catalysts.addItemStack(ItemRegistry.RUNEWOOD_TOTEM_BASE.get().getDefaultInstance());
 
         builder.addSlot(RecipeIngredientRole.INPUT, 96, 101)
                 .setBackground(frames.offering(), -12, -12)
                 .addItemStacks(offerings);
-        if (soulwood && SoulbindingRite.IDENTIFIER.equals(identifier))
+        if (kind == Kind.ARM)
             builder.addSlot(RecipeIngredientRole.INPUT, 30, 101)
                     .setBackground(frames.seal(), -6, -8)
                     .addItemStack(MaledictItems.SOULBINDING_SEAL.get().getDefaultInstance());
@@ -90,9 +95,11 @@ public final class OfferingDisplay extends TotemicRiteType {
 
     @Override
     public String translationIdentifier(boolean corrupted) {
-        if (SoulbindingRite.IDENTIFIER.equals(identifier))
-            return soulwood ? "jei.maledict.offering.arm" : "jei.maledict.offering.release";
-        return super.translationIdentifier(soulwood);
+        return switch (kind) {
+            case INVOKE -> "jei.maledict.offering.invoke";
+            case ARM -> "jei.maledict.offering.arm";
+            case RELEASE -> "jei.maledict.offering.release";
+        };
     }
 
     // Malum calls these from its constructor, after assigning the original identifier.

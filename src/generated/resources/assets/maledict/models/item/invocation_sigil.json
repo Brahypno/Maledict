@@ -1,5 +1,43 @@
 {
   "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "maledict:invocation_sigil/sniffer",
+      "predicate": {
+        "maledict:invocation_symbol": 0.16666667
+      }
+    },
+    {
+      "model": "maledict:invocation_sigil/allay",
+      "predicate": {
+        "maledict:invocation_symbol": 0.33333334
+      }
+    },
+    {
+      "model": "maledict:invocation_sigil/skeleton_horse",
+      "predicate": {
+        "maledict:invocation_symbol": 0.5
+      }
+    },
+    {
+      "model": "maledict:invocation_sigil/mooshroom",
+      "predicate": {
+        "maledict:invocation_symbol": 0.6666667
+      }
+    },
+    {
+      "model": "maledict:invocation_sigil/axolotl",
+      "predicate": {
+        "maledict:invocation_symbol": 0.8333333
+      }
+    },
+    {
+      "model": "maledict:invocation_sigil/shulker",
+      "predicate": {
+        "maledict:invocation_symbol": 1.0
+      }
+    }
+  ],
   "textures": {
     "layer0": "maledict:item/invocation_sigil"
   }

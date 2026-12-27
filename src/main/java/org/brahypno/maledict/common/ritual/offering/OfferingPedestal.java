@@ -135,6 +135,9 @@ public final class OfferingPedestal extends BlockEntity {
     @Override
     public CompoundTag getUpdateTag() {
         CompoundTag tag = saveWithoutMetadata();
+        // An empty update tag is omitted by vanilla, leaving the last offering and lock on the client.
+        if (contents.isEmpty())
+            tag.put("Offering", ItemStack.EMPTY.save(new CompoundTag()));
         // A client gets the live reservation. A save file only gets the actual inventory.
         if (owner != null)
             tag.putLong("Owner", owner.asLong());
@@ -148,6 +151,7 @@ public final class OfferingPedestal extends BlockEntity {
 
     @Override
     public AABB getRenderBoundingBox() {
-        return new AABB(worldPosition).expandTowards(0, 1, 0);
+        AABB bounds = new AABB(worldPosition).expandTowards(0, 1, 0);
+        return owner == null ? bounds : bounds.minmax(new AABB(owner)).expandTowards(0, 1, 0).inflate(.2);
     }
 }

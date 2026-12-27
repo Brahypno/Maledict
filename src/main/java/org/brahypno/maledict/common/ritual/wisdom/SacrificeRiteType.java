@@ -37,6 +37,12 @@ public final class SacrificeRiteType extends TotemicRiteType {
     }
 
     @Override
+    public String translationIdentifier(boolean corrupted) {
+        // JEI requests the natural title for every rite. Sacrifice has only a Soulwood form.
+        return super.translationIdentifier(true);
+    }
+
+    @Override
     protected TotemicRiteEffect getNaturalRiteEffect() {
         return REFUSED;
     }

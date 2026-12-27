@@ -16,6 +16,15 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public final class InvocationSigilItem extends Item {
+    public static final ResourceLocation SYMBOL = ResourceLocation.fromNamespaceAndPath("maledict", "invocation_symbol");
+    // Key artwork by summoned species, independently of recipe names and variants.
+    public static final List<ResourceLocation> SYMBOLS = List.of("sniffer", "allay", "skeleton_horse",
+            "mooshroom", "axolotl", "shulker").stream().map(id -> ResourceLocation.fromNamespaceAndPath("minecraft", id)).toList();
+
+    public static float symbolValue(ResourceLocation entity) {
+        return (SYMBOLS.indexOf(entity) + 1) / (float) SYMBOLS.size();
+    }
+
     public static final List<String> TARGETS = List.of("sniffer", "allay", "skeleton_horse",
                                                        "brown_mooshroom", "blue_axolotl", "shulker");
 
