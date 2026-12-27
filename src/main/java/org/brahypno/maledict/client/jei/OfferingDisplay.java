@@ -1,5 +1,6 @@
 package org.brahypno.maledict.client.jei;
 
+import com.sammy.malum.core.handlers.hiding.HiddenTagHandler;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -26,8 +27,13 @@ record OfferingDisplay(boolean soulwood, boolean invocation, List<ItemStack> cen
                 .filter(InvocationSpawns::supports)
                 .sorted(Comparator.comparing(InvocationDefinition::id))
                 .forEach(definition -> pages.add(invoke(definition)));
+        // Malum hides a whole recipe if even one of its rotating examples is gated.
+        var hidden = HiddenTagHandler.tagsToHide();
         var tools = ForgeRegistries.ITEMS.getValues().stream()
-                .map(item -> item.getDefaultInstance()).filter(SoulbindingRitual::isSoulBindable).toList();
+                .map(item -> item.getDefaultInstance())
+                .filter(SoulbindingRitual::isSoulBindable)
+                .filter(stack -> hidden.stream().noneMatch(stack::is))
+                .toList();
         if (!tools.isEmpty()){
             pages.add(new OfferingDisplay(true, false, tools, Component.translatable("jei.maledict.offering.arm")));
             pages.add(new OfferingDisplay(false, false, tools.stream().map(stack -> {
