@@ -91,6 +91,7 @@ public final class MaledictItemModels extends ItemModelProvider {
                 .base(scepter)
                 .perspective(ItemDisplayContext.GUI, scepterIcon);
         basicItem(MaledictItems.VESTIGE_OF_MEANING.get());
+        basicItem(MaledictItems.OWNERLESS_CIRCLET.get());
         basicItem(MaledictItems.BLIGHTED_STAR.get());
         registerLightFragmentModel();
         // Match template_skull's scale and placement. The static model includes the renderer's 180-degree turn.

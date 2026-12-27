@@ -23,6 +23,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import org.brahypno.maledict.common.realm.BlightedRemnantFeature;
 import org.brahypno.maledict.common.realm.AbandonedWellStationFeature;
+import org.brahypno.maledict.common.realm.court.CourtCache;
 import org.brahypno.maledict.registry.MaledictItems;
 
 import java.util.function.BiConsumer;
@@ -31,6 +32,7 @@ final class MaledictRealmLoot {
     static final ResourceLocation RELIQUARY = ResourceLocation.fromNamespaceAndPath("maledict", "chests/inverted_reliquary");
 
     static void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
+        court(output);
         output.accept(AbandonedWellStationFeature.LOOT, LootTable.lootTable()
                 .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
                         .add(stack(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get(), 3, 7)))
@@ -76,6 +78,44 @@ final class MaledictRealmLoot {
                 // TODO: Revisit this temporary Soulbinding Scroll source.
                 .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
                         .add(LootItem.lootTableItem(MaledictItems.SOULBINDING_SCROLL.get()))));
+    }
+
+    private static void court(BiConsumer<ResourceLocation, LootTable.Builder> output) {
+        output.accept(CourtCache.OFFERING.loot, LootTable.lootTable()
+                .withPool(supply(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get(), 4, 8))
+                .withPool(supply(MaledictItems.SALT.get(), 6, 12))
+                .withPool(supply(Items.COAL, 3, 6))
+                .withPool(notes("court")));
+        output.accept(CourtCache.GALLERY.loot, LootTable.lootTable()
+                .withPool(supply(Items.IRON_INGOT, 2, 5))
+                .withPool(supply(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get(), 3, 6))
+                .withPool(supply(Items.COAL, 5, 10))
+                .withPool(supply(MaledictItems.ASHEN_SULFUR.get(), 2, 5))
+                .withPool(chance(0.5F, Items.IRON_PICKAXE, Items.IRON_AXE, Items.IRON_SHOVEL))
+                .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                        .when(LootItemRandomChanceCondition.randomChance(0.25F))
+                        .add(LootItem.lootTableItem(Items.BOOK)
+                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(15, 25))))));
+        output.accept(CourtCache.VAULT.loot, LootTable.lootTable()
+                .withPool(supply(MaledictItems.GLOAM_ANTIMONY.get(), 1, 3))
+                .withPool(supply(MaledictItems.ASHEN_SULFUR.get(), 2, 4))
+                .withPool(chance(0.25F, MaledictItems.GLOAM_ANTIMONY_PICKAXE.get(), MaledictItems.GLOAM_ANTIMONY_AXE.get(),
+                        MaledictItems.GLOAM_ANTIMONY_SHOVEL.get(), MaledictItems.GLOAM_ANTIMONY_HOE.get()))
+                .withPool(chance(0.25F, MaledictItems.GLOAM_ANTIMONY_HELMET.get(), MaledictItems.GLOAM_ANTIMONY_CHESTPLATE.get(),
+                        MaledictItems.GLOAM_ANTIMONY_LEGGINGS.get(), MaledictItems.GLOAM_ANTIMONY_BOOTS.get()))
+                .withPool(chance(0.1F, MaledictItems.VESTIGE_OF_MEANING.get()))
+                .withPool(chance(0.15F, MaledictItems.OWNERLESS_CIRCLET.get())));
+    }
+
+    private static LootPool.Builder supply(Item item, int min, int max) {
+        return LootPool.lootPool().setRolls(ConstantValue.exactly(1)).add(stack(item, min, max));
+    }
+
+    private static LootPool.Builder chance(float probability, Item... items) {
+        var pool = LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                .when(LootItemRandomChanceCondition.randomChance(probability));
+        for (Item item : items) pool.add(LootItem.lootTableItem(item));
+        return pool;
     }
 
     private static LootItem.Builder<?> enchantedArmor(Item item) {

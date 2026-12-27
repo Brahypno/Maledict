@@ -1,6 +1,6 @@
 # 空冕者
 
-`maledict:hollow_crowned` 是 Vicissitude 类型的稀有精英。生命 320，护甲 24，击退抗性 80%，基础移速 0.24，身高 4 格，碰撞宽度 1.69 格。暂不接入自然生成或任何结构。可用 `/summon maledict:hollow_crowned` 召唤。不会因远离玩家自然消失。
+`maledict:hollow_crowned` 是 Vicissitude 类型的稀有精英。生命 320，护甲 24，击退抗性 80%，基础移速 0.24，身高 4 格，碰撞宽度 1.69 格。在腐枯盐原的[沉冕庭](sunken-court.md)庭心生成，每座限 1 只。可用 `/summon maledict:hollow_crowned` 召唤。不会因远离玩家自然消失。
 
 ## 生命与限伤
 

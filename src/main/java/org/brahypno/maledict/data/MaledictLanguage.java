@@ -326,6 +326,7 @@ public final class MaledictLanguage extends LanguageProvider {
         add("biome.maledict.blighted_salt_flats", "腐枯盐原", "Blighted Salt Flats");
         add("biome.maledict.blighted_snowfields", "腐枯雪原", "Blighted Snowfields");
         addItem(MaledictItems.HOLLOW_SCEPTER, "空冕权杖", "Hollow Scepter");
+        addItem(MaledictItems.OWNERLESS_CIRCLET, "无主的冠饰", "Ownerless Circlet");
         addItem(MaledictItems.VESTIGE_OF_MEANING, "失义残痕", "Vestige of Meaning");
         addItem(MaledictItems.HYLIC_MARROW, "凡性髓质", "Hylic Marrow");
         addItem(MaledictItems.ASHEN_SULFUR, "烬硫", "Ashen Sulfur");
@@ -449,6 +450,15 @@ public final class MaledictLanguage extends LanguageProvider {
             "此界无法安置你的归处。",
             "You cannot bind your return to this realm.");
 
+        add("advancements.maledict.court_notes.title", "无人加冕", "None to Crown");
+        add("advancements.maledict.court_notes.description", "获得《空冕残记》", "Obtain Notes from the Sunken Court");
+        add("book.maledict.realm.court", "空冕残记", "Notes from the Sunken Court");
+        add("book.maledict.realm.court.1",
+            "王座空置已久。\n\n他们仍在每日清晨列队，等待一个早已死去的人。",
+            "The throne has long stood empty.\n\nEach morning they still form ranks, waiting for a man long dead.");
+        add("book.maledict.realm.court.2",
+            "直到有一天，那顶冠冕自己走下了台阶。",
+            "Then one day, the crown came down the steps on its own.");
         add("advancements.maledict.station_notes.title", "井底留灯", "A Light Left Below");
         add("advancements.maledict.station_notes.description", "获得《井站残记》", "Obtain Well Station Notes");
         add("book.maledict.realm.station", "井站残记", "Well Station Notes");

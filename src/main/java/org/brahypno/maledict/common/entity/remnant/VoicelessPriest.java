@@ -19,7 +19,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.monster.Monster;
+import org.brahypno.maledict.common.realm.court.CourtGuard;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -30,7 +30,7 @@ import org.brahypno.maledict.registry.MaledictSounds;
 
 import javax.annotation.Nullable;
 
-public final class VoicelessPriest extends Monster {
+public final class VoicelessPriest extends CourtGuard {
     public static final int RAISE = 30, AIM = 12, RECOVER = 10, COOLDOWN = 160;
     private static final EntityDataAccessor<Boolean> SPEAR =
             SynchedEntityData.defineId(VoicelessPriest.class, EntityDataSerializers.BOOLEAN);
@@ -56,8 +56,10 @@ public final class VoicelessPriest extends Monster {
 
     public static boolean canSpawn(EntityType<VoicelessPriest> type, ServerLevelAccessor level,
                                    MobSpawnType reason, BlockPos pos, RandomSource random) {
-        return checkMonsterSpawnRules(type, level, reason, pos, random)
-                && (reason != MobSpawnType.NATURAL || nearRite(level, pos));
+        if (!checkMonsterSpawnRules(type, level, reason, pos, random)) return false;
+        if (reason != MobSpawnType.NATURAL) return true;
+        Boolean court = org.brahypno.maledict.common.realm.court.CourtSpawns.natural(type, level, pos);
+        return court != null ? court : nearRite(level, pos);
     }
 
     public static boolean nearRite(LevelReader level, BlockPos pos) {
@@ -87,7 +89,7 @@ public final class VoicelessPriest extends Monster {
                                                    MobSpawnType reason, @Nullable SpawnGroupData group,
                                                    @Nullable CompoundTag tag) {
         var result = super.finalizeSpawn(level, difficulty, reason, group, tag);
-        entityData.set(SPEAR, random.nextInt(3) == 0);
+        entityData.set(SPEAR, reason != MobSpawnType.STRUCTURE && random.nextInt(3) == 0);
         return result;
     }
 

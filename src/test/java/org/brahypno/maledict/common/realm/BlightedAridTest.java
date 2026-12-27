@@ -39,6 +39,7 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import org.brahypno.maledict.common.entity.proliferant.Proliferant;
 import org.brahypno.maledict.common.entity.proliferant.Proliferation;
 import org.brahypno.maledict.registry.MaledictEntities;
+import org.brahypno.maledict.common.realm.court.CourtCache;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -209,6 +210,7 @@ public final class BlightedAridTest {
     }
 
     private static void verifySaltFlatsPopulation(GameTestHelper helper, ServerLevel realm, BlockPos pos) {
+        org.brahypno.maledict.common.realm.court.CourtChecks.verify(helper, realm, pos);
         var wastes = biomeSample(realm, BlightedRealm.WASTES);
         var snow = biomeSample(realm, BlightedRealm.SNOWFIELDS);
         var biomes = realm.registryAccess().registryOrThrow(Registries.BIOME);
@@ -781,6 +783,7 @@ public final class BlightedAridTest {
             verifyNotes(helper, realm, brick.above(), reader, other, "dig", BlightedRemnantFeature.DIG_LOOT);
             verifyNotes(helper, realm, brick.above(), reader, other, "rite", BlightedRemnantFeature.RITE_LOOT);
             verifyNotes(helper, realm, brick.above(), reader, other, "station", AbandonedWellStationFeature.LOOT);
+            verifyNotes(helper, realm, brick.above(), reader, other, "court", CourtCache.OFFERING.loot);
         } finally {
             realm.setBlock(brick.above(), Blocks.AIR.defaultBlockState(), 2);
             realm.setBlock(neighbor, Blocks.AIR.defaultBlockState(), 2);

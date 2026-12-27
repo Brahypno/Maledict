@@ -2,6 +2,7 @@ package org.brahypno.maledict.registry;
 
 import org.brahypno.maledict.common.entity.congregate.Congregate;
 import org.brahypno.maledict.common.entity.remnant.HollowCrowned;
+import org.brahypno.maledict.common.realm.court.CourtSpawns;
 import org.brahypno.maledict.common.entity.remnant.RuinKeeper;
 import org.brahypno.maledict.common.entity.remnant.VoicelessPriest;
 import org.brahypno.maledict.common.entity.remnant.WitlessSmith;
@@ -262,6 +263,12 @@ public final class MaledictEntities {
 
     @SubscribeEvent
     public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
+        event.register(HOLLOW_CROWNED.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, CourtSpawns::canSpawn,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(KEEPER.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, CourtSpawns::canSpawn,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(CONGREGATE.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Congregate::canSpawn,
                 SpawnPlacementRegisterEvent.Operation.REPLACE);

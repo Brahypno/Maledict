@@ -15,14 +15,14 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.monster.Monster;
+import org.brahypno.maledict.common.realm.court.CourtGuard;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.brahypno.maledict.common.entity.vicissitude.VicissitudeBossEntity;
 import org.brahypno.maledict.registry.MaledictSounds;
 
-public final class RuinKeeper extends Monster {
+public final class RuinKeeper extends CourtGuard {
     public static final int WINDUP = 12, RECOVER = 20;
     private static final EntityDataAccessor<Boolean> SHIELD =
             SynchedEntityData.defineId(RuinKeeper.class, EntityDataSerializers.BOOLEAN);
