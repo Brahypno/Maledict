@@ -46,7 +46,7 @@ public final class MaledictJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         var level = Minecraft.getInstance().level;
         if (level != null)
-            registration.addRecipes(JEIHandler.RITES, OfferingDisplay.pages(level));
+            registration.addRecipes(JEIHandler.RITES, OfferingDisplay.pages(level, registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override

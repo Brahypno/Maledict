@@ -7,7 +7,10 @@ import com.sammy.malum.core.systems.spirit.MalumSpiritType;
 import com.sammy.malum.registry.common.SpiritRiteRegistry;
 import com.sammy.malum.registry.common.item.ItemRegistry;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -26,21 +29,31 @@ import java.util.List;
 
 /** Client-only views. Only the original rites participate in world assembly. */
 public final class OfferingDisplay extends TotemicRiteType {
+    private record Frames(IDrawable offering, IDrawable seal) {
+        static Frames create(IGuiHelper gui) {
+            var sheet = ResourceLocation.fromNamespaceAndPath("malum", "textures/gui/spirit_transmutation_jei.png");
+            return new Frames(gui.createDrawable(sheet, 81, 14, 40, 40), gui.createDrawable(sheet, 22, 19, 28, 29));
+        }
+    }
+
+    private final Frames frames;
     private final boolean soulwood;
     private final List<ItemStack> offerings;
 
-    private OfferingDisplay(TotemicRiteType rite, boolean soulwood, List<ItemStack> offerings) {
+    private OfferingDisplay(Frames frames, TotemicRiteType rite, boolean soulwood, List<ItemStack> offerings) {
         super(rite.identifier, rite.spirits.toArray(MalumSpiritType[]::new));
+        this.frames = frames;
         this.soulwood = soulwood;
         this.offerings = offerings;
     }
 
-    static List<TotemicRiteType> pages(Level level) {
+    static List<TotemicRiteType> pages(Level level, IGuiHelper gui) {
+        var frames = Frames.create(gui);
         var pages = new ArrayList<TotemicRiteType>();
         level.getRecipeManager().getAllRecipesFor(MaledictRecipeTypes.INVOCATION.get()).stream()
                 .filter(InvocationSpawns::supports)
                 .sorted(Comparator.comparing(definition -> definition.id()))
-                .forEach(definition -> pages.add(new OfferingDisplay(InvocationRite.get(), definition.soulwood(),
+                .forEach(definition -> pages.add(new OfferingDisplay(frames, InvocationRite.get(), definition.soulwood(),
                         List.of(InvocationSigilItem.create(definition.id())))));
         // Malum hides a whole recipe if even one of its rotating examples is gated.
         var hidden = HiddenTagHandler.tagsToHide();
@@ -50,8 +63,8 @@ public final class OfferingDisplay extends TotemicRiteType {
                 .filter(stack -> hidden.stream().noneMatch(stack::is))
                 .toList();
         if (!tools.isEmpty()){
-            pages.add(new OfferingDisplay(SoulbindingRite.get(), true, tools));
-            pages.add(new OfferingDisplay(SoulbindingRite.get(), false, tools.stream().map(stack -> {
+            pages.add(new OfferingDisplay(frames, SoulbindingRite.get(), true, tools));
+            pages.add(new OfferingDisplay(frames, SoulbindingRite.get(), false, tools.stream().map(stack -> {
                 ItemStack tool = stack.copy();
                 SoulbindingData.arm(tool);
                 return tool;
@@ -62,16 +75,17 @@ public final class OfferingDisplay extends TotemicRiteType {
 
     public void addOfferings(IRecipeLayoutBuilder builder) {
         var base = soulwood ? ItemRegistry.SOULWOOD_TOTEM_BASE : ItemRegistry.RUNEWOOD_TOTEM_BASE;
-        builder.addSlot(RecipeIngredientRole.CATALYST, 63, 139).addItemStack(base.get().getDefaultInstance());
-        addPedestal(builder, 108, offerings);
-        if (soulwood && SoulbindingRite.IDENTIFIER.equals(identifier))
-            addPedestal(builder, 18, List.of(MaledictItems.SOULBINDING_SEAL.get().getDefaultInstance()));
-    }
-
-    private static void addPedestal(IRecipeLayoutBuilder builder, int x, List<ItemStack> items) {
-        builder.addSlot(RecipeIngredientRole.INPUT, x, 101).addItemStacks(items);
-        builder.addSlot(RecipeIngredientRole.CATALYST, x, 121)
+        builder.addInvisibleIngredients(RecipeIngredientRole.CATALYST)
+                .addItemStack(base.get().getDefaultInstance())
                 .addItemStack(MaledictItems.OFFERING_PEDESTAL.get().getDefaultInstance());
+
+        builder.addSlot(RecipeIngredientRole.INPUT, 96, 101)
+                .setBackground(frames.offering(), -12, -12)
+                .addItemStacks(offerings);
+        if (soulwood && SoulbindingRite.IDENTIFIER.equals(identifier))
+            builder.addSlot(RecipeIngredientRole.INPUT, 30, 101)
+                    .setBackground(frames.seal(), -6, -8)
+                    .addItemStack(MaledictItems.SOULBINDING_SEAL.get().getDefaultInstance());
     }
 
     @Override
