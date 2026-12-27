@@ -16,10 +16,11 @@ import org.brahypno.maledict.common.ritual.soulbinding.SoulbindingRitual;
 import org.brahypno.maledict.registry.MaledictItems;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Read-only geometry and item checks shared by the staff and server. */
-public record OfferingLayout(TotemBaseBlockEntity base, Direction front, Kind kind, List<? extends BlockEntity> poles) {
+public record OfferingLayout(TotemBaseBlockEntity base, Direction poleFacing, Kind kind, List<? extends BlockEntity> poles) {
     public enum Kind { INVOKE, ARM, RELEASE }
 
     @Nullable
@@ -35,12 +36,50 @@ public record OfferingLayout(TotemBaseBlockEntity base, Direction front, Kind ki
                 List.of(level.getBlockEntity(pos.above()), level.getBlockEntity(pos.above(2)), level.getBlockEntity(pos.above(3))));
     }
 
-    public BlockPos center() {
-        return base.getBlockPos().relative(front, 2);
+    public record Placement(Direction direction, BlockPos center, @Nullable OfferingPedestal table,
+                            boolean accepted, @Nullable OfferingPedestal left, @Nullable OfferingPedestal right) {
+        public BlockPos side(boolean useLeft) {
+            return center.relative(useLeft ? direction.getCounterClockWise() : direction.getClockWise(), 2);
+        }
+
+        @Nullable
+        public OfferingPedestal seal() {
+            return hasSeal(left) == hasSeal(right) ? null : hasSeal(left) ? left : right;
+        }
     }
 
-    public BlockPos side(boolean left) {
-        return center().relative(left ? front.getCounterClockWise() : front.getClockWise(), 2);
+    public record Scan(List<Placement> placements, List<Placement> matches) {
+        @Nullable
+        public Placement selected() {
+            return matches.size() == 1 ? matches.get(0) : null;
+        }
+    }
+
+    // Pole facing only validates the column. Never break ties by scan order or load chunks to find inputs.
+    public Scan scan(Level level) {
+        var placements = new ArrayList<Placement>(4);
+        var matches = new ArrayList<Placement>(4);
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos center = base.getBlockPos().relative(direction, 2);
+            if (!level.hasChunkAt(center))
+                return new Scan(List.of(), List.of());
+            OfferingPedestal table = at(level, center);
+            boolean accepted = table != null && accepts(level, table.stack());
+            OfferingPedestal left = null, right = null;
+            if (kind == Kind.ARM && table != null){
+                BlockPos a = center.relative(direction.getCounterClockWise(), 2);
+                BlockPos b = center.relative(direction.getClockWise(), 2);
+                if (accepted && (!level.hasChunkAt(a) || !level.hasChunkAt(b)))
+                    return new Scan(List.of(), List.of());
+                left = at(level, a);
+                right = at(level, b);
+            }
+            var placement = new Placement(direction, center, table, accepted, left, right);
+            placements.add(placement);
+            if (accepted && (kind != Kind.ARM || placement.seal() != null))
+                matches.add(placement);
+        }
+        return new Scan(List.copyOf(placements), List.copyOf(matches));
     }
 
     @Nullable

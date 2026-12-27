@@ -34,6 +34,7 @@ import org.brahypno.maledict.common.ritual.invocation.InvocationDefinition;
 import org.brahypno.maledict.common.ritual.invocation.InvocationLedger;
 import org.brahypno.maledict.common.ritual.invocation.InvocationRite;
 import org.brahypno.maledict.common.ritual.invocation.InvocationSigilItem;
+import org.brahypno.maledict.common.ritual.offering.OfferingLayout;
 import org.brahypno.maledict.common.ritual.offering.OfferingPedestal;
 import org.brahypno.maledict.common.ritual.offering.OfferingRitual;
 import org.brahypno.maledict.registry.MaledictBlocks;
@@ -92,7 +93,25 @@ public final class InvocationTest {
         click(helper, player, base, InteractionHand.MAIN_HAND);
         helper.assertTrue(!base.isActiveOrAssembling() && player.getMainHandItem().getCount() == 2,
                 "An empty center must not use a held sigil");
+        var layout = OfferingLayout.inspect(helper.getLevel(), base);
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            var candidate = direction == Direction.NORTH ? table : pedestal(helper, scene, base.getBlockPos().relative(direction, 2));
+            var access = candidate.getCapability(ForgeCapabilities.ITEM_HANDLER).orElseThrow(AssertionError::new);
+            access.insertItem(0, InvocationSigilItem.create("allay"), false);
+            var selected = layout.scan(helper.getLevel()).selected();
+            helper.assertTrue(selected != null && selected.direction() == direction && selected.table() == candidate,
+                    "A single valid offering must work to the " + direction);
+            access.extractItem(0, 1, false);
+        }
         handler.insertItem(0, InvocationSigilItem.create("sniffer").copyWithCount(2), false);
+        var east = OfferingLayout.at(helper.getLevel(), base.getBlockPos().east(2));
+        var otherInput = east.getCapability(ForgeCapabilities.ITEM_HANDLER).orElseThrow(AssertionError::new);
+        otherInput.insertItem(0, InvocationSigilItem.create("allay"), false);
+        click(helper, player, base, InteractionHand.MAIN_HAND);
+        helper.assertTrue(!base.isActiveOrAssembling() && table.owner() == null && east.owner() == null
+                && table.stack().getCount() == 2 && east.stack().getCount() == 1,
+                "Two matching directions must neither reserve nor spend either offering");
+        otherInput.extractItem(0, 1, false);
         player.setItemInHand(InteractionHand.MAIN_HAND, InvocationSigilItem.create("allay"));
         click(helper, player, base, InteractionHand.MAIN_HAND);
         click(helper, player, base, InteractionHand.MAIN_HAND);
@@ -103,6 +122,7 @@ public final class InvocationTest {
                 && handler.extractItem(0, 1, false).isEmpty()
                 && !handler.insertItem(0, InvocationSigilItem.create("sniffer"), false).isEmpty(),
                 "Repeated clicks and cached automation cannot alter a reserved offering");
+        otherInput.insertItem(0, InvocationSigilItem.create("allay"), false);
         List<Mob> summoned = new java.util.ArrayList<>();
         Consumer<EntityJoinLevelEvent> observe = event -> {
             if (event.getLevel() == helper.getLevel() && event.getEntity() instanceof Mob mob
@@ -132,6 +152,8 @@ public final class InvocationTest {
                     "The stored sniffer sigil must be spent exactly once after assembly");
             helper.assertTrue(!OfferingRitual.complete(helper.getLevel(), base) && table.stack().getCount() == 1
                     && summoned.size() == 1, "A duplicate callback cannot settle twice");
+            helper.assertTrue(east.owner() == null && otherInput.extractItem(0, 1, false).getCount() == 1,
+                    "A later offering cannot redirect an assembly");
             summoned.get(0).discard();
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             click(helper, player, base, InteractionHand.MAIN_HAND);
@@ -220,7 +242,10 @@ public final class InvocationTest {
     }
 
     private static OfferingPedestal pedestal(GameTestHelper helper, GameTestScene scene, TotemBaseBlockEntity base) {
-        BlockPos pos = base.getBlockPos().north(2);
+        return pedestal(helper, scene, base.getBlockPos().north(2));
+    }
+
+    private static OfferingPedestal pedestal(GameTestHelper helper, GameTestScene scene, BlockPos pos) {
         scene.setBlock(pos, MaledictBlocks.OFFERING_PEDESTAL.get().defaultBlockState());
         var table = (OfferingPedestal) helper.getLevel().getBlockEntity(pos);
         IItemHandler handler = table.getCapability(ForgeCapabilities.ITEM_HANDLER).orElseThrow(AssertionError::new);
@@ -238,7 +263,7 @@ public final class InvocationTest {
         for (int index = 0; index < 4; index++) {
             BlockPos at = pos.above(index + 1);
             scene.setBlock(at, BlockRegistry.RUNEWOOD_TOTEM_POLE.get().defaultBlockState()
-                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
             ((TotemPoleBlockEntity) helper.getLevel().getBlockEntity(at)).type = InvocationRite.get().spirits.get(index);
         }
         scene.onCleanup(() -> drops(helper, base).forEach(ItemEntity::discard));

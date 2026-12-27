@@ -2,6 +2,7 @@ package org.brahypno.maledict.common.ritual.offering;
 
 import com.sammy.malum.common.block.curiosities.totem.TotemBaseBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -59,14 +60,16 @@ public final class OfferingRitual {
     private final ServerPlayer player;
     private final OfferingLayout layout;
     private final BlockPos basePos;
+    private final Direction direction;
     private final List<Slot> slots;
     private final long started;
     private boolean settling;
 
-    private OfferingRitual(ServerPlayer player, OfferingLayout layout, List<Slot> slots) {
+    private OfferingRitual(ServerPlayer player, OfferingLayout layout, Direction direction, List<Slot> slots) {
         this.level = player.serverLevel();
         this.player = player;
         this.layout = layout;
+        this.direction = direction;
         this.basePos = layout.base().getBlockPos();
         this.slots = slots;
         this.started = level.getGameTime();
@@ -81,47 +84,36 @@ public final class OfferingRitual {
         var layout = OfferingLayout.inspect(event.getLevel(), base);
         if (layout == null)
             return;
-        var center = OfferingLayout.at(event.getLevel(), layout.center());
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.CONSUME);
         if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer player)
                 || player.isSpectator())
             return;
-        if (center == null || !player.mayUseItemAt(event.getPos(), event.getFace(), ItemStack.EMPTY)
+        if (!player.mayUseItemAt(event.getPos(), event.getFace(), ItemStack.EMPTY)
                 || !player.serverLevel().mayInteract(player, event.getPos()))
             return;
         var level = player.serverLevel();
         if (base.isActiveOrAssembling()
                 || ACTIVE.getOrDefault(level, Map.of()).containsKey(event.getPos()))
             return;
-        if (center.owner() != null)
+        var selected = layout.scan(level).selected();
+        if (selected == null || selected.table().owner() != null)
             return;
         if (layout.kind() != Kind.INVOKE && !Soulbinding.knows(player)){
             player.displayClientMessage(Component.translatable("message.maledict.soulbinding.no_advancement"), true);
             return;
         }
-        if (!layout.accepts(level, center.stack()))
+        var seal = selected.seal();
+        if (seal != null && seal.owner() != null)
             return;
-        List<Slot> inputs = List.of(new Slot(center));
-        if (layout.kind() == Kind.ARM){
-            if (!level.hasChunkAt(layout.side(true)) || !level.hasChunkAt(layout.side(false)))
-                return;
-            var left = OfferingLayout.at(level, layout.side(true));
-            var right = OfferingLayout.at(level, layout.side(false));
-            boolean useLeft = OfferingLayout.hasSeal(left);
-            if (useLeft == OfferingLayout.hasSeal(right))
-                return;
-            var seal = useLeft ? left : right;
-            if (seal.owner() != null)
-                return;
-            inputs = List.of(new Slot(center), new Slot(seal));
-        }
-        new OfferingRitual(player, layout, inputs).begin();
+        var center = new Slot(selected.table());
+        var inputs = seal == null ? List.of(center) : List.of(center, new Slot(seal));
+        new OfferingRitual(player, layout, selected.direction(), inputs).begin();
     }
 
     private Mob findMob(InvocationDefinition definition) {
         Mob mob = InvocationSpawns.create(level, definition);
-        return mob != null && InvocationSpawns.findSpace(level, basePos, layout.front(), definition, mob) != null
+        return mob != null && InvocationSpawns.findSpace(level, basePos, direction, definition, mob) != null
                 ? mob : null;
     }
 
@@ -240,7 +232,7 @@ public final class OfferingRitual {
                 if (!run.assembling() || !run.intact()){
                     run.release(false);
                 }else if (run.layout.kind() == Kind.INVOKE && level.getGameTime() % 5 == 0){
-                    BlockPos center = run.basePos.relative(run.layout.front(), 3);
+                    BlockPos center = run.basePos.relative(run.direction, 3);
                     MaledictNetwork.sendInvocation(level, new InvocationPacket(run.basePos,
                             Vec3.atBottomCenterOf(center), run.layout.base().isSoulwood, InvocationPacket.ASSEMBLING));
                 }

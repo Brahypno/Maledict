@@ -239,7 +239,7 @@ public final class SoulbindingTest {
             scene.setBlock(opposite, BlockRegistry.RUNEWOOD_TOTEM_BASE.get().defaultBlockState());
             for (int i = 1; i <= 3; i++) {
                 scene.setBlock(opposite.above(i), BlockRegistry.RUNEWOOD_TOTEM_POLE.get().defaultBlockState()
-                        .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+                        .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
                 ((TotemPoleBlockEntity) helper.getLevel().getBlockEntity(opposite.above(i))).type =
                         SoulbindingRite.get().spirits.get(i - 1);
             }
@@ -293,7 +293,7 @@ public final class SoulbindingTest {
             helper.getLevel().setBlockAndUpdate(at,
                                                 (soulwood ? BlockRegistry.SOULWOOD_TOTEM_POLE : BlockRegistry.RUNEWOOD_TOTEM_POLE)
                                                         .get().defaultBlockState()
-                                                        .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+                                                        .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
             ((TotemPoleBlockEntity) helper.getLevel().getBlockEntity(at)).type =
                     SoulbindingRite.get().spirits.get(index);
         }

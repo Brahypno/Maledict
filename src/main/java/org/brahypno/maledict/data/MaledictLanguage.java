@@ -1482,15 +1482,11 @@ public final class MaledictLanguage extends LanguageProvider {
             "A form remembered, a life recalled");
         add("malum.gui.book.entry.page.headline.maledict.invocation_sigil", "召唤印记", "Invocation Sigils");
         add("malum.gui.book.entry.page.text.maledict.invocation_sigil.1",
-            "精魂灌注能将生物的形态封入 印记。在图腾基座正前方两格 放一座供奉台。将印记置于台 上，再轻触基座，精魂便会依 照印记凝聚为活物。",
-            "Spirit infusion seals a living form in a sigil. Place an Offering Pedestal two blocks in front of the totem base, lay the sigil on it and touch the base. The spirits will gather into a living creature.");
+            "精魂灌注能将生物的形态封入 印记。从图腾基座向东、南、 西、北任选一面，隔一格放下 供奉台。将印记置于台上，再 轻触基座，精魂便会依照印记 凝聚为活物。",
+            "Spirit infusion seals a living form in a sigil. Place a pedestal two blocks north, south, east or west of the base. Lay the sigil on it and touch the base to call the creature forth.");
         add("malum.gui.book.entry.page.text.maledict.invocation_sigil.2",
-            "自下而上排列奥术、大地、神 圣、澄空精魂。中立与友善生 物使用符文木，怪物使用灵魂 木。"
-            + "图腾前方需留出空间；水 生生物需要水，附着生物需要 坚实支撑与足够的活动空间。",
-            "From bottom to top, arrange Arcane, Earthen, Sacred and Aerial spirits. Use Runewood for neutral "
-            + "and friendly creatures, Soulwood for hostile mobs. Leave room in front of the totem. "
-            + "Aquatic creatures need water; creatures that attach to surfaces need solid support and enough "
-            + "room to move.");
+            "自下而上排列奥术、大地、神 圣、澄空精魂。中立与友善生 物使用符文木，怪物使用灵魂 木。供奉台外侧需留出空间。 水生生物需要水，附着生物需 要坚实支撑与足够的活动空间 。",
+            "From bottom to top, use Arcane, Earthen, Sacred and Aerial spirits. Use Runewood for friendly or neutral creatures and Soulwood for hostile ones. Leave room beyond the pedestal. Aquatic creatures need water and clinging ones need solid support.");
     }
 
     private void addMaidBondTranslations() {
@@ -1556,11 +1552,11 @@ public final class MaledictLanguage extends LanguageProvider {
             + "Blighted Realm. It is the same transgression as Lumenfall Bismuth: sealing away another's light "
             + "and claiming it as one's own. Such a rite is far too wicked. So I will not record it here.");
         add("malum.gui.book.entry.page.text." + SOULBINDING_ATTACH_PAGE,
-            "在灵魂木图腾正前方两格摆上 供奉台，放上工具。往左或往 右两格另设一台，献上拘魂封 印。轻触基座，待仪式结束， 取回工具。你用它杀死的下一 个生灵，其精魂便会被封入这 件工具。",
-            "Place the tool on a pedestal two blocks in front of a Soulwood totem. Offer a seal two blocks to either side. Touch the base. Once the rite ends, take up the tool. It will bind the spirit of the next creature you slay with it.");
+            "从灵魂木图腾向东、南、西、 北任选一面，隔一格设台，放 上工具。从台子向左或向右两 格另设一台，献上拘魂封印。 轻触基座，待仪式结束，取回 工具。你用它杀死的下一个生 灵，其精魂便会被封入这件工 具。",
+            "Lay the tool on a pedestal two blocks north, south, east or west of a Soulwood totem. Offer a seal two blocks to either side. Touch the base. After the rite, take the tool. It will bind the spirit of your next kill.");
         add("malum.gui.book.entry.page.text." + SOULBINDING_RELEASE_PAGE,
-            "我又做了点改动。将工具献于 符文木图腾前，轻触基座，便 能解开封印，放走困在其中的 精魂。",
-            "I made a small change. Lay the tool before a Runewood totem and touch its base. The seal will break, setting the spirit free.");
+            "我又做了点改动。将工具放在 符文木图腾的供奉台上，轻触 基座，便能解开封印，放走困 在其中的精魂。",
+            "I made a small change. Lay the tool on the pedestal of a Runewood totem and touch its base. The seal will break, setting the spirit free.");
     }
 
     private void addLightfallCodexTranslations() {

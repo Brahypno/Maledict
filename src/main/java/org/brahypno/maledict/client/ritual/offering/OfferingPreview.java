@@ -60,21 +60,45 @@ public final class OfferingPreview {
 
     private static void draw(Level level, OfferingLayout layout, PoseStack pose, VertexConsumer out) {
         BlockPos base = layout.base().getBlockPos();
-        var center = OfferingLayout.at(level, layout.center());
-        boolean valid = center != null && layout.accepts(level, center.stack());
-        mark(level, pose, out, base, layout.center(), valid);
+        var scan = layout.scan(level);
+        for (var placement : scan.placements()) {
+            if (placement.table() != null && base.equals(placement.table().owner())){
+                drawPlacement(level, layout, placement, pose, out);
+                return;
+            }
+        }
+        if (scan.selected() != null){
+            drawPlacement(level, layout, scan.selected(), pose, out);
+        }else if (!scan.matches().isEmpty()){
+            for (var match : scan.matches())
+                mark(level, pose, out, base, match.center(), false);
+        }else{
+            boolean empty = scan.placements().stream().noneMatch(p -> p.table() != null);
+            for (var placement : scan.placements()) {
+                if (empty || placement.table() != null)
+                    drawPlacement(level, layout, placement, pose, out);
+            }
+        }
+    }
+
+    private static void drawPlacement(Level level, OfferingLayout layout, OfferingLayout.Placement placement,
+                                      PoseStack pose, VertexConsumer out) {
+        BlockPos base = layout.base().getBlockPos();
+        mark(level, pose, out, base, placement.center(), placement.accepted());
+        if (placement.table() == null)
+            return;
         if (layout.kind() == OfferingLayout.Kind.ARM){
-            boolean left = OfferingLayout.hasSeal(OfferingLayout.at(level, layout.side(true)));
-            boolean right = OfferingLayout.hasSeal(OfferingLayout.at(level, layout.side(false)));
+            boolean left = OfferingLayout.hasSeal(placement.left());
+            boolean right = OfferingLayout.hasSeal(placement.right());
             if (left || !right)
-                mark(level, pose, out, base, layout.side(true), left && !right);
+                mark(level, pose, out, base, placement.side(true), left && !right);
             if (right || !left)
-                mark(level, pose, out, base, layout.side(false), right && !left);
-        }else if (valid && layout.kind() == OfferingLayout.Kind.INVOKE){
-            var definition = InvocationDefinition.find(level, center.stack());
-            AABB box = InvocationSpawns.preview(level, base, layout.front(), definition);
+                mark(level, pose, out, base, placement.side(false), right && !left);
+        }else if (placement.accepted() && layout.kind() == OfferingLayout.Kind.INVOKE){
+            var definition = InvocationDefinition.find(level, placement.table().stack());
+            AABB box = InvocationSpawns.preview(level, base, placement.direction(), definition);
             if (box == null)
-                outline(pose, out, new AABB(base.relative(layout.front(), 3)), WRONG);
+                outline(pose, out, new AABB(base.relative(placement.direction(), 3)), WRONG);
             else
                 outline(pose, out, box, READY);
         }
