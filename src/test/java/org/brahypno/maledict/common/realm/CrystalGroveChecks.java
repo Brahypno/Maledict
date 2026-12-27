@@ -13,6 +13,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
@@ -37,6 +39,31 @@ final class CrystalGroveChecks {
                             && features.stream().noneMatch(f -> f.is(CavePlacements.AMETHYST_GEODE)),
                     "One crystal grove entry instead of a geode in " + key.location());
         }
+        var taiga = Biomes.TAIGA;
+        var forest = Biomes.FOREST;
+        var spruce = CrystalEcology.inspect(taiga.location(), biomes.getOrThrow(taiga));
+        var oak = CrystalEcology.inspect(forest.location(), biomes.getOrThrow(forest));
+        helper.assertTrue(spruce.crowns().contains(CrystalEcology.Crown.CONIFER)
+                        && spruce.forms().contains(CrystalEcology.Form.FOX)
+                        && !spruce.vegetation().isEmpty() && spruce.spawns().stream().anyMatch(s ->
+                        s.id().equals(EntityType.getKey(EntityType.FOX))
+                                && s.min() > 0 && s.max() >= s.min() && s.weight() > 0),
+                "Nested trees, vegetation and spawn data in taiga");
+        helper.assertTrue(oak.crowns().contains(CrystalEcology.Crown.SPREADING)
+                        && !oak.forms().contains(CrystalEcology.Form.FOX) && oak.forms().contains(CrystalEcology.Form.SLIME),
+                "Only compatible statues in the source biome");
+        helper.assertTrue(oak.vegetation().stream().anyMatch(id -> id.toString().equals("malum:rare_runewood_tree"))
+                        && oak.crowns().contains(CrystalEcology.Crown.DRAPED),
+                "Malum runewood decorates forests through its own custom tree configuration");
+        var nether = CrystalEcology.inspect(Biomes.CRIMSON_FOREST.location(), biomes.getOrThrow(Biomes.CRIMSON_FOREST));
+        helper.assertTrue(nether.spawns().stream().anyMatch(entry -> entry.id().equals(
+                        org.brahypno.maledict.registry.MaledictEntities.RAVEN.getId())) && nether.forms().isEmpty(),
+                "Forge-added ravens are recorded without inventing an unrelated statue");
+        var sources = CrystalEcology.collect(realm.registryAccess(), List.of("minecraft:overworld", "minecraft:overworld"));
+        helper.assertTrue(sources.size() == 1 && !sources.get(0).habitats().isEmpty()
+                        && CrystalEcology.collect(realm.registryAccess(), List.of()).isEmpty()
+                        && CrystalEcology.choose(RandomSource.create(4)).equals(CrystalEcology.choose(RandomSource.create(4))),
+                "Dimension filtering, deduplication and stable sampling");
         layout(helper, realm);
         var at = helper.absolutePos(new BlockPos(2, 2, 2));
         var level = helper.getLevel();
@@ -104,17 +131,33 @@ final class CrystalGroveChecks {
         try {
             for (var p : area) if (p.getY() == center.getY()) level.setBlock(p, BlockRegistry.TAINTED_ROCK.get().defaultBlockState(), 2);
             level.setBlock(center.above(3), Blocks.GLASS.defaultBlockState(), 2);
-            helper.assertTrue(!feature.grove(level, center, RandomSource.create(9)) && level.isEmptyBlock(center.above()),
+            helper.assertTrue(!feature.grove(level, center, RandomSource.create(9), CrystalEcology.LOCAL) && level.isEmptyBlock(center.above()),
                     "A blocked trunk leaves no partial tree");
             level.removeBlock(center.above(3), false);
-            helper.assertTrue(feature.grove(level, center, RandomSource.create(9))
+            helper.assertTrue(feature.grove(level, center, RandomSource.create(9), CrystalEcology.LOCAL)
                             && area.stream().anyMatch(p -> level.getBlockState(p).is(MaledictBlocks.CRYSTALLIZED_SLIME.get()))
                             && area.stream().anyMatch(p -> level.getBlockState(p).is(MaledictBlocks.CRYSTALLIZED_FOX.get()))
                             && area.stream().filter(p -> p.getY() == center.getY() + 1
                                     && level.getBlockState(p).is(MaledictBlocks.CRYSTALLIZED_LOG.get())).count() == 3,
                     "An open grove has both statues and all three trees");
             for (var p : area) if (p.getY() > center.getY()) level.removeBlock(p, false);
-            helper.assertTrue(feature.fragment(level, center, RandomSource.create(9))
+            var pine = new CrystalEcology.Palette(CrystalEcology.Crown.CONIFER, List.of(CrystalEcology.Form.FOX));
+            helper.assertTrue(feature.grove(level, center, RandomSource.create(9), pine)
+                            && level.getBlockState(center.above(6)).is(MaledictBlocks.CRYSTALLIZED_LEAVES.get())
+                            && area.stream().filter(p -> p.getY() == center.getY() + 1
+                                    && level.getBlockState(p).is(MaledictBlocks.CRYSTALLIZED_LOG.get())).count() == 3
+                            && area.stream().filter(p -> level.getBlockState(p).is(MaledictBlocks.CRYSTALLIZED_FOX.get())).count() == 1
+                            && area.stream().noneMatch(p -> level.getBlockState(p).is(MaledictBlocks.CRYSTALLIZED_SLIME.get())),
+                    "A pointed crown with only the local fox");
+            for (var p : area) if (p.getY() > center.getY()) level.removeBlock(p, false);
+            var draped = new CrystalEcology.Palette(CrystalEcology.Crown.DRAPED, List.of());
+            helper.assertTrue(feature.grove(level, center, RandomSource.create(9), draped)
+                            && area.stream().anyMatch(p -> level.getBlockState(p).is(MaledictBlocks.HOLLOW_CRYSTAL.get()))
+                            && area.stream().noneMatch(p -> level.getBlockState(p).is(MaledictBlocks.CRYSTALLIZED_SLIME.get())
+                                    || level.getBlockState(p).is(MaledictBlocks.CRYSTALLIZED_FOX.get())),
+                    "Unmapped mobs leave crystals under the draped canopy");
+            for (var p : area) if (p.getY() > center.getY()) level.removeBlock(p, false);
+            helper.assertTrue(feature.fragment(level, center, RandomSource.create(9), CrystalEcology.LOCAL)
                             && area.stream().filter(p -> p.getY() > center.getY() && !level.isEmptyBlock(p)).count() == 3,
                     "Tight sites have just a branch, a crystal and a statue");
         } finally {

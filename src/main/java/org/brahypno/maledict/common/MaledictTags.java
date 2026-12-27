@@ -11,6 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import org.brahypno.maledict.Maledict;
 
 /** Shared tag keys for Maledict's generated data. */
@@ -88,6 +89,17 @@ public final class MaledictTags {
     public static final TagKey<Item> SOUL_BINDING_TOOL_BLACKLIST = ItemTags.create(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "soul_binding_tool_blacklist"));
 
+    public static final TagKey<PlacedFeature> CRYSTAL_DRAPED = TagKey.create(
+            Registries.PLACED_FEATURE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "crystal_trees/draped"));
+    public static final TagKey<PlacedFeature> CRYSTAL_CONIFER = TagKey.create(
+            Registries.PLACED_FEATURE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "crystal_trees/conifer"));
+    public static final TagKey<PlacedFeature> CRYSTAL_SPREADING = TagKey.create(
+            Registries.PLACED_FEATURE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "crystal_trees/spreading"));
+
+    public static final TagKey<EntityType<?>> CRYSTAL_FOX = TagKey.create(
+            Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "crystal_forms/fox"));
+    public static final TagKey<EntityType<?>> CRYSTAL_SLIME = TagKey.create(
+            Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "crystal_forms/slime"));
     public static final TagKey<EntityType<?>> PROLIFERANT_SOURCES = TagKey.create(
             Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "mutation/proliferant"));
     public static final TagKey<EntityType<?>> OSSIFEROUS_SOURCES = TagKey.create(

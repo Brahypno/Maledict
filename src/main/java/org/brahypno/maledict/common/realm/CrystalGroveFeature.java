@@ -26,6 +26,7 @@ public final class CrystalGroveFeature extends Feature<NoneFeatureConfiguration>
         var origin = context.origin();
         if (!BlightedRealm.is(level.getLevel()) || !level.getChunk(origin).getAllReferences().isEmpty()) return false;
         var random = context.random();
+        var palette = CrystalEcology.choose(random);
         // Leave a five-block margin for the outermost bough, even on a negative chunk boundary.
         var corner = new BlockPos(origin.getX() & ~15, 0, origin.getZ() & ~15);
         BlockPos pocket = null;
@@ -35,10 +36,10 @@ public final class CrystalGroveFeature extends Feature<NoneFeatureConfiguration>
                 var floor = column.atY(y);
                 if (!rock(level, floor) || !clear(level, floor.above(), 2) || !roof(level, floor)) continue;
                 if (pocket == null) pocket = floor;
-                if (clear(level, floor.above(), 5) && grove(level, floor, random)) return true;
+                if (clear(level, floor.above(), 5) && grove(level, floor, random, palette)) return true;
             }
         }
-        return pocket != null && fragment(level, pocket, random);
+        return pocket != null && fragment(level, pocket, random, palette);
     }
 
     private static boolean rock(WorldGenLevel level, BlockPos pos) {
@@ -64,12 +65,16 @@ public final class CrystalGroveFeature extends Feature<NoneFeatureConfiguration>
         return null;
     }
 
-    private static BlockState statue(boolean fox, Direction facing) {
-        return (fox ? MaledictBlocks.CRYSTALLIZED_FOX : MaledictBlocks.CRYSTALLIZED_SLIME)
-                .get().defaultBlockState().setValue(CrystalFormBlock.FACING, facing);
+    private static BlockState statue(CrystalEcology.Palette palette, int index, Direction facing) {
+        if (palette.forms().isEmpty()) return MaledictBlocks.HOLLOW_CRYSTAL.get().defaultBlockState();
+        var block = switch (palette.forms().get(index)) {
+            case FOX -> MaledictBlocks.CRYSTALLIZED_FOX;
+            case SLIME -> MaledictBlocks.CRYSTALLIZED_SLIME;
+        };
+        return block.get().defaultBlockState().setValue(CrystalFormBlock.FACING, facing);
     }
 
-    boolean grove(WorldGenLevel level, BlockPos floor, RandomSource random) {
+    boolean grove(WorldGenLevel level, BlockPos floor, RandomSource random, CrystalEcology.Palette palette) {
         for (var front : Direction.Plane.HORIZONTAL.shuffledCopy(random)) {
             var side = front.getClockWise();
             var clearing = floor.relative(front, 2);
@@ -77,15 +82,18 @@ public final class CrystalGroveFeature extends Feature<NoneFeatureConfiguration>
             if (first == null || !rock(level, clearing) || !clear(level, clearing.above(), 2)
                     || !clear(level, clearing.relative(front).above(), 2)) continue;
             var plan = new LinkedHashMap<BlockPos, BlockState>();
-            if (!tree(level, floor.above(), front, random, plan)) continue;
-            boolean fox = random.nextBoolean();
-            plan.put(first, statue(fox, front));
+            if (!tree(level, floor.above(), front, random, palette.crown(), plan)) continue;
+            int index = palette.firstIndex(random);
+            plan.put(first, statue(palette, index, front));
             var second = ground(level, clearing.relative(side.getOpposite()));
-            if (second != null) plan.put(second, statue(!fox, front));
+            if (second != null && palette.forms().size() > 1) {
+                int other = (index + 1) % palette.forms().size();
+                plan.put(second, statue(palette, other, front));
+            }
             for (var dir : new Direction[]{side, side.getOpposite()}) {
                 var root = ground(level, floor.relative(dir, 3));
                 // Leave the inner side open so the flank tree never grows through the main boughs.
-                if (root != null) tree(level, root, dir.getOpposite(), random, plan);
+                if (root != null) tree(level, root, dir.getOpposite(), random, palette.crown(), plan);
                 var tip = ground(level, clearing.relative(dir, 2).relative(front));
                 if (tip != null) plan.putIfAbsent(tip, MaledictBlocks.HOLLOW_CRYSTAL.get().defaultBlockState());
             }
@@ -97,7 +105,7 @@ public final class CrystalGroveFeature extends Feature<NoneFeatureConfiguration>
 
     // Validate the whole tree before committing it. A failed side tree leaves no floating branches.
     private static boolean tree(WorldGenLevel level, BlockPos root, Direction front, RandomSource random,
-                                Map<BlockPos, BlockState> plan) {
+                                CrystalEcology.Crown shape, Map<BlockPos, BlockState> plan) {
         var tree = new LinkedHashMap<BlockPos, BlockState>();
         var log = MaledictBlocks.CRYSTALLIZED_LOG.get().defaultBlockState();
         var leaves = MaledictBlocks.CRYSTALLIZED_LEAVES.get().defaultBlockState();
@@ -105,17 +113,41 @@ public final class CrystalGroveFeature extends Feature<NoneFeatureConfiguration>
         for (int y = 0; y < height; y++) tree.put(root.above(y), log);
         var crown = root.above(height);
         tree.put(crown, leaves);
-        for (var dir : Direction.Plane.HORIZONTAL) {
-            tree.put(crown.below().relative(dir), leaves);
-            if (dir != front && dir != front.getClockWise()) tree.put(crown.relative(dir), leaves);
-        }
-        for (var dir : Direction.Plane.HORIZONTAL) {
-            if (dir == front) continue;
-            var branch = root.above(height - (dir == front.getClockWise() ? 3 : 2)).relative(dir);
-            tree.put(branch, log.setValue(RotatedPillarBlock.AXIS, dir.getAxis()));
-            tree.put(branch.above(), leaves);
-            tree.put(branch.relative(dir), leaves);
-            if (random.nextBoolean()) tree.put(branch.above().relative(dir), leaves);
+        if (shape == CrystalEcology.Crown.CONIFER) {
+            tree.put(crown.above(), leaves);
+            for (var dir : Direction.Plane.HORIZONTAL) {
+                tree.put(crown.below().relative(dir), leaves);
+                var branch = crown.below(2).relative(dir);
+                tree.put(branch, leaves);
+                tree.put(branch.relative(dir.getClockWise()), leaves);
+                if (dir != front) tree.put(branch.relative(dir), leaves);
+                if (dir != front) tree.put(branch.below(), leaves);
+            }
+        } else if (shape == CrystalEcology.Crown.DRAPED) {
+            // A high, level canopy and trailing tips. Keep the entrance free.
+            for (var dir : Direction.Plane.HORIZONTAL) {
+                tree.put(crown.relative(dir), leaves);
+                tree.put(crown.relative(dir).relative(dir.getClockWise()), leaves);
+                if (dir == front) continue;
+                var branch = crown.below().relative(dir);
+                tree.put(branch, log.setValue(RotatedPillarBlock.AXIS, dir.getAxis()));
+                var tip = branch.relative(dir);
+                int length = 2 + random.nextInt(2);
+                for (int y = 0; y < length; y++) tree.put(tip.below(y), leaves);
+            }
+        } else {
+            for (var dir : Direction.Plane.HORIZONTAL) {
+                tree.put(crown.below().relative(dir), leaves);
+                if (dir != front && dir != front.getClockWise()) tree.put(crown.relative(dir), leaves);
+            }
+            for (var dir : Direction.Plane.HORIZONTAL) {
+                if (dir == front) continue;
+                var branch = root.above(height - (dir == front.getClockWise() ? 3 : 2)).relative(dir);
+                tree.put(branch, log.setValue(RotatedPillarBlock.AXIS, dir.getAxis()));
+                tree.put(branch.above(), leaves);
+                tree.put(branch.relative(dir), leaves);
+                if (random.nextBoolean()) tree.put(branch.above().relative(dir), leaves);
+            }
         }
         for (var pos : tree.keySet()) {
             // The two crowns may meet at a leaf. A trunk may never replace a leaf or another trunk.
@@ -126,7 +158,7 @@ public final class CrystalGroveFeature extends Feature<NoneFeatureConfiguration>
         return true;
     }
 
-    boolean fragment(WorldGenLevel level, BlockPos floor, RandomSource random) {
+    boolean fragment(WorldGenLevel level, BlockPos floor, RandomSource random, CrystalEcology.Palette palette) {
         for (var dir : Direction.Plane.HORIZONTAL.shuffledCopy(random)) {
             var branch = ground(level, floor.relative(dir));
             var crystal = ground(level, floor.relative(dir.getClockWise()));
@@ -134,7 +166,7 @@ public final class CrystalGroveFeature extends Feature<NoneFeatureConfiguration>
             setBlock(level, branch, MaledictBlocks.CRYSTALLIZED_LOG.get().defaultBlockState()
                     .setValue(RotatedPillarBlock.AXIS, dir.getAxis()));
             setBlock(level, crystal, MaledictBlocks.HOLLOW_CRYSTAL.get().defaultBlockState());
-            setBlock(level, floor.above(), statue(random.nextBoolean(), dir.getOpposite()));
+            setBlock(level, floor.above(), statue(palette, palette.firstIndex(random), dir.getOpposite()));
             return true;
         }
         return false;

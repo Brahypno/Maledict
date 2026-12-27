@@ -1,5 +1,6 @@
 package org.brahypno.maledict.config;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.ForgeConfigSpec;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusUpgradeCurve;
 
@@ -7,6 +8,7 @@ import java.util.List;
 
 public final class MaledictConfig {
     public static final ForgeConfigSpec COMMON_SPEC;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> CRYSTAL_SOURCE_DIMENSIONS;
     public static final ForgeConfigSpec CLIENT_SPEC;
 
     // Items
@@ -291,6 +293,12 @@ public final class MaledictConfig {
                 .comment("Number of recent damage types Vicissitude can adapt to. 0 disables adaptation.")
                 .defineInRange("adaptationLevel", 2, 0, 16);
         builder.pop();
+        builder.pop();
+        builder.push("crystallization");
+        CRYSTAL_SOURCE_DIMENSIONS = builder
+                .comment("Dimensions sampled for crystal grove biome data at server startup. Empty uses local templates.")
+                .defineListAllowEmpty("sourceDimensions", List.of("minecraft:overworld"),
+                        value -> value instanceof String id && ResourceLocation.tryParse(id) != null);
         builder.pop();
         COMMON_SPEC = builder.build();
 

@@ -1,6 +1,7 @@
 {
-  "parent": "maledict:block/hollow_crystal",
+  "parent": "minecraft:block/cross",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "crystal": "maledict:block/crystal_facet_lit"
+    "cross": "maledict:block/hollow_crystal_lit"
   }
 }

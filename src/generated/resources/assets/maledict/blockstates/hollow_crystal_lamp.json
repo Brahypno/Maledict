@@ -1,64 +1,7 @@
 {
   "variants": {
-    "charge=0,facing=east": {
-      "model": "maledict:block/hollow_crystal_lamp",
-      "y": 90
-    },
-    "charge=0,facing=north": {
+    "": {
       "model": "maledict:block/hollow_crystal_lamp"
-    },
-    "charge=0,facing=south": {
-      "model": "maledict:block/hollow_crystal_lamp",
-      "y": 180
-    },
-    "charge=0,facing=west": {
-      "model": "maledict:block/hollow_crystal_lamp",
-      "y": 270
-    },
-    "charge=1,facing=east": {
-      "model": "maledict:block/hollow_crystal_lamp",
-      "y": 90
-    },
-    "charge=1,facing=north": {
-      "model": "maledict:block/hollow_crystal_lamp"
-    },
-    "charge=1,facing=south": {
-      "model": "maledict:block/hollow_crystal_lamp",
-      "y": 180
-    },
-    "charge=1,facing=west": {
-      "model": "maledict:block/hollow_crystal_lamp",
-      "y": 270
-    },
-    "charge=2,facing=east": {
-      "model": "maledict:block/hollow_crystal_lamp",
-      "y": 90
-    },
-    "charge=2,facing=north": {
-      "model": "maledict:block/hollow_crystal_lamp"
-    },
-    "charge=2,facing=south": {
-      "model": "maledict:block/hollow_crystal_lamp",
-      "y": 180
-    },
-    "charge=2,facing=west": {
-      "model": "maledict:block/hollow_crystal_lamp",
-      "y": 270
-    },
-    "charge=3,facing=east": {
-      "model": "maledict:block/hollow_crystal_lamp",
-      "y": 90
-    },
-    "charge=3,facing=north": {
-      "model": "maledict:block/hollow_crystal_lamp"
-    },
-    "charge=3,facing=south": {
-      "model": "maledict:block/hollow_crystal_lamp",
-      "y": 180
-    },
-    "charge=3,facing=west": {
-      "model": "maledict:block/hollow_crystal_lamp",
-      "y": 270
     }
   }
 }

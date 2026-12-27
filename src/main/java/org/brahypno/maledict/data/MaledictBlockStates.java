@@ -65,7 +65,7 @@ public final class MaledictBlockStates extends BlockStateProvider {
         }
         simpleBlockWithItem(MaledictBlocks.AMALGAM.get(), amalgam);
         simpleBlockWithItem(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get(), cubeAll(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get()));
-        crystalForm(MaledictBlocks.HOLLOW_CRYSTAL.get(), MaledictBlocks.TORCHLIT_HOLLOW_CRYSTAL.get());
+        crystalCluster();
         crystalForm(MaledictBlocks.CRYSTALLIZED_SLIME.get(), MaledictBlocks.TORCHLIT_CRYSTALLIZED_SLIME.get());
         crystalForm(MaledictBlocks.CRYSTALLIZED_FOX.get(), MaledictBlocks.TORCHLIT_CRYSTALLIZED_FOX.get());
         var log = MaledictBlocks.CRYSTALLIZED_LOG.get();
@@ -134,6 +134,20 @@ public final class MaledictBlockStates extends BlockStateProvider {
             int y = face.getAxis().isHorizontal() ? ((int) face.toYRot() + 180) % 360 : 0;
             return ConfiguredModel.builder().modelFile(clusterModel).rotationX(x).rotationY(y).build();
         });
+    }
+
+    private void crystalCluster() {
+        String name = "hollow_crystal";
+        var dark = models().cross(name, modLoc("block/" + name)).renderType("cutout");
+        var bright = models().cross(name + "_lit", modLoc("block/" + name + "_lit")).renderType("cutout");
+        var lamp = models().cross(name + "_lamp", modLoc("block/" + name + "_lamp")).renderType("cutout");
+        getVariantBuilder(MaledictBlocks.HOLLOW_CRYSTAL.get()).forAllStatesExcept(state ->
+                ConfiguredModel.builder().modelFile(state.getValue(CrystalFormBlock.CHARGE) > 0 ? bright : dark).build(),
+                CrystalFormBlock.FACING);
+        simpleBlock(MaledictBlocks.TORCHLIT_HOLLOW_CRYSTAL.get(), lamp);
+        for (String id : new String[]{name, name + "_lamp"}) {
+            itemModels().withExistingParent(id, mcLoc("item/generated")).texture("layer0", modLoc("block/" + id));
+        }
     }
 
     private void crystalForm(CrystalFormBlock block, CrystalFormBlock lamp) {
