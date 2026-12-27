@@ -27,6 +27,8 @@ import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeBlink;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
 import org.brahypno.maledict.common.item.weapon.remembrance.RemembranceBowItem;
+import org.brahypno.maledict.common.ritual.invocation.InvocationDefinition;
+import org.brahypno.maledict.common.ritual.invocation.InvocationSigilItem;
 import org.brahypno.maledict.registry.MaledictItems;
 import org.brahypno.maledict.registry.MaledictMobEffects;
 
@@ -38,6 +40,11 @@ public final class MaledictItemProperties {
             registerBowProperties(MaledictItems.REMEMBRANCE_BOW.get());
             registerBowProperties(MaledictItems.ELEGY_BOW.get());
             registerEnlightenedProperty(MaledictItems.AGE_OF_ENLIGHTENMENT.get());
+            ItemProperties.register(MaledictItems.INVOCATION_SIGIL.get(), InvocationSigilItem.SYMBOL,
+                    (stack, level, entity, seed) -> {
+                        var definition = InvocationDefinition.find(level != null ? level : Minecraft.getInstance().level, stack);
+                        return definition == null ? 0.0F : InvocationSigilItem.symbolValue(definition.entity());
+                    });
             ItemProperties.register(MaledictItems.LUNAR_MIDHEAVEN.get(), LunarMidheavenItem.MOONLIGHT,
                     (stack, level, entity, seed) -> {
                         ClientLevel world = level != null ? level : Minecraft.getInstance().level;

@@ -29,6 +29,8 @@ const root = resolve(here, "..", "..");
 const langDir = resolve(root, "src/generated/resources/assets/maledict/lang");
 
 const WRAP_WIDTH = 130;
+// Text starts 6px into a 142px page. Malum never splits a single wide word.
+const PAGE_WIDTH_FROM_TEXT = 142 - 6;
 // 172 (page texture) + one line step: the book's parchment runs lower than the page texture.
 const PAGE_BOTTOM = 182;
 const LINE_HEIGHT = 10;
@@ -120,7 +122,6 @@ const PAGES = {
   "malum.gui.book.entry.page.text.void.maledict.pitch_black_tower.2": "text",
   "malum.gui.book.entry.page.text.maledict.invocation_sigil.1": "headline",
   "malum.gui.book.entry.page.text.maledict.invocation_sigil.2": "text",
-  "malum.gui.book.entry.page.text.maledict.invocation_sigil.3": "text",
   "malum.gui.book.entry.page.text.maledict.meltfall_axe.1": "headlineItem",
   "malum.gui.book.entry.page.text.maledict.meltfall_axe.2": "text",
   "malum.gui.book.entry.page.text.void.maledict.lover_axe.1": "headlineItem",
@@ -200,19 +201,8 @@ function load(locale) {
 const langs = { zh_cn: load("zh_cn"), en_us: load("en_us") };
 
 let failures = 0;
-const short = (key) => key.replace("malum.gui.book.entry.page.text.", "");
 
-// Repo rule (AGENTS.md): the Chinese codex body copy carries a literal space after every 13
-// visible characters. Practically that means no space- or newline-separated run may be longer
-// than 13 characters: both layout spaces and explicit newlines break CJK text,
-// and a 14-character run measures 126px + spacing and pushes past the 130px column.
-function checkChineseChunks(key, text) {
-  const bad = text.split(/[ \n]+/).filter((run) => [...run].length > 13);
-  if (bad.length > 0) {
-    console.log(`    zh chunk rule violated in ${short(key)}: ${bad.map((b) => `${b} (${[...b].length})`).join(", ")}`);
-    failures++;
-  }
-}
+const short = (key) => key.replace("malum.gui.book.entry.page.text.", "");
 
 console.log("page capacities: " +
   Object.entries(PAGE_TYPES).map(([n, p]) => `${n}=${p.capacity}`).join(" "));
@@ -229,15 +219,15 @@ for (const [key, type] of Object.entries(PAGES)) {
       continue;
     }
     const lines = wrapLines(text);
-    const over = lines.length > cap;
-    if (over) failures++;
-    if (locale === "zh_cn") checkChineseChunks(key, text);
     const widest = Math.max(...lines.map((l) => textWidth(l) - charWidth(" ")));
-    row.push(`${locale}: ${String(lines.length).padStart(2)}/${cap} lines, widest ${String(widest).padStart(3)}px${over ? "  <-- OVERFLOW" : ""}`);
+    const over = lines.length > cap || widest > PAGE_WIDTH_FROM_TEXT;
+    if (over) failures++;
+    const note = over ? "  <-- OVERFLOW" : widest > WRAP_WIDTH ? "  (extends into margin)" : "";
+    row.push(`${locale}: ${String(lines.length).padStart(2)}/${cap} lines, widest ${String(widest).padStart(3)}px${note}`);
   }
   console.log(`${short(key)}  [${type}]\n    ${row.join("\n    ")}`);
 }
 
 console.log("");
-console.log(failures === 0 ? "OK: every page fits." : `${failures} page(s) overflowing or missing.`);
+console.log(failures === 0 ? "OK: every page fits." : `${failures} translation(s) missing or exceeding page bounds.`);
 process.exit(failures === 0 ? 0 : 1);

@@ -26,6 +26,7 @@ import org.brahypno.maledict.common.block.SoulwoodObeliskCoreBlock;
 import org.brahypno.maledict.common.entity.wither.BlightedWitherSkullBlock;
 import org.brahypno.maledict.common.realm.RealmGroundcoverBlock;
 import org.brahypno.maledict.common.realm.WitherlightMushroomBlock;
+import org.brahypno.maledict.common.ritual.offering.OfferingPedestalBlock;
 
 public final class MaledictBlocks {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, Maledict.MODID);
@@ -53,6 +54,7 @@ public final class MaledictBlocks {
                     .isValidSpawn((state, level, pos, type) -> type == EntityType.POLAR_BEAR)
                     .isRedstoneConductor((state, level, pos) -> false)));
 
+    public static final RegistryObject<Block> OFFERING_PEDESTAL = BLOCKS.register("offering_pedestal", OfferingPedestalBlock::new);
     public static final RegistryObject<Block> BLIGHTED_BEACON = BLOCKS.register("blighted_beacon", org.brahypno.maledict.common.beacon.BlightedBeaconBlock::new);
     public static final RegistryObject<Block> UMBRAL_SPIRITED_GLASS = BLOCKS.register("umbral_spirited_glass",
             () -> new UmbralSpiritedGlassBlock(BlockBehaviour.Properties.copy(Blocks.GLASS).explosionResistance(6.0F)));

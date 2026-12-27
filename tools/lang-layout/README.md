@@ -2,7 +2,7 @@
 
 `check-lang-layout.mjs` 复刻 Malum `ArcanaCodexHelper#renderWrappingText` 的换行算法，把
 `src/generated/resources/assets/maledict/lang/en_us.json` 与 `zh_cn.json` 里每一页法典正文的
-行数算出来，报告哪些页超出了页容量、哪些中文断句违反了 13 字规则。
+行数和最宽行算出来，报告缺失的译文、超出页边或行数上限的正文，并提示占用页边留白的行。
 
 ```bash
 node tools/lang-layout/check-lang-layout.mjs   # 退出码 0 = 全部放得下
@@ -31,8 +31,11 @@ node tools/lang-layout/check-lang-layout.mjs   # 退出码 0 = 全部放得下
 
 字形宽度用的是原版 `ascii.png` 的实测值（墨迹宽度 + 1 px 字距），可从
 `~/.gradle/caches/forge_gradle/minecraft_repo/versions/1.20.1/client-extra/assets/minecraft/textures/font/ascii.png`
-复算；中文全角按 9 px 计。这套宽度对得上仓库里「每 13 个可见字一个空格」的规矩：
-13 × 9 + 4 = 121 ≤ 130，14 个字就顶到 130 且失去余量。
+复算。坠光秘典沿用 Malum 的正文渲染。用原版字体在左右两页实测，包含全角标点的
+13、14、15、16 字分别占 117、126、135、144 px。每 13 字加空格是写作约定。
+Malum 在追加词尾空格前判断是否超过 130 px，整词换行后不会再拆字。15 字连写时
+仍能显示，但可能在段首多出空行。正文从页内第 6 px 开始，右侧还有 136 px。
+脚本对 131–136 px 的行提示占用留白，超出 136 px 才判为横向越界。
 
 ## 中英不齐长是常态
 

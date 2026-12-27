@@ -20,6 +20,7 @@ import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.client.ritual.offering.OfferingRenderer;
 import org.brahypno.maledict.compat.irons.FleshSummon;
 import org.brahypno.maledict.client.combat.vitals.DelayedVitalsOverlay;
 import org.brahypno.maledict.client.config.MaledictConfigScreen;
@@ -79,6 +80,7 @@ import org.brahypno.maledict.client.realm.YaldabaothSky;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowItem;
 import org.brahypno.maledict.common.realm.BlightedRealm;
 import org.brahypno.maledict.common.ritual.invocation.InvocationDefinition;
+import org.brahypno.maledict.registry.MaledictBlockEntities;
 import org.brahypno.maledict.registry.MaledictEntities;
 import org.brahypno.maledict.registry.MaledictItems;
 import org.brahypno.maledict.registry.MaledictParticles;
@@ -146,6 +148,7 @@ public final class MaledictClientSetup {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(MaledictBlockEntities.OFFERING_PEDESTAL.get(), OfferingRenderer::new);
         event.registerEntityRenderer(MaledictEntities.WEEPING_WITHER.get(),
                                      WeepingWitherRenderer::new);
         event.registerEntityRenderer(MaledictEntities.WEEPING_WITHER_SKULL.get(),

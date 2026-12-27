@@ -28,22 +28,26 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.items.IItemHandler;
 import org.brahypno.maledict.common.MaledictTags;
+import org.brahypno.maledict.common.ritual.offering.OfferingPedestal;
 import org.brahypno.maledict.common.ritual.soulbinding.*;
 import org.brahypno.maledict.compat.maid.MaidBondData;
 import org.brahypno.maledict.compat.maid.MaledictMaidBondSavedData;
+import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictItems;
+import org.brahypno.maledict.test.GameTestScene;
 import team.lodestar.lodestone.helpers.DamageTypeHelper;
 
 import java.util.UUID;
 
 /**
- * End-to-end soulbinding flow: Soulwood arms the main-hand tool and spends a seal, the one-time rite
- * resets, the first melee kill records the victim snapshot and exposes it as a main-hand attribute,
- * and Runewood releases the spirit again.
+ * Soulwood prepares the offered tool. The first eligible kill after retrieval records the victim
+ * and exposes a main-hand attribute. Runewood then releases the spirit from the same tool.
  *
  * <p>Forge refuses normal advancement awards for fake players, so the test grants the progress
  * directly; the ritual's own {@link Soulbinding#knows} gate is still exercised.
@@ -51,7 +55,7 @@ import java.util.UUID;
 @GameTestHolder("maledict")
 @PrefixGameTestTemplate(false)
 public final class SoulbindingTest {
-    @GameTest(template = "test_empty", batch = "soulbinding", timeoutTicks = 300)
+    @GameTest(template = "test_empty", batch = "soulbinding", timeoutTicks = 270)
     public static void soulwoodArmsBindsFirstKillAndRunewoodReleases(GameTestHelper helper) {
         helper.assertTrue(SoulbindingRite.get() != null, "the soulbinding rite must be installed");
         TotemBaseBlockEntity soulwood = arena(helper, true, 18);
@@ -92,20 +96,29 @@ public final class SoulbindingTest {
                              new ItemStack(MaledictItems.SOULBINDING_SEAL.get(), 2));
 
         click(helper, player, soulwood);
-        helper.assertTrue(SoulbindingData.state(sword) == SoulbindingData.State.ARMED,
-                          "Soulwood must arm the main-hand tool; state=" + SoulbindingData.state(sword)
-                          + " feedback='" + feedback[0] + "' base=" + soulwood.state
-                          + " assembling=" + soulwood.isActiveOrAssembling());
-        helper.assertTrue(player.getOffhandItem().getCount() == 1,
-                          "Arming must consume exactly one seal");
-        helper.assertTrue(soulwood.isActiveOrAssembling(), "the totem must start assembling");
-
+        helper.assertTrue(!soulwood.isActiveOrAssembling() && !SoulbindingData.isArmed(sword)
+                && player.getOffhandItem().getCount() == 2, "The old two-hand gesture cannot arm a tool");
+        var scene = new GameTestScene(helper);
+        BlockPos center = soulwood.getBlockPos().north(2);
+        BlockPos opposite = center.north(2);
+        var tool = put(helper, scene, center, new ItemStack(Items.IRON_SWORD));
+        var seals = put(helper, scene, center.east(2), new ItemStack(MaledictItems.SOULBINDING_SEAL.get(), 2));
+        var duplicate = put(helper, scene, center.west(2), new ItemStack(MaledictItems.SOULBINDING_SEAL.get()));
+        click(helper, player, soulwood);
+        helper.assertTrue(!soulwood.isActiveOrAssembling() && player.getOffhandItem().getCount() == 2,
+                "Two valid sides must reject the attempt without using either hand");
+        duplicate.extractItem(0, 1, false);
+        click(helper, player, soulwood);
+        helper.assertTrue(soulwood.isActiveOrAssembling() && !SoulbindingData.isArmed(tool.getStackInSlot(0))
+                && seals.getStackInSlot(0).getCount() == 2 && seals.extractItem(0, 1, false).isEmpty(),
+                "Both inputs must be reserved until the rite fires");
         helper.runAfterDelay(120, () -> {
-            helper.assertTrue(soulwood.state == TotemBaseBlockEntity.TotemRiteState.IDLE,
-                              "the one-time dormant rite must reset the totem");
-            helper.assertTrue(SoulbindingData.state(sword) == SoulbindingData.State.ARMED,
-                              "the rite effect must not arm or bind a second time");
-
+            helper.assertTrue(!soulwood.isActiveOrAssembling() && !SoulbindingData.isArmed(sword)
+                    && seals.getStackInSlot(0).getCount() == 1 && player.getOffhandItem().getCount() == 2,
+                    "Only the offered seal is spent");
+            ItemStack equipped = tool.extractItem(0, 1, false);
+            helper.assertTrue(SoulbindingData.isArmed(equipped), "Take the prepared sword off the pedestal");
+            player.setItemInHand(InteractionHand.MAIN_HAND, equipped);
             Cow actionTarget = EntityType.COW.create(helper.getLevel());
             helper.assertTrue(actionTarget != null, "action target must exist");
             actionTarget.moveTo(player.getX() + 1.0D, player.getY(), player.getZ());
@@ -118,9 +131,9 @@ public final class SoulbindingTest {
             zombie.setHealth(0.01F);
             helper.getLevel().addFreshEntity(zombie);
             zombie.hurt(DamageTypeHelper.create(helper.getLevel(), DamageTypes.MAGIC, player), 1.0F);
-            helper.assertTrue(SoulbindingData.state(sword) == SoulbindingData.State.BOUND,
+            helper.assertTrue(SoulbindingData.state(equipped) == SoulbindingData.State.BOUND,
                               "the first valid kill must bind the spirit even when the killing damage type is not melee");
-            SoulbindingData.Snapshot snapshot = SoulbindingData.snapshot(sword);
+            SoulbindingData.Snapshot snapshot = SoulbindingData.snapshot(equipped);
             helper.assertTrue(snapshot != null
                               && BuiltInRegistries.ENTITY_TYPE.getKey(EntityType.ZOMBIE)
                                                               .equals(snapshot.entityType()),
@@ -130,24 +143,15 @@ public final class SoulbindingTest {
                                       net.minecraft.sounds.SoundEvents.ZOMBIE_HURT)),
                               "a zombie has no entity.zombie.attack sound, so the hurt sound fallback must be"
                               + " recorded at sealing time; got " + snapshot.soundId());
-            helper.assertTrue(sword.getAttributeModifiers(EquipmentSlot.MAINHAND)
+            helper.assertTrue(equipped.getAttributeModifiers(EquipmentSlot.MAINHAND)
                                    .get(Attributes.ATTACK_DAMAGE).stream()
                                    .anyMatch(modifier -> modifier.getId()
                                                                  .equals(SoulbindingData.BONUSES.get(0).uuid())),
                               "the bound snapshot must surface as a main-hand attribute modifier");
 
-            TotemBaseBlockEntity runewood = arena(helper, false, 19);
-            player.moveTo(runewood.getBlockPos().getX() + 5.5D, runewood.getBlockPos().getY(),
-                          runewood.getBlockPos().getZ() + .5D);
-            click(helper, player, runewood);
-            helper.assertTrue(SoulbindingData.state(sword) == SoulbindingData.State.EMPTY,
-                              "Runewood must release the bound spirit");
-            helper.assertTrue(sword.getAttributeModifiers(EquipmentSlot.MAINHAND)
-                                   .get(Attributes.ATTACK_DAMAGE).stream()
-                                   .noneMatch(modifier -> modifier.getId()
-                                                                  .equals(SoulbindingData.BONUSES.get(0).uuid())),
-                              "releasing must remove the attribute modifier");
-
+            equipped.setDamageValue(19);
+            player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+            helper.assertTrue(tool.insertItem(0, equipped, false).isEmpty(), "Return the bound sword for release");
             UUID giver = UUID.randomUUID();
             ItemStack yearning = MaidBondData.createGiftSword(giver, player.getUUID(), "Test Owner",
                                                               Component.literal("Test Maid"), 2, "sound_pack", "model");
@@ -182,7 +186,7 @@ public final class SoulbindingTest {
                               "the transformed sword must use a 12 attack modifier and survive lava");
             SoulbindingData.arm(forsaken);
             player.setItemInHand(InteractionHand.MAIN_HAND, forsaken);
-            helper.assertTrue("invalid_tool".equals(SoulbindingRitual.release(player))
+            helper.assertTrue(!SoulbindingRitual.isSoulBindable(forsaken)
                               && SoulbindingData.state(forsaken) == SoulbindingData.State.ARMED,
                               "the transformed sword must never be released by the Runewood rite");
 
@@ -232,8 +236,40 @@ public final class SoulbindingTest {
             helper.assertTrue(pending != null && pending.is(Items.STONE)
                               && bond.takePendingGift(playerId) == null,
                               "an offline gift must be delivered once and removed from the pending record");
+            scene.setBlock(opposite, BlockRegistry.RUNEWOOD_TOTEM_BASE.get().defaultBlockState());
+            for (int i = 1; i <= 3; i++) {
+                scene.setBlock(opposite.above(i), BlockRegistry.RUNEWOOD_TOTEM_POLE.get().defaultBlockState()
+                        .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+                ((TotemPoleBlockEntity) helper.getLevel().getBlockEntity(opposite.above(i))).type =
+                        SoulbindingRite.get().spirits.get(i - 1);
+            }
+            player.moveTo(center.getX() + 1.5, center.getY(), center.getZ() + .5);
+            var table = (OfferingPedestal) helper.getLevel().getBlockEntity(center);
+            var side = (OfferingPedestal) helper.getLevel().getBlockEntity(center.east(2));
+            click(helper, player, (TotemBaseBlockEntity) helper.getLevel().getBlockEntity(opposite));
+            helper.assertTrue(opposite.equals(table.owner()) && side.owner() == null, "Release needs only the center");
+        });
+        helper.runAfterDelay(225, () -> {
+            var table = (OfferingPedestal) helper.getLevel().getBlockEntity(center);
+            var side = (OfferingPedestal) helper.getLevel().getBlockEntity(center.east(2));
+            helper.assertTrue(SoulbindingData.state(table.stack()) == SoulbindingData.State.EMPTY
+                    && table.stack().getDamageValue() == 19 && side.stack().getCount() == 1 && table.owner() == null,
+                    "Release must preserve the sword without refunding a seal");
+            helper.assertTrue(table.stack().getAttributeModifiers(EquipmentSlot.MAINHAND)
+                    .get(Attributes.ATTACK_DAMAGE).stream().noneMatch(modifier ->
+                            modifier.getId().equals(SoulbindingData.BONUSES.get(0).uuid())),
+                    "Releasing the bound spirit must remove its attribute");
             helper.succeed();
         });
+    }
+
+    private static IItemHandler put(GameTestHelper helper, GameTestScene scene, BlockPos pos, ItemStack stack) {
+        scene.setBlock(pos, MaledictBlocks.OFFERING_PEDESTAL.get().defaultBlockState());
+        var table = (OfferingPedestal) helper.getLevel().getBlockEntity(pos);
+        var handler = table.getCapability(ForgeCapabilities.ITEM_HANDLER).orElseThrow(AssertionError::new);
+        helper.assertTrue(handler.insertItem(0, stack, false).isEmpty(), "Fixture must fit");
+        scene.onCleanup(() -> handler.extractItem(0, 64, false));
+        return handler;
     }
 
     private static TotemBaseBlockEntity arena(GameTestHelper helper, boolean soulwood, int layer) {
@@ -257,7 +293,7 @@ public final class SoulbindingTest {
             helper.getLevel().setBlockAndUpdate(at,
                                                 (soulwood ? BlockRegistry.SOULWOOD_TOTEM_POLE : BlockRegistry.RUNEWOOD_TOTEM_POLE)
                                                         .get().defaultBlockState()
-                                                        .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+                                                        .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
             ((TotemPoleBlockEntity) helper.getLevel().getBlockEntity(at)).type =
                     SoulbindingRite.get().spirits.get(index);
         }

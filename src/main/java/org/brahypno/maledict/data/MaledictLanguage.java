@@ -415,6 +415,10 @@ public final class MaledictLanguage extends LanguageProvider {
         add("malum.gui.book.entry.page.text.void.maledict.blighted_beacon.3",
             "轻触信标，选定权能后按下对 勾。三层基座可维系两项权能 ，四层可维系三项。众生之恸 可用悲伤滋养灵魂护盾，或强 化同座信标的另一项权能。",
             "Open the beacon, choose its powers and confirm. Three layers sustain two powers, four layers sustain three. Collective Grief spends stored grief to restore Soul Ward or strengthen another power of this beacon.");
+        add("jei.maledict.offering.invoke", "生命召回/禁忌召唤", "Recall/Forbidden Invocation");
+        add("jei.maledict.offering.arm", "拘魂", "Soulbinding");
+        add("jei.maledict.offering.release", "解除拘魂", "Release");
+        addBlock(MaledictBlocks.OFFERING_PEDESTAL, "仪式供奉台", "Ritual Offering Pedestal");
         addBlock(MaledictBlocks.BLIGHTED_BEACON, "腐枯信标", "Blighted Beacon");
         add("gui.maledict.beacon.tip.0", "延缓限时正面效果消退，保留其触发频率。", "Timed beneficial effects last longer and keep their usual pulse rate.");
         add("gui.maledict.beacon.tip.1", "生命越低，承受的伤害越少。", "The more health you have lost, the less damage you take.");
@@ -1457,35 +1461,12 @@ public final class MaledictLanguage extends LanguageProvider {
         add("tooltip.maledict.invocation.variant", "变种：%s", "Variant: %s");
         add("invocation.maledict.variant.blue", "蓝色", "Blue");
         add("invocation.maledict.variant.brown", "棕色", "Brown");
-        add("tooltip.maledict.invocation.runewood", "需要符文木图腾", "Requires a Runewood totem");
-        add("tooltip.maledict.invocation.soulwood",
-            "需要灵魂木图腾，将召唤敌对生物",
-            "Requires a Soulwood totem; summons a hostile mob");
-        add("tooltip.maledict.invocation.use",
-            "主手手持印记并进行对应的图腾仪式",
-            "Hold in your main hand and perform the matching rite");
-        add("tooltip.maledict.invocation.consume",
-            "仪式开始时消耗；失败时掉落返还",
-            "Consumed when the rite begins; dropped back on failure");
-
         add("message.maledict.invocation.invalid",
             "召唤印记无效或目标不受支持。",
             "This sigil is invalid or its target is unsupported.");
-        add("message.maledict.invocation.runewood", "此印记需要符文木图腾。", "This sigil requires a Runewood totem.");
-        add("message.maledict.invocation.soulwood", "此印记需要灵魂木图腾。", "This sigil requires a Soulwood totem.");
-        add("message.maledict.invocation.busy",
-            "图腾正在召唤或仍有印记等待返还。",
-            "This totem is busy or has a sigil awaiting return.");
-        add("message.maledict.invocation.structure",
-            "图腾精魂排列、朝向或材质不匹配。",
-            "The totem's spirits, facing or wood do not match.");
         add("message.maledict.invocation.peaceful",
             "和平难度下无法召唤怪物。",
             "Hostile mobs cannot be summoned on Peaceful.");
-        add("message.maledict.invocation.space",
-            "图腾前方缺少合适的召唤场地。",
-            "There is no suitable summoning space in front of the totem.");
-
         add("malum.gui.rite.maledict_invocation_rite", "生命召回", "Recall of Life");
         add("malum.gui.rite.corrupted_maledict_invocation_rite", "禁忌召唤", "Forbidden Invocation");
         add("malum.gui.book.entry.page.text.maledict_invocation_rite.hover",
@@ -1501,24 +1482,11 @@ public final class MaledictLanguage extends LanguageProvider {
             "A form remembered, a life recalled");
         add("malum.gui.book.entry.page.headline.maledict.invocation_sigil", "召唤印记", "Invocation Sigils");
         add("malum.gui.book.entry.page.text.maledict.invocation_sigil.1",
-            "精魂灌注能够将生物的形态封 入召唤印记。主手手持印记并 进行对应的图腾仪式，条件满 "
-            + "足后立即消耗一枚，精魂随之 凝聚为活物。",
-            "Spirit infusion can seal a creature's form within an invocation sigil. Hold the sigil in your "
-            + "main hand and perform the matching totemic rite. Once its conditions are met, one sigil is "
-            + "consumed immediately, and the spirits gather into a living creature.");
+            "精魂灌注能将生物的形态封入 印记。任选图腾一面，隔一格 安放仪式供奉台。将印记置于 台上，轻触基座，精魂便会依 照印记凝聚为活物。",
+            "Spirit infusion seals a living form in a sigil. Set a Ritual Offering Pedestal two blocks from any face of the totem. Lay the sigil on it and touch the base to call the creature forth.");
         add("malum.gui.book.entry.page.text.maledict.invocation_sigil.2",
-            "自下而上排列奥术、大地、神 圣、澄空精魂。中立与友善生 物使用符文木，怪物使用灵魂 木。"
-            + "图腾前方需留出空间；水 生生物需要水，附着生物需要 坚实支撑与足够的活动空间。",
-            "From bottom to top, arrange Arcane, Earthen, Sacred and Aerial spirits. Use Runewood for neutral "
-            + "and friendly creatures, Soulwood for hostile mobs. Leave room in front of the totem. "
-            + "Aquatic creatures need water; creatures that attach to surfaces need solid support and enough "
-            + "room to move.");
-        add("malum.gui.book.entry.page.text.maledict.invocation_sigil.3",
-            "仪式开始后，无需继续手持印 记。若仪式中断或召唤失败， 已消耗的印记会在原图腾附近 作为掉落物返还。"
-            + "图腾可反复 使用，每次仪式消耗一枚印记 。",
-            "Once the rite has begun, you may put the sigil away. If the rite is interrupted or the summoning "
-            + "fails, the consumed sigil drops near the original totem. The totem can be reused; each rite "
-            + "consumes one sigil.");
+            "自下而上排列奥术、大地、神 圣、澄空精魂。中立与友善生 物使用符文木，怪物使用灵魂 木。仪式供奉台外侧须留足空 间。水生生物需要水，附着生 物还需坚实的支撑。",
+            "From bottom to top, use Arcane, Earthen, Sacred and Aerial spirits. Use Runewood for friendly or neutral creatures and Soulwood for hostile ones. Leave room beyond the Ritual Offering Pedestal. Aquatic creatures need water and clinging ones need solid support.");
     }
 
     private void addMaidBondTranslations() {
@@ -1562,30 +1530,14 @@ public final class MaledictLanguage extends LanguageProvider {
         add("message.maledict.soulbinding.no_advancement",
             "你尚未习得拘魂仪式。",
             "You have not learned the Rite of Soulbinding.");
-        add("message.maledict.soulbinding.invalid_tool",
-            "主手必须持有一件可封印的工具。",
-            "Your main hand must hold a bindable tool.");
-        add("message.maledict.soulbinding.already_armed",
-            "这件工具已经可以封印精魂或已封印精魂。",
-            "This tool is already awaiting a spirit or already holds one.");
-        add("message.maledict.soulbinding.no_seal",
-            "副手需要一枚拘魂封印。",
-            "A Soulbinding Seal is required in your offhand.");
-        add("message.maledict.soulbinding.not_armed",
-            "主手的工具没有可解除的拘魂。",
-            "The main-hand tool has no binding to release.");
-        add("message.maledict.soulbinding.cannot_use",
-            "此处无法启动拘魂仪式。",
-            "The Rite of Soulbinding cannot be started here.");
-
         add("malum.gui.rite.maledict_soulbinding_rite", "拘魂仪式", "Rite of Soulbinding");
         add("malum.gui.rite.corrupted_maledict_soulbinding_rite", "拘魂仪式", "Rite of Soulbinding");
         add("malum.gui.book.entry.page.text.maledict_soulbinding_rite.hover",
-            "副手持一枚拘魂封印，主手工具持有已经封印的工具，解除工具的精魂封印。",
-            "Releases a tool's bound spirit on Runewood.");
+            "符文木图腾能解开工具上的封 印。",
+            "A Runewood totem can break the seal on a tool.");
         add("malum.gui.book.entry.page.text.corrupt_maledict_soulbinding_rite.hover",
-            "副手持一枚拘魂封印，主手工具持有合适的工具，使工具在下一次击杀时能够封印生物的精魂。",
-            "On Soulwood, spends a Soulbinding Seal to ready the main-hand tool for its next kill.");
+            "用受过仪式的工具杀死生灵， 便能将它的精魂封入其中。",
+            "The tool will bind the spirit of the next creature you slay with it.");
 
         add("malum.gui.book.entry." + SOULBINDING_RITE_ENTRY, "拘魂仪式", "The Rite of Soulbinding");
         add("malum.gui.book.entry." + SOULBINDING_RITE_ENTRY + ".description",
@@ -1600,13 +1552,11 @@ public final class MaledictLanguage extends LanguageProvider {
             + "Blighted Realm. It is the same transgression as Lumenfall Bismuth: sealing away another's light "
             + "and claiming it as one's own. Such a rite is far too wicked. So I will not record it here.");
         add("malum.gui.book.entry.page.text." + SOULBINDING_ATTACH_PAGE,
-            "施行这种腐枯秘仪极其简单： 副手拿着精魂封印，主手拿着 "
-            + "工具，就这么一拍。工具就做 好了吸收灵魂的准备。",
-            "The blighted rite is simple. Hold a Soulbinding Seal in your off hand and a tool in your main hand, "
-            + "then tap the totem. The tool is now ready to take in a soul.");
+            "任选灵魂木图腾一面，隔一格 安放仪式供奉台，置工具于其 上。在此台左侧或右侧两格处 另设一座仪式供奉台，献上拘 魂封印。轻触基座，待仪式结 束后取回工具。用它击杀的下 一个生灵，其精魂便会被封入 工具。",
+            "Set a Ritual Offering Pedestal two blocks from any face of a Soulwood totem. Lay the tool on it and a seal on another two blocks to either side. Touch the base. After the rite, take the tool. It will bind the spirit of your next kill.");
         add("malum.gui.book.entry.page.text." + SOULBINDING_RELEASE_PAGE,
-            "我改良了一下，同样的仪式， 也能用来释放灵魂。",
-            "With a small change, I found the same rite could also release the soul.");
+            "我又做了点改动。将工具置于 符文木图腾的仪式供奉台上， 轻触基座，便能解开封印，放 走困在其中的精魂。",
+            "I made a small change. Lay the tool on the Ritual Offering Pedestal of a Runewood totem and touch its base. The seal will break, setting the spirit free.");
     }
 
     private void addLightfallCodexTranslations() {
