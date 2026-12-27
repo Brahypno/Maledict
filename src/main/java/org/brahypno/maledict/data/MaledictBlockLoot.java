@@ -71,6 +71,16 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
         Block amalgam = MaledictBlocks.AMALGAM.get();
         add(amalgam, createSingleItemTable(amalgam).apply(CopyBlockState.copyState(amalgam).copy(AmalgamBlock.MATERIAL)));
         dropSelf(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get());
+        fleshCopperOre(MaledictBlocks.TAINTED_FLESH_COPPER_ORE.get());
+        fleshCopperOre(MaledictBlocks.TWISTED_FLESH_COPPER_ORE.get());
+        dropSelf(MaledictBlocks.FLESH_COPPER_BLOCK.get());
+        dropSelf(MaledictBlocks.RAW_FLESH_COPPER_BLOCK.get());
+        dropSelf(MaledictBlocks.CUT_FLESH_COPPER.get());
+        add(MaledictBlocks.CUT_FLESH_COPPER_SLAB.get(), this::createSlabItemTable);
+        dropSelf(MaledictBlocks.CUT_FLESH_COPPER_STAIRS.get());
+        dropSelf(MaledictBlocks.FLESH_COPPER_PILLAR.get());
+        dropSelf(MaledictBlocks.FLESH_COPPER_GRATE.get());
+        dropSelf(MaledictBlocks.FLESH_COPPER_BULB.get());
         malignantLeadOre(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get());
         malignantLeadOre(MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get());
         dropSelf(MaledictBlocks.LUMENFALL_BISMUTH_ORE.get());
@@ -87,6 +97,13 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
                             .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(snow)
                                     .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, layers)));
                 })));
+    }
+
+    private void fleshCopperOre(Block block) {
+        add(block, ore -> createSilkTouchDispatchTable(ore, applyExplosionDecay(ore,
+                LootItem.lootTableItem(MaledictItems.RAW_FLESH_COPPER.get())
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 5)))
+                        .apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE)))));
     }
 
     /** Malum's Cthonic Gold Ore drops a uniform three or four fragments and has no Fortune bonus. */
@@ -128,6 +145,16 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
                 MaledictBlocks.SULFUROUS_SEDIMENT.get(),
                 MaledictBlocks.ASHEN_SULFUR_CLUSTER.get(),
                 MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get(),
+                MaledictBlocks.TAINTED_FLESH_COPPER_ORE.get(),
+                MaledictBlocks.TWISTED_FLESH_COPPER_ORE.get(),
+                MaledictBlocks.FLESH_COPPER_BLOCK.get(),
+                MaledictBlocks.RAW_FLESH_COPPER_BLOCK.get(),
+                MaledictBlocks.CUT_FLESH_COPPER.get(),
+                MaledictBlocks.CUT_FLESH_COPPER_SLAB.get(),
+                MaledictBlocks.CUT_FLESH_COPPER_STAIRS.get(),
+                MaledictBlocks.FLESH_COPPER_PILLAR.get(),
+                MaledictBlocks.FLESH_COPPER_GRATE.get(),
+                MaledictBlocks.FLESH_COPPER_BULB.get(),
                 MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictBlocks.LUMENFALL_BISMUTH_ORE.get(),

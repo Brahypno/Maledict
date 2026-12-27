@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_tainted_flesh_copper_ore": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "maledict:tainted_flesh_copper_ore"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "maledict:flesh_copper_ingot_from_blasting_tainted_flesh_copper_ore"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_tainted_flesh_copper_ore",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "maledict:flesh_copper_ingot_from_blasting_tainted_flesh_copper_ore"
+    ]
+  },
+  "sends_telemetry_event": false
+}

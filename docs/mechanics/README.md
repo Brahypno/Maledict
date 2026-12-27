@@ -8,6 +8,7 @@
 | [command-flesh.md](command-flesh.md) | 铁魔法版本要求、驱役血肉的召唤数量与法强成长 |
 | [eightfold-manifestation.md](eightfold-manifestation.md) | 八重显现的精魂组合、主冠与触发规则 |
 | [blighted-spawns.md](blighted-spawns.md) | 腐枯界各群系的怪物权重与生成条件 |
+| [flesh-copper.md](flesh-copper.md) | 绛缕铜的采集、整块冶炼、建筑方块与铜灯 |
 | [proliferant.md](proliferant.md) | 增生者的异变、自然生成与同类吞噬 |
 | [ossiferous.md](ossiferous.md) | 骨孳者的异变、骨甲防御、骨刺射击与骨箭 |
 | [manylimb.md](manylimb.md) | 原版与 Goety 蜘蛛的异变、群肢者的攀爬与短扑 |

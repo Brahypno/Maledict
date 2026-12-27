@@ -98,6 +98,10 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
     private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_SHALLOW = antimonyPlacement(ANTIMONY_SHALLOW);
     private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_OUTCROP = antimonyPlacement(ANTIMONY_OUTCROP);
 
+    public static final ResourceKey<ConfiguredFeature<?, ?>> FLESH_COPPER_ORE =
+            ResourceKey.create(Registries.CONFIGURED_FEATURE, id("ore_flesh_copper"));
+    public static final ResourceKey<PlacedFeature> PLACED_FLESH_COPPER_ORE =
+            ResourceKey.create(Registries.PLACED_FEATURE, id("ore_flesh_copper"));
     public static final ResourceKey<ConfiguredFeature<?, ?>> LEAD_ORE = ResourceKey.create(Registries.CONFIGURED_FEATURE, id("ore_malignant_lead"));
     public static final ResourceKey<PlacedFeature> PLACED_LEAD_ORE = ResourceKey.create(Registries.PLACED_FEATURE, id("ore_malignant_lead"));
     public static final ResourceKey<PlacedFeature> PLACED_LEAD_ORE_LOWER = ResourceKey.create(Registries.PLACED_FEATURE, id("ore_malignant_lead_lower"));
@@ -227,6 +231,11 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         context.register(ANTIMONY_BURIED, antimonyVein(8, 1.0F));
         context.register(ANTIMONY_SHALLOW, new ConfiguredFeature<>(MaledictRealmFeatures.ANTIMONY_SHALLOW.get(), NoneFeatureConfiguration.INSTANCE));
         context.register(ANTIMONY_OUTCROP, new ConfiguredFeature<>(MaledictRealmFeatures.ANTIMONY_OUTCROP.get(), NoneFeatureConfiguration.INSTANCE));
+        context.register(FLESH_COPPER_ORE, new ConfiguredFeature<>(Feature.ORE, new OreConfiguration(List.of(
+                OreConfiguration.target(new BlockMatchTest(BlockRegistry.TAINTED_ROCK.get()),
+                        MaledictBlocks.TAINTED_FLESH_COPPER_ORE.get().defaultBlockState()),
+                OreConfiguration.target(new BlockMatchTest(BlockRegistry.TWISTED_ROCK.get()),
+                        MaledictBlocks.TWISTED_FLESH_COPPER_ORE.get().defaultBlockState())), 10)));
         // Match vanilla ORE_GOLD_BURIED; registry holders cannot be dereferenced during this bootstrap.
         context.register(LEAD_ORE, new ConfiguredFeature<>(Feature.ORE, new OreConfiguration(List.of(
                 OreConfiguration.target(new BlockMatchTest(BlockRegistry.TAINTED_ROCK.get()),
@@ -325,6 +334,10 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         context.register(PLACED_ANTIMONY_SHALLOW, new PlacedFeature(features.getOrThrow(ANTIMONY_SHALLOW),
                 List.of(InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG), BiomeFilter.biome())));
         context.register(PLACED_ANTIMONY_OUTCROP, new PlacedFeature(features.getOrThrow(ANTIMONY_OUTCROP), aridRockPlacement(24)));
+        context.register(PLACED_FLESH_COPPER_ORE, new PlacedFeature(features.getOrThrow(FLESH_COPPER_ORE),
+                List.of(CountPlacement.of(16), InSquarePlacement.spread(),
+                        HeightRangePlacement.triangle(VerticalAnchor.absolute(-16), VerticalAnchor.absolute(112)),
+                        BiomeFilter.biome())));
         // Match vanilla ORE_GOLD / ORE_GOLD_LOWER, changing only the configured feature.
         context.register(PLACED_LEAD_ORE, new PlacedFeature(features.getOrThrow(LEAD_ORE),
                 List.of(CountPlacement.of(4), InSquarePlacement.spread(),
@@ -409,13 +422,14 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         generation.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, OrePlacements.ORE_GRAVEL);
         generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, CavePlacements.GLOW_LICHEN);
         BiomeDefaultFeatures.addDefaultSprings(generation);
-        // Substitute the vanilla gold and diamond placements throughout the Blighted Realm.
+        // Substitute the vanilla copper, gold and diamond placements throughout the Blighted Realm.
         var defaultOres = new BiomeGenerationSettings.Builder(context.lookup(Registries.PLACED_FEATURE),
                 context.lookup(Registries.CONFIGURED_CARVER));
         BiomeDefaultFeatures.addDefaultOres(defaultOres);
         var oreSteps = defaultOres.build().features();
         var placements = context.lookup(Registries.PLACED_FEATURE);
         var replacements = Map.of(OrePlacements.ORE_GOLD, PLACED_LEAD_ORE,
+                OrePlacements.ORE_COPPER, PLACED_FLESH_COPPER_ORE,
                 OrePlacements.ORE_GOLD_LOWER, PLACED_LEAD_ORE_LOWER,
                 OrePlacements.ORE_DIAMOND, PLACED_ANTIMONY_SMALL,
                 OrePlacements.ORE_DIAMOND_LARGE, PLACED_ANTIMONY_LARGE,
@@ -510,8 +524,16 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
                 SurfaceRules.ifTrue(SurfaceRules.verticalGradient("deepslate", VerticalAnchor.absolute(0),
                         VerticalAnchor.absolute(8)), deepRock));
         context.register(BlightedRealm.NOISE, new NoiseGeneratorSettings(vanilla.noiseSettings(),
-                BlockRegistry.TAINTED_ROCK.get().defaultBlockState(), vanilla.defaultFluid(), vanilla.noiseRouter(), surface,
+                BlockRegistry.TAINTED_ROCK.get().defaultBlockState(), vanilla.defaultFluid(), ironVeinsOnly(vanilla.noiseRouter()), surface,
                 vanilla.spawnTarget(), vanilla.seaLevel(), false, true, true, false));
+    }
+
+    private static NoiseRouter ironVeinsOnly(NoiseRouter router) {
+        // OreVeinifier bypasses biome features. Positive values select copper, negative values select iron.
+        return new NoiseRouter(router.barrierNoise(), router.fluidLevelFloodednessNoise(), router.fluidLevelSpreadNoise(),
+                router.lavaNoise(), router.temperature(), router.vegetation(), router.continents(), router.erosion(),
+                router.depth(), router.ridges(), router.initialDensityWithoutJaggedness(), router.finalDensity(),
+                DensityFunctions.min(router.veinToggle(), DensityFunctions.zero()), router.veinRidged(), router.veinGap());
     }
 
     private static SurfaceRules.RuleSource aridSurface(SurfaceRules.RuleSource rock) {

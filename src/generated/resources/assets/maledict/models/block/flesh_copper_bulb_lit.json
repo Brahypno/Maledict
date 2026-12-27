@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "maledict:block/flesh_copper_bulb_lit"
+  }
+}

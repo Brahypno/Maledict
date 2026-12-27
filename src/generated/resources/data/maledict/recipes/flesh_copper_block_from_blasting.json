@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:blasting",
+  "category": "blocks",
+  "cookingtime": 900,
+  "experience": 6.3,
+  "ingredient": {
+    "item": "maledict:raw_flesh_copper_block"
+  },
+  "result": "maledict:flesh_copper_block"
+}

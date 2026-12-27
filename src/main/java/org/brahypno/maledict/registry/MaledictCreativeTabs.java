@@ -66,6 +66,18 @@ public final class MaledictCreativeTabs {
         output.accept(MaledictItems.GLOAM_ANTIMONY_CLUSTER.get());
         output.accept(MaledictItems.TAINTED_GLOAM_ANTIMONY_ORE.get());
         output.accept(MaledictItems.TWISTED_GLOAM_ANTIMONY_ORE.get());
+        output.accept(MaledictItems.TAINTED_FLESH_COPPER_ORE.get());
+        output.accept(MaledictItems.TWISTED_FLESH_COPPER_ORE.get());
+        output.accept(MaledictItems.RAW_FLESH_COPPER.get());
+        output.accept(MaledictItems.RAW_FLESH_COPPER_BLOCK.get());
+        output.accept(MaledictItems.FLESH_COPPER_INGOT.get());
+        output.accept(MaledictItems.FLESH_COPPER_BLOCK.get());
+        output.accept(MaledictItems.CUT_FLESH_COPPER.get());
+        output.accept(MaledictItems.CUT_FLESH_COPPER_SLAB.get());
+        output.accept(MaledictItems.CUT_FLESH_COPPER_STAIRS.get());
+        output.accept(MaledictItems.FLESH_COPPER_PILLAR.get());
+        output.accept(MaledictItems.FLESH_COPPER_GRATE.get());
+        output.accept(MaledictItems.FLESH_COPPER_BULB.get());
         output.accept(MaledictItems.TAINTED_MALIGNANT_LEAD_ORE.get());
         output.accept(MaledictItems.TWISTED_MALIGNANT_LEAD_ORE.get());
         output.accept(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get());

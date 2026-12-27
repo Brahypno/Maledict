@@ -81,6 +81,26 @@ public final class MaledictBlockTags extends BlockTagsProvider {
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get(),
                 MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get());
         tag(BlockTags.NEEDS_IRON_TOOL).add(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get());
+        Block[] fleshCopper = {
+                MaledictBlocks.TAINTED_FLESH_COPPER_ORE.get(), MaledictBlocks.TWISTED_FLESH_COPPER_ORE.get(),
+                MaledictBlocks.RAW_FLESH_COPPER_BLOCK.get(), MaledictBlocks.FLESH_COPPER_BLOCK.get(),
+                MaledictBlocks.CUT_FLESH_COPPER.get(), MaledictBlocks.CUT_FLESH_COPPER_SLAB.get(),
+                MaledictBlocks.CUT_FLESH_COPPER_STAIRS.get(), MaledictBlocks.FLESH_COPPER_PILLAR.get(),
+                MaledictBlocks.FLESH_COPPER_GRATE.get(), MaledictBlocks.FLESH_COPPER_BULB.get()
+        };
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(fleshCopper);
+        tag(BlockTags.NEEDS_STONE_TOOL).add(fleshCopper);
+        tag(Tags.Blocks.ORES).add(MaledictBlocks.TAINTED_FLESH_COPPER_ORE.get(), MaledictBlocks.TWISTED_FLESH_COPPER_ORE.get());
+        tag(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("forge", "ores/flesh_copper")))
+                .add(MaledictBlocks.TAINTED_FLESH_COPPER_ORE.get(), MaledictBlocks.TWISTED_FLESH_COPPER_ORE.get());
+        tag(BlockTags.SLABS).add(MaledictBlocks.CUT_FLESH_COPPER_SLAB.get());
+        tag(BlockTags.STAIRS).add(MaledictBlocks.CUT_FLESH_COPPER_STAIRS.get());
+        tag(Tags.Blocks.STORAGE_BLOCKS).add(MaledictBlocks.FLESH_COPPER_BLOCK.get(), MaledictBlocks.RAW_FLESH_COPPER_BLOCK.get());
+        tag(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("forge", "storage_blocks/raw_flesh_copper")))
+                .add(MaledictBlocks.RAW_FLESH_COPPER_BLOCK.get());
+        tag(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("forge", "storage_blocks/flesh_copper")))
+                .add(MaledictBlocks.FLESH_COPPER_BLOCK.get());
+
         tag(Tags.Blocks.ORES).add(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get());
         tag(Tags.Blocks.STORAGE_BLOCKS).add(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get());
         tag(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("forge", "ores/gloam_antimony")))
@@ -97,6 +117,7 @@ public final class MaledictBlockTags extends BlockTagsProvider {
         tag(FORGE_STORAGE_BLOCKS_LUMENFALL_BISMUTH).add(MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get());
         tag(MaledictTags.BLIGHTED_REALM_ORES).add(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get());
         tag(MaledictTags.BLIGHTED_REALM_ORES).add(
+                MaledictBlocks.TAINTED_FLESH_COPPER_ORE.get(), MaledictBlocks.TWISTED_FLESH_COPPER_ORE.get(),
                 MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictBlocks.LUMENFALL_BISMUTH_ORE.get());
