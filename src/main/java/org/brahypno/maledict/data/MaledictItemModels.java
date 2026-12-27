@@ -112,6 +112,8 @@ public final class MaledictItemModels extends ItemModelProvider {
                 .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND).rotation(0, 180, 0).scale(1).end()
                 .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND).rotation(0, 180, 0).scale(1).end()
                 .end();
+        basicItem(MaledictItems.RAW_FLESH_COPPER.get());
+        basicItem(MaledictItems.FLESH_COPPER_INGOT.get());
         basicItem(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get());
         basicItem(MaledictItems.BONE_SPIKE.get());
         basicItem(MaledictItems.BONE_ARROW.get());

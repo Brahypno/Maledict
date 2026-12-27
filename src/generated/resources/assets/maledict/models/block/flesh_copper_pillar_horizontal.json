@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "maledict:block/flesh_copper_pillar_end",
+    "side": "maledict:block/flesh_copper_pillar_side"
+  }
+}

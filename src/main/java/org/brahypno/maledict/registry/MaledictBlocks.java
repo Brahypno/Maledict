@@ -10,16 +10,22 @@ import net.minecraft.world.level.block.CryingObsidianBlock;
 import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.MangroveRootsBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SandBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.block.AmalgamBlock;
+import org.brahypno.maledict.common.block.FleshCopperBulbBlock;
+import org.brahypno.maledict.common.block.FleshCopperGrateBlock;
 import org.brahypno.maledict.common.block.MercurialRemnantBlock;
 import org.brahypno.maledict.common.block.MnemonicObeliskCoreBlock;
 import org.brahypno.maledict.common.block.SoulwoodObeliskCoreBlock;
@@ -117,6 +123,30 @@ public final class MaledictBlocks {
     public static final RegistryObject<net.minecraft.world.level.block.AmethystClusterBlock> GLOAM_ANTIMONY_CLUSTER =
             BLOCKS.register("gloam_antimony_cluster", () -> new net.minecraft.world.level.block.AmethystClusterBlock(8, 3,
                     BlockBehaviour.Properties.copy(Blocks.DIAMOND_ORE).noOcclusion().noCollission()));
+
+    public static final RegistryObject<Block> TAINTED_FLESH_COPPER_ORE = BLOCKS.register("tainted_flesh_copper_ore",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.COPPER_ORE)));
+    public static final RegistryObject<Block> TWISTED_FLESH_COPPER_ORE = BLOCKS.register("twisted_flesh_copper_ore",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_COPPER_ORE)));
+    public static final RegistryObject<Block> RAW_FLESH_COPPER_BLOCK = BLOCKS.register("raw_flesh_copper_block",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.RAW_COPPER_BLOCK)));
+    public static final RegistryObject<Block> CUT_FLESH_COPPER = BLOCKS.register("cut_flesh_copper",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.COPPER_BLOCK)));
+    public static final RegistryObject<SlabBlock> CUT_FLESH_COPPER_SLAB = BLOCKS.register("cut_flesh_copper_slab",
+            () -> new SlabBlock(BlockBehaviour.Properties.copy(Blocks.COPPER_BLOCK)));
+    public static final RegistryObject<StairBlock> CUT_FLESH_COPPER_STAIRS = BLOCKS.register("cut_flesh_copper_stairs",
+            () -> new StairBlock(() -> CUT_FLESH_COPPER.get().defaultBlockState(), BlockBehaviour.Properties.copy(Blocks.COPPER_BLOCK)));
+    public static final RegistryObject<RotatedPillarBlock> FLESH_COPPER_PILLAR = BLOCKS.register("flesh_copper_pillar",
+            () -> new RotatedPillarBlock(BlockBehaviour.Properties.copy(Blocks.COPPER_BLOCK)));
+    public static final RegistryObject<Block> FLESH_COPPER_GRATE = BLOCKS.register("flesh_copper_grate",
+            () -> new FleshCopperGrateBlock(BlockBehaviour.Properties.copy(Blocks.COPPER_BLOCK).noOcclusion()
+                    .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false)));
+    public static final RegistryObject<Block> FLESH_COPPER_BULB = BLOCKS.register("flesh_copper_bulb",
+            () -> new FleshCopperBulbBlock(BlockBehaviour.Properties.copy(Blocks.COPPER_BLOCK)
+                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 15 : 0)
+                    .isRedstoneConductor((state, level, pos) -> false)));
+    public static final RegistryObject<Block> FLESH_COPPER_BLOCK = BLOCKS.register("flesh_copper_block",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.COPPER_BLOCK)));
 
     public static final RegistryObject<Block> TAINTED_MALIGNANT_LEAD_ORE = BLOCKS.register("tainted_malignant_lead_ore",
                                                                                            () -> new Block(BlockBehaviour.Properties.copy(Blocks.GOLD_ORE)));

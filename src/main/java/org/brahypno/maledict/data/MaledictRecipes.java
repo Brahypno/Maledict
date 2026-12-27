@@ -38,6 +38,7 @@ public final class MaledictRecipes extends RecipeProvider {
 
     @Override
     protected void buildRecipes(Consumer<FinishedRecipe> recipes) {
+        fleshCopperRecipes(recipes);
         gloamAntimonyRecipes(recipes);
         if (ModList.get().isLoaded("irons_spellbooks") && Transcendence.MODERN) {
             Consumer<FinishedRecipe> optional = recipe -> ConditionalRecipe.builder()
@@ -570,6 +571,76 @@ public final class MaledictRecipes extends RecipeProvider {
                 }
             });
         }
+    }
+
+    private void fleshCopperRecipes(Consumer<FinishedRecipe> recipes) {
+        Item ingot = MaledictItems.FLESH_COPPER_INGOT.get();
+        Item storage = MaledictItems.FLESH_COPPER_BLOCK.get();
+        Item raw = MaledictItems.RAW_FLESH_COPPER.get();
+        Item rawBlock = MaledictItems.RAW_FLESH_COPPER_BLOCK.get();
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, rawBlock)
+                .define('#', raw).pattern("###").pattern("###").pattern("###")
+                .unlockedBy("has_raw_flesh_copper", has(raw)).save(recipes);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, raw, 9).requires(rawBlock)
+                .unlockedBy("has_raw_flesh_copper_block", has(rawBlock))
+                .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "raw_flesh_copper_from_block"));
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(rawBlock), RecipeCategory.BUILDING_BLOCKS, storage, 6.3F, 1800)
+                .unlockedBy("has_raw_flesh_copper_block", has(rawBlock))
+                .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "flesh_copper_block_from_smelting"));
+        SimpleCookingRecipeBuilder.blasting(Ingredient.of(rawBlock), RecipeCategory.BUILDING_BLOCKS, storage, 6.3F, 900)
+                .unlockedBy("has_raw_flesh_copper_block", has(rawBlock))
+                .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "flesh_copper_block_from_blasting"));
+        for (var input : java.util.List.of(MaledictItems.RAW_FLESH_COPPER, MaledictItems.TAINTED_FLESH_COPPER_ORE,
+                MaledictItems.TWISTED_FLESH_COPPER_ORE)) {
+            String name = input.getId().getPath();
+            SimpleCookingRecipeBuilder.smelting(Ingredient.of(input.get()), RecipeCategory.MISC, ingot, 0.7F, 200)
+                    .unlockedBy("has_" + name, has(input.get()))
+                    .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "flesh_copper_ingot_from_smelting_" + name));
+            SimpleCookingRecipeBuilder.blasting(Ingredient.of(input.get()), RecipeCategory.MISC, ingot, 0.7F, 100)
+                    .unlockedBy("has_" + name, has(input.get()))
+                    .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "flesh_copper_ingot_from_blasting_" + name));
+        }
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, storage)
+                .define('#', ingot).pattern("###").pattern("###").pattern("###")
+                .unlockedBy("has_flesh_copper_ingot", has(ingot)).save(recipes);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ingot, 9).requires(storage)
+                .unlockedBy("has_flesh_copper_block", has(storage))
+                .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "flesh_copper_ingot_from_block"));
+
+        Item cut = MaledictItems.CUT_FLESH_COPPER.get();
+        Item slab = MaledictItems.CUT_FLESH_COPPER_SLAB.get();
+        Item stairs = MaledictItems.CUT_FLESH_COPPER_STAIRS.get();
+        Item pillar = MaledictItems.FLESH_COPPER_PILLAR.get();
+        Item grate = MaledictItems.FLESH_COPPER_GRATE.get();
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, cut, 4)
+                .define('#', storage).pattern("##").pattern("##")
+                .unlockedBy("has_flesh_copper_block", has(storage)).save(recipes);
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, pillar, 2)
+                .define('#', storage).pattern("#").pattern("#")
+                .unlockedBy("has_flesh_copper_block", has(storage)).save(recipes);
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, grate, 4)
+                .define('#', storage).pattern(" # ").pattern("# #").pattern(" # ")
+                .unlockedBy("has_flesh_copper_block", has(storage)).save(recipes);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, MaledictItems.FLESH_COPPER_BULB.get(), 4)
+                .define('#', storage).define('B', Items.BLAZE_ROD).define('R', Items.REDSTONE)
+                .pattern(" # ").pattern("#B#").pattern(" R ")
+                .unlockedBy("has_flesh_copper_block", has(storage)).save(recipes);
+        slab(recipes, RecipeCategory.BUILDING_BLOCKS, slab, cut);
+        stairBuilder(stairs, Ingredient.of(cut)).unlockedBy("has_cut_flesh_copper", has(cut)).save(recipes);
+        for (Item result : java.util.List.of(cut, pillar, grate)) {
+            copperStonecutting(recipes, storage, result, 1);
+        }
+        for (Item source : java.util.List.of(storage, cut)) {
+            copperStonecutting(recipes, source, slab, 2);
+            copperStonecutting(recipes, source, stairs, 1);
+        }
+    }
+
+    private void copperStonecutting(Consumer<FinishedRecipe> recipes, Item source, Item result, int count) {
+        String name = getItemName(result) + "_from_" + getItemName(source) + "_stonecutting";
+        SingleItemRecipeBuilder.stonecutting(Ingredient.of(source), RecipeCategory.BUILDING_BLOCKS, result, count)
+                .unlockedBy("has_" + getItemName(source), has(source))
+                .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, name));
     }
 
     private void gloamAntimonyRecipes(Consumer<FinishedRecipe> recipes) {

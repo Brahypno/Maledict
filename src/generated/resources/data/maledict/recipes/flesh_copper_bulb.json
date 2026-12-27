@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": {
+      "item": "maledict:flesh_copper_block"
+    },
+    "B": {
+      "item": "minecraft:blaze_rod"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "pattern": [
+    " # ",
+    "#B#",
+    " R "
+  ],
+  "result": {
+    "count": 4,
+    "item": "maledict:flesh_copper_bulb"
+  },
+  "show_notification": true
+}

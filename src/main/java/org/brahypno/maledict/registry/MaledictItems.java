@@ -202,6 +202,31 @@ public final class MaledictItems {
             ? ITEMS.register("gloam_antimony_knife", () -> GloamAntimonyKnife.create(MaledictItemTiers.GLOAM_ANTIMONY, new Item.Properties()))
             : RegistryObject.create(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "gloam_antimony_knife"), ForgeRegistries.ITEMS);
 
+    public static final RegistryObject<Item> TAINTED_FLESH_COPPER_ORE = ITEMS.register("tainted_flesh_copper_ore",
+            () -> new BlockItem(MaledictBlocks.TAINTED_FLESH_COPPER_ORE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TWISTED_FLESH_COPPER_ORE = ITEMS.register("twisted_flesh_copper_ore",
+            () -> new BlockItem(MaledictBlocks.TWISTED_FLESH_COPPER_ORE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RAW_FLESH_COPPER_BLOCK = ITEMS.register("raw_flesh_copper_block",
+            () -> new BlockItem(MaledictBlocks.RAW_FLESH_COPPER_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CUT_FLESH_COPPER = ITEMS.register("cut_flesh_copper",
+            () -> new BlockItem(MaledictBlocks.CUT_FLESH_COPPER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CUT_FLESH_COPPER_SLAB = ITEMS.register("cut_flesh_copper_slab",
+            () -> new BlockItem(MaledictBlocks.CUT_FLESH_COPPER_SLAB.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CUT_FLESH_COPPER_STAIRS = ITEMS.register("cut_flesh_copper_stairs",
+            () -> new BlockItem(MaledictBlocks.CUT_FLESH_COPPER_STAIRS.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FLESH_COPPER_PILLAR = ITEMS.register("flesh_copper_pillar",
+            () -> new BlockItem(MaledictBlocks.FLESH_COPPER_PILLAR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FLESH_COPPER_GRATE = ITEMS.register("flesh_copper_grate",
+            () -> new BlockItem(MaledictBlocks.FLESH_COPPER_GRATE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FLESH_COPPER_BULB = ITEMS.register("flesh_copper_bulb",
+            () -> new BlockItem(MaledictBlocks.FLESH_COPPER_BULB.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FLESH_COPPER_BLOCK = ITEMS.register("flesh_copper_block",
+            () -> new BlockItem(MaledictBlocks.FLESH_COPPER_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RAW_FLESH_COPPER = ITEMS.register("raw_flesh_copper",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> FLESH_COPPER_INGOT = ITEMS.register("flesh_copper_ingot",
+            () -> new Item(new Item.Properties()));
+
     public static final RegistryObject<Item> TAINTED_MALIGNANT_LEAD_ORE = ITEMS.register("tainted_malignant_lead_ore",
                                                                                          () -> new BlockItem(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(),
                                                                                                              new Item.Properties()));

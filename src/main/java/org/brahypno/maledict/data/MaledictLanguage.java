@@ -444,6 +444,18 @@ public final class MaledictLanguage extends LanguageProvider {
             "散发微光；使用骨粉可在附近空地繁生。",
             "Gives off a faint light. Bone meal spreads it onto nearby empty ground.");
 
+        addBlock(MaledictBlocks.TAINTED_FLESH_COPPER_ORE, "污秽石绛缕铜矿石", "Tainted Crimsonthread Copper Ore");
+        addBlock(MaledictBlocks.TWISTED_FLESH_COPPER_ORE, "扭曲石绛缕铜矿石", "Twisted Crimsonthread Copper Ore");
+        addBlock(MaledictBlocks.FLESH_COPPER_BLOCK, "绛缕铜块", "Block of Crimsonthread Copper");
+        addBlock(MaledictBlocks.RAW_FLESH_COPPER_BLOCK, "粗绛缕铜块", "Block of Raw Crimsonthread Copper");
+        addBlock(MaledictBlocks.CUT_FLESH_COPPER, "切制绛缕铜", "Cut Crimsonthread Copper");
+        addBlock(MaledictBlocks.CUT_FLESH_COPPER_SLAB, "切制绛缕铜台阶", "Cut Crimsonthread Copper Slab");
+        addBlock(MaledictBlocks.CUT_FLESH_COPPER_STAIRS, "切制绛缕铜楼梯", "Cut Crimsonthread Copper Stairs");
+        addBlock(MaledictBlocks.FLESH_COPPER_PILLAR, "绛缕铜柱", "Crimsonthread Copper Pillar");
+        addBlock(MaledictBlocks.FLESH_COPPER_GRATE, "绛缕铜格栅", "Crimsonthread Copper Grate");
+        addBlock(MaledictBlocks.FLESH_COPPER_BULB, "绛缕铜灯", "Crimsonthread Copper Bulb");
+        addItem(MaledictItems.RAW_FLESH_COPPER, "粗绛缕铜", "Raw Crimsonthread Copper");
+        addItem(MaledictItems.FLESH_COPPER_INGOT, "绛缕铜锭", "Crimsonthread Copper Ingot");
         addBlock(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE, "污秽石恶念之铅矿石", "Tainted Malignant Lead Ore");
         addBlock(MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE, "扭曲石恶念之铅矿石", "Twisted Malignant Lead Ore");
         addItem(MaledictItems.MALIGNANT_LEAD_FRAGMENT, "恶念之铅碎片", "Malignant Lead Fragment");

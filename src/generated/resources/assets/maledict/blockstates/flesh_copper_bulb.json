@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "maledict:block/flesh_copper_bulb"
+    },
+    "lit=true": {
+      "model": "maledict:block/flesh_copper_bulb_lit"
+    }
+  }
+}

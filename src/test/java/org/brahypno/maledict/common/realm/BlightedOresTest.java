@@ -4,19 +4,24 @@ import com.sammy.malum.common.recipe.FavorOfTheVoidRecipe;
 import com.sammy.malum.registry.common.item.ItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.placement.OrePlacements;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -33,6 +38,8 @@ import org.brahypno.maledict.data.MaledictWorldgen;
 import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictItems;
 
+import java.util.List;
+
 @GameTestHolder("maledict")
 @PrefixGameTestTemplate(false)
 public final class BlightedOresTest {
@@ -41,6 +48,10 @@ public final class BlightedOresTest {
     public static void realmOresDropThemselvesAndCraftIntoStorage(GameTestHelper helper) {
         verifySulfur(helper);
         verifyLeadOre(helper);
+        verifyFleshCopper(helper);
+        verifyRawCopperBlock(helper);
+        verifyCopperBulb(helper);
+        verifyCopperStonecutting(helper);
         verifyBismuthOre(helper);
         helper.succeed();
     }
@@ -128,6 +139,161 @@ public final class BlightedOresTest {
                 "The well returns one malignant lead fragment per cthonic gold fragment");
         helper.assertTrue(!favor.doesInputMatch(new ItemStack(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get())),
                 "The well does not swallow the fragment it produces");
+    }
+
+    private static void verifyFleshCopper(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var biomes = level.registryAccess().registryOrThrow(Registries.BIOME);
+        for (var key : List.of(BlightedRealm.WASTES, BlightedRealm.SNOWFIELDS, BlightedRealm.DESERT,
+                BlightedRealm.SALT_FLATS, BlightedRealm.SWAMP, BlightedRealm.MANGROVE_SWAMP)) {
+            var features = biomes.getOrThrow(key).getGenerationSettings().features().stream()
+                    .flatMap(set -> set.stream()).toList();
+            helper.assertTrue(features.stream().filter(f -> f.is(MaledictWorldgen.PLACED_FLESH_COPPER_ORE)).count() == 1
+                            && features.stream().noneMatch(f -> f.is(OrePlacements.ORE_COPPER) || f.is(OrePlacements.ORE_COPPER_LARGE)),
+                    "Expected only flesh copper in " + key.location());
+        }
+        var router = level.registryAccess().registryOrThrow(Registries.NOISE_SETTINGS).getOrThrow(BlightedRealm.NOISE).noiseRouter();
+        helper.assertTrue(router.veinToggle().maxValue() <= 0 && router.veinToggle().minValue() < 0,
+                "Noise veins must allow iron but exclude vanilla copper");
+
+        var raw = MaledictItems.RAW_FLESH_COPPER.get();
+        var ingot = MaledictItems.FLESH_COPPER_INGOT.get();
+        var storage = MaledictItems.FLESH_COPPER_BLOCK.get();
+        var stone = new ItemStack(Items.STONE_PICKAXE);
+        var silk = stone.copy();
+        silk.enchant(Enchantments.SILK_TOUCH, 1);
+        var fortune = stone.copy();
+        fortune.enchant(Enchantments.BLOCK_FORTUNE, 3);
+        var pos = helper.absolutePos(BlockPos.ZERO);
+        for (var ore : List.of(MaledictBlocks.TAINTED_FLESH_COPPER_ORE.get(), MaledictBlocks.TWISTED_FLESH_COPPER_ORE.get())) {
+            var state = ore.defaultBlockState();
+            helper.assertTrue(stone.isCorrectToolForDrops(state) && !new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(state)
+                            && state.is(MaledictTags.BLIGHTED_REALM_ORES) && !state.is(Tags.Blocks.ORES_COPPER),
+                    "Flesh copper requires stone and stays separate from ordinary copper");
+            var drops = Block.getDrops(state, level, pos, null, null, stone);
+            helper.assertTrue(drops.size() == 1 && drops.get(0).is(raw) && drops.get(0).getCount() >= 2
+                            && drops.get(0).getCount() <= 5, "Stone pickaxe yields 2–5 raw flesh copper");
+            var intact = Block.getDrops(state, level, pos, null, null, silk);
+            helper.assertTrue(intact.size() == 1 && intact.get(0).is(ore.asItem()), "Silk Touch preserves the host");
+            var params = new LootParams.Builder(level).withParameter(LootContextParams.BLOCK_STATE, state)
+                    .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
+                    .withParameter(LootContextParams.TOOL, fortune).create(LootContextParamSets.BLOCK);
+            var table = level.getServer().getLootData().getLootTable(ore.getLootTable());
+            int max = 0;
+            for (long seed = 1; seed <= 32; seed++) {
+                var bonus = table.getRandomItems(params, seed);
+                helper.assertTrue(bonus.size() == 1 && bonus.get(0).is(raw), "Fortune preserves the raw material");
+                max = Math.max(max, bonus.get(0).getCount());
+            }
+            helper.assertTrue(max > 5 && max <= 20, "Fortune III uses the copper multiplier");
+        }
+
+        var recipes = level.getRecipeManager();
+        for (var item : List.of(raw, MaledictItems.TAINTED_FLESH_COPPER_ORE.get(), MaledictItems.TWISTED_FLESH_COPPER_ORE.get())) {
+            var input = new SimpleContainer(new ItemStack(item));
+            var furnace = recipes.getRecipeFor(RecipeType.SMELTING, input, level).orElseThrow();
+            var blast = recipes.getRecipeFor(RecipeType.BLASTING, input, level).orElseThrow();
+            helper.assertTrue(furnace.assemble(input, level.registryAccess()).is(ingot) && furnace.getCookingTime() == 200
+                            && blast.assemble(input, level.registryAccess()).is(ingot) && blast.getCookingTime() == 100,
+                    "Both furnaces yield flesh copper, including from silk-touched ore");
+        }
+        var grid = new TransientCraftingContainer(FakePlayerFactory.getMinecraft(level).inventoryMenu, 3, 3);
+        for (int i = 0; i < 9; i++) grid.setItem(i, new ItemStack(ingot));
+        var packed = recipes.getRecipeFor(RecipeType.CRAFTING, grid, level).orElseThrow().assemble(grid, level.registryAccess());
+        helper.assertTrue(packed.is(storage) && packed.getCount() == 1, "Nine ingots yield one storage block");
+        grid.clearContent();
+        grid.setItem(0, packed);
+        var unpacked = recipes.getRecipeFor(RecipeType.CRAFTING, grid, level).orElseThrow().assemble(grid, level.registryAccess());
+        helper.assertTrue(unpacked.is(ingot) && unpacked.getCount() == 9, "All nine ingots are recoverable");
+    }
+
+    private static void verifyRawCopperBlock(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var recipes = level.getRecipeManager();
+        var raw = MaledictItems.RAW_FLESH_COPPER.get();
+        var rawBlock = MaledictBlocks.RAW_FLESH_COPPER_BLOCK.get();
+        var storage = MaledictBlocks.FLESH_COPPER_BLOCK.get().asItem();
+        var grid = new TransientCraftingContainer(FakePlayerFactory.getMinecraft(level).inventoryMenu, 3, 3);
+        for (int i = 0; i < 9; i++) grid.setItem(i, new ItemStack(raw));
+        var packed = recipes.getRecipeFor(RecipeType.CRAFTING, grid, level).orElseThrow().assemble(grid, level.registryAccess());
+        helper.assertTrue(packed.is(rawBlock.asItem()) && packed.getCount() == 1, "Nine raw pieces pack into one raw block");
+        grid.clearContent();
+        grid.setItem(0, packed);
+        var pieces = recipes.getRecipeFor(RecipeType.CRAFTING, grid, level).orElseThrow().assemble(grid, level.registryAccess());
+        helper.assertTrue(pieces.is(raw) && pieces.getCount() == 9, "Unpacking recovers all nine raw pieces");
+        var state = rawBlock.defaultBlockState();
+        var pick = new ItemStack(Items.STONE_PICKAXE);
+        var drops = Block.getDrops(state, level, helper.absolutePos(BlockPos.ZERO), null, null, pick);
+        helper.assertTrue(pick.isCorrectToolForDrops(state) && !new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(state)
+                && drops.size() == 1 && drops.get(0).is(rawBlock.asItem()) && drops.get(0).getCount() == 1,
+                "Mining with a stone pickaxe recovers the raw block intact");
+        var input = new SimpleContainer(packed);
+        var furnace = recipes.getRecipeFor(RecipeType.SMELTING, input, level).orElseThrow();
+        var blast = recipes.getRecipeFor(RecipeType.BLASTING, input, level).orElseThrow();
+        helper.assertTrue(furnace.getCookingTime() == 1800 && blast.getCookingTime() == 900, "Cook for nine pieces");
+        for (AbstractCookingRecipe recipe : List.of(furnace, blast)) {
+            var result = recipe.assemble(input, level.registryAccess());
+            helper.assertTrue(result.is(storage) && result.getCount() == 1 && recipe.getExperience() == 6.3F,
+                    "Both furnaces produce one refined block and 6.3 XP");
+        }
+    }
+
+    private static void verifyCopperStonecutting(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = MaledictItems.FLESH_COPPER_BLOCK.get();
+        var cut = MaledictItems.CUT_FLESH_COPPER.get();
+        for (var source : List.of(storage, cut)) {
+            var input = new SimpleContainer(new ItemStack(source));
+            var results = level.getRecipeManager().getRecipesFor(RecipeType.STONECUTTING, input, level).stream()
+                    .map(recipe -> recipe.assemble(input, level.registryAccess())).toList();
+            helper.assertTrue(results.stream().anyMatch(stack -> stack.is(MaledictItems.CUT_FLESH_COPPER_SLAB.get()) && stack.getCount() == 2)
+                    && results.stream().anyMatch(stack -> stack.is(MaledictItems.CUT_FLESH_COPPER_STAIRS.get()) && stack.getCount() == 1),
+                    "Cut either block into two slabs or one stair");
+            helper.assertTrue(results.stream().noneMatch(stack -> stack.is(MaledictItems.FLESH_COPPER_BULB.get())),
+                    "The bulb also requires redstone and a blaze rod");
+            if (source == storage) {
+                for (var target : List.of(cut, MaledictItems.FLESH_COPPER_PILLAR.get(), MaledictItems.FLESH_COPPER_GRATE.get())) {
+                    helper.assertTrue(results.stream().anyMatch(stack -> stack.is(target) && stack.getCount() == 1),
+                            "Missing one-to-one stonecutting recipe for " + target);
+                }
+            }
+        }
+    }
+
+    private static void verifyCopperBulb(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var bulb = helper.absolutePos(new BlockPos(1, 2, 1));
+        var source = bulb.east();
+        var previous = level.getBlockState(bulb);
+        var power = level.getBlockState(source);
+        try {
+            level.setBlockAndUpdate(source, Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(bulb, MaledictBlocks.FLESH_COPPER_BULB.get().defaultBlockState());
+            assertBulb(helper, bulb, false, false);
+            level.setBlockAndUpdate(source, Blocks.REDSTONE_BLOCK.defaultBlockState());
+            assertBulb(helper, bulb, true, true);
+            level.updateNeighborsAt(source, Blocks.REDSTONE_BLOCK);
+            assertBulb(helper, bulb, true, true);
+            level.setBlockAndUpdate(source, Blocks.AIR.defaultBlockState());
+            assertBulb(helper, bulb, false, true);
+            level.setBlockAndUpdate(source, Blocks.REDSTONE_BLOCK.defaultBlockState());
+            assertBulb(helper, bulb, true, false);
+            level.setBlockAndUpdate(bulb, Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(bulb, MaledictBlocks.FLESH_COPPER_BULB.get().defaultBlockState());
+            assertBulb(helper, bulb, true, true);
+        } finally {
+            level.setBlockAndUpdate(source, power);
+            level.setBlockAndUpdate(bulb, previous);
+        }
+    }
+
+    private static void assertBulb(GameTestHelper helper, BlockPos pos, boolean powered, boolean lit) {
+        var level = helper.getLevel();
+        var state = level.getBlockState(pos);
+        int signal = lit ? 15 : 0;
+        helper.assertTrue(state.getValue(BlockStateProperties.POWERED) == powered && state.getValue(BlockStateProperties.LIT) == lit
+                && state.getLightEmission(level, pos) == signal && state.hasAnalogOutputSignal()
+                && state.getAnalogOutputSignal(level, pos) == signal, "Bulb powered=" + powered + ", lit=" + lit);
     }
 
     private static void verifyBismuthOre(GameTestHelper helper) {

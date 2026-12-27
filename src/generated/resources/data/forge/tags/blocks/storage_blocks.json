@@ -1,5 +1,7 @@
 {
   "values": [
+    "maledict:flesh_copper_block",
+    "maledict:raw_flesh_copper_block",
     "maledict:gloam_antimony_block",
     "maledict:lumenfall_bismuth_block"
   ]
