@@ -64,6 +64,15 @@ public final class MaledictRecipes extends RecipeProvider {
                            .define('#', MaledictItems.BLIGHTED_SAND.get()).pattern("##").pattern("##")
                            .unlockedBy("has_blighted_sand", has(MaledictItems.BLIGHTED_SAND.get())).save(recipes);
 
+        new SpiritInfusionRecipeBuilder(ItemRegistry.TAINTED_ROCK_BRICKS.get(), 4,
+                                        MaledictItems.OFFERING_PEDESTAL.get(), 2)
+                .addExtraItem(ItemRegistry.TAINTED_ROCK_SLAB.get(), 2)
+                .addExtraItem(Items.AMETHYST_SHARD, 1)
+                .addExtraItem(Items.COPPER_INGOT, 1)
+                .addExtraItem(ItemRegistry.RUNEWOOD_PLANKS.get(), 1)
+                .addSpirit(SpiritTypeRegistry.EARTHEN_SPIRIT, 2)
+                .addSpirit(SpiritTypeRegistry.ARCANE_SPIRIT, 2)
+                .build(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_infusion/offering_pedestal"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MaledictItems.BLIGHTED_BEACON.get())
                            .pattern("GGG").pattern("GSG").pattern("OOO")
                            .define('G', MaledictItems.UMBRAL_SPIRITED_GLASS.get()).define('S', MaledictItems.BLIGHTED_STAR.get())

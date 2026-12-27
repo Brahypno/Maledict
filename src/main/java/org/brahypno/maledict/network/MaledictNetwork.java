@@ -64,8 +64,9 @@ public final class MaledictNetwork {
      * <p>35 -> 36: Disjunction chant start and cancellation.
      * <p>36 -> 37: Erosion stages, casting and collapse effects.
      * <p>38 -> 39: AscensionJumpPacket requests and confirms individual air jumps.
+     * <p>39 -> 40: Synchronize soulbinding knowledge independently of opening the codex.
      */
-    private static final String PROTOCOL = "39";
+    private static final String PROTOCOL = "40";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -187,6 +188,8 @@ public final class MaledictNetwork {
                                 AscensionJumpPacket::decode, AscensionJumpPacket::handle);
         CHANNEL.registerMessage(28, BowFlightPacket.class, BowFlightPacket::encode, BowFlightPacket::decode,
                                 BowFlightPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(32, SoulbindingKnowledgePacket.class, SoulbindingKnowledgePacket::encode,
+                SoulbindingKnowledgePacket::decode, SoulbindingKnowledgePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void erosion(LivingEntity entity, ErosionPacket.Kind kind, Vec3 point, int value) {
@@ -452,6 +455,10 @@ public final class MaledictNetwork {
     public static void sendMaidVoice(ServerPlayer player, ResourceLocation sound, String soundPack, Vec3 pos) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                      new MaidVoicePacket(sound, soundPack, pos.x, pos.y, pos.z));
+    }
+
+    public static void syncSoulbinding(ServerPlayer player) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SoulbindingKnowledgePacket(Soulbinding.knows(player)));
     }
 
     public static void openLightfallCodex(ServerPlayer player) {

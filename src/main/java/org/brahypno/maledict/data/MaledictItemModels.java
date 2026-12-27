@@ -20,6 +20,7 @@ import org.brahypno.maledict.common.item.curio.starwater.StarwaterReflectionItem
 import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerItem;
 import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowType;
+import org.brahypno.maledict.common.ritual.invocation.InvocationSigilItem;
 import org.brahypno.maledict.registry.MaledictItems;
 import org.brahypno.maledict.registry.MaledictFluids;
 import net.minecraftforge.client.model.generators.loaders.DynamicFluidContainerModelBuilder;
@@ -34,9 +35,14 @@ public final class MaledictItemModels extends ItemModelProvider {
         withExistingParent("mercurial_remnant_bucket", "forge:item/bucket")
                 .customLoader(DynamicFluidContainerModelBuilder::begin)
                 .fluid(MaledictFluids.MERCURIAL_REMNANT.get());
-        getBuilder("invocation_sigil")
+        var sigil = getBuilder("invocation_sigil")
                 .parent(new ModelFile.UncheckedModelFile(mcLoc("item/generated")))
                 .texture("layer0", modLoc("item/invocation_sigil"));
+        for (var species : InvocationSigilItem.SYMBOLS) {
+            String path = "invocation_sigil/" + species.getPath();
+            var symbol = withExistingParent(path, mcLoc("item/generated")).texture("layer0", modLoc("item/" + path));
+            sigil.override().predicate(InvocationSigilItem.SYMBOL, InvocationSigilItem.symbolValue(species)).model(symbol).end();
+        }
         basicItem(MaledictItems.SALT.get());
         basicItem(MaledictItems.SOULBINDING_SCROLL.get());
         basicItem(MaledictItems.SOULBINDING_SEAL.get());

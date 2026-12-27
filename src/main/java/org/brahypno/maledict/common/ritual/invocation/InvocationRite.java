@@ -17,6 +17,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.ritual.offering.OfferingRitual;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,11 +49,6 @@ public final class InvocationRite extends TotemicRiteType {
     }
 
     public record Structure(TotemBaseBlockEntity base, List<TotemPoleBlockEntity> poles, Direction direction) {
-        boolean unchanged(ServerLevel level) {
-            Structure current = inspect(level, base);
-            return current != null && current.base() == base && current.poles().equals(poles)
-                   && current.direction() == direction;
-        }
     }
 
     public static Structure inspect(Level level, TotemBaseBlockEntity base) {
@@ -104,7 +100,7 @@ public final class InvocationRite extends TotemicRiteType {
 
         @Override
         protected void doRiteEffect(TotemBaseBlockEntity totem, ServerLevel level) {
-            InvocationLedger.get(level).complete(level, totem);
+            OfferingRitual.complete(level, totem);
         }
     }
 }
