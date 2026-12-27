@@ -163,6 +163,23 @@ public final class MaledictItems {
     public static final RegistryObject<Item> VESTIGE_OF_MEANING = ITEMS.register("vestige_of_meaning", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> HYLIC_MARROW = ITEMS.register("hylic_marrow", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> ASHEN_SULFUR = ITEMS.register("ashen_sulfur", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> HOLLOW_CRYSTAL = ITEMS.register("hollow_crystal",
+            () -> new BlockItem(MaledictBlocks.HOLLOW_CRYSTAL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CRYSTALLIZED_SLIME = ITEMS.register("crystallized_slime",
+            () -> new BlockItem(MaledictBlocks.CRYSTALLIZED_SLIME.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CRYSTALLIZED_FOX = ITEMS.register("crystallized_fox",
+            () -> new BlockItem(MaledictBlocks.CRYSTALLIZED_FOX.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TORCHLIT_HOLLOW_CRYSTAL = ITEMS.register("hollow_crystal_lamp",
+            () -> new BlockItem(MaledictBlocks.TORCHLIT_HOLLOW_CRYSTAL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TORCHLIT_CRYSTALLIZED_SLIME = ITEMS.register("crystallized_slime_lamp",
+            () -> new BlockItem(MaledictBlocks.TORCHLIT_CRYSTALLIZED_SLIME.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TORCHLIT_CRYSTALLIZED_FOX = ITEMS.register("crystallized_fox_lamp",
+            () -> new BlockItem(MaledictBlocks.TORCHLIT_CRYSTALLIZED_FOX.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CRYSTALLIZED_LOG = ITEMS.register("crystallized_log",
+            () -> new BlockItem(MaledictBlocks.CRYSTALLIZED_LOG.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CRYSTALLIZED_LEAVES = ITEMS.register("crystallized_leaves",
+            () -> new BlockItem(MaledictBlocks.CRYSTALLIZED_LEAVES.get(), new Item.Properties()));
+
     public static final RegistryObject<Item> VENTSTONE = ITEMS.register("ventstone",
             () -> new BlockItem(MaledictBlocks.VENTSTONE.get(), new Item.Properties()));
     public static final RegistryObject<Item> SULFUROUS_SEDIMENT = ITEMS.register("sulfurous_sediment",

@@ -13,6 +13,7 @@ import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.entity.wither.BlightedWitherSkullBlock;
+import org.brahypno.maledict.common.realm.CrystalFormBlock;
 import org.brahypno.maledict.registry.MaledictBlocks;
 
 import java.util.HashMap;
@@ -64,6 +65,14 @@ public final class MaledictBlockStates extends BlockStateProvider {
         }
         simpleBlockWithItem(MaledictBlocks.AMALGAM.get(), amalgam);
         simpleBlockWithItem(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get(), cubeAll(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get()));
+        crystalForm(MaledictBlocks.HOLLOW_CRYSTAL.get(), MaledictBlocks.TORCHLIT_HOLLOW_CRYSTAL.get());
+        crystalForm(MaledictBlocks.CRYSTALLIZED_SLIME.get(), MaledictBlocks.TORCHLIT_CRYSTALLIZED_SLIME.get());
+        crystalForm(MaledictBlocks.CRYSTALLIZED_FOX.get(), MaledictBlocks.TORCHLIT_CRYSTALLIZED_FOX.get());
+        var log = MaledictBlocks.CRYSTALLIZED_LOG.get();
+        axisBlock(log, modLoc("block/crystallized_log"), modLoc("block/crystallized_log_top"));
+        simpleBlockItem(log, models().getExistingFile(modLoc("block/crystallized_log")));
+        simpleBlockWithItem(MaledictBlocks.CRYSTALLIZED_LEAVES.get(), models()
+                .cubeAll("crystallized_leaves", modLoc("block/crystallized_leaves")).renderType("cutout_mipped"));
         simpleBlockWithItem(MaledictBlocks.VENTSTONE.get(), cubeAll(MaledictBlocks.VENTSTONE.get()));
         simpleBlockWithItem(MaledictBlocks.SULFUROUS_SEDIMENT.get(), cubeAll(MaledictBlocks.SULFUROUS_SEDIMENT.get()));
         clusterModel(MaledictBlocks.ASHEN_SULFUR_CLUSTER.get(), "ashen_sulfur_cluster");
@@ -125,6 +134,23 @@ public final class MaledictBlockStates extends BlockStateProvider {
             int y = face.getAxis().isHorizontal() ? ((int) face.toYRot() + 180) % 360 : 0;
             return ConfiguredModel.builder().modelFile(clusterModel).rotationX(x).rotationY(y).build();
         });
+    }
+
+    private void crystalForm(CrystalFormBlock block, CrystalFormBlock lamp) {
+        String name = ForgeRegistries.BLOCKS.getKey(block).getPath();
+        var dark = models().getExistingFile(modLoc("block/" + name));
+        var bright = models().withExistingParent(name + "_lit", modLoc("block/" + name))
+                .texture("crystal", modLoc("block/crystal_facet_lit"));
+        getVariantBuilder(block).forAllStates(state -> {
+            int rotation = ((int) state.getValue(CrystalFormBlock.FACING).toYRot() + 180) % 360;
+            return ConfiguredModel.builder().modelFile(state.getValue(CrystalFormBlock.CHARGE) > 0 ? bright : dark)
+                    .rotationY(rotation).build();
+        });
+        simpleBlockItem(block, dark);
+        var inset = models().withExistingParent(name + "_lamp", modLoc("block/" + name))
+                .texture("crystal", modLoc("block/crystal_facet_torchlit"));
+        horizontalBlock(lamp, inset);
+        simpleBlockItem(lamp, inset);
     }
 
     private void groundcoverModels() {

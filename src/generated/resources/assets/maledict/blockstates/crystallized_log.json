@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "maledict:block/crystallized_log_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "maledict:block/crystallized_log"
+    },
+    "axis=z": {
+      "model": "maledict:block/crystallized_log_horizontal",
+      "x": 90
+    }
+  }
+}

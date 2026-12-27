@@ -22,7 +22,6 @@
       "minecraft:lake_lava_surface"
     ],
     [
-      "minecraft:amethyst_geode",
       "maledict:weathered_pillar",
       "maledict:mushroom_rock"
     ],
@@ -59,6 +58,7 @@
       "maledict:ore_lumenfall_bismuth_small"
     ],
     [
+      "maledict:crystal_grove",
       "maledict:silent_vent"
     ],
     [

@@ -329,6 +329,14 @@ public final class MaledictLanguage extends LanguageProvider {
         addItem(MaledictItems.VESTIGE_OF_MEANING, "失义残痕", "Vestige of Meaning");
         addItem(MaledictItems.HYLIC_MARROW, "凡性髓质", "Hylic Marrow");
         addItem(MaledictItems.ASHEN_SULFUR, "烬硫", "Ashen Sulfur");
+        addBlock(MaledictBlocks.HOLLOW_CRYSTAL, "空晶", "Hollow Crystal");
+        addBlock(MaledictBlocks.CRYSTALLIZED_SLIME, "晶华史莱姆", "Crystallized Slime");
+        addBlock(MaledictBlocks.CRYSTALLIZED_FOX, "晶华狐狸", "Crystallized Fox");
+        addBlock(MaledictBlocks.TORCHLIT_HOLLOW_CRYSTAL, "含灯空晶", "Torchlit Hollow Crystal");
+        addBlock(MaledictBlocks.TORCHLIT_CRYSTALLIZED_SLIME, "含灯晶华史莱姆", "Torchlit Crystallized Slime");
+        addBlock(MaledictBlocks.TORCHLIT_CRYSTALLIZED_FOX, "含灯晶华狐狸", "Torchlit Crystallized Fox");
+        addBlock(MaledictBlocks.CRYSTALLIZED_LOG, "晶华树干", "Crystallized Log");
+        addBlock(MaledictBlocks.CRYSTALLIZED_LEAVES, "晶华树叶", "Crystallized Leaves");
         addBlock(MaledictBlocks.VENTSTONE, "排气岩", "Ventstone");
         addBlock(MaledictBlocks.SULFUROUS_SEDIMENT, "硫质沉积岩", "Sulfurous Sediment");
         addBlock(MaledictBlocks.ASHEN_SULFUR_CLUSTER, "烬硫晶簇", "Ashen Sulfur Cluster");

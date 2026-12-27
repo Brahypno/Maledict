@@ -35,6 +35,17 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
+        dropSelf(MaledictBlocks.HOLLOW_CRYSTAL.get());
+        for (Block form : List.of(MaledictBlocks.CRYSTALLIZED_SLIME.get(), MaledictBlocks.CRYSTALLIZED_FOX.get(),
+                MaledictBlocks.CRYSTALLIZED_LOG.get(), MaledictBlocks.CRYSTALLIZED_LEAVES.get())) {
+            add(form, block -> createSingleItemTableWithSilkTouch(block, MaledictItems.HOLLOW_CRYSTAL.get()));
+        }
+        for (Block lamp : List.of(MaledictBlocks.TORCHLIT_HOLLOW_CRYSTAL.get(),
+                MaledictBlocks.TORCHLIT_CRYSTALLIZED_SLIME.get(), MaledictBlocks.TORCHLIT_CRYSTALLIZED_FOX.get())) {
+            add(lamp, block -> createSingleItemTableWithSilkTouch(block, MaledictItems.HOLLOW_CRYSTAL.get())
+                    .withPool(applyExplosionCondition(block, LootPool.lootPool().when(HAS_NO_SILK_TOUCH)
+                            .add(LootItem.lootTableItem(Items.TORCH)))));
+        }
         dropSelf(MaledictBlocks.VENTSTONE.get());
         dropSelf(MaledictBlocks.SULFUROUS_SEDIMENT.get());
         add(MaledictBlocks.ASHEN_SULFUR_CLUSTER.get(), cluster -> createSilkTouchDispatchTable(cluster,
@@ -124,6 +135,14 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
                 MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(),
                 MaledictBlocks.AMALGAM.get(),
                 MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get(),
+                MaledictBlocks.HOLLOW_CRYSTAL.get(),
+                MaledictBlocks.CRYSTALLIZED_SLIME.get(),
+                MaledictBlocks.CRYSTALLIZED_FOX.get(),
+                MaledictBlocks.CRYSTALLIZED_LOG.get(),
+                MaledictBlocks.CRYSTALLIZED_LEAVES.get(),
+                MaledictBlocks.TORCHLIT_HOLLOW_CRYSTAL.get(),
+                MaledictBlocks.TORCHLIT_CRYSTALLIZED_SLIME.get(),
+                MaledictBlocks.TORCHLIT_CRYSTALLIZED_FOX.get(),
                 MaledictBlocks.VENTSTONE.get(),
                 MaledictBlocks.SULFUROUS_SEDIMENT.get(),
                 MaledictBlocks.ASHEN_SULFUR_CLUSTER.get(),

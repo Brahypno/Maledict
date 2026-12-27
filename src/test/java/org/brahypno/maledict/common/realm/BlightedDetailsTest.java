@@ -130,7 +130,7 @@ public final class BlightedDetailsTest {
         }
         helper.assertTrue(furnace.getItem(2).is(Items.IRON_INGOT) && furnace.getItem(1).isEmpty(),
                 "A real furnace consumes two branches to smelt one iron ingot");
-        helper.succeed();
+        CrystalGroveChecks.verify(helper, level);
     }
 
     private static void verifySwampSoulwood(GameTestHelper helper, ServerLevel level) {

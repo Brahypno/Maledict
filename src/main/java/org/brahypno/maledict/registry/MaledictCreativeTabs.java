@@ -53,6 +53,11 @@ public final class MaledictCreativeTabs {
     private static void displayMainItems(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
         output.accept(MaledictItems.LIGHTFALL_CODEX.get());
         output.accept(MaledictItems.ASHEN_SULFUR.get());
+        output.accept(MaledictItems.HOLLOW_CRYSTAL.get());
+        output.accept(MaledictItems.CRYSTALLIZED_SLIME.get());
+        output.accept(MaledictItems.CRYSTALLIZED_FOX.get());
+        output.accept(MaledictItems.CRYSTALLIZED_LOG.get());
+        output.accept(MaledictItems.CRYSTALLIZED_LEAVES.get());
         output.accept(MaledictItems.VENTSTONE.get());
         output.accept(MaledictItems.SULFUROUS_SEDIMENT.get());
         output.accept(MaledictItems.ASHEN_SULFUR_CLUSTER.get());

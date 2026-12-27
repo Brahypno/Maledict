@@ -1,0 +1,6 @@
+{
+  "parent": "maledict:block/hollow_crystal",
+  "textures": {
+    "crystal": "maledict:block/crystal_facet_torchlit"
+  }
+}

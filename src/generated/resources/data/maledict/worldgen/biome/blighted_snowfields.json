@@ -21,9 +21,7 @@
       "minecraft:lake_lava_underground",
       "minecraft:lake_lava_surface"
     ],
-    [
-      "minecraft:amethyst_geode"
-    ],
+    [],
     [
       "minecraft:monster_room",
       "minecraft:monster_room_deep"
@@ -57,6 +55,7 @@
       "maledict:ore_lumenfall_bismuth_small"
     ],
     [
+      "maledict:crystal_grove",
       "maledict:silent_vent"
     ],
     [
