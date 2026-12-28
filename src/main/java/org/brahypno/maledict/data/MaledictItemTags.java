@@ -51,7 +51,7 @@ public final class MaledictItemTags extends ItemTagsProvider {
     private static final TagKey<Item> FORGE_STORAGE_BLOCKS_LUMENFALL_BISMUTH = TagKey.create(Registries.ITEM,
                                                                                              ResourceLocation.fromNamespaceAndPath("forge",
                                                                                                                                    "storage_blocks/lumenfall_bismuth"));
-    private static final TagKey<Item> FORGE_INGOTS_LUMENFALL_BISMUTH = TagKey.create(Registries.ITEM,
+    static final TagKey<Item> FORGE_INGOTS_LUMENFALL_BISMUTH = TagKey.create(Registries.ITEM,
                                                                                      ResourceLocation.fromNamespaceAndPath("forge",
                                                                                                                            "ingots/lumenfall_bismuth"));
     private static final TagKey<Item> FORGE_GEMS_REFRACTED_LEAD_BISMUTH_EUTECTIC = TagKey.create(Registries.ITEM,
@@ -83,6 +83,8 @@ public final class MaledictItemTags extends ItemTagsProvider {
                 .add(MaledictItems.EARTHEN_SPIRIT_ARROW.get())
                 .add(MaledictItems.INFERNAL_SPIRIT_ARROW.get());
         tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "spellbook"))).add(MaledictItems.LIGHTFALL_CODEX.get());
+        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "inscribed_rune")))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("maledict", "transcendence_rune"));
         tag(ItemTags.BOOKSHELF_BOOKS).add(MaledictItems.LIGHTFALL_CODEX.get());
         tag(ItemTags.SWORDS).add(MaledictItems.YEARNING_SWORD.get(), MaledictItems.FORSAKEN_VOW.get(),
                                  MaledictItems.BARON_CEREMONIAL_STAFF.get());
@@ -171,6 +173,23 @@ public final class MaledictItemTags extends ItemTagsProvider {
         tag(Tags.Items.ARMORS_LEGGINGS).add(MaledictItems.AUFHEBEN_LIGHTWARD_LEGGINGS.get());
         tag(Tags.Items.ARMORS_BOOTS).add(MaledictItems.AUFHEBEN_LIGHTWARD_BOOTS.get());
 
+        tag(Tags.Items.ORES).add(MaledictItems.TAINTED_FLESH_COPPER_ORE.get(), MaledictItems.TWISTED_FLESH_COPPER_ORE.get());
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "ores/flesh_copper")))
+                .add(MaledictItems.TAINTED_FLESH_COPPER_ORE.get(), MaledictItems.TWISTED_FLESH_COPPER_ORE.get());
+        tag(ItemTags.SLABS).add(MaledictItems.CUT_FLESH_COPPER_SLAB.get());
+        tag(ItemTags.STAIRS).add(MaledictItems.CUT_FLESH_COPPER_STAIRS.get());
+        tag(Tags.Items.STORAGE_BLOCKS).add(MaledictItems.FLESH_COPPER_BLOCK.get(), MaledictItems.RAW_FLESH_COPPER_BLOCK.get());
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "storage_blocks/raw_flesh_copper")))
+                .add(MaledictItems.RAW_FLESH_COPPER_BLOCK.get());
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "storage_blocks/flesh_copper")))
+                .add(MaledictItems.FLESH_COPPER_BLOCK.get());
+        tag(Tags.Items.RAW_MATERIALS).add(MaledictItems.RAW_FLESH_COPPER.get());
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "raw_materials/flesh_copper")))
+                .add(MaledictItems.RAW_FLESH_COPPER.get());
+        tag(Tags.Items.INGOTS).add(MaledictItems.FLESH_COPPER_INGOT.get());
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "ingots/flesh_copper")))
+                .add(MaledictItems.FLESH_COPPER_INGOT.get());
+
         tag(Tags.Items.ORES).add(MaledictItems.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictItems.TWISTED_GLOAM_ANTIMONY_ORE.get());
         tag(Tags.Items.STORAGE_BLOCKS).add(MaledictItems.GLOAM_ANTIMONY_BLOCK.get());
         tag(Tags.Items.GEMS).add(MaledictItems.GLOAM_ANTIMONY.get());
@@ -195,6 +214,7 @@ public final class MaledictItemTags extends ItemTagsProvider {
         tag(Tags.Items.GEMS).add(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
         tag(FORGE_GEMS_REFRACTED_LEAD_BISMUTH_EUTECTIC).add(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
         tag(MaledictTags.BLIGHTED_REALM_ORE_ITEMS).add(
+                MaledictItems.TAINTED_FLESH_COPPER_ORE.get(), MaledictItems.TWISTED_FLESH_COPPER_ORE.get(),
                 MaledictItems.TAINTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictItems.TWISTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictItems.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictItems.TWISTED_GLOAM_ANTIMONY_ORE.get(),

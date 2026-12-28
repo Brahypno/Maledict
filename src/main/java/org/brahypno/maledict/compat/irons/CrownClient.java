@@ -122,8 +122,10 @@ final class CrownClient {
     public static void move(MovementInputUpdateEvent e) {
         var s = ACTIVE.get(e.getEntity().getId());
         if (s == null || (s.view.live() & 1 << Manifestation.AERIAL) == 0 || !ClientMagicData.isCasting()) return;
-        // Iron 3.15 applies this factor after vanilla computes sneak slowdown.
-        float speed = (float)e.getEntity().getAttributeValue(AttributeRegistry.CASTING_MOVESPEED.get());
+        // 3.4 redirects vanilla's use-item slowdown (fixed 0.2), without a speed attribute.
+        if (!Transcendence.MODERN && (e.getEntity().isUsingItem() || e.getEntity().isPassenger())) return;
+        float speed = Transcendence.MODERN
+                ? (float)e.getEntity().getAttributeValue(AttributeRegistry.CASTING_MOVESPEED.get()) : 1F;
         var input = e.getInput();
         input.forwardImpulse = CrownRules.restoreInput(input.forwardImpulse, speed);
         input.leftImpulse = CrownRules.restoreInput(input.leftImpulse, speed);

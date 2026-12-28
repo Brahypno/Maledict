@@ -22,7 +22,7 @@ import org.brahypno.maledict.registry.MaledictEntities;
 
 import java.util.UUID;
 
-public interface FleshSummon extends IMagicSummon {
+public interface FleshSummon extends IMagicSummon, Denial.BoundAlly {
     UUID VITALITY = UUID.fromString("ad8136f1-9e62-4feb-8c26-7bc44c6a41ae");
     UUID MIGHT = UUID.fromString("cdd9c543-a200-46a2-b5e5-a2034a6fc5e0");
 

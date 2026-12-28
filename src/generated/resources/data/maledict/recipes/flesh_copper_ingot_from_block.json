@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "maledict:flesh_copper_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "maledict:flesh_copper_ingot"
+  }
+}

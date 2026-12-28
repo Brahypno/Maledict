@@ -29,7 +29,7 @@ public final class IncursusRiftShaders {
     private static final String UNIFORM_WIDEN = "RiftWiden";
     private static final String UNIFORM_STARS = "RiftStars";
     private static final String UNIFORM_CAMERA = "RiftCam";
-    private static final String UNIFORM_RIM_LIGHT = "RiftRimLight";
+    private static final String UNIFORM_ARC = "RiftArc";
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final long STARTED_NANOS = System.nanoTime();
 
@@ -75,7 +75,7 @@ public final class IncursusRiftShaders {
     }
 
     // Render layers can flush at different times. Set uniforms when each layer binds the shader.
-    public static ShaderInstance shaderForDraw(float widen, float stars, float rimLight) {
+    public static ShaderInstance shaderForDraw(float widen, float stars, int frame) {
         ShaderInstance shader = instance;
         if (shader != null) {
             var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
@@ -83,7 +83,15 @@ public final class IncursusRiftShaders {
             shader.safeGetUniform(UNIFORM_WIDEN).set(widen);
             shader.safeGetUniform(UNIFORM_STARS).set(stars);
             shader.safeGetUniform(UNIFORM_CAMERA).set((float) camera.x, (float) camera.y, (float) camera.z);
-            shader.safeGetUniform(UNIFORM_RIM_LIGHT).set(rimLight);
+            // Center angle, half sweep (radians), radius and half thickness (UV).
+            // The last two batches share the same trailing slash.
+            var arc = shader.safeGetUniform(UNIFORM_ARC);
+            switch (frame) {
+                case 0 -> arc.set(-0.74F, 1.22F, 0.420F, 0.049F);
+                case 1 -> arc.set(0.02F, 1.02F, 0.422F, 0.041F);
+                case 2 -> arc.set(1.16F, 0.72F, 0.423F, 0.031F);
+                default -> arc.set(1.80F, 0.43F, 0.430F, 0.014F);
+            }
         }
         return shader;
     }

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "maledict:flesh_copper_block"
+  },
+  "result": "maledict:cut_flesh_copper_stairs"
+}

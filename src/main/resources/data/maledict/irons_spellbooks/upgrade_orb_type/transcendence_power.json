@@ -1,0 +1,6 @@
+{
+  "amount": 0.05,
+  "attribute": "maledict:transcendence_spell_power",
+  "containerItem": "maledict:transcendence_upgrade_orb",
+  "operation": "MULTIPLY_BASE"
+}

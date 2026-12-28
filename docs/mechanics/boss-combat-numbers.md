@@ -82,7 +82,7 @@
 | 免伤条件 · 和平难度 | DORMANT 且 PEACEFUL 时免疫 | FirstVicissitudeBossEntity.java:2436-2438 |
 | 回血 | 无技能回血；只有脱战回血（下行） | ChangeLib LedgerBoss.heal |
 | 复活 / 抗死 | 无 reformation；`LivingDeathEvent` 被取消时恢复到 `min(1, 上限)` | ChangeLib HealthHelper.LedgerHealth（死亡入口）；ChangeLib LedgerBoss.die |
-| 击杀尝试 | 100 tick 窗口内第 3 次强制归零；`kill()` / `remove(KILLED)` 走同一条 | ChangeLib LedgerBoss.recordKillAttempt / kill / remove |
+| 击杀尝试 | 100 tick 窗口内第 3 次有效尝试归零，`kill()` 计入，直接移除不计入 | ChangeLib LedgerBoss.recordKillAttempt / kill / remove |
 | 同 tick 多通道合并 | 同 tick 视为一批，跳过两道门；每通道各自结算后**只扣超过本批已有最大扣血量的差额**，不相加。ChangeLib 的时序门同样把“开窗的那一 tick”当成一次命中，所以同批通道不会被它挡掉 | ChangeLib LedgerBoss.hurt / actuallyHurt；ChangeLib HealthHelper.BossDamage（resolve） |
 | 脱战回血 | 无目标、且无活着的 `lastHurtByMob` 时，每 tick 回 5% 最大生命池（`HEAL_FRACTION_PER_TICK = 0.05F`） | ChangeLib HealthHelper.BossRecovery；ChangeLib LedgerBoss.tick（脱战回血） |
 | 脱战回血 · 战斗记忆（工作区新增） | 最近 `COMBAT_MEMORY_TICKS = 100` tick 内有过结算伤害时不算脱战，回血推迟到 100 tick 后 | ChangeLib HealthHelper.BossRecovery；伤害侧打点 ChangeLib LedgerBoss.actuallyHurt |

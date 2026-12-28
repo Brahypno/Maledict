@@ -6,6 +6,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.realm.court.SunkenCourtPiece;
+import org.brahypno.maledict.common.realm.court.SunkenCourtStructure;
 import org.brahypno.maledict.common.realm.reliquary.InvertedReliquaryPiece;
 import org.brahypno.maledict.common.realm.reliquary.InvertedReliquaryStructure;
 
@@ -19,6 +21,11 @@ public final class MaledictStructures {
             TYPES.register("inverted_reliquary", () -> () -> InvertedReliquaryStructure.CODEC);
     public static final RegistryObject<StructurePieceType> RELIQUARY_PIECE =
             PIECES.register("inverted_reliquary", () -> InvertedReliquaryPiece::new);
+
+    public static final RegistryObject<StructureType<SunkenCourtStructure>> SUNKEN_COURT =
+            TYPES.register("sunken_court", () -> () -> SunkenCourtStructure.CODEC);
+    public static final RegistryObject<StructurePieceType> COURT_PIECE =
+            PIECES.register("sunken_court", () -> SunkenCourtPiece::new);
 
     private MaledictStructures() {
     }

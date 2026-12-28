@@ -16,16 +16,28 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.monster.Monster;
+import org.brahypno.maledict.common.realm.court.CourtGuard;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.ForgeEventFactory;
+import org.brahypno.changelib.DamageHelper.DamageStage;
+import org.brahypno.changelib.HealthHelper.BossDamage;
+import org.brahypno.changelib.HealthHelper.CombatProtection;
+import org.brahypno.changelib.HealthHelper.LedgerHealth;
+import org.brahypno.maledict.registry.MaledictEntities;
 import org.brahypno.maledict.common.entity.vicissitude.VicissitudeBossEntity;
 import org.brahypno.maledict.registry.MaledictSounds;
 
 import java.util.List;
+import java.util.UUID;
 
-public final class HollowCrowned extends Monster {
+public final class HollowCrowned extends CourtGuard implements LedgerHealth.Owner {
+    private final LedgerHealth vitality = new LedgerHealth(this);
+    private final BossDamage damageBatch = new BossDamage();
+    private float legacyHealth = Float.NaN;
+
     public enum Move {
         IDLE(0, 0), ROAR(24, 12), SWEEP(20, 24), RESONATE(12, 16);
 
@@ -71,21 +83,47 @@ public final class HollowCrowned extends Monster {
     public Move move() { return Move.values()[entityData.get(ACTION)]; }
     public int phase() { return entityData.get(PHASE); }
 
+    @Override public boolean ownsLedgerHealth(LedgerHealth candidate) { return candidate == vitality; }
+
+    @Override public void onAddedToWorld() {
+        super.onAddedToWorld();
+        if (level() instanceof ServerLevel server && !vitality.isBound()) {
+            float maximum = getMaxHealth();
+            float initial = Float.isFinite(legacyHealth) ? Mth.clamp(legacyHealth, 0, maximum) : maximum;
+            vitality.bind(server, MaledictEntities.HOLLOW_CROWNED.getId(), DamageStage.D3_STORAGE_WRITE,
+                    maximum, initial, () -> Float.POSITIVE_INFINITY);
+            dead = vitality.deathConfirmed();
+        }
+    }
+
+    @Override public void onRemovedFromWorld() {
+        super.onRemovedFromWorld();
+        vitality.releaseOnRemoval();
+    }
+
+    @Override public void setUUID(UUID identity) {
+        super.setUUID(vitality != null && vitality.isBound() ? vitality.identity() : identity);
+    }
+
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        if (vitality.isBound()) vitality.saveEntityData(tag);
         tag.putFloat("ResonanceLoss", loss);
         tag.putBoolean("ResonancePending", pending);
         tag.putInt("RoarCooldown", cooldown);
     }
 
     @Override public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
+        if (vitality.isBound()) super.setUUID(vitality.identity());
+        else legacyHealth = tag.contains("Health", 99) ? tag.getFloat("Health") : Float.NaN;
+        super.readAdditionalSaveData(vitality.readEntityData(tag));
         loss = tag.getFloat("ResonanceLoss");
         pending = tag.getBoolean("ResonancePending");
         cooldown = tag.getInt("RoarCooldown");
     }
 
     @Override public boolean hurt(DamageSource source, float amount) {
+        if (vitality.isPaused() || !Float.isFinite(amount) || amount <= 0) return false;
         float before = getHealth();
         boolean hit = super.hurt(source, amount);
         if (!level().isClientSide && isAlive() && hit) {
@@ -96,6 +134,42 @@ public final class HollowCrowned extends Monster {
             }
         }
         return hit;
+    }
+
+    @Override protected void actuallyHurt(DamageSource source, float amount) {
+        if (vitality.isPaused() || isInvulnerableTo(source)) return;
+        float resolved = BossDamage.resolve(this, source, CombatProtection.incoming(this, source, amount),
+                damage -> getDamageAfterMagicAbsorb(source, getDamageAfterArmorAbsorb(source, damage)));
+        if (resolved <= 0 || isDeadOrDying() || isRemoved() || vitality.isPaused()) return;
+        damageBatch.beginTick(level().getGameTime());
+        float additional = damageBatch.additionalLoss(Math.min(resolved, vitality.maximum() * 0.5F));
+        if (additional <= 0) return;
+        getCombatTracker().recordDamage(source, additional);
+        vitality.commitDamage(additional);
+        gameEvent(GameEvent.ENTITY_DAMAGE);
+    }
+
+    @Override public void heal(float amount) {
+        if (vitality.isPaused() || isRemoved()) return;
+        amount = ForgeEventFactory.onLivingHeal(this, amount);
+        if (Float.isFinite(amount) && amount > 0 && isAlive())
+            vitality.commitHealth(Math.min(vitality.maximum(), getHealth() + amount));
+    }
+
+    @Override public void die(DamageSource source) {
+        if (!CombatProtection.allowDeath(this) || dead) return;
+        super.die(source);
+        if (!level().isClientSide) {
+            if (dead) vitality.confirmDeath();
+            else vitality.commitHealth(1.0F);
+        }
+    }
+
+    @Override public void tick() {
+        // A penetrating write may reach zero outside LivingEntity.hurt.
+        if (!level().isClientSide && !dead && !vitality.isPaused() && getHealth() <= 0)
+            die(getLastDamageSource() != null ? getLastDamageSource() : damageSources().generic());
+        super.tick();
     }
 
     private List<Mob> followers(LivingEntity target) {

@@ -271,7 +271,8 @@ final class Manifestation {
         var data = MagicData.getPlayerMagicData(player);
         data.setMana((float)Math.min(data.getMana() + mana, player.getAttributeValue(
                 io.redspace.ironsspellbooks.api.registry.AttributeRegistry.MAX_MANA.get())));
-        PacketDistributor.sendToPlayer(player, new SyncManaPacket(data));
+        if (Transcendence.MODERN) PacketDistributor.sendToPlayer(player, new SyncManaPacket(data));
+        else LegacyIrons.syncMana(player, data);
         visual(0, focus.getBoundingBox().getCenter(), player.getBoundingBox().getCenter());
     }
 

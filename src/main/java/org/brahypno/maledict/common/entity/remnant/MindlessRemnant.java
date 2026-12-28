@@ -13,7 +13,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.monster.Monster;
+import org.brahypno.maledict.common.realm.court.CourtGuard;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -26,7 +26,7 @@ import org.brahypno.maledict.registry.MaledictSounds;
 
 import javax.annotation.Nullable;
 
-public final class MindlessRemnant extends Monster {
+public final class MindlessRemnant extends CourtGuard {
     public MindlessRemnant(EntityType<? extends MindlessRemnant> type, Level level) {
         super(type, level);
         xpReward = 5;
@@ -40,8 +40,10 @@ public final class MindlessRemnant extends Monster {
 
     public static boolean canSpawn(EntityType<MindlessRemnant> type, ServerLevelAccessor world, MobSpawnType reason,
                                    BlockPos pos, RandomSource random) {
-        return checkMonsterSpawnRules(type, world, reason, pos, random)
-                && (reason != MobSpawnType.NATURAL || nearMasonry(world, pos));
+        if (!checkMonsterSpawnRules(type, world, reason, pos, random)) return false;
+        if (reason != MobSpawnType.NATURAL) return true;
+        Boolean court = org.brahypno.maledict.common.realm.court.CourtSpawns.natural(type, world, pos);
+        return court != null ? court : nearMasonry(world, pos);
     }
 
     // Well stations and abandoned digs are features, so they have no structure bounding box.

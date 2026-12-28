@@ -1,0 +1,52 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "rotation": 180,
+          "texture": "#all"
+        },
+        "east": {
+          "cullface": "east",
+          "rotation": 270,
+          "texture": "#all"
+        },
+        "north": {
+          "cullface": "north",
+          "rotation": 180,
+          "texture": "#all"
+        },
+        "south": {
+          "cullface": "south",
+          "rotation": 90,
+          "texture": "#all"
+        },
+        "up": {
+          "cullface": "up",
+          "rotation": 270,
+          "texture": "#all"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#all"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "all": "maledict:block/flesh_copper_block",
+    "particle": "#all"
+  }
+}

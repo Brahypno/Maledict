@@ -30,6 +30,16 @@
     "maledict:twisted_gloam_antimony_ore",
     "maledict:gloam_antimony_cluster",
     "maledict:gloam_antimony_block",
+    "maledict:tainted_flesh_copper_ore",
+    "maledict:twisted_flesh_copper_ore",
+    "maledict:raw_flesh_copper_block",
+    "maledict:flesh_copper_block",
+    "maledict:cut_flesh_copper",
+    "maledict:cut_flesh_copper_slab",
+    "maledict:cut_flesh_copper_stairs",
+    "maledict:flesh_copper_pillar",
+    "maledict:flesh_copper_grate",
+    "maledict:flesh_copper_bulb",
     "maledict:lumenfall_bismuth_ore",
     "maledict:lumenfall_bismuth_block"
   ]

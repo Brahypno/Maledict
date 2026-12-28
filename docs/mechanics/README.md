@@ -5,9 +5,11 @@
 
 | 页面 | 内容 |
 | --- | --- |
+| [command-flesh.md](command-flesh.md) | 铁魔法版本要求、驱役血肉的召唤数量与法强成长 |
 | [eightfold-manifestation.md](eightfold-manifestation.md) | 八重显现的精魂组合、主冠与触发规则 |
 | [crystallization.md](crystallization.md) | 晶华林、空晶、雕像采掘与储光 |
 | [blighted-spawns.md](blighted-spawns.md) | 腐枯界各群系的怪物权重与生成条件 |
+| [flesh-copper.md](flesh-copper.md) | 绛缕铜的采集、整块冶炼、建筑方块与铜灯 |
 | [proliferant.md](proliferant.md) | 增生者的异变、自然生成与同类吞噬 |
 | [ossiferous.md](ossiferous.md) | 骨孳者的异变、骨甲防御、骨刺射击与骨箭 |
 | [manylimb.md](manylimb.md) | 原版与 Goety 蜘蛛的异变、群肢者的攀爬与短扑 |
@@ -19,6 +21,7 @@
 | [voiceless-priest.md](voiceless-priest.md) | 失语祭司的捧钟、鸣钟干扰与长枪刺击 |
 | [ruin-keeper.md](ruin-keeper.md) | 守墟者的入口巡逻、盾面减伤与盾撞 |
 | [hollow-crowned.md](hollow-crowned.md) | 空冕者的咆哮、横扫、震鸣与精魂 |
+| [sunken-court.md](sunken-court.md) | 腐枯盐原沉冕庭的选址、守卫名额和自然刷新 |
 | [bow-passage.md](bow-passage.md) | 思念弓和哀歌弓的蓄力、箭速、穿墙与尾迹 |
 | [boss-combat-numbers.md](boss-combat-numbers.md) | 三个 Boss 的全部攻防数值、逐技能表、可直接改的数值总表（带 `文件:行号`） |
 | [boss-vitality.md](boss-vitality.md) | Boss 血量模型：权威池、单次命中上限、分阶穿透、各种回血、死亡与击杀 |

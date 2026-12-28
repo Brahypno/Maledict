@@ -18,6 +18,7 @@
 
 uniform sampler2D Sampler0;
 
+uniform vec4 RiftArc;
 uniform float RiftTime;
 uniform float RiftWiden;
 uniform float RiftStars;
@@ -31,33 +32,62 @@ in vec3 viewPosition;
 
 out vec4 fragColor;
 
-const vec3 NIGHT_DEEP = vec3(0.006, 0.010, 0.028);
-const vec3 NIGHT_MID = vec3(0.018, 0.030, 0.068);
-const vec3 NIGHT_HAZE = vec3(0.065, 0.075, 0.145);
-const vec3 STAR_COOL = vec3(0.78, 0.86, 1.00);
-const vec3 STAR_WARM = vec3(1.00, 0.95, 0.88);
-const vec3 STAR_CYAN = vec3(0.60, 0.93, 0.97);
-
 float hash21(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
     p += dot(p, p + 45.32);
     return fract(p.x * p.y);
 }
 
-float maskAt(vec2 uv) {
-    return texture(Sampler0, uv).a;
+// Antialias both edges separately. A tip narrower than one pixel fades away
+// instead of leaving a dotted line as it moves between pixel centers.
+vec2 bandMask(float offset, float halfWidth, float pixelWidth) {
+    float edge = halfWidth - abs(offset);
+    float aa = 0.65 * pixelWidth;
+    float coverage = smoothstep(-aa, aa, edge)
+                   - smoothstep(-aa, aa, edge - 2.0 * halfWidth);
+    return vec2(coverage, edge);
 }
 
-// Only widens the hairline stroke enough for the tear to have a body. One UV unit spans the
-// whole quad, so this value is much stronger than it looks: keep it tiny.
-float woundBody(vec2 uv, float width) {
-    float body = maskAt(uv);
-    for (int i = 0; i < 8; i++) {
-        float angle = float(i) * 0.7853982;
-        vec2 offset = vec2(cos(angle), sin(angle)) * width;
-        body = max(body, maskAt(uv + offset));
-    }
-    return body;
+// A split runs along the cut, kinks once, then tapers to a point.
+vec2 splinter(float t, float offset, float thickness, float pixelWidth) {
+    float path = 0.78 + 0.90 * t - 0.65 * max(t - 0.32, 0.0);
+    float taper = max(0.0, min(6.0 * t, 1.0 - t));
+    return bandMask(offset - path * thickness, thickness * 0.22 * taper, pixelWidth);
+}
+
+// A short steep cut and a longer trailing lip. Anchor the cuts in the
+// petal's own coordinates so they cannot crawl as the camera moves.
+float rip(float x) {
+    float notch = max(0.0, 1.0 - abs(x) * (x < 0.0 ? 1.0 : 4.0));
+    float lip = max(0.0, 1.0 - abs(x - 0.25) * 2.2);
+    return 0.16 * lip - 0.42 * notch;
+}
+
+vec2 bladeMask(vec2 uv, float widen, float seed, float variant, out float pixelWidth) {
+    vec2 p = uv - vec2(0.49, 0.585);
+    float radius = length(p) - RiftArc.z;
+    // Measure across the arc before folding either edge or splitting the tips.
+    pixelWidth = clamp(fwidth(radius), 0.00001, RiftArc.w);
+    float angle = atan(p.x, -p.y);
+    float t = clamp((angle - RiftArc.x) / RiftArc.y, -1.0, 1.0);
+    float thickness = RiftArc.w + widen;
+    float profile = (1.0 - abs(t)) * (1.0 + 0.88 * abs(t)) * (1.0 + 0.24 * t);
+    // Break up the two shoulders independently, leaving the needle tips intact.
+    // Recover the original color bytes before hashing. Interpolation roundoff
+    // would otherwise create different notches on adjacent fragments.
+    vec2 key = round(vec2(seed, variant) * 255.0);
+    float a = hash21(key + 1.7);
+    float b = hash21(key.yx + 4.3);
+    float outside = rip((t + 0.68 - 0.47 * a) / 0.18)
+                  + 0.72 * rip((t - 0.32 - 0.33 * b) / 0.11);
+    float inside = rip((t - 0.10 - 0.34 * a) / 0.21)
+                 + 0.62 * rip((t + 0.32 + 0.25 * b) / 0.12);
+    float halfWidth = thickness * profile;
+    float offset = halfWidth * 0.5 * (outside - inside);
+    vec2 cut = bandMask(radius - offset, halfWidth * (1.0 + 0.5 * (outside + inside)), pixelWidth);
+    vec2 outer = splinter((t + 0.56 - 0.27 * b) / (0.50 + 0.42 * a), radius, thickness, pixelWidth);
+    vec2 inner = splinter((t + 0.13 - 0.24 * a) / (0.56 + 0.32 * b), -radius, thickness, pixelWidth);
+    return max(cut, max(outer, inner));
 }
 
 // Fragment direction in a screen-like space. Independent of the quad's own size, so the sky
@@ -72,42 +102,59 @@ vec2 layerCoord(vec3 p, float cells, float depth, float seed) {
     return ray + parallax + vec2(seed * 37.0, seed * 61.0);
 }
 
-// At most one star per cell. `emptyChance` is the share of cells left dark, so the star count is
-// (1 - emptyChance) of all cells; lower it for a denser sky. `size` varies the star by layer
-// instead of the cell count; the cell count has to stay equal across layers, otherwise the
-// finer far layer would shift more per block of camera movement than the near one and the
-// parallax ordering would read backwards.
-float starCell(vec2 coordinate, float emptyChance, float size, out vec3 tint) {
+// Keep the radiating tips inside the cell even on the brightest foreground stars.
+vec3 starCell(vec2 coordinate, float emptyChance, float size, float pixel) {
     vec2 cell = floor(coordinate);
-    vec2 local = fract(coordinate) - 0.5;
-    tint = STAR_COOL;
-    if (hash21(cell + vec2(0.7, 1.3)) < emptyChance) {
-        return 0.0;
+    float rank = hash21(cell + vec2(0.7, 1.3));
+    if (rank < emptyChance) {
+        return vec3(0.0);
     }
+    float power = smoothstep(emptyChance, 1.0, rank);
     float pick = hash21(cell + 5.3);
-    if (pick < 0.14) {
-        tint = STAR_WARM;
-    } else if (pick < 0.32) {
-        tint = STAR_CYAN;
-    }
-    vec2 center = (vec2(hash21(cell + 1.9), hash21(cell + 8.1)) - 0.5) * 0.45;
-    vec2 d = abs(local - center);
-    float core = 1.0 - smoothstep(0.018 * size, 0.073 * size, length(d));
-    float arms = (1.0 - smoothstep(0.0, 0.022 * size, min(d.x, d.y)))
-               * (1.0 - smoothstep(0.025 * size, 0.20 * size, max(d.x, d.y)))
-               * smoothstep(0.65, 0.95, hash21(cell + 13.7));
-    float twinkle = 0.80 + 0.20 * sin(RiftTime * 1.3 + hash21(cell + 21.7) * 6.283);
-    return (core + arms * 0.5) * twinkle * (0.45 + 0.55 * hash21(cell + 13.7));
+    vec3 tint = pick < 0.24 ? vec3(1.0, 0.56, 0.25)
+              : pick < 0.54 ? vec3(0.75, 0.43, 1.0) : vec3(0.28, 0.78, 1.0);
+    vec2 center = (vec2(hash21(cell + 1.9), hash21(cell + 8.1)) - 0.5) * 0.42;
+    vec2 d = abs(fract(coordinate) - 0.5 - center);
+    float r = length(d);
+    float scale = size * mix(0.48, 1.0, power);
+    float twinkle = 0.87 + 0.13 * sin(RiftTime * 2.1 + pick * 31.0);
+    float radius = max(0.068 * scale, pixel * 0.8);
+    float core = 1.0 - smoothstep(0.0, radius, r);
+    // A concave four-point silhouette with a longer vertical pair of rays.
+    vec2 q = d * vec2(1.32, 1.0);
+    float extent = 0.28 * scale * twinkle;
+    float width = max(0.045 * scale, pixel * 0.72);
+    float rays = (1.0 - smoothstep(0.0, width, min(q.x, q.y)))
+               * (1.0 - smoothstep(0.0, extent, max(q.x, q.y)));
+    float halo = max(0.0, 1.0 - r / (0.29 * scale));
+    vec3 light = mix(tint, vec3(1.0), 0.70) * core;
+    light += tint * (rays * 0.94 + halo * halo * 0.65) * power;
+    return light * twinkle * mix(0.48, 1.0, power);
 }
 
-// Faint milky band so the navy never looks like flat paint.
-float band(vec2 coordinate, float seed) {
-    float wave = sin(coordinate.x * 0.55 + hash21(vec2(seed, 2.0)) * 6.283) * 0.5 + 0.5;
-    float grain = hash21(floor(coordinate * 0.7) + seed);
-    return smoothstep(0.52, 1.0, wave * 0.65 + grain * 0.5);
+float cloudNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash21(i), hash21(i + vec2(1, 0)), f.x),
+               mix(hash21(i + vec2(0, 1)), hash21(i + 1.0), f.x), f.y);
+}
+
+// Elongated clouds, with finer knots along their bright ridges.
+vec3 nebula(vec2 p) {
+    p = mat2(0.8, 0.6, -0.6, 0.8) * p;
+    float knots = cloudNoise(p * 3.7);
+    float dust = cloudNoise(p * 12.0);
+    float ridge = cloudNoise(p * vec2(0.7, 2.3) + knots * 0.8);
+    float haze = smoothstep(0.43, 0.94, ridge * 0.65 + knots * 0.23 + dust * 0.12);
+    vec3 gas = mix(vec3(0.055, 0.25, 0.48), vec3(0.47, 0.135, 0.43), knots);
+    return vec3(0.004, 0.006, 0.020) + gas * haze * (0.20 + 0.38 * dust);
 }
 
 void main() {
+    // Evaluate derivatives before the mask discards neighboring fragments.
+    const float CELLS = 20.0;
+    float pixel = min(0.10, length(dFdy(screenRay(viewPosition))) * CELLS);
     vec2 uv = texCoord0;
     float seed = vertexColor.r;
     float variant = vertexColor.b;
@@ -116,15 +163,24 @@ void main() {
         discard;
     }
 
-    float stroke = maskAt(uv);
-    float width = RiftWiden * (0.8 + 0.4 * variant);
-    float body = width > 0.0 ? woundBody(uv, width) : stroke;
-
-    // Hard cut. A wide smoothstep here turns the mark into smoke; the texture is only 64 px
-    // spread over roughly seven blocks, so its own edge is already blurry and needs a
-    // threshold rather than more softening. The two narrow bounds keep one texel of anti
-    // aliasing so the outline does not crawl.
-    float bodyMask = smoothstep(0.42, 0.58, body);
+    // Only Incursus supplies an arc. The staff keeps its texture mask.
+    float stroke;
+    float bodyMask;
+    float rim;
+    if (RiftArc.y > 0.0) {
+        float widen = RiftWiden * (0.8 + 0.4 * variant);
+        float pixelWidth;
+        vec2 mask = bladeMask(uv, widen, seed, variant, pixelWidth);
+        bodyMask = mask.x;
+        float edge = mask.y / pixelWidth;
+        rim = 1.0 - smoothstep(0.0, 0.95, abs(edge - 0.26));
+        stroke = smoothstep(0.0, max(pixelWidth, widen), mask.y);
+    } else {
+        stroke = texture(Sampler0, uv).a;
+        float feather = clamp(0.68 * fwidth(stroke), 0.025, 0.5);
+        bodyMask = smoothstep(0.5 - feather, 0.5 + feather, stroke);
+        rim = 1.0 - smoothstep(0.0, feather * 1.22, abs(stroke - 0.5));
+    }
     if (bodyMask <= 0.01) {
         discard;
     }
@@ -133,22 +189,13 @@ void main() {
 
     // Three backdrops at 3.5, 12 and 40 blocks behind the tear. Same cell count, so the
     // camera shift per block is ordered by depth: near stars stream, far stars hold.
-    // Roughly two stars per cell in five reach the screen; the far layer stays sparser than
-    // the near one so the parallax still reads as distance rather than as one even star sheet.
     vec3 stars = vec3(0.0);
     if (RiftStars > 0.0) {
-        const float CELLS = 22.0;
-        vec3 nearTint;
-        vec3 midTint;
-        vec3 farTint;
-        float nearStars = starCell(layerCoord(p, CELLS, 3.5, seed), 0.58, 1.30, nearTint);
-        float midStars = starCell(layerCoord(p, CELLS, 12.0, seed + 17.0), 0.66, 1.00, midTint);
-        float farStars = starCell(layerCoord(p, CELLS, 40.0, seed + 41.0), 0.74, 0.72, farTint);
-        stars += farStars * farTint * 0.48 * RiftStars;
-        stars += midStars * midTint * 0.78 * RiftStars;
-        stars += nearStars * nearTint * 1.10 * RiftStars;
+        stars += starCell(layerCoord(p, CELLS, 3.5, seed), 0.54, 1.0, pixel);
+        stars += starCell(layerCoord(p, CELLS, 12.0, seed + 17.0), 0.56, 0.68, pixel) * 0.80;
+        stars += starCell(layerCoord(p, CELLS, 40.0, seed + 41.0), 0.48, 0.32, pixel) * 0.54;
+        stars *= RiftStars;
     }
-
     float slit = smoothstep(0.40, 0.80, stroke);
     if (RiftStarsOnly > 0.5) {
         if (stars == vec3(0.0)) {
@@ -158,16 +205,11 @@ void main() {
         return;
     }
 
-    float haze = band(layerCoord(p, 1.6, 12.0, seed + 5.0), seed);
-    vec3 sky = mix(NIGHT_DEEP, NIGHT_MID, 0.30 + 0.45 * haze);
-    sky += NIGHT_HAZE * haze * 0.35;
-    sky += stars;
+    vec3 sky = nebula(layerCoord(p, 4.5, 12.0, seed + 5.0)) + stars;
 
-    // The cut itself: the outer band of the mark is a near black gap, which is what makes
-    // the edge read as a blade slit with a curtain's thickness behind it. The night sky only
-    // shows in the core of the mark, so the taper of the original stroke is preserved.
-    vec3 gap = vec3(0.002, 0.003, 0.008);
-    vec3 color = mix(gap, sky, slit);
+    // Keep the dark lip, with a narrow cold reflection on the inside of the cut.
+    vec3 color = mix(vec3(0.002, 0.003, 0.010), sky, slit);
+    color += vec3(0.32, 0.38, 0.63) * rim;
     color += vec3(0.14, 0.13, 0.18) * (vertexColor.g * RiftRimLight);
 
     fragColor = vec4(color, bodyMask * alpha);

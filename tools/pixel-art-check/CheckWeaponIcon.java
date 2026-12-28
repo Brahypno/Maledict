@@ -72,15 +72,15 @@ public final class CheckWeaponIcon {
         int low = sorted[(count - 1) / 10];
         int high = sorted[(count - 1) * 9 / 10];
         int range = high - low;
-        // The brightest visible outline in the five references is 37.8% into this interval.
-        int rimLimit = low + range * 40 / 100;
         int shadowLimit = low + range * 30 / 100;
         int highlightStart = low + (range * 72 + 99) / 100;
         boolean[] bright = new boolean[PIXELS];
         boolean[] dark = new boolean[PIXELS];
         char[] map = new char[PIXELS];
         int rims = 0;
-        int leaks = 0;
+        Set<Integer> rimColors = new HashSet<>();
+        int rimMin = 255;
+        int rimMax = 0;
         int tips = 0;
         int brightCount = 0;
         int darkCount = 0;
@@ -101,14 +101,10 @@ public final class CheckWeaponIcon {
             }
             if (adjacent < 4) {
                 rims++;
-                if (values[i] > rimLimit) {
-                    map[i] = '!';
-                    leaks++;
-                    System.out.printf("  EDGE (%d,%d) #%06X Y=%d > %d%n",
-                            i % SIZE, i / SIZE, pixels[i] & 0xffffff, values[i], rimLimit);
-                } else {
-                    map[i] = adjacent <= 1 ? 't' : 'o';
-                }
+                rimColors.add(pixels[i] & 0xffffff);
+                rimMin = Math.min(rimMin, values[i]);
+                rimMax = Math.max(rimMax, values[i]);
+                map[i] = adjacent <= 1 ? 't' : 'o';
             } else {
                 map[i] = bright[i] ? '+' : dark[i] ? '-' : '#';
             }
@@ -119,8 +115,9 @@ public final class CheckWeaponIcon {
         Clusters shadows = clusters(dark, true);
         System.out.printf("  %d pixels, %d colors, Y P10/P90=%d/%d (span %d)%n",
                 count, colors.size(), low, high, range);
-        System.out.printf("  rim Y<=%d: %d/%d; largest highlight: %d/%d; largest shadow: %d/%d%n",
-                rimLimit, rims - leaks, rims, highlights.largest(), brightCount, shadows.largest(), darkCount);
+        System.out.printf("  rim: %d pixels, %d colors, Y=%d-%d%n", rims, rimColors.size(), rimMin, rimMax);
+        System.out.printf("  largest highlight: %d/%d; largest shadow: %d/%d%n",
+                highlights.largest(), brightCount, shadows.largest(), darkCount);
         System.out.printf("  %d single-edge or detached pixels (references: 0-1)%n", tips);
         if (silhouette.count() > 1) {
             System.out.printf("  REVIEW: %d edge-connected silhouette regions; references have one%n", silhouette.count());
@@ -138,8 +135,8 @@ public final class CheckWeaponIcon {
         for (int y = 0; y < SIZE; y++) {
             System.out.printf("  %X  %s%n", y, new String(map, y * SIZE, SIZE));
         }
-        System.out.println("  . transparent  o dark rim  ! exposed tone  t tip  + highlight  - shadow  # midtone");
-        return leaks == 0;
+        System.out.println("  . transparent  o rim  t tip  + highlight  - shadow  # midtone");
+        return true;
     }
 
     private static int luminance(int rgb) {

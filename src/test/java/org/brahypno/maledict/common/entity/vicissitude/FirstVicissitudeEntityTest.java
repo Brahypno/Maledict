@@ -142,7 +142,7 @@ public final class FirstVicissitudeEntityTest {
             }
             finally {
                 online.remove(identity);
-                boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+                org.brahypno.maledict.common.entity.BossUnload.unload(boss);
             }
         }
         helper.succeed();
@@ -177,14 +177,31 @@ public final class FirstVicissitudeEntityTest {
             helper.assertTrue(Math.abs(event.getProgress() - 0.99F) < 0.0001F,
                               "Server boss bar must show 1485/1500, not clamp against vanilla's attribute maximum");
             CompoundTag saved = boss.saveWithoutId(new CompoundTag());
-            boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(boss);
             FirstVicissitudeBossEntity loaded = MaledictEntities.FIRST_VICISSITUDE.get().create(helper.getLevel());
             loaded.load(saved);
             helper.assertTrue(helper.getLevel().addFreshEntity(loaded) && loaded.getHealth() == 1485
                               && loaded.getVitalityMaximum() == 1500, "Real entity reload must retain both wounds and its captured pool");
             loaded.heal(100);
             helper.assertTrue(loaded.getHealth() == 1500, "Authoritative healing must reach 1500 despite the vanilla attribute cap");
-            loaded.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            loaded.kill();
+            helper.runAtTickTime(3, loaded::kill);
+            helper.runAtTickTime(4, () -> {
+                loaded.kill();
+                helper.assertTrue(loaded.isDeadOrDying() && loaded.hasSavedVitality(helper.getLevel()),
+                        "The death sequence still owns the pool");
+                var dying = loaded.saveWithoutId(new CompoundTag());
+                dying.remove("LedgerBossDeathHandled");
+                org.brahypno.maledict.common.entity.BossUnload.unload(loaded);
+                var resumed = MaledictEntities.FIRST_VICISSITUDE.get().create(helper.getLevel());
+                resumed.load(dying);
+                helper.assertTrue(helper.getLevel().addFreshEntity(resumed) && resumed.getHealth() == 0,
+                        "A confirmed death survives unloading without relying on the entity death flag");
+                resumed.remove(Entity.RemovalReason.KILLED);
+                helper.assertTrue(resumed.isRemoved() && !resumed.hasSavedVitality(helper.getLevel()),
+                        "Final Vicissitude removal deletes the ledger record");
+                helper.succeed();
+            });
 
             FirstVicissitudeBossEntity existing = MaledictEntities.FIRST_VICISSITUDE.get().create(helper.getLevel());
             existing.readAdditionalSaveData(setup);
@@ -195,7 +212,7 @@ public final class FirstVicissitudeEntityTest {
             helper.assertTrue(helper.getLevel().addFreshEntity(existing) && existing.getHealth() == 900
                               && existing.getVitalityMaximum() == 1024,
                               "An existing world record must keep 900/1024; the fix must not migrate or heal it");
-            existing.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(existing);
 
             // A spawn modifier from another mod is applied in EntityJoinLevelEvent (L2Hostility's hook),
             // which fires before onAddedToWorld: the one-shot capture must already see it. SIMPLE is 500,
@@ -207,7 +224,7 @@ public final class FirstVicissitudeEntityTest {
                               && boosted.getVitalityMaximum() == 750 && boosted.getHealth() == 750,
                               "A spawn-time MAX_HEALTH gain must lift the captured pool and spawn it full: "
                               + boosted.getHealth() + "/" + boosted.getVitalityMaximum());
-            boosted.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(boosted);
 
             FirstVicissitudeBossEntity shrunken = MaledictEntities.FIRST_VICISSITUDE.get().create(helper.getLevel());
             shrunken.readAdditionalSaveData(new CompoundTag());
@@ -216,9 +233,8 @@ public final class FirstVicissitudeEntityTest {
                               && shrunken.getVitalityMaximum() == 500 && shrunken.getHealth() == 500,
                               "A spawn-time reduction must not undercut the difficulty floor: "
                               + shrunken.getHealth() + "/" + shrunken.getVitalityMaximum());
-            shrunken.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(shrunken);
             attacker.discard();
-            helper.succeed();
         });
     }
 
@@ -268,7 +284,7 @@ public final class FirstVicissitudeEntityTest {
                               + ", health=" + boss.getHealth());
             // 存档往返带回同一套显示：血量、上限与皮肤。
             CompoundTag saved = boss.saveWithoutId(new CompoundTag());
-            boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(boss);
             FirstVicissitudeBossEntity loaded = MaledictEntities.FIRST_VICISSITUDE.get().create(helper.getLevel());
             loaded.load(saved);
             helper.assertTrue(helper.getLevel().addFreshEntity(loaded), "Saved boss must reload");
@@ -277,7 +293,7 @@ public final class FirstVicissitudeEntityTest {
                               + ", captured=" + loaded.getVitalityMaximum());
             helper.assertTrue(bossBar(loaded).getStyle() == VicissitudeBossEvent.STYLE_PHASE_TWO,
                               "A reloaded phase-two boss must keep the phase-two bar skin");
-            loaded.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(loaded);
             attacker.discard();
             helper.succeed();
         });
@@ -358,13 +374,13 @@ public final class FirstVicissitudeEntityTest {
             armed.discard();
             CompoundTag saved = boss.saveWithoutId(new CompoundTag());
             helper.assertTrue(boss.getMainHandItem().isEmpty() && !saved.contains("StashedWeapon"), "No authoritative item stack");
-            boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(boss);
             FirstVicissitudeBossEntity loaded = MaledictEntities.FIRST_VICISSITUDE.get().create(helper.getLevel());
             loaded.load(saved);
             helper.assertTrue(helper.getLevel().addFreshEntity(loaded), "Saved boss must reload");
             helper.assertTrue(loaded.getMainHandItem().isEmpty() && loaded.shouldRenderHeldWeapon(), "Weapon state survives loading");
             helper.assertTrue(loaded.getAttributeValue(Attributes.ATTACK_DAMAGE) == strength, "Loading must not duplicate modifiers");
-            loaded.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(loaded);
         }
         helper.succeed();
     }
@@ -388,7 +404,7 @@ public final class FirstVicissitudeEntityTest {
         helper.assertTrue(afterHit.getList("DamageAdaptation", Tag.TAG_COMPOUND).getCompound(0).getInt("Hits") == 4,
                           "Real hurt must continue the remembered counter");
         attacker.discard();
-        boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+        org.brahypno.maledict.common.entity.BossUnload.unload(boss);
         helper.succeed();
     }
 
@@ -406,7 +422,7 @@ public final class FirstVicissitudeEntityTest {
         MinecraftForge.EVENT_BUS.post(new ProjectileImpactEvent(arrow, new EntityHitResult(boss, collision)));
         helper.assertTrue(boss.incomingHitWeight(boss.damageSources().arrow(arrow, null)) == 1.25F,
                           "Recorded head impact must take the head cap even when the arrow origin is elsewhere");
-        boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+        org.brahypno.maledict.common.entity.BossUnload.unload(boss);
         helper.succeed();
     }
 
@@ -439,7 +455,7 @@ public final class FirstVicissitudeEntityTest {
         player.setYRot(180);
         helper.assertTrue(boss.incomingHitWeight(boss.damageSources().playerAttack(player)) == 1.0F,
                           "The same attacker position looking away must fall back to body");
-        boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+        org.brahypno.maledict.common.entity.BossUnload.unload(boss);
         helper.succeed();
     }
 
@@ -470,7 +486,7 @@ public final class FirstVicissitudeEntityTest {
         normal.discard();
         above.discard();
         below.discard();
-        boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+        org.brahypno.maledict.common.entity.BossUnload.unload(boss);
         helper.succeed();
     }
 
@@ -496,7 +512,7 @@ public final class FirstVicissitudeEntityTest {
         }
         finally {
             restore.forEach((position, state) -> helper.getLevel().setBlockAndUpdate(position, state));
-            boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            org.brahypno.maledict.common.entity.BossUnload.unload(boss);
         }
         helper.succeed();
     }
@@ -550,6 +566,9 @@ public final class FirstVicissitudeEntityTest {
         boss.readAdditionalSaveData(setup);
         boss.setPos(helper.absolutePos(new BlockPos(1, 2, 1)).getCenter());
         helper.assertTrue(helper.getLevel().addFreshEntity(boss), "Registered boss must join the real level");
+        var removal = org.brahypno.changelib.protection.RemovalProtection.state(boss);
+        helper.assertTrue(removal != null && removal.grade() == org.brahypno.changelib.protection.RemovalProtection.Grade.R3_WORLD_STORAGE
+                          && boss.protectionPhase() == boss.getStage().ordinal(), "Missing R3 or mismatched encounter phase");
         helper.assertTrue(CombatProtection.state(boss) != null
                           && CombatProtection.state(boss).grade() == DamageStage.D4_CONSISTENCY_WRITE
                           && AiProtection.state(boss) != null,

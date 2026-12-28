@@ -64,12 +64,15 @@ class IncursusRiftGeometryTest {
     }
 
     @Test
-    void maskFramesSplitTheLifetimeEvenly() {
-        assertEquals(0, IncursusRiftGeometry.maskFrame(0.0F, 5));
-        assertEquals(0, IncursusRiftGeometry.maskFrame(0.19F, 5));
-        assertEquals(1, IncursusRiftGeometry.maskFrame(0.20F, 5));
-        assertEquals(4, IncursusRiftGeometry.maskFrame(0.99F, 5));
-        assertEquals(4, IncursusRiftGeometry.maskFrame(1.0F, 5), "the last frame must hold at the end");
+    void meleeBloomBorrowsOneTickFromTheRepeatedTailAtDefaultLifetime() {
+        assertEquals(0, IncursusRiftGeometry.meleeMaskFrame(0.19F));
+        assertEquals(1, IncursusRiftGeometry.meleeMaskFrame(0.20F));
+        assertEquals(1, IncursusRiftGeometry.meleeMaskFrame(5.79F / 12));
+        assertEquals(2, IncursusRiftGeometry.meleeMaskFrame(5.81F / 12));
+        assertEquals(2, IncursusRiftGeometry.meleeMaskFrame(8.19F / 12));
+        assertEquals(3, IncursusRiftGeometry.meleeMaskFrame(8.21F / 12));
+        assertEquals(4, IncursusRiftGeometry.meleeMaskFrame(0.80F));
+        assertEquals(4, IncursusRiftGeometry.meleeMaskFrame(1.0F));
     }
 
     @Test

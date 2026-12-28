@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 37109843,
+    "separation": 8,
+    "spacing": 12
+  },
+  "structures": [
+    {
+      "structure": "maledict:sunken_court",
+      "weight": 1
+    }
+  ]
+}

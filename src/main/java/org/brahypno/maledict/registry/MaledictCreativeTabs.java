@@ -6,6 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraftforge.fml.ModList;
+import org.brahypno.maledict.compat.irons.Transcendence;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import org.brahypno.maledict.Maledict;
@@ -54,6 +55,10 @@ public final class MaledictCreativeTabs {
 
     private static void displayMainItems(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
         output.accept(MaledictItems.LIGHTFALL_CODEX.get());
+        if (ModList.get().isLoaded("irons_spellbooks") && Transcendence.MODERN) {
+            output.accept(Transcendence.Upgrades.RUNE.get());
+            output.accept(Transcendence.Upgrades.ORB.get());
+        }
         output.accept(MaledictItems.ASHEN_SULFUR.get());
         for (var form : CrystalForm.values()) if (form != CrystalForm.SPECIMEN) output.accept(form.block());
         for (var source : CrystalPrototype.displayForms()) output.accept(source.item());
@@ -67,6 +72,18 @@ public final class MaledictCreativeTabs {
         output.accept(MaledictItems.GLOAM_ANTIMONY_CLUSTER.get());
         output.accept(MaledictItems.TAINTED_GLOAM_ANTIMONY_ORE.get());
         output.accept(MaledictItems.TWISTED_GLOAM_ANTIMONY_ORE.get());
+        output.accept(MaledictItems.TAINTED_FLESH_COPPER_ORE.get());
+        output.accept(MaledictItems.TWISTED_FLESH_COPPER_ORE.get());
+        output.accept(MaledictItems.RAW_FLESH_COPPER.get());
+        output.accept(MaledictItems.RAW_FLESH_COPPER_BLOCK.get());
+        output.accept(MaledictItems.FLESH_COPPER_INGOT.get());
+        output.accept(MaledictItems.FLESH_COPPER_BLOCK.get());
+        output.accept(MaledictItems.CUT_FLESH_COPPER.get());
+        output.accept(MaledictItems.CUT_FLESH_COPPER_SLAB.get());
+        output.accept(MaledictItems.CUT_FLESH_COPPER_STAIRS.get());
+        output.accept(MaledictItems.FLESH_COPPER_PILLAR.get());
+        output.accept(MaledictItems.FLESH_COPPER_GRATE.get());
+        output.accept(MaledictItems.FLESH_COPPER_BULB.get());
         output.accept(MaledictItems.TAINTED_MALIGNANT_LEAD_ORE.get());
         output.accept(MaledictItems.TWISTED_MALIGNANT_LEAD_ORE.get());
         output.accept(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get());
@@ -115,6 +132,7 @@ public final class MaledictCreativeTabs {
         output.accept(MaledictItems.INFERNAL_SPIRIT_ARROW.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY_SWORD.get());
         output.accept(MaledictItems.HOLLOW_SCEPTER.get());
+        output.accept(MaledictItems.OWNERLESS_CIRCLET.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY_PICKAXE.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY_AXE.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY_SHOVEL.get());

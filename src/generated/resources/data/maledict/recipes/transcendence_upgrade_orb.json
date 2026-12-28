@@ -1,0 +1,34 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:item_exists",
+          "item": "maledict:transcendence_upgrade_orb"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "category": "misc",
+        "key": {
+          "#": {
+            "item": "maledict:transcendence_rune"
+          },
+          "O": {
+            "item": "irons_spellbooks:upgrade_orb"
+          }
+        },
+        "pattern": [
+          "###",
+          "#O#",
+          "###"
+        ],
+        "result": {
+          "item": "maledict:transcendence_upgrade_orb"
+        },
+        "show_notification": true
+      }
+    }
+  ]
+}

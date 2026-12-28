@@ -328,6 +328,7 @@ public final class MaledictLanguage extends LanguageProvider {
         add("biome.maledict.blighted_salt_flats", "腐枯盐原", "Blighted Salt Flats");
         add("biome.maledict.blighted_snowfields", "腐枯雪原", "Blighted Snowfields");
         addItem(MaledictItems.HOLLOW_SCEPTER, "空冕权杖", "Hollow Scepter");
+        addItem(MaledictItems.OWNERLESS_CIRCLET, "无主的冠饰", "Ownerless Circlet");
         addItem(MaledictItems.VESTIGE_OF_MEANING, "失义残痕", "Vestige of Meaning");
         addItem(MaledictItems.HYLIC_MARROW, "凡性髓质", "Hylic Marrow");
         addItem(MaledictItems.ASHEN_SULFUR, "烬硫", "Ashen Sulfur");
@@ -455,6 +456,18 @@ public final class MaledictLanguage extends LanguageProvider {
             "散发微光；使用骨粉可在附近空地繁生。",
             "Gives off a faint light. Bone meal spreads it onto nearby empty ground.");
 
+        addBlock(MaledictBlocks.TAINTED_FLESH_COPPER_ORE, "污秽石绛缕铜矿石", "Tainted Crimsonthread Copper Ore");
+        addBlock(MaledictBlocks.TWISTED_FLESH_COPPER_ORE, "扭曲石绛缕铜矿石", "Twisted Crimsonthread Copper Ore");
+        addBlock(MaledictBlocks.FLESH_COPPER_BLOCK, "绛缕铜块", "Block of Crimsonthread Copper");
+        addBlock(MaledictBlocks.RAW_FLESH_COPPER_BLOCK, "粗绛缕铜块", "Block of Raw Crimsonthread Copper");
+        addBlock(MaledictBlocks.CUT_FLESH_COPPER, "切制绛缕铜", "Cut Crimsonthread Copper");
+        addBlock(MaledictBlocks.CUT_FLESH_COPPER_SLAB, "切制绛缕铜台阶", "Cut Crimsonthread Copper Slab");
+        addBlock(MaledictBlocks.CUT_FLESH_COPPER_STAIRS, "切制绛缕铜楼梯", "Cut Crimsonthread Copper Stairs");
+        addBlock(MaledictBlocks.FLESH_COPPER_PILLAR, "绛缕铜柱", "Crimsonthread Copper Pillar");
+        addBlock(MaledictBlocks.FLESH_COPPER_GRATE, "绛缕铜格栅", "Crimsonthread Copper Grate");
+        addBlock(MaledictBlocks.FLESH_COPPER_BULB, "绛缕铜灯", "Crimsonthread Copper Bulb");
+        addItem(MaledictItems.RAW_FLESH_COPPER, "粗绛缕铜", "Raw Crimsonthread Copper");
+        addItem(MaledictItems.FLESH_COPPER_INGOT, "绛缕铜锭", "Crimsonthread Copper Ingot");
         addBlock(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE, "污秽石恶念之铅矿石", "Tainted Malignant Lead Ore");
         addBlock(MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE, "扭曲石恶念之铅矿石", "Twisted Malignant Lead Ore");
         addItem(MaledictItems.MALIGNANT_LEAD_FRAGMENT, "恶念之铅碎片", "Malignant Lead Fragment");
@@ -465,6 +478,15 @@ public final class MaledictLanguage extends LanguageProvider {
             "此界无法安置你的归处。",
             "You cannot bind your return to this realm.");
 
+        add("advancements.maledict.court_notes.title", "无人加冕", "None to Crown");
+        add("advancements.maledict.court_notes.description", "获得《空冕残记》", "Obtain Notes from the Sunken Court");
+        add("book.maledict.realm.court", "空冕残记", "Notes from the Sunken Court");
+        add("book.maledict.realm.court.1",
+            "王座空置已久。\n\n他们仍在每日清晨列队，等待一个早已死去的人。",
+            "The throne has long stood empty.\n\nEach morning they still form ranks, waiting for a man long dead.");
+        add("book.maledict.realm.court.2",
+            "直到有一天，那顶冠冕自己走下了台阶。",
+            "Then one day, the crown came down the steps on its own.");
         add("advancements.maledict.station_notes.title", "井底留灯", "A Light Left Below");
         add("advancements.maledict.station_notes.description", "获得《井站残记》", "Obtain Well Station Notes");
         add("book.maledict.realm.station", "井站残记", "Well Station Notes");
@@ -1578,6 +1600,8 @@ public final class MaledictLanguage extends LanguageProvider {
     }
 
     private void addLumenfallMaterialsTranslations() {
+        add("item.maledict.transcendence_rune", "超验符文", "Transcendence Rune");
+        add("item.maledict.transcendence_upgrade_orb", "超验升级法球", "Transcendence Upgrade Orb");
         add("school.maledict.transcendence", "超验", "Transcendence");
         add("attribute.name.maledict.transcendence_spell_power", "超验法术强度", "Transcendence Spell Power");
         add("attribute.name.maledict.transcendence_magic_resist", "超验魔法抗性", "Transcendence Magic Resist");

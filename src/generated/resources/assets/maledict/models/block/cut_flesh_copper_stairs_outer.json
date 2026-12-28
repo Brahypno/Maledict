@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "maledict:block/cut_flesh_copper",
+    "side": "maledict:block/cut_flesh_copper",
+    "top": "maledict:block/cut_flesh_copper"
+  }
+}

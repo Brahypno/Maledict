@@ -28,12 +28,23 @@ import java.util.List;
 
 import static org.brahypno.maledict.network.ErosionPacket.Kind.*;
 
-public final class DissolutionSpell extends AbstractSpell {
+public abstract class DissolutionSpell extends AbstractSpell {
+    // Iron 3.4 discovers each spell's configuration via a public no-argument constructor.
+    @AutoSpellConfig
+    public static final class SomaticDiscord extends DissolutionSpell {
+        public SomaticDiscord() { super(false); }
+    }
+
+    @AutoSpellConfig
+    public static final class MaterialDissolution extends DissolutionSpell {
+        public MaterialDissolution() { super(true); }
+    }
+
     private final boolean area;
     private final ResourceLocation id;
     private final DefaultConfig config;
 
-    DissolutionSpell(boolean area) {
+    private DissolutionSpell(boolean area) {
         this.area = area;
         id = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, area ? "material_dissolution" : "somatic_discord");
         config = new DefaultConfig().setSchoolResource(Transcendence.ID).setMinRarity(SpellRarity.RARE)
@@ -58,12 +69,17 @@ public final class DissolutionSpell extends AbstractSpell {
     @Override public ResourceLocation getSpellResource() {return id;}
     @Override public DefaultConfig getDefaultConfig() {return config;}
     @Override public CastType getCastType() {return area ? CastType.LONG : CastType.INSTANT;}
+    @SuppressWarnings("removal") // 3.4 only accepts namespaced strings.
+    private static AnimationHolder animation(String path, boolean playOnce) {
+        var id = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, path);
+        return Transcendence.MODERN ? new AnimationHolder(id, playOnce, false) : new AnimationHolder(id.toString(), playOnce, false);
+    }
+
     @Override public AnimationHolder getCastStartAnimation() {
-        return new AnimationHolder(ResourceLocation.fromNamespaceAndPath(Maledict.MODID,
-                area ? "raise_seal" : "clasp"), !area, false);
+        return animation(area ? "raise_seal" : "clasp", !area);
     }
     @Override public AnimationHolder getCastFinishAnimation() {
-        return area ? new AnimationHolder(ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "slam_seal"), true, false) : AnimationHolder.pass();
+        return area ? animation("slam_seal", true) : AnimationHolder.pass();
     }
 
     private record Seal(Vec3 at) implements ICastData {

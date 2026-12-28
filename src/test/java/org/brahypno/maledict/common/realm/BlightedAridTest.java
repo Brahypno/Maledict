@@ -21,6 +21,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.Entity.RemovalReason;
+import net.minecraft.world.entity.LivingEntity;
+import org.brahypno.changelib.DamageHelper.DamageStage;
+import org.brahypno.changelib.HealthHelper.CombatProtection;
+import org.brahypno.changelib.HealthHelper.HealthLedgerProbe;
+import org.brahypno.maledict.common.item.weapon.incursus.IncursusBladeItem;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MobCategory;
@@ -33,6 +39,7 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import org.brahypno.maledict.common.entity.proliferant.Proliferant;
 import org.brahypno.maledict.common.entity.proliferant.Proliferation;
 import org.brahypno.maledict.registry.MaledictEntities;
+import org.brahypno.maledict.common.realm.court.CourtCache;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -203,6 +210,7 @@ public final class BlightedAridTest {
     }
 
     private static void verifySaltFlatsPopulation(GameTestHelper helper, ServerLevel realm, BlockPos pos) {
+        org.brahypno.maledict.common.realm.court.CourtChecks.verify(helper, realm, pos);
         var wastes = biomeSample(realm, BlightedRealm.WASTES);
         var snow = biomeSample(realm, BlightedRealm.SNOWFIELDS);
         var biomes = realm.registryAccess().registryOrThrow(Registries.BIOME);
@@ -502,6 +510,60 @@ public final class BlightedAridTest {
         }
         var target = combatTarget(realm);
         king.moveTo(pos, 0, 0);
+        helper.assertTrue(realm.addFreshEntity(king), "Join the realm before testing ledger damage");
+        // Only the world ledger can distinguish a detached instance from a deleted record.
+        var ledger = HealthLedgerProbe.ledger(realm);
+        try {
+            verifyCrownedCombat(helper, realm, pos, king, target);
+            var blade = new ItemStack(MaledictItems.INCURSUS_BLADE.get());
+            IncursusBladeItem.initializeStats(blade);
+            var bladeStats = blade.getTagElement(IncursusBladeItem.STATS_TAG);
+            for (var key : bladeStats.getAllKeys()) bladeStats.putDouble(key, 7);
+            king.invulnerableTime = 0;
+            float before = king.getHealth();
+            IncursusBladeItem.dealTieredDamage(blade, king, realm.damageSources().generic(), 200, true);
+            helper.assertTrue(before - king.getHealth() > 160, "Compensated higher tier penetrates D3");
+            king.discard();
+            king.setRemoved(RemovalReason.KILLED);
+            helper.assertTrue(king.isAlive() && realm.getEntity(king.getUUID()) == king
+                    && HealthLedgerProbe.hasStoredRecord(ledger, id, king.getUUID()),
+                    "Forced removal cannot discard a living crowned pool");
+        } finally {
+            king.remove(RemovalReason.UNLOADED_TO_CHUNK);
+            HealthLedgerProbe.forget(ledger, id, king.getUUID());
+        }
+
+        var original = MaledictEntities.HOLLOW_CROWNED.get().create(realm);
+        original.moveTo(pos, 0, 0);
+        var restored = MaledictEntities.HOLLOW_CROWNED.get().create(realm);
+        try {
+            helper.assertTrue(realm.addFreshEntity(original)
+                    && CombatProtection.state(original).grade() == DamageStage.D3_STORAGE_WRITE, "Crowned D3");
+            original.hurt(realm.damageSources().generic(), 1000);
+            var saved = original.saveWithoutId(new CompoundTag());
+            helper.assertTrue(original.getHealth() == 160 && !saved.contains("Health"), "Crowned half-health cap");
+            original.remove(RemovalReason.UNLOADED_TO_CHUNK);
+            helper.assertTrue(CombatProtection.state(original) == null
+                    && HealthLedgerProbe.find(ledger, id, original.getUUID()).committed() == 160, "Unload keeps pool");
+            restored.load(saved);
+            helper.assertTrue(realm.addFreshEntity(restored) && restored.getHealth() == 160, "Resume wounded");
+            restored.invulnerableTime = 0;
+            restored.hurt(realm.damageSources().generic(), 1000);
+            helper.assertTrue(restored.getHealth() == 0 && restored.isDeadOrDying(), "Second hit kills");
+            restored.remove(RemovalReason.KILLED);
+            original.getHealth();
+            restored.getHealth();
+            helper.assertTrue(!HealthLedgerProbe.hasStoredRecord(ledger, id, original.getUUID())
+                    && CombatProtection.state(restored) == null, "Death permanently deletes crowned pool");
+        } finally {
+            if (!original.isRemoved()) original.remove(RemovalReason.UNLOADED_TO_CHUNK);
+            if (!restored.isRemoved()) restored.remove(RemovalReason.UNLOADED_TO_CHUNK);
+            HealthLedgerProbe.forget(ledger, id, original.getUUID());
+        }
+    }
+
+    private static void verifyCrownedCombat(GameTestHelper helper, ServerLevel realm, BlockPos pos,
+                                            HollowCrowned king, LivingEntity target) {
         target.moveTo(pos.south(3), 0, 0);
         king.setTarget(target);
         king.customServerAiStep();
@@ -519,11 +581,12 @@ public final class BlightedAridTest {
         for (int i = 0; i < 28; i++) king.customServerAiStep();
         king.heal(20);
         king.invulnerableTime = 0;
-        king.hurt(realm.damageSources().genericKill(), 39);
+        // These manual AI steps share a world tick. Only the excess above 60 counts.
+        king.hurt(realm.damageSources().genericKill(), 99);
         king.customServerAiStep();
         helper.assertTrue(king.phase() == 0, "10 carried over plus 39 stays below threshold");
         king.invulnerableTime = 0;
-        king.hurt(realm.damageSources().genericKill(), 1);
+        king.hurt(realm.damageSources().genericKill(), 100);
         king.customServerAiStep();
         helper.assertTrue(king.move() == HollowCrowned.Move.RESONATE, "Healing preserves the remainder");
     }
@@ -720,6 +783,7 @@ public final class BlightedAridTest {
             verifyNotes(helper, realm, brick.above(), reader, other, "dig", BlightedRemnantFeature.DIG_LOOT);
             verifyNotes(helper, realm, brick.above(), reader, other, "rite", BlightedRemnantFeature.RITE_LOOT);
             verifyNotes(helper, realm, brick.above(), reader, other, "station", AbandonedWellStationFeature.LOOT);
+            verifyNotes(helper, realm, brick.above(), reader, other, "court", CourtCache.OFFERING.loot);
         } finally {
             realm.setBlock(brick.above(), Blocks.AIR.defaultBlockState(), 2);
             realm.setBlock(neighbor, Blocks.AIR.defaultBlockState(), 2);

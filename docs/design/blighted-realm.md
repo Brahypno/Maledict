@@ -213,6 +213,8 @@
 
 ## 沉辉铋（深层矿）
 
+沉辉铋锭的青蓝、紫粉色虹彩从顶面延伸到下沿，近端棱角带有一点白色高光。
+
 新增 `lumenfall_bismuth_ore`（沉辉铋矿）、`lumenfall_bismuth_block`（沉辉铋块）与
 `lumenfall_bismuth_ingot`（沉辉铋锭）。矿石只生成在腐枯界的扭曲石深层，沿用远古残骸的密度与暴露规则：
 

@@ -97,6 +97,7 @@ public final class MaledictItemModels extends ItemModelProvider {
                 .base(scepter)
                 .perspective(ItemDisplayContext.GUI, scepterIcon);
         basicItem(MaledictItems.VESTIGE_OF_MEANING.get());
+        basicItem(MaledictItems.OWNERLESS_CIRCLET.get());
         basicItem(MaledictItems.BLIGHTED_STAR.get());
         registerLightFragmentModel();
         // Match template_skull's scale and placement. The static model includes the renderer's 180-degree turn.
@@ -111,6 +112,8 @@ public final class MaledictItemModels extends ItemModelProvider {
                 .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND).rotation(0, 180, 0).scale(1).end()
                 .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND).rotation(0, 180, 0).scale(1).end()
                 .end();
+        basicItem(MaledictItems.RAW_FLESH_COPPER.get());
+        basicItem(MaledictItems.FLESH_COPPER_INGOT.get());
         basicItem(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get());
         basicItem(MaledictItems.BONE_SPIKE.get());
         basicItem(MaledictItems.BONE_ARROW.get());
@@ -131,6 +134,13 @@ public final class MaledictItemModels extends ItemModelProvider {
         basicItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get());
         for (String name : new String[]{"scroll_transcendence", "affinity_ring_transcendence"})
             withExistingParent(name, mcLoc("item/generated")).texture("layer0", modLoc("item/" + name));
+        withExistingParent("transcendence_rune", mcLoc("item/generated"))
+                .texture("layer0", "irons_spellbooks:item/blank_rune")
+                .texture("layer1", modLoc("item/transcendence_rune"));
+        withExistingParent("transcendence_upgrade_orb", mcLoc("item/generated"))
+                .texture("layer0", "irons_spellbooks:item/upgrade_orb_base")
+                .texture("layer1", "irons_spellbooks:item/upgrade_orb_swirl")
+                .texture("layer2", modLoc("item/transcendence_upgrade_orb"));
         basicItem(MaledictItems.REFRACTED_LEAD_BISMUTH_EUTECTIC.get());
         basicItem(MaledictItems.GENESIS_OF_MICROCONSCIOUSNESS.get());
 

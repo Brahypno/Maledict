@@ -29,6 +29,11 @@ import org.brahypno.maledict.common.erosion.Erosion;
 import java.util.*;
 
 public final class Denial {
+    // Keep the domain usable without resolving Iron 3.15's IMagicSummon.
+    interface BoundAlly {
+        Entity getSummoner();
+    }
+
     private static final UUID PENALTY = UUID.fromString("fc70d282-a76e-4ee8-a2ce-32b29b6f895d");
     private static final Map<UUID, Field> FIELDS = new HashMap<>();
     private static final Set<Entity> FROZEN = new HashSet<>();
@@ -175,7 +180,7 @@ public final class Denial {
             var targets = new ArrayList<Mob>();
             var shots = new ArrayList<Projectile>();
             for (var e : world.getEntities(f.owner, new AABB(f.center, f.center).inflate(f.radius), f::contains)) {
-                if (e instanceof Mob m && m instanceof FleshSummon summon && summon.getSummoner() == f.owner) {
+                if (e instanceof Mob m && m instanceof BoundAlly summon && summon.getSummoner() == f.owner) {
                     HASTED.add(m);
                 } else if (e instanceof Mob m && f.enemy(m)) {
                     targets.add(m);
@@ -191,7 +196,7 @@ public final class Denial {
             Erosion.domain(f.owner, targets);
             if (left % 10 == 0) {
                 for (var summon : List.copyOf(HASTED)) {
-                    if (((FleshSummon)summon).getSummoner() != f.owner) continue;
+                    if (((BoundAlly)summon).getSummoner() != f.owner) continue;
                     for (var shot : shots) {
                         if (!shot.isRemoved() && summon.distanceToSqr(shot) < 9 && summon.hasLineOfSight(shot)) {
                             summon.swing(net.minecraft.world.InteractionHand.MAIN_HAND);

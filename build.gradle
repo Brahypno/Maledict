@@ -95,6 +95,16 @@ minecraft {
         }
 
         client {
+            if (project.hasProperty('crownStudy') || project.hasProperty('crownTour')) {
+                if (project.hasProperty('crownStudy')) {
+                    sourceSets.main.java.srcDir('tools/crown-preview/java')
+                }
+                workingDirectory project.file('build/crown-run')
+                args '--width', '1600', '--height', '900'
+                if (project.file('build/crown-run/saves/NaturalCourt/level.dat').exists()) {
+                    args '--quickPlaySingleplayer', 'NaturalCourt'
+                }
+            }
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             property 'forge.enabledGameTestNamespaces', mod_id
         }
@@ -130,7 +140,7 @@ minecraft {
 
             // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
             args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/'),
-                    '--existing-mod', 'malum'
+                    '--existing-mod', 'malum', '--existing-mod', 'irons_spellbooks'
         }
     }
 }
@@ -242,8 +252,11 @@ dependencies {
     implementation fg.deobf("curse.maven:malum-484064:6646111")
     def irons = "curse.maven:irons-spells-n-spellbooks-855414:7402504"
     compileOnly fg.deobf(irons)
-    if (providers.gradleProperty('withIrons').isPresent()) {
-        runtimeOnly fg.deobf(irons)
+    if (providers.gradleProperty('withIrons').isPresent() || gradle.startParameter.taskNames.any { it.tokenize(':').last() == 'runData' }) {
+        // Keep compilation on the current API, select the minimum supported runtime with -PwithIrons=legacy.
+        def legacy = providers.gradleProperty('withIrons').getOrElse('') == 'legacy'
+        runtimeOnly fg.deobf(legacy ? "maven.modrinth:irons-spells-n-spellbooks:9dM8iFPD" : irons)
+        if (legacy) runtimeOnly fg.deobf("curse.maven:caelus-308989:5281700")
         runtimeOnly fg.deobf("curse.maven:geckolib-388172:7025129")
         runtimeOnly fg.deobf("curse.maven:playeranimator-658587:4587214")
     }

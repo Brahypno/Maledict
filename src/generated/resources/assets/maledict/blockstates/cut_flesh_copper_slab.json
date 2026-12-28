@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "maledict:block/cut_flesh_copper_slab"
+    },
+    "type=double": {
+      "model": "maledict:block/cut_flesh_copper"
+    },
+    "type=top": {
+      "model": "maledict:block/cut_flesh_copper_slab_top"
+    }
+  }
+}

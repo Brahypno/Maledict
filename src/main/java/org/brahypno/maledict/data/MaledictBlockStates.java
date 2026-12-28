@@ -5,9 +5,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.client.model.generators.BlockModelBuilder;
 import net.minecraftforge.client.model.generators.BlockStateProvider;
 import net.minecraftforge.client.model.generators.ConfiguredModel;
+import net.minecraftforge.client.model.generators.ModelBuilder.FaceRotation;
 import net.minecraftforge.client.model.generators.ModelFile;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -48,8 +50,12 @@ public final class MaledictBlockStates extends BlockStateProvider {
                                                                                  ResourceLocation.fromNamespaceAndPath("malum",
                                                                                                                        "block/arcane_rock/tainted/runic_tainted_rock_bricks"),
                                                                                  mcLoc("block/end_stone_bricks"), mcLoc("block/crying_obsidian")));
-        leadOre(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(), "tainted/tainted_rock");
-        leadOre(MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get(), "twisted/twisted_rock");
+        layeredOre(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(), "tainted/tainted_rock", "malignant_lead");
+        layeredOre(MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get(), "twisted/twisted_rock", "malignant_lead");
+        layeredOre(MaledictBlocks.TAINTED_FLESH_COPPER_ORE.get(), "tainted/tainted_rock", "tainted_flesh_copper");
+        layeredOre(MaledictBlocks.TWISTED_FLESH_COPPER_ORE.get(), "twisted/twisted_rock", "twisted_flesh_copper");
+        fleshCopperBlock();
+        fleshCopperBuildingBlocks();
         simpleBlockWithItem(MaledictBlocks.LUMENFALL_BISMUTH_ORE.get(),
                             cubeAll(MaledictBlocks.LUMENFALL_BISMUTH_ORE.get()));
         simpleBlockWithItem(MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get(),
@@ -278,13 +284,53 @@ public final class MaledictBlockStates extends BlockStateProvider {
         simpleBlockItem(block, model);
     }
 
-    private void leadOre(Block block, String host) {
+    private void fleshCopperBuildingBlocks() {
+        Block raw = MaledictBlocks.RAW_FLESH_COPPER_BLOCK.get();
+        simpleBlockWithItem(raw, cubeAll(raw));
+        Block cut = MaledictBlocks.CUT_FLESH_COPPER.get();
+        simpleBlockWithItem(cut, cubeAll(cut));
+        var slab = MaledictBlocks.CUT_FLESH_COPPER_SLAB.get();
+        slabBlock(slab, blockTexture(cut), blockTexture(cut));
+        simpleBlockItem(slab, models().getExistingFile(blockTexture(slab)));
+        var stairs = MaledictBlocks.CUT_FLESH_COPPER_STAIRS.get();
+        stairsBlock(stairs, blockTexture(cut));
+        simpleBlockItem(stairs, models().getExistingFile(blockTexture(stairs)));
+        var pillar = MaledictBlocks.FLESH_COPPER_PILLAR.get();
+        axisBlock(pillar);
+        simpleBlockItem(pillar, models().getExistingFile(blockTexture(pillar)));
+        Block grate = MaledictBlocks.FLESH_COPPER_GRATE.get();
+        simpleBlockWithItem(grate, models().cubeAll("flesh_copper_grate", blockTexture(grate)).renderType("cutout"));
+        Block bulb = MaledictBlocks.FLESH_COPPER_BULB.get();
+        ModelFile off = cubeAll(bulb);
+        ModelFile lit = models().cubeAll("flesh_copper_bulb_lit", modLoc("block/flesh_copper_bulb_lit"));
+        var variants = getVariantBuilder(bulb);
+        variants.partialState().with(BlockStateProperties.LIT, false).setModels(new ConfiguredModel(off));
+        variants.partialState().with(BlockStateProperties.LIT, true).setModels(new ConfiguredModel(lit));
+        simpleBlockItem(bulb, off);
+    }
+
+    private void fleshCopperBlock() {
+        Block block = MaledictBlocks.FLESH_COPPER_BLOCK.get();
+        var model = models().withExistingParent("flesh_copper_block", mcLoc("block/block"))
+                .texture("all", blockTexture(block)).texture("particle", "#all");
+        // The texture's bottom-right corner meets at the upper NE and lower SW vertices.
+        model.element().from(0, 0, 0).to(16, 16, 16)
+                .allFaces((dir, face) -> face.texture("#all").cullface(dir).rotation(switch (dir) {
+                    case UP, EAST -> FaceRotation.COUNTERCLOCKWISE_90;
+                    case NORTH, DOWN -> FaceRotation.UPSIDE_DOWN;
+                    case SOUTH -> FaceRotation.CLOCKWISE_90;
+                    case WEST -> FaceRotation.ZERO;
+                })).end();
+        simpleBlockWithItem(block, model);
+    }
+
+    private void layeredOre(Block block, String host, String metal) {
         var model = models().getBuilder(ForgeRegistries.BLOCKS.getKey(block).getPath())
                             .parent(new ModelFile.UncheckedModelFile(mcLoc("block/block")))
                             .renderType("cutout_mipped")
                             .texture("particle", ResourceLocation.fromNamespaceAndPath("malum", "block/arcane_rock/" + host))
                             .texture("host", ResourceLocation.fromNamespaceAndPath("malum", "block/arcane_rock/" + host))
-                            .texture("ore", modLoc("block/malignant_lead_ore_overlay"));
+                            .texture("ore", modLoc("block/" + metal + "_ore_overlay"));
         model.element().from(0, 0, 0).to(16, 16, 16)
              .allFaces((direction, face) -> face.texture("#host").cullface(direction)).end();
         model.element().from(0, 0, 0).to(16, 16, 16)

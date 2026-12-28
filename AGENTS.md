@@ -1,8 +1,10 @@
 # Repository Instructions
 
-- Keep this file short. Add a reminder only for a recurring or demonstrated failure. Put feature details in `docs/mechanics/` and verification notes in `docs/design/`.
+- Keep this file short. Add a reminder only for a recurring or demonstrated failure. Put feature details in
+  `docs/mechanics/` and verification notes in `docs/design/`.
 - Read the relevant mechanics page first. Update it with player-visible changes. Code is the source of truth.
-- For ambiguous mechanics, confirm a concrete sequence of state changes before coding, then cover it with a regression test.
+- For ambiguous mechanics, confirm a concrete sequence of state changes before coding, then cover it with a regression
+  test.
 
 ## Development
 
@@ -11,14 +13,20 @@
 - Prefer overrides, Forge events and public hooks. Document the missing capability before adding a mixin.
 - Cap GameTests at 60 and JUnit cases at 50. Replace lower-value cases at the limit. Never hide cases.
 - Use a fresh, isolated GameTest world per run. Prevent outside interference, remove fixtures and restore changes.
-- Show each player-facing change in game, including applicable interactions, states and drops. Identify fixtures and unverified behavior.
-- For 16×16 weapon icons, check the reference before drawing and the candidate before installation. Follow `tools/pixel-art-check/README.md`.
-- Write Malum codex pages in Chinese first, spacing every 13 visible characters including punctuation. Translate, then run `node tools/lang-layout/check-lang-layout.mjs`. On overflow, split both languages across matching pages without cutting text.
+- Show each player-facing change in game, including applicable interactions, states and drops. Identify fixtures and
+  unverified behavior.
+- For 16×16 weapon icons, check the reference before drawing and the candidate before installation. Follow
+  `tools/pixel-art-check/README.md`.
+- Write Malum codex pages in Chinese first, spacing every 15 visible characters including punctuation. Translate, then
+  run `node tools/lang-layout/check-lang-layout.mjs`. On overflow, split both languages across matching pages without
+  cutting text.
+- When adding text, consider if its necessary to add such. If not, we decide not to add it.
 
 ## Forge pitfalls
 
 - Cancelled events skip default listeners at every priority. Use `receiveCanceled = true` when observing cancellations.
-- A `RegistryObject` resolves only after its registry event. In this Forge version attributes register before mob effects.
+- A `RegistryObject` resolves only after its registry event. In this Forge version attributes register before mob
+  effects.
 
 ## DeepSeek 专用（其他代理跳过）
 
