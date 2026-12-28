@@ -101,6 +101,7 @@ public final class MaledictBlockTags extends BlockTagsProvider {
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(fleshCopper);
         tag(BlockTags.NEEDS_STONE_TOOL).add(fleshCopper);
         tag(Tags.Blocks.ORES).add(MaledictBlocks.TAINTED_FLESH_COPPER_ORE.get(), MaledictBlocks.TWISTED_FLESH_COPPER_ORE.get());
+        tag(Tags.Blocks.ORE_RATES_DENSE).add(MaledictBlocks.TAINTED_FLESH_COPPER_ORE.get(), MaledictBlocks.TWISTED_FLESH_COPPER_ORE.get());
         tag(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("forge", "ores/flesh_copper")))
                 .add(MaledictBlocks.TAINTED_FLESH_COPPER_ORE.get(), MaledictBlocks.TWISTED_FLESH_COPPER_ORE.get());
         tag(BlockTags.SLABS).add(MaledictBlocks.CUT_FLESH_COPPER_SLAB.get());

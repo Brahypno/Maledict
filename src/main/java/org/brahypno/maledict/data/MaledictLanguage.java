@@ -564,6 +564,7 @@ public final class MaledictLanguage extends LanguageProvider {
         addBlock(MaledictBlocks.BLIGHTED_WITHER_SKULL, "腐枯凋灵头颅", "Blighted Wither Skull");
         addItem(MaledictItems.BLIGHTED_STAR, "腐枯之星", "Blighted Star");
         addItem(MaledictItems.LIGHT_FRAGMENT, "光的残片", "Fragment of Light");
+        add("entity.maledict.flesh_copper_golem", "绛缕铜傀儡", "Crimsonthread Copper Golem");
         add("entity.maledict.weeping_wither", "腐枯凋灵", "Weeping Wither");
         add("entity.maledict.weeping_wither_skull", "腐枯凋灵之首", "Weeping Wither Skull");
         add("entity.maledict.weeping_wither_skeleton", "腐枯凋灵骷髅", "Weeping Wither Skeleton");

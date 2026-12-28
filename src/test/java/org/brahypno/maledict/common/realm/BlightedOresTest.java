@@ -7,10 +7,14 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.placement.OrePlacements;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
@@ -21,6 +25,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
@@ -30,10 +35,13 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.Tags;
+import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import org.brahypno.maledict.common.MaledictTags;
+import org.brahypno.maledict.common.entity.FleshCopperGolem;
+import org.brahypno.maledict.test.GameTestScene;
 import org.brahypno.maledict.data.MaledictWorldgen;
 import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictItems;
@@ -53,7 +61,109 @@ public final class BlightedOresTest {
         verifyCopperBulb(helper);
         verifyCopperStonecutting(helper);
         verifyBismuthOre(helper);
-        helper.succeed();
+        verifyCopperGolem(helper);
+    }
+
+    private static void verifyCopperGolem(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var scene = new GameTestScene(helper);
+        var pos = helper.absolutePos(new BlockPos(1, 2, 1)).above(32);
+        scene.platform(pos, 3, 2, 1, 4);
+        scene.setBlock(pos, MaledictBlocks.FLESH_COPPER_BLOCK.get().defaultBlockState());
+        scene.setBlock(pos.above(), Blocks.CARVED_PUMPKIN.defaultBlockState());
+        helper.runAfterDelay(3, () -> {
+            var golems = level.getEntitiesOfClass(FleshCopperGolem.class, new AABB(pos));
+            golems.forEach(scene::track);
+            helper.assertTrue(golems.size() == 1 && level.isEmptyBlock(pos) && level.isEmptyBlock(pos.above()),
+                    "Pumpkin and copper become one golem");
+            var golem = golems.get(0);
+            var player = helper.makeMockPlayer();
+            var hand = InteractionHand.MAIN_HAND;
+            var ingot = MaledictItems.FLESH_COPPER_INGOT.get();
+            player.getAbilities().instabuild = false;
+            player.setItemInHand(hand, new ItemStack(ingot, 4));
+            golem.setHealth(13);
+            golem.interact(player, hand);
+            helper.assertTrue(golem.getHealth() == 18 && golem.getMainHandItem().isEmpty()
+                    && player.getMainHandItem().getCount() == 3, "Repair before transfer");
+            golem.interact(player, hand);
+            helper.assertTrue(golem.getHealth() == 20 && golem.getMainHandItem().isEmpty()
+                    && player.getMainHandItem().getCount() == 2, "Last repair keeps surplus ingots");
+            golem.interact(player, hand);
+            helper.assertTrue(golem.getMainHandItem().is(ingot) && golem.getMainHandItem().getCount() == 2
+                    && player.getMainHandItem().isEmpty(), "Only the next click hands over the stack");
+            golem.interact(player, hand);
+            player.setItemInHand(hand, new ItemStack(Items.DIAMOND_SWORD));
+            golem.interact(player, hand);
+            helper.assertTrue(!golem.isPatrolling() && player.getMainHandItem().isEmpty(), "Starts stationary");
+            golem.setHealth(15);
+            player.setItemInHand(hand, new ItemStack(ingot, 4));
+            golem.interact(player, hand);
+            helper.assertTrue(golem.getHealth() == 20 && golem.getMainHandItem().is(Items.DIAMOND_SWORD)
+                    && player.getMainHandItem().getCount() == 3, "Repair while armed keeps the sword");
+            golem.interact(player, hand);
+            golem.setHealth(15);
+            player.setShiftKeyDown(true);
+            golem.interact(player, hand);
+            helper.assertTrue(golem.isPatrolling() && golem.getHealth() == 15 && golem.getMainHandItem().is(Items.DIAMOND_SWORD)
+                    && player.getMainHandItem().getCount() == 3, "Patrol keeps both hands intact");
+            golem.interact(player, hand);
+            player.setShiftKeyDown(false);
+            helper.assertTrue(!golem.isPatrolling(), "Shift again stops patrol");
+            golem.swing(hand);
+            helper.runAfterDelay(3, () -> helper.assertTrue(golem.getAttackAnim(1) > 0,
+                    "Swing advances the arm and attack flash"));
+
+            var cage = pos.west(2);
+            var spawner = new SpawnerBlockEntity(cage, Blocks.SPAWNER.defaultBlockState()).getSpawner();
+            var data = spawner.save(new CompoundTag());
+            data.putShort("RequiredPlayerRange", (short) 1);
+            spawner.load(level, cage, data);
+            spawner.serverTick(level, cage);
+            helper.assertTrue(spawner.save(new CompoundTag()).getShort("Delay") == 20, "Outside cage range");
+            data.putShort("RequiredPlayerRange", (short) 3);
+            spawner.load(level, cage, data);
+            spawner.serverTick(level, cage);
+            helper.assertTrue(spawner.save(new CompoundTag()).getShort("Delay") == 19, "Golem activates cage");
+
+            var blaze = EntityType.BLAZE.create(level);
+            // Fix the 0-1 rod roll, leaving the vanilla killed_by_player condition intact.
+            var tag = blaze.saveWithoutId(new CompoundTag());
+            tag.putString("DeathLootTable", EntityType.BLAZE.getDefaultLootTable().toString());
+            tag.putLong("DeathLootTableSeed", 1L);
+            blaze.load(tag);
+            blaze.setNoAi(true);
+            blaze.setHealth(6);
+            blaze.moveTo(pos.east(2), 0, 0);
+            helper.assertTrue(scene.spawn(blaze), "Spawn combat fixture");
+            helper.runAfterDelay(22, () -> {
+                var area = new AABB(pos.east(2)).inflate(2);
+                var loot = level.getEntitiesOfClass(ItemEntity.class, area);
+                var experience = level.getEntitiesOfClass(ExperienceOrb.class, area);
+                loot.forEach(scene::track);
+                experience.forEach(scene::track);
+                helper.assertTrue(blaze.getLastHurtByMob() instanceof FakePlayer && blaze.isDeadOrDying()
+                        && golem.getMainHandItem().getDamageValue() == 1, "One charged fake player sword strike");
+                helper.assertTrue(loot.stream().anyMatch(drop -> drop.getItem().is(Items.BLAZE_ROD))
+                        && !experience.isEmpty(), "Player-only blaze rod and experience drop");
+                loot.forEach(ItemEntity::discard);
+                player.setItemInHand(hand, ItemStack.EMPTY);
+                golem.interact(player, hand);
+                helper.assertTrue(player.getMainHandItem().getDamageValue() == 1 && golem.getMainHandItem().isEmpty(),
+                        "Empty hand retrieves the used sword");
+                player.setItemInHand(hand, new ItemStack(Items.STICK, 3));
+                golem.interact(player, hand);
+                golem.hurt(level.damageSources().generic(), 100);
+                var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1));
+                drops.forEach(scene::track);
+                helper.assertTrue(drops.size() == 3
+                        && drops.stream().anyMatch(i -> i.getItem().is(Items.STICK) && i.getItem().getCount() == 3)
+                        && drops.stream().anyMatch(i -> i.getItem().is(Items.CARVED_PUMPKIN))
+                        && drops.stream().anyMatch(i -> i.getItem().is(MaledictItems.FLESH_COPPER_BLOCK.get())),
+                        "Death drops materials and the full held stack once");
+                helper.succeed();
+            });
+        });
     }
 
     private static void verifySulfur(GameTestHelper helper) {
@@ -167,6 +277,8 @@ public final class BlightedOresTest {
         var pos = helper.absolutePos(BlockPos.ZERO);
         for (var ore : List.of(MaledictBlocks.TAINTED_FLESH_COPPER_ORE.get(), MaledictBlocks.TWISTED_FLESH_COPPER_ORE.get())) {
             var state = ore.defaultBlockState();
+            helper.assertTrue(state.is(Tags.Blocks.ORE_RATES_DENSE) && new ItemStack(ore).is(Tags.Items.ORE_RATES_DENSE),
+                    "Both ore blocks and their items have the dense ore rate");
             helper.assertTrue(stone.isCorrectToolForDrops(state) && !new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(state)
                             && state.is(MaledictTags.BLIGHTED_REALM_ORES) && !state.is(Tags.Blocks.ORES_COPPER),
                     "Flesh copper requires stone and stays separate from ordinary copper");

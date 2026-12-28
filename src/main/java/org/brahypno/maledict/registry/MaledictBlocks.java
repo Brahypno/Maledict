@@ -1,5 +1,6 @@
 package org.brahypno.maledict.registry;
 
+import org.brahypno.maledict.common.block.FleshCopperBlock;
 import com.sammy.malum.common.block.curiosities.obelisk.ObeliskComponentBlock;
 import com.sammy.malum.registry.common.block.MalumBlockProperties;
 import org.brahypno.maledict.common.block.UmbralSpiritedGlassBlock;
@@ -155,7 +156,7 @@ public final class MaledictBlocks {
                     .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 15 : 0)
                     .isRedstoneConductor((state, level, pos) -> false)));
     public static final RegistryObject<Block> FLESH_COPPER_BLOCK = BLOCKS.register("flesh_copper_block",
-            () -> new Block(BlockBehaviour.Properties.copy(Blocks.COPPER_BLOCK)));
+            () -> new FleshCopperBlock(BlockBehaviour.Properties.copy(Blocks.COPPER_BLOCK)));
 
     public static final RegistryObject<Block> TAINTED_MALIGNANT_LEAD_ORE = BLOCKS.register("tainted_malignant_lead_ore",
                                                                                            () -> new Block(BlockBehaviour.Properties.copy(Blocks.GOLD_ORE)));

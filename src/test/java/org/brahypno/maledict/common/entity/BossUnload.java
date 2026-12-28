@@ -2,7 +2,7 @@ package org.brahypno.maledict.common.entity;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.entity.EntityAccess;
-import org.brahypno.changelib.mixin.RemovalInternals.LevelAccess;
+import org.brahypno.changelib.mixin.accessor.LevelAccess;
 
 /** Exercise the real manager callback, including release of the old ledger binding. */
 public final class BossUnload {

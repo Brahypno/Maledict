@@ -8,6 +8,7 @@
     "BanquetChannelMixin",
     "BanquetCancelMixin",
     "BanquetSpellMixin",
+    "BaseSpawnerMixin",
     "BeaconHealthMixin",
     "BeaconDurationMixin",
     "BeaconItemAgeMixin",

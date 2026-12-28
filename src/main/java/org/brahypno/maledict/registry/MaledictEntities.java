@@ -1,5 +1,6 @@
 package org.brahypno.maledict.registry;
 
+import org.brahypno.maledict.common.entity.FleshCopperGolem;
 import org.brahypno.maledict.common.entity.congregate.Congregate;
 import org.brahypno.maledict.common.entity.remnant.HollowCrowned;
 import org.brahypno.maledict.common.realm.court.CourtSpawns;
@@ -49,6 +50,11 @@ import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowEntity;
 public final class MaledictEntities {
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
             DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, Maledict.MODID);
+
+    public static final RegistryObject<EntityType<FleshCopperGolem>> FLESH_COPPER_GOLEM =
+            ENTITY_TYPES.register("flesh_copper_golem", () -> EntityType.Builder
+                    .of(FleshCopperGolem::new, MobCategory.MISC)
+                    .sized(0.65F, 1.45F).clientTrackingRange(10).build("flesh_copper_golem"));
 
     public static final RegistryObject<EntityType<WeepingWitherEntity>> WEEPING_WITHER =
             ENTITY_TYPES.register("weeping_wither", () -> EntityType.Builder
@@ -241,6 +247,7 @@ public final class MaledictEntities {
 
     @SubscribeEvent
     public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(FLESH_COPPER_GOLEM.get(), FleshCopperGolem.attributes().build());
         event.put(WEEPING_WITHER.get(), WeepingWitherEntity.createAttributes().build());
         event.put(WEEPING_WITHER_SKELETON.get(), WeepingWitherSkeletonEntity.createAttributes().build());
         event.put(SOUL_ECHO.get(), SoulEchoEntity.createLivingAttributes().build());

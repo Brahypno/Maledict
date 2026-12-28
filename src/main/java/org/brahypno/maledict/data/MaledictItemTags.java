@@ -174,6 +174,7 @@ public final class MaledictItemTags extends ItemTagsProvider {
         tag(Tags.Items.ARMORS_BOOTS).add(MaledictItems.AUFHEBEN_LIGHTWARD_BOOTS.get());
 
         tag(Tags.Items.ORES).add(MaledictItems.TAINTED_FLESH_COPPER_ORE.get(), MaledictItems.TWISTED_FLESH_COPPER_ORE.get());
+        tag(Tags.Items.ORE_RATES_DENSE).add(MaledictItems.TAINTED_FLESH_COPPER_ORE.get(), MaledictItems.TWISTED_FLESH_COPPER_ORE.get());
         tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "ores/flesh_copper")))
                 .add(MaledictItems.TAINTED_FLESH_COPPER_ORE.get(), MaledictItems.TWISTED_FLESH_COPPER_ORE.get());
         tag(ItemTags.SLABS).add(MaledictItems.CUT_FLESH_COPPER_SLAB.get());
