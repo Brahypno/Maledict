@@ -17,14 +17,14 @@
   unverified behavior.
 - For 16×16 weapon icons, check the reference before drawing and the candidate before installation. Follow
   `tools/pixel-art-check/README.md`.
-- Write Malum codex pages in Chinese first, spacing every 15 visible characters including punctuation. Translate, then
+- Write Malum codex pages in Chinese first, spacing every 13 visible characters including punctuation. Translate, then
   run `node tools/lang-layout/check-lang-layout.mjs`. On overflow, split both languages across matching pages without
   cutting text.
-- When adding text, consider if its necessary to add such. If not, we decide not to add it.
+- When adding text, consider if its necessary to add such. If not, MUST not to add it.
 
 ## Forge pitfalls
 
-- Cancelled events skip default listeners at every priority. Use `receiveCanceled = true` when observing cancellations.
+- Canceled events skip default listeners at every priority. Use `receiveCanceled = true` when observing cancellations.
 - A `RegistryObject` resolves only after its registry event. In this Forge version attributes register before mob
   effects.
 
