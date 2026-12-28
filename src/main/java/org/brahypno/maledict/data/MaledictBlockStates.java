@@ -14,6 +14,8 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.entity.wither.BlightedWitherSkullBlock;
 import org.brahypno.maledict.common.realm.CrystalFormBlock;
+import org.brahypno.maledict.common.realm.CrystalFire;
+import org.brahypno.maledict.common.realm.CrystalForm;
 import org.brahypno.maledict.registry.MaledictBlocks;
 
 import java.util.HashMap;
@@ -65,9 +67,7 @@ public final class MaledictBlockStates extends BlockStateProvider {
         }
         simpleBlockWithItem(MaledictBlocks.AMALGAM.get(), amalgam);
         simpleBlockWithItem(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get(), cubeAll(MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get()));
-        crystalCluster();
-        crystalForm(MaledictBlocks.CRYSTALLIZED_SLIME.get(), MaledictBlocks.TORCHLIT_CRYSTALLIZED_SLIME.get());
-        crystalForm(MaledictBlocks.CRYSTALLIZED_FOX.get(), MaledictBlocks.TORCHLIT_CRYSTALLIZED_FOX.get());
+        for (var form : CrystalForm.values()) crystalForm(form);
         var log = MaledictBlocks.CRYSTALLIZED_LOG.get();
         axisBlock(log, modLoc("block/crystallized_log"), modLoc("block/crystallized_log_top"));
         simpleBlockItem(log, models().getExistingFile(modLoc("block/crystallized_log")));
@@ -136,35 +136,45 @@ public final class MaledictBlockStates extends BlockStateProvider {
         });
     }
 
-    private void crystalCluster() {
-        String name = "hollow_crystal";
-        var dark = models().cross(name, modLoc("block/" + name)).renderType("cutout");
-        var bright = models().cross(name + "_lit", modLoc("block/" + name + "_lit")).renderType("cutout");
-        var lamp = models().cross(name + "_lamp", modLoc("block/" + name + "_lamp")).renderType("cutout");
-        getVariantBuilder(MaledictBlocks.HOLLOW_CRYSTAL.get()).forAllStatesExcept(state ->
-                ConfiguredModel.builder().modelFile(state.getValue(CrystalFormBlock.CHARGE) > 0 ? bright : dark).build(),
-                CrystalFormBlock.FACING);
-        simpleBlock(MaledictBlocks.TORCHLIT_HOLLOW_CRYSTAL.get(), lamp);
-        for (String id : new String[]{name, name + "_lamp"}) {
-            itemModels().withExistingParent(id, mcLoc("item/generated")).texture("layer0", modLoc("block/" + id));
+    private void crystalForm(CrystalForm form) {
+        var dark = crystalModel(form, null);
+        var lit = new java.util.EnumMap<CrystalFire, ModelFile>(CrystalFire.class);
+        for (var fire : CrystalFire.values()) {
+            var model = crystalModel(form, fire);
+            lit.put(fire, model);
+            if (form == CrystalForm.HOLLOW) simpleBlock(form.lamp(fire), model);
+            else horizontalBlock(form.lamp(fire), model);
+            crystalItem(form, form.lamp(fire), model, fire.cluster);
         }
+        getVariantBuilder(form.block()).forAllStatesExcept(state -> {
+            int rotation = form == CrystalForm.HOLLOW ? 0 : ((int) state.getValue(CrystalFormBlock.FACING).toYRot() + 180) % 360;
+            var model = state.getValue(CrystalFormBlock.CHARGE) == 0 ? dark : lit.get(state.getValue(CrystalFormBlock.FIRE));
+            return ConfiguredModel.builder().modelFile(model).rotationY(rotation).build();
+        }, net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED);
+        crystalItem(form, form.block(), dark, "");
     }
 
-    private void crystalForm(CrystalFormBlock block, CrystalFormBlock lamp) {
-        String name = ForgeRegistries.BLOCKS.getKey(block).getPath();
-        var dark = models().getExistingFile(modLoc("block/" + name));
-        var bright = models().withExistingParent(name + "_lit", modLoc("block/" + name))
-                .texture("crystal", modLoc("block/crystal_facet_lit"));
-        getVariantBuilder(block).forAllStates(state -> {
-            int rotation = ((int) state.getValue(CrystalFormBlock.FACING).toYRot() + 180) % 360;
-            return ConfiguredModel.builder().modelFile(state.getValue(CrystalFormBlock.CHARGE) > 0 ? bright : dark)
-                    .rotationY(rotation).build();
-        });
-        simpleBlockItem(block, dark);
-        var inset = models().withExistingParent(name + "_lamp", modLoc("block/" + name))
-                .texture("crystal", modLoc("block/crystal_facet_torchlit"));
-        horizontalBlock(lamp, inset);
-        simpleBlockItem(lamp, inset);
+    private ModelFile crystalModel(CrystalForm form, CrystalFire fire) {
+        if (form == CrystalForm.HOLLOW) {
+            String name = "hollow_crystal" + (fire == null ? "" : fire.cluster);
+            return models().cross(name, modLoc("block/" + name)).renderType("cutout");
+        }
+        String suffix = fire == null ? "" : fire.facet;
+        var texture = modLoc("block/crystal_facet" + suffix);
+        if (form == CrystalForm.FOX || form == CrystalForm.SLIME) {
+            String name = "crystallized_" + form.key();
+            if (fire == null) return models().getExistingFile(modLoc("block/" + name));
+            return models().withExistingParent(name + fire.suffix, modLoc("block/" + name)).texture("crystal", texture);
+        }
+        // CrystalModels replaces these shared material models with static meshes at resource reload.
+        return models().cubeAll("crystal_facet" + suffix, texture);
+    }
+
+    private void crystalItem(CrystalForm form, Block block, ModelFile model, String suffix) {
+        if (form == CrystalForm.HOLLOW) {
+            itemModels().withExistingParent(ForgeRegistries.BLOCKS.getKey(block).getPath(), mcLoc("item/generated"))
+                    .texture("layer0", modLoc("block/hollow_crystal" + suffix));
+        } else simpleBlockItem(block, model);
     }
 
     private void groundcoverModels() {

@@ -25,7 +25,6 @@ import org.brahypno.maledict.common.block.MercurialRemnantBlock;
 import org.brahypno.maledict.common.block.MnemonicObeliskCoreBlock;
 import org.brahypno.maledict.common.block.SoulwoodObeliskCoreBlock;
 import org.brahypno.maledict.common.entity.wither.BlightedWitherSkullBlock;
-import org.brahypno.maledict.common.realm.CrystalFormBlock;
 import org.brahypno.maledict.common.realm.RealmGroundcoverBlock;
 import org.brahypno.maledict.common.realm.WitherlightMushroomBlock;
 import org.brahypno.maledict.common.ritual.offering.OfferingPedestalBlock;
@@ -106,18 +105,6 @@ public final class MaledictBlocks {
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DIAMOND_ORE)));
     public static final RegistryObject<Block> TWISTED_GLOAM_ANTIMONY_ORE = BLOCKS.register("twisted_gloam_antimony_ore",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_DIAMOND_ORE)));
-    public static final RegistryObject<CrystalFormBlock> HOLLOW_CRYSTAL = BLOCKS.register("hollow_crystal",
-            () -> new CrystalFormBlock(Block.box(2, 0, 2, 14, 12, 14), false, () -> MaledictBlocks.TORCHLIT_HOLLOW_CRYSTAL.get()));
-    public static final RegistryObject<CrystalFormBlock> TORCHLIT_HOLLOW_CRYSTAL =
-            BLOCKS.register("hollow_crystal_lamp", () -> new CrystalFormBlock(Block.box(2, 0, 2, 14, 12, 14), true, HOLLOW_CRYSTAL));
-    public static final RegistryObject<CrystalFormBlock> CRYSTALLIZED_SLIME = BLOCKS.register("crystallized_slime",
-            () -> new CrystalFormBlock(Block.box(1, 0, 1, 15, 14, 15), false, () -> MaledictBlocks.TORCHLIT_CRYSTALLIZED_SLIME.get()));
-    public static final RegistryObject<CrystalFormBlock> TORCHLIT_CRYSTALLIZED_SLIME =
-            BLOCKS.register("crystallized_slime_lamp", () -> new CrystalFormBlock(Block.box(1, 0, 1, 15, 14, 15), true, CRYSTALLIZED_SLIME));
-    public static final RegistryObject<CrystalFormBlock> CRYSTALLIZED_FOX = BLOCKS.register("crystallized_fox",
-            () -> new CrystalFormBlock(Block.box(1, 0, 1, 15, 12.5, 15), false, () -> MaledictBlocks.TORCHLIT_CRYSTALLIZED_FOX.get()));
-    public static final RegistryObject<CrystalFormBlock> TORCHLIT_CRYSTALLIZED_FOX =
-            BLOCKS.register("crystallized_fox_lamp", () -> new CrystalFormBlock(Block.box(1, 0, 1, 15, 12.5, 15), true, CRYSTALLIZED_FOX));
     public static final RegistryObject<RotatedPillarBlock> CRYSTALLIZED_LOG = BLOCKS.register("crystallized_log",
             () -> new RotatedPillarBlock(BlockBehaviour.Properties.copy(Blocks.AMETHYST_BLOCK)));
     public static final RegistryObject<Block> CRYSTALLIZED_LEAVES = BLOCKS.register("crystallized_leaves",

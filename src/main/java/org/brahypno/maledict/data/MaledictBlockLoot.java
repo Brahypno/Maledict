@@ -22,6 +22,8 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraft.world.level.storage.loot.functions.CopyBlockState;
 import org.brahypno.maledict.common.block.AmalgamBlock;
+import org.brahypno.maledict.common.realm.CrystalFire;
+import org.brahypno.maledict.common.realm.CrystalForm;
 import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictItems;
 
@@ -35,16 +37,17 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
-        dropSelf(MaledictBlocks.HOLLOW_CRYSTAL.get());
-        for (Block form : List.of(MaledictBlocks.CRYSTALLIZED_SLIME.get(), MaledictBlocks.CRYSTALLIZED_FOX.get(),
-                MaledictBlocks.CRYSTALLIZED_LOG.get(), MaledictBlocks.CRYSTALLIZED_LEAVES.get())) {
-            add(form, block -> createSingleItemTableWithSilkTouch(block, MaledictItems.HOLLOW_CRYSTAL.get()));
-        }
-        for (Block lamp : List.of(MaledictBlocks.TORCHLIT_HOLLOW_CRYSTAL.get(),
-                MaledictBlocks.TORCHLIT_CRYSTALLIZED_SLIME.get(), MaledictBlocks.TORCHLIT_CRYSTALLIZED_FOX.get())) {
-            add(lamp, block -> createSingleItemTableWithSilkTouch(block, MaledictItems.HOLLOW_CRYSTAL.get())
-                    .withPool(applyExplosionCondition(block, LootPool.lootPool().when(HAS_NO_SILK_TOUCH)
-                            .add(LootItem.lootTableItem(Items.TORCH)))));
+        var hollow = CrystalForm.HOLLOW.block();
+        dropOther(MaledictBlocks.CRYSTALLIZED_LOG.get(), hollow);
+        dropOther(MaledictBlocks.CRYSTALLIZED_LEAVES.get(), hollow);
+        for (var form : CrystalForm.values()) {
+            if (form == CrystalForm.HOLLOW) dropSelf(hollow);
+            else add(form.block(), block -> createSingleItemTableWithSilkTouch(block, hollow));
+            for (var fire : CrystalFire.values()) {
+                add(form.lamp(fire), block -> createSingleItemTableWithSilkTouch(block, hollow)
+                        .withPool(applyExplosionCondition(block, LootPool.lootPool().when(HAS_NO_SILK_TOUCH)
+                                .add(LootItem.lootTableItem(fire.item)))));
+            }
         }
         dropSelf(MaledictBlocks.VENTSTONE.get());
         dropSelf(MaledictBlocks.SULFUROUS_SEDIMENT.get());
@@ -109,7 +112,7 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
 
     @Override
     protected Iterable<Block> getKnownBlocks() {
-        return List.of(
+        var blocks = new java.util.ArrayList<Block>(List.of(
                 MaledictBlocks.BLIGHTED_SAND.get(),
                 MaledictBlocks.BLIGHTED_SANDSTONE.get(),
                 MaledictBlocks.CRACKED_BLIGHTED_SOIL.get(),
@@ -135,14 +138,8 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
                 MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(),
                 MaledictBlocks.AMALGAM.get(),
                 MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get(),
-                MaledictBlocks.HOLLOW_CRYSTAL.get(),
-                MaledictBlocks.CRYSTALLIZED_SLIME.get(),
-                MaledictBlocks.CRYSTALLIZED_FOX.get(),
                 MaledictBlocks.CRYSTALLIZED_LOG.get(),
                 MaledictBlocks.CRYSTALLIZED_LEAVES.get(),
-                MaledictBlocks.TORCHLIT_HOLLOW_CRYSTAL.get(),
-                MaledictBlocks.TORCHLIT_CRYSTALLIZED_SLIME.get(),
-                MaledictBlocks.TORCHLIT_CRYSTALLIZED_FOX.get(),
                 MaledictBlocks.VENTSTONE.get(),
                 MaledictBlocks.SULFUROUS_SEDIMENT.get(),
                 MaledictBlocks.ASHEN_SULFUR_CLUSTER.get(),
@@ -150,6 +147,11 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
                 MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictBlocks.LUMENFALL_BISMUTH_ORE.get(),
-                MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get());
+                MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get()));
+        for (var form : CrystalForm.values()) {
+            blocks.add(form.block());
+            for (var fire : CrystalFire.values()) blocks.add(form.lamp(fire));
+        }
+        return blocks;
     }
 }

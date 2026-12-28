@@ -96,10 +96,6 @@ public final class MaledictTags {
     public static final TagKey<PlacedFeature> CRYSTAL_SPREADING = TagKey.create(
             Registries.PLACED_FEATURE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "crystal_trees/spreading"));
 
-    public static final TagKey<EntityType<?>> CRYSTAL_FOX = TagKey.create(
-            Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "crystal_forms/fox"));
-    public static final TagKey<EntityType<?>> CRYSTAL_SLIME = TagKey.create(
-            Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "crystal_forms/slime"));
     public static final TagKey<EntityType<?>> PROLIFERANT_SOURCES = TagKey.create(
             Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "mutation/proliferant"));
     public static final TagKey<EntityType<?>> OSSIFEROUS_SOURCES = TagKey.create(

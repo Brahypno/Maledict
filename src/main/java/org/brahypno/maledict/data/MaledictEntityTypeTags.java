@@ -10,6 +10,7 @@ import net.minecraft.tags.TagEntry;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.realm.CrystalForm;
 import org.brahypno.maledict.common.MaledictTags;
 import org.brahypno.maledict.registry.MaledictEntities;
 
@@ -28,8 +29,9 @@ public final class MaledictEntityTypeTags extends TagsProvider<EntityType<?>> {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         tag(MaledictTags.SOUL_BINDING_BLACKLIST);
-        tag(MaledictTags.CRYSTAL_FOX).add(TagEntry.element(EntityType.FOX.builtInRegistryHolder().key().location()));
-        tag(MaledictTags.CRYSTAL_SLIME).add(TagEntry.element(EntityType.SLIME.builtInRegistryHolder().key().location()));
+        for (var form : CrystalForm.values()) {
+            if (form.mob != null) tag(form.tag).add(TagEntry.element(EntityType.getKey(form.mob)));
+        }
         tag(MaledictTags.PROLIFERANT_SOURCES)
                 .add(TagEntry.element(EntityType.ZOMBIE.builtInRegistryHolder().key().location()))
                 .add(TagEntry.element(EntityType.HUSK.builtInRegistryHolder().key().location()))

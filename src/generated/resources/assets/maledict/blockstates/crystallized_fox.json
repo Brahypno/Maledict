@@ -1,63 +1,123 @@
 {
   "variants": {
-    "charge=0,facing=east": {
+    "charge=0,facing=east,fire=soul": {
       "model": "maledict:block/crystallized_fox",
       "y": 90
     },
-    "charge=0,facing=north": {
+    "charge=0,facing=east,fire=torch": {
+      "model": "maledict:block/crystallized_fox",
+      "y": 90
+    },
+    "charge=0,facing=north,fire=soul": {
       "model": "maledict:block/crystallized_fox"
     },
-    "charge=0,facing=south": {
+    "charge=0,facing=north,fire=torch": {
+      "model": "maledict:block/crystallized_fox"
+    },
+    "charge=0,facing=south,fire=soul": {
       "model": "maledict:block/crystallized_fox",
       "y": 180
     },
-    "charge=0,facing=west": {
+    "charge=0,facing=south,fire=torch": {
+      "model": "maledict:block/crystallized_fox",
+      "y": 180
+    },
+    "charge=0,facing=west,fire=soul": {
       "model": "maledict:block/crystallized_fox",
       "y": 270
     },
-    "charge=1,facing=east": {
-      "model": "maledict:block/crystallized_fox_lit",
-      "y": 90
-    },
-    "charge=1,facing=north": {
-      "model": "maledict:block/crystallized_fox_lit"
-    },
-    "charge=1,facing=south": {
-      "model": "maledict:block/crystallized_fox_lit",
-      "y": 180
-    },
-    "charge=1,facing=west": {
-      "model": "maledict:block/crystallized_fox_lit",
+    "charge=0,facing=west,fire=torch": {
+      "model": "maledict:block/crystallized_fox",
       "y": 270
     },
-    "charge=2,facing=east": {
-      "model": "maledict:block/crystallized_fox_lit",
+    "charge=1,facing=east,fire=soul": {
+      "model": "maledict:block/crystallized_fox_soul_lamp",
       "y": 90
     },
-    "charge=2,facing=north": {
-      "model": "maledict:block/crystallized_fox_lit"
+    "charge=1,facing=east,fire=torch": {
+      "model": "maledict:block/crystallized_fox_lamp",
+      "y": 90
     },
-    "charge=2,facing=south": {
-      "model": "maledict:block/crystallized_fox_lit",
+    "charge=1,facing=north,fire=soul": {
+      "model": "maledict:block/crystallized_fox_soul_lamp"
+    },
+    "charge=1,facing=north,fire=torch": {
+      "model": "maledict:block/crystallized_fox_lamp"
+    },
+    "charge=1,facing=south,fire=soul": {
+      "model": "maledict:block/crystallized_fox_soul_lamp",
       "y": 180
     },
-    "charge=2,facing=west": {
-      "model": "maledict:block/crystallized_fox_lit",
+    "charge=1,facing=south,fire=torch": {
+      "model": "maledict:block/crystallized_fox_lamp",
+      "y": 180
+    },
+    "charge=1,facing=west,fire=soul": {
+      "model": "maledict:block/crystallized_fox_soul_lamp",
       "y": 270
     },
-    "charge=3,facing=east": {
-      "model": "maledict:block/crystallized_fox_lit",
+    "charge=1,facing=west,fire=torch": {
+      "model": "maledict:block/crystallized_fox_lamp",
+      "y": 270
+    },
+    "charge=2,facing=east,fire=soul": {
+      "model": "maledict:block/crystallized_fox_soul_lamp",
       "y": 90
     },
-    "charge=3,facing=north": {
-      "model": "maledict:block/crystallized_fox_lit"
+    "charge=2,facing=east,fire=torch": {
+      "model": "maledict:block/crystallized_fox_lamp",
+      "y": 90
     },
-    "charge=3,facing=south": {
-      "model": "maledict:block/crystallized_fox_lit",
+    "charge=2,facing=north,fire=soul": {
+      "model": "maledict:block/crystallized_fox_soul_lamp"
+    },
+    "charge=2,facing=north,fire=torch": {
+      "model": "maledict:block/crystallized_fox_lamp"
+    },
+    "charge=2,facing=south,fire=soul": {
+      "model": "maledict:block/crystallized_fox_soul_lamp",
       "y": 180
     },
-    "charge=3,facing=west": {
-      "model": "maledict:block/crystallized_fox_lit",
+    "charge=2,facing=south,fire=torch": {
+      "model": "maledict:block/crystallized_fox_lamp",
+      "y": 180
+    },
+    "charge=2,facing=west,fire=soul": {
+      "model": "maledict:block/crystallized_fox_soul_lamp",
+      "y": 270
+    },
+    "charge=2,facing=west,fire=torch": {
+      "model": "maledict:block/crystallized_fox_lamp",
+      "y": 270
+    },
+    "charge=3,facing=east,fire=soul": {
+      "model": "maledict:block/crystallized_fox_soul_lamp",
+      "y": 90
+    },
+    "charge=3,facing=east,fire=torch": {
+      "model": "maledict:block/crystallized_fox_lamp",
+      "y": 90
+    },
+    "charge=3,facing=north,fire=soul": {
+      "model": "maledict:block/crystallized_fox_soul_lamp"
+    },
+    "charge=3,facing=north,fire=torch": {
+      "model": "maledict:block/crystallized_fox_lamp"
+    },
+    "charge=3,facing=south,fire=soul": {
+      "model": "maledict:block/crystallized_fox_soul_lamp",
+      "y": 180
+    },
+    "charge=3,facing=south,fire=torch": {
+      "model": "maledict:block/crystallized_fox_lamp",
+      "y": 180
+    },
+    "charge=3,facing=west,fire=soul": {
+      "model": "maledict:block/crystallized_fox_soul_lamp",
+      "y": 270
+    },
+    "charge=3,facing=west,fire=torch": {
+      "model": "maledict:block/crystallized_fox_lamp",
       "y": 270
     }
   }

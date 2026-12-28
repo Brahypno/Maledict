@@ -1,62 +1,32 @@
 {
   "variants": {
-    "charge=0,facing=east": {
+    "facing=east,waterlogged=false": {
       "model": "maledict:block/crystallized_fox_lamp",
       "y": 90
     },
-    "charge=0,facing=north": {
+    "facing=east,waterlogged=true": {
+      "model": "maledict:block/crystallized_fox_lamp",
+      "y": 90
+    },
+    "facing=north,waterlogged=false": {
       "model": "maledict:block/crystallized_fox_lamp"
     },
-    "charge=0,facing=south": {
+    "facing=north,waterlogged=true": {
+      "model": "maledict:block/crystallized_fox_lamp"
+    },
+    "facing=south,waterlogged=false": {
       "model": "maledict:block/crystallized_fox_lamp",
       "y": 180
     },
-    "charge=0,facing=west": {
+    "facing=south,waterlogged=true": {
+      "model": "maledict:block/crystallized_fox_lamp",
+      "y": 180
+    },
+    "facing=west,waterlogged=false": {
       "model": "maledict:block/crystallized_fox_lamp",
       "y": 270
     },
-    "charge=1,facing=east": {
-      "model": "maledict:block/crystallized_fox_lamp",
-      "y": 90
-    },
-    "charge=1,facing=north": {
-      "model": "maledict:block/crystallized_fox_lamp"
-    },
-    "charge=1,facing=south": {
-      "model": "maledict:block/crystallized_fox_lamp",
-      "y": 180
-    },
-    "charge=1,facing=west": {
-      "model": "maledict:block/crystallized_fox_lamp",
-      "y": 270
-    },
-    "charge=2,facing=east": {
-      "model": "maledict:block/crystallized_fox_lamp",
-      "y": 90
-    },
-    "charge=2,facing=north": {
-      "model": "maledict:block/crystallized_fox_lamp"
-    },
-    "charge=2,facing=south": {
-      "model": "maledict:block/crystallized_fox_lamp",
-      "y": 180
-    },
-    "charge=2,facing=west": {
-      "model": "maledict:block/crystallized_fox_lamp",
-      "y": 270
-    },
-    "charge=3,facing=east": {
-      "model": "maledict:block/crystallized_fox_lamp",
-      "y": 90
-    },
-    "charge=3,facing=north": {
-      "model": "maledict:block/crystallized_fox_lamp"
-    },
-    "charge=3,facing=south": {
-      "model": "maledict:block/crystallized_fox_lamp",
-      "y": 180
-    },
-    "charge=3,facing=west": {
+    "facing=west,waterlogged=true": {
       "model": "maledict:block/crystallized_fox_lamp",
       "y": 270
     }

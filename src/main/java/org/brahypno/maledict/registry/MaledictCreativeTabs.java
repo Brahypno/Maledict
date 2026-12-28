@@ -1,5 +1,7 @@
 package org.brahypno.maledict.registry;
 
+import org.brahypno.maledict.common.realm.CrystalForm;
+import org.brahypno.maledict.common.realm.CrystalPrototype;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -53,9 +55,8 @@ public final class MaledictCreativeTabs {
     private static void displayMainItems(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
         output.accept(MaledictItems.LIGHTFALL_CODEX.get());
         output.accept(MaledictItems.ASHEN_SULFUR.get());
-        output.accept(MaledictItems.HOLLOW_CRYSTAL.get());
-        output.accept(MaledictItems.CRYSTALLIZED_SLIME.get());
-        output.accept(MaledictItems.CRYSTALLIZED_FOX.get());
+        for (var form : CrystalForm.values()) if (form != CrystalForm.SPECIMEN) output.accept(form.block());
+        for (var source : CrystalPrototype.displayForms()) output.accept(source.item());
         output.accept(MaledictItems.CRYSTALLIZED_LOG.get());
         output.accept(MaledictItems.CRYSTALLIZED_LEAVES.get());
         output.accept(MaledictItems.VENTSTONE.get());
