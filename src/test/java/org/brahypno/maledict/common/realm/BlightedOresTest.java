@@ -1,7 +1,10 @@
 package org.brahypno.maledict.common.realm;
 
 import com.sammy.malum.common.recipe.FavorOfTheVoidRecipe;
+import com.sammy.malum.common.recipe.SpiritInfusionRecipe;
+import com.sammy.malum.registry.common.SpiritTypeRegistry;
 import com.sammy.malum.registry.common.item.ItemRegistry;
+import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.placement.OrePlacements;
@@ -15,6 +18,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
@@ -35,18 +39,26 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.Tags;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import org.brahypno.maledict.common.MaledictTags;
+import org.brahypno.maledict.common.combat.vitals.DelayedVitals;
 import org.brahypno.maledict.common.entity.FleshCopperGolem;
 import org.brahypno.maledict.test.GameTestScene;
 import org.brahypno.maledict.data.MaledictWorldgen;
 import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictItems;
+import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.type.capability.ICurio;
+import top.theillusivec4.curios.common.inventory.CurioStacksHandler;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 @GameTestHolder("maledict")
 @PrefixGameTestTemplate(false)
@@ -61,7 +73,76 @@ public final class BlightedOresTest {
         verifyCopperBulb(helper);
         verifyCopperStonecutting(helper);
         verifyBismuthOre(helper);
+        verifyBracelet(helper);
         verifyCopperGolem(helper);
+    }
+
+    private static void verifyBracelet(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var scene = new GameTestScene(helper);
+        var player = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "BraceletTest"));
+        var pos = helper.absolutePos(new BlockPos(1, 65, 1)).getCenter();
+        player.setPos(pos);
+        var inventory = CuriosApi.getCuriosInventory(player).resolve().orElseThrow();
+        var slots = new CurioStacksHandler(inventory, "bracelet", 2, true, true, true, ICurio.DropRule.DEFAULT);
+        var rune = new CurioStacksHandler(inventory, "rune", 1, true, true, true, ICurio.DropRule.DEFAULT);
+        inventory.setCurios(Map.of("bracelet", slots, "rune", rune));
+        var bracelet = MaledictItems.CRIMSONTHREAD_BRACELET.get();
+        var recipe = SpiritInfusionRecipe.getRecipe(level, r -> r.output.is(bracelet));
+        helper.assertTrue(recipe != null && recipe.output.getCount() == 1 && recipe.input.count == 4
+                && recipe.input.getItem() == MaledictItems.FLESH_COPPER_INGOT.get()
+                && recipe.extraItems.size() == 2
+                && recipe.extraItems.stream().anyMatch(i -> i.count == 2 && i.getItem() == ItemRegistry.LIVING_FLESH.get())
+                && recipe.extraItems.stream().anyMatch(i -> i.count == 1 && i.getItem() == MaledictItems.HYLIC_MARROW.get())
+                && recipe.spirits.size() == 2
+                && recipe.spirits.stream().anyMatch(s -> s.type == SpiritTypeRegistry.SACRED_SPIRIT && s.count == 16)
+                && recipe.spirits.stream().anyMatch(s -> s.type == SpiritTypeRegistry.EARTHEN_SPIRIT && s.count == 16),
+                "Spirit infusion uses the two flesh materials and sixteen of each spirit");
+        inventory.setEquippedCurio("bracelet", 0, new ItemStack(bracelet));
+        inventory.setEquippedCurio("bracelet", 1, new ItemStack(bracelet));
+        Runnable pulse = () -> {
+            player.tickCount += 10;
+            MinecraftForge.EVENT_BUS.post(new LivingEvent.LivingTickEvent(player));
+        };
+        var large = EntityType.WOLF.create(level);
+        var small = EntityType.WOLF.create(level);
+        var other = EntityType.WOLF.create(level);
+        for (var wolf : List.of(large, small, other)) {
+            wolf.setPos(pos);
+            wolf.setNoAi(true);
+            wolf.setTame(true);
+            wolf.setOwnerUUID(wolf == other ? UUID.randomUUID() : player.getUUID());
+            wolf.getAttribute(Attributes.MAX_HEALTH).setBaseValue(wolf == large ? 40 : 20);
+            wolf.setHealth(wolf == other ? 1 : 10);
+            helper.assertTrue(scene.spawn(wolf), "Spawn bracelet fixture");
+        }
+        player.setAbsorptionAmount(4);
+        large.setPos(pos.add(0, 32, 0));
+        pulse.run();
+        helper.assertTrue(player.getHealth() == 17.5F && large.getHealth() == 12.5F && small.getHealth() == 10
+                && other.getHealth() == 1 && player.getAbsorptionAmount() == 4 && player.hurtTime == 0,
+                "Two bracelets transfer once at 32 blocks, ignoring another owner's wolf and absorption");
+        for (int i = 0; i < 30; i++) pulse.run();
+        helper.assertTrue(Math.abs(player.getHealth() - 10) < 0.001 && Math.abs(large.getHealth() - 20) < 0.001
+                && Math.abs(small.getHealth() - 10) < 0.001, "Different capacities converge to 50 percent");
+        large.setPos(pos.add(0, 32.1, 0));
+        player.setHealth(0.25F);
+        small.setHealth(1.25F);
+        for (int i = 0; i < 25; i++) pulse.run();
+        helper.assertTrue(Math.abs(player.getHealth() - 0.75F) < 0.001 && Math.abs(small.getHealth() - 0.75F) < 0.001,
+                "A pet can safely give its owner health below one point, outside pets are excluded");
+        inventory.setEquippedCurio("bracelet", 0, ItemStack.EMPTY);
+        inventory.setEquippedCurio("rune", 0, new ItemStack(MaledictItems.RUNE_OF_MELANCHOLIA.get()));
+        player.setHealth(4);
+        small.setHealth(20);
+        pulse.run();
+        helper.assertTrue(player.getHealth() == 4 && DelayedVitals.get(player).pool().pendingHeal() == 2
+                && small.getHealth() == 18, "Queued healing is paid for once, even from the second slot");
+        inventory.setEquippedCurio("bracelet", 1, ItemStack.EMPTY);
+        player.setHealth(20);
+        pulse.run();
+        helper.assertTrue(player.getHealth() == 20, "Removing the bracelet stops transfers");
+        List.of(large, small, other).forEach(wolf -> wolf.discard());
     }
 
     private static void verifyCopperGolem(GameTestHelper helper) {

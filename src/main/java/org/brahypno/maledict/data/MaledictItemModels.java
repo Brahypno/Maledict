@@ -128,6 +128,7 @@ public final class MaledictItemModels extends ItemModelProvider {
                 .end();
         basicItem(MaledictItems.RAW_FLESH_COPPER.get());
         basicItem(MaledictItems.FLESH_COPPER_INGOT.get());
+        basicItem(MaledictItems.CRIMSONTHREAD_BRACELET.get());
         basicItem(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get());
         basicItem(MaledictItems.BONE_SPIKE.get());
         basicItem(MaledictItems.BONE_ARROW.get());

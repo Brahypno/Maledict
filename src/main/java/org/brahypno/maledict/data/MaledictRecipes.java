@@ -588,6 +588,12 @@ public final class MaledictRecipes extends RecipeProvider {
 
     private void fleshCopperRecipes(Consumer<FinishedRecipe> recipes) {
         Item ingot = MaledictItems.FLESH_COPPER_INGOT.get();
+        new SpiritInfusionRecipeBuilder(ingot, 4, MaledictItems.CRIMSONTHREAD_BRACELET.get(), 1)
+                .addExtraItem(ItemRegistry.LIVING_FLESH.get(), 2)
+                .addExtraItem(MaledictItems.HYLIC_MARROW.get(), 1)
+                .addSpirit(SpiritTypeRegistry.SACRED_SPIRIT, 16)
+                .addSpirit(SpiritTypeRegistry.EARTHEN_SPIRIT, 16)
+                .build(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_infusion/crimsonthread_bracelet"));
         Item storage = MaledictItems.FLESH_COPPER_BLOCK.get();
         Item raw = MaledictItems.RAW_FLESH_COPPER.get();
         Item rawBlock = MaledictItems.RAW_FLESH_COPPER_BLOCK.get();

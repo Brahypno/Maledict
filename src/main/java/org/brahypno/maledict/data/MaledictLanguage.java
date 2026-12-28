@@ -823,6 +823,9 @@ public final class MaledictLanguage extends LanguageProvider {
     private void addEmperorInTheEggshellTranslations() {
         addItem(MaledictItems.EMPEROR_IN_THE_EGGSHELL, "蛋壳中的皇帝", "The Emperor within the Eggshell");
         addItem(MaledictItems.STARWATER_REFLECTION, "镜水映星", "Starwater Reflection");
+        addItem(MaledictItems.CRIMSONTHREAD_BRACELET, "绛缕手环", "Crimsonthread Bracelet");
+        add("tooltip.maledict.crimsonthread_bracelet", "与32格内的宠物和召唤物均衡生命比例，差距越大，转移越快",
+                "Share health with pets and summons within 32 blocks. Larger health percentage gaps close faster.");
         addCurioEffect(CurioEffectKeys.STARWATER_REFLECTION_DEFLECTION,
                        "佩戴时，第一枚弹射物的发射方向随机偏移。", "While worn, your first projectile veers off course at launch.");
         addCurioEffect(CurioEffectKeys.STARWATER_REFLECTION_TRACKING,

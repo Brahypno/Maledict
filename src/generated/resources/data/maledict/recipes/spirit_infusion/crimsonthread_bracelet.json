@@ -1,0 +1,30 @@
+{
+  "type": "malum:spirit_infusion",
+  "extra_items": [
+    {
+      "count": 2,
+      "item": "malum:living_flesh"
+    },
+    {
+      "count": 1,
+      "item": "maledict:hylic_marrow"
+    }
+  ],
+  "input": {
+    "count": 4,
+    "item": "maledict:flesh_copper_ingot"
+  },
+  "output": {
+    "item": "maledict:crimsonthread_bracelet"
+  },
+  "spirits": [
+    {
+      "type": "sacred",
+      "count": 16
+    },
+    {
+      "type": "earthen",
+      "count": 16
+    }
+  ]
+}
