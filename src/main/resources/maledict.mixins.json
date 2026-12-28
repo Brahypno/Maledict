@@ -12,6 +12,7 @@
     "BeaconDurationMixin",
     "BeaconItemAgeMixin",
     "BeaconDurabilityMixin",
+    "BlindskyMenuMixin",
     "BlightedPrecipitationMixin",
     "BlightedRealmLevelDataMixin",
     "FoodDataMixin",

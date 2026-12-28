@@ -1,0 +1,16 @@
+allprojects {
+    afterEvaluate { project ->
+        project.sourceSets.main.java.srcDir(project.file('tools/blindsky-check/src'))
+        def client = project.minecraft.runs.client
+        def folder = project.hasProperty('withApotheosis') ? 'game' : 'vanilla'
+        client.workingDirectory(project.file('build/blindsky-check/' + folder))
+        client.args '--width', '1056', '--height', '720'
+        if (project.hasProperty('withApotheosis')) {
+            project.repositories.flatDir { dirs project.file('build/blindsky-libs') }
+            ['Apotheosis:1.20.1-7.4.8', 'ApothicAttributes:1.20.1-1.3.7',
+             'Placebo:1.20.1-8.6.3', 'Patchouli:1.20.1-85-FORGE'].each {
+                project.dependencies.add('runtimeOnly', project.fg.deobf("blindsky:" + it))
+            }
+        }
+    }
+}

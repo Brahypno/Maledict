@@ -87,16 +87,20 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
     public static final ResourceKey<PlacedFeature> PLACED_MARSH_SOULWOOD =
             ResourceKey.create(Registries.PLACED_FEATURE, MARSH_SOULWOOD.location());
     public static final ResourceKey<PlacedFeature> PLACED_GROWTH = ResourceKey.create(Registries.PLACED_FEATURE, GROWTH_ID);
+    private static final ResourceKey<ConfiguredFeature<?, ?>> BLINDSKY = ResourceKey.create(Registries.CONFIGURED_FEATURE, id("ore_blindsky"));
+    private static final ResourceKey<ConfiguredFeature<?, ?>> BLINDSKY_BURIED = ResourceKey.create(Registries.CONFIGURED_FEATURE, id("ore_blindsky_buried"));
+    private static final ResourceKey<PlacedFeature> PLACED_BLINDSKY = orePlacement(BLINDSKY);
+    private static final ResourceKey<PlacedFeature> PLACED_BLINDSKY_BURIED = orePlacement(BLINDSKY_BURIED);
     private static final ResourceKey<ConfiguredFeature<?, ?>> ANTIMONY_SMALL = antimonyFeature("small");
     private static final ResourceKey<ConfiguredFeature<?, ?>> ANTIMONY_LARGE = antimonyFeature("large");
     private static final ResourceKey<ConfiguredFeature<?, ?>> ANTIMONY_BURIED = antimonyFeature("buried");
     private static final ResourceKey<ConfiguredFeature<?, ?>> ANTIMONY_SHALLOW = antimonyFeature("shallow");
     private static final ResourceKey<ConfiguredFeature<?, ?>> ANTIMONY_OUTCROP = antimonyFeature("outcrop");
-    private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_SMALL = antimonyPlacement(ANTIMONY_SMALL);
-    private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_LARGE = antimonyPlacement(ANTIMONY_LARGE);
-    private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_BURIED = antimonyPlacement(ANTIMONY_BURIED);
-    private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_SHALLOW = antimonyPlacement(ANTIMONY_SHALLOW);
-    private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_OUTCROP = antimonyPlacement(ANTIMONY_OUTCROP);
+    private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_SMALL = orePlacement(ANTIMONY_SMALL);
+    private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_LARGE = orePlacement(ANTIMONY_LARGE);
+    private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_BURIED = orePlacement(ANTIMONY_BURIED);
+    private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_SHALLOW = orePlacement(ANTIMONY_SHALLOW);
+    private static final ResourceKey<PlacedFeature> PLACED_ANTIMONY_OUTCROP = orePlacement(ANTIMONY_OUTCROP);
 
     public static final ResourceKey<ConfiguredFeature<?, ?>> FLESH_COPPER_ORE =
             ResourceKey.create(Registries.CONFIGURED_FEATURE, id("ore_flesh_copper"));
@@ -232,6 +236,13 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         context.register(MUSHROOM_ROCK, new ConfiguredFeature<>(MaledictRealmFeatures.MUSHROOM_ROCK.get(),
                 NoneFeatureConfiguration.INSTANCE));
         // Forge 1.20.1 diamond configured features, with the two Blighted Realm hosts.
+        var blindsky = List.of(
+                OreConfiguration.target(new BlockMatchTest(BlockRegistry.TAINTED_ROCK.get()),
+                        MaledictBlocks.TAINTED_BLINDSKY_ORE.get().defaultBlockState()),
+                OreConfiguration.target(new BlockMatchTest(BlockRegistry.TWISTED_ROCK.get()),
+                        MaledictBlocks.TWISTED_BLINDSKY_ORE.get().defaultBlockState()));
+        context.register(BLINDSKY, new ConfiguredFeature<>(Feature.ORE, new OreConfiguration(blindsky, 7)));
+        context.register(BLINDSKY_BURIED, new ConfiguredFeature<>(Feature.ORE, new OreConfiguration(blindsky, 7, 1.0F)));
         context.register(ANTIMONY_SMALL, antimonyVein(4, 0.5F));
         context.register(ANTIMONY_LARGE, antimonyVein(12, 0.7F));
         context.register(ANTIMONY_BURIED, antimonyVein(8, 1.0F));
@@ -264,7 +275,7 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         return ResourceKey.create(Registries.CONFIGURED_FEATURE, id("ore_gloam_antimony_" + suffix));
     }
 
-    private static ResourceKey<PlacedFeature> antimonyPlacement(ResourceKey<ConfiguredFeature<?, ?>> source) {
+    private static ResourceKey<PlacedFeature> orePlacement(ResourceKey<ConfiguredFeature<?, ?>> source) {
         return ResourceKey.create(Registries.PLACED_FEATURE, source.location());
     }
 
@@ -332,6 +343,12 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         context.register(PLACED_GROWTH, new PlacedFeature(features.getOrThrow(GROWTH), List.of(
                 CountPlacement.of(24), InSquarePlacement.spread(),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG), BiomeFilter.biome())));
+        context.register(PLACED_BLINDSKY, new PlacedFeature(features.getOrThrow(BLINDSKY),
+                List.of(CountPlacement.of(2), InSquarePlacement.spread(),
+                        HeightRangePlacement.triangle(VerticalAnchor.absolute(-32), VerticalAnchor.absolute(32)), BiomeFilter.biome())));
+        context.register(PLACED_BLINDSKY_BURIED, new PlacedFeature(features.getOrThrow(BLINDSKY_BURIED),
+                List.of(CountPlacement.of(4), InSquarePlacement.spread(),
+                        HeightRangePlacement.uniform(VerticalAnchor.bottom(), VerticalAnchor.absolute(64)), BiomeFilter.biome())));
         var diamondHeight = HeightRangePlacement.triangle(VerticalAnchor.aboveBottom(-80), VerticalAnchor.aboveBottom(80));
         context.register(PLACED_ANTIMONY_SMALL, new PlacedFeature(features.getOrThrow(ANTIMONY_SMALL),
                 List.of(CountPlacement.of(7), InSquarePlacement.spread(), diamondHeight, BiomeFilter.biome())));
@@ -438,6 +455,8 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         var replacements = Map.of(OrePlacements.ORE_GOLD, PLACED_LEAD_ORE,
                 OrePlacements.ORE_COPPER, PLACED_FLESH_COPPER_ORE,
                 OrePlacements.ORE_GOLD_LOWER, PLACED_LEAD_ORE_LOWER,
+                OrePlacements.ORE_LAPIS, PLACED_BLINDSKY,
+                OrePlacements.ORE_LAPIS_BURIED, PLACED_BLINDSKY_BURIED,
                 OrePlacements.ORE_DIAMOND, PLACED_ANTIMONY_SMALL,
                 OrePlacements.ORE_DIAMOND_LARGE, PLACED_ANTIMONY_LARGE,
                 OrePlacements.ORE_DIAMOND_BURIED, PLACED_ANTIMONY_BURIED);

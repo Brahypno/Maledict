@@ -176,9 +176,14 @@ public final class MaledictItems {
             () -> new BlockItem(MaledictBlocks.SULFUROUS_SEDIMENT.get(), new Item.Properties()));
     public static final RegistryObject<Item> ASHEN_SULFUR_CLUSTER = ITEMS.register("ashen_sulfur_cluster",
             () -> new BlockItem(MaledictBlocks.ASHEN_SULFUR_CLUSTER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BLINDSKY = ITEMS.register("blindsky", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> GLOAM_ANTIMONY = ITEMS.register("gloam_antimony", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> TAINTED_BLINDSKY_ORE = ITEMS.register("tainted_blindsky_ore",
+            () -> new BlockItem(MaledictBlocks.TAINTED_BLINDSKY_ORE.get(), new Item.Properties()));
     public static final RegistryObject<Item> TAINTED_GLOAM_ANTIMONY_ORE = ITEMS.register("tainted_gloam_antimony_ore",
             () -> new BlockItem(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TWISTED_BLINDSKY_ORE = ITEMS.register("twisted_blindsky_ore",
+            () -> new BlockItem(MaledictBlocks.TWISTED_BLINDSKY_ORE.get(), new Item.Properties()));
     public static final RegistryObject<Item> TWISTED_GLOAM_ANTIMONY_ORE = ITEMS.register("twisted_gloam_antimony_ore",
             () -> new BlockItem(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(), new Item.Properties()));
     public static final RegistryObject<Item> GLOAM_ANTIMONY_BLOCK = ITEMS.register("gloam_antimony_block",

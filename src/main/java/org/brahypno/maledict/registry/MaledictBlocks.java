@@ -106,8 +106,12 @@ public final class MaledictBlocks {
                                                                                                                   .lightLevel(state -> 14)
                                                                                                                   .sound(SoundType.WOOD), 13));
 
+    public static final RegistryObject<Block> TAINTED_BLINDSKY_ORE = BLOCKS.register("tainted_blindsky_ore",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.LAPIS_ORE)));
     public static final RegistryObject<Block> TAINTED_GLOAM_ANTIMONY_ORE = BLOCKS.register("tainted_gloam_antimony_ore",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DIAMOND_ORE)));
+    public static final RegistryObject<Block> TWISTED_BLINDSKY_ORE = BLOCKS.register("twisted_blindsky_ore",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_LAPIS_ORE)));
     public static final RegistryObject<Block> TWISTED_GLOAM_ANTIMONY_ORE = BLOCKS.register("twisted_gloam_antimony_ore",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_DIAMOND_ORE)));
     public static final RegistryObject<RotatedPillarBlock> CRYSTALLIZED_LOG = BLOCKS.register("crystallized_log",

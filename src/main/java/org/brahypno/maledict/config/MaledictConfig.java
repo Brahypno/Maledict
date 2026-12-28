@@ -11,6 +11,8 @@ public final class MaledictConfig {
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> CRYSTAL_SOURCE_DIMENSIONS;
     public static final ForgeConfigSpec CLIENT_SPEC;
 
+    public static final ForgeConfigSpec.BooleanValue BLINDSKY_COMPATIBLE_ONLY;
+
     // Items
     // Hangman Fool
     public static final ForgeConfigSpec.DoubleValue HANGMAN_REFLECTION_BASE;
@@ -121,6 +123,7 @@ public final class MaledictConfig {
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+        BLINDSKY_COMPATIBLE_ONLY = builder.define("blindskyCompatibleOnly", false);
         // Common item settings
         builder.push("gloamAntimony");
         BESTIAL_OBSESSION_DAMAGE_PER_HIT = builder.comment("Extra damage in percent per repeat hit, up to five increments.")

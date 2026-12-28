@@ -79,6 +79,11 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
         dropSelf(MaledictBlocks.UMBRAL_SPIRITED_GLASS.get());
         dropSelf(MaledictBlocks.WITHERLIGHT_MUSHROOM.get());
         dropSelf(MaledictBlocks.WITHERLIGHT_LAMP.get());
+        for (Block ore : List.of(MaledictBlocks.TAINTED_BLINDSKY_ORE.get(), MaledictBlocks.TWISTED_BLINDSKY_ORE.get())) {
+            add(ore, createSilkTouchDispatchTable(ore, applyExplosionDecay(ore, LootItem.lootTableItem(MaledictItems.BLINDSKY.get())
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(4, 9)))
+                    .apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE)))));
+        }
         add(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(), ore -> createOreDrop(ore, MaledictItems.GLOAM_ANTIMONY.get()));
         add(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(), ore -> createOreDrop(ore, MaledictItems.GLOAM_ANTIMONY.get()));
         add(MaledictBlocks.GLOAM_ANTIMONY_CLUSTER.get(), ore -> createOreDrop(ore, MaledictItems.GLOAM_ANTIMONY.get()));
@@ -151,7 +156,9 @@ public final class MaledictBlockLoot extends BlockLootSubProvider {
                 MaledictBlocks.UMBRAL_SPIRITED_GLASS.get(),
                 MaledictBlocks.WITHERLIGHT_MUSHROOM.get(),
                 MaledictBlocks.WITHERLIGHT_LAMP.get(),
+                MaledictBlocks.TAINTED_BLINDSKY_ORE.get(),
                 MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE.get(),
+                MaledictBlocks.TWISTED_BLINDSKY_ORE.get(),
                 MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE.get(),
                 MaledictBlocks.AMALGAM.get(),
                 MaledictBlocks.GLOAM_ANTIMONY_BLOCK.get(),

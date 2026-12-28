@@ -8,6 +8,7 @@
 | [command-flesh.md](command-flesh.md) | 铁魔法版本要求、驱役血肉的召唤数量与法强成长 |
 | [eightfold-manifestation.md](eightfold-manifestation.md) | 八重显现的精魂组合、主冠与触发规则 |
 | [ephemeral-banquet.md](ephemeral-banquet.md) | 法杖「顷刻的欢宴」的精魂灌注、兴致、自动秘仪和闲暇 |
+| [blindsky.md](blindsky.md) | 盲天石矿与随机附魔 |
 | [crystallization.md](crystallization.md) | 晶华林、空晶、雕像采掘与储光 |
 | [blighted-spawns.md](blighted-spawns.md) | 腐枯界各群系的怪物权重与生成条件 |
 | [flesh-copper.md](flesh-copper.md) | 绛缕铜的采集、整块冶炼、建筑方块与铜灯 |

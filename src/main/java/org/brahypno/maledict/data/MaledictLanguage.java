@@ -364,6 +364,7 @@ public final class MaledictLanguage extends LanguageProvider {
         addBlock(MaledictBlocks.VENTSTONE, "排气岩", "Ventstone");
         addBlock(MaledictBlocks.SULFUROUS_SEDIMENT, "硫质沉积岩", "Sulfurous Sediment");
         addBlock(MaledictBlocks.ASHEN_SULFUR_CLUSTER, "烬硫晶簇", "Ashen Sulfur Cluster");
+        addItem(MaledictItems.BLINDSKY, "盲天石", "Blindsky Stone");
         addItem(MaledictItems.GLOAM_ANTIMONY, "黯辉锑", "Gloam Antimony");
         add("malum.gui.book.entry." + ASHEN_SULFUR_ENTRY, "烬硫", "Ashen Sulfur");
         add("malum.gui.book.entry." + ASHEN_SULFUR_ENTRY + ".description", "燃烧之志已然消亡", "The Will to Burn Is Dead");
@@ -391,7 +392,9 @@ public final class MaledictLanguage extends LanguageProvider {
             + "Though lusterless, they stubbornly hold their shape."
             + "The closer ruin draws, the more fiercely they cling to survival."
             + "Yet the beast knows nothing of freedom, or that it is itself the cage.");
+        addBlock(MaledictBlocks.TAINTED_BLINDSKY_ORE, "污秽石盲天石矿", "Tainted Blindsky Stone Ore");
         addBlock(MaledictBlocks.TAINTED_GLOAM_ANTIMONY_ORE, "污秽石黯辉锑矿", "Tainted Gloam Antimony Ore");
+        addBlock(MaledictBlocks.TWISTED_BLINDSKY_ORE, "扭曲石盲天石矿", "Twisted Blindsky Stone Ore");
         addBlock(MaledictBlocks.TWISTED_GLOAM_ANTIMONY_ORE, "扭曲石黯辉锑矿", "Twisted Gloam Antimony Ore");
         addBlock(MaledictBlocks.GLOAM_ANTIMONY_BLOCK, "黯辉锑块", "Block of Gloam Antimony");
         addBlock(MaledictBlocks.GLOAM_ANTIMONY_CLUSTER, "黯辉锑晶簇", "Gloam Antimony Cluster");
