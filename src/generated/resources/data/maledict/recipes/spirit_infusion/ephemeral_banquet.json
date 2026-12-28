@@ -1,0 +1,51 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "irons_spellbooks"
+        }
+      ],
+      "recipe": {
+        "type": "malum:spirit_infusion",
+        "extra_items": [
+          {
+            "count": 4,
+            "item": "maledict:vestige_of_meaning"
+          },
+          {
+            "count": 2,
+            "item": "maledict:lumenfall_bismuth_ingot"
+          }
+        ],
+        "input": {
+          "count": 1,
+          "item": "maledict:hollow_scepter"
+        },
+        "output": {
+          "item": "maledict:ephemeral_banquet"
+        },
+        "spirits": [
+          {
+            "type": "earthen",
+            "count": 8
+          },
+          {
+            "type": "aerial",
+            "count": 8
+          },
+          {
+            "type": "aqueous",
+            "count": 8
+          },
+          {
+            "type": "infernal",
+            "count": 8
+          }
+        ]
+      }
+    }
+  ]
+}

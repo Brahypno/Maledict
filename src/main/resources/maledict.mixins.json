@@ -5,6 +5,9 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "maledict.refmap.json",
   "mixins": [
+    "BanquetChannelMixin",
+    "BanquetCancelMixin",
+    "BanquetSpellMixin",
     "BeaconHealthMixin",
     "BeaconDurationMixin",
     "BeaconItemAgeMixin",

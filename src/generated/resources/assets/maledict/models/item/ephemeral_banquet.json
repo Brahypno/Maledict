@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:item/handheld",
+  "base": {
+    "parent": "maledict:item/ephemeral_banquet_3d"
+  },
+  "loader": "forge:separate_transforms",
+  "perspectives": {
+    "firstperson_lefthand": {
+      "parent": "maledict:item/ephemeral_banquet_front"
+    },
+    "firstperson_righthand": {
+      "parent": "maledict:item/ephemeral_banquet_front"
+    },
+    "gui": {
+      "parent": "maledict:item/ephemeral_banquet_front",
+      "display": {
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "scale": [
+            0.56,
+            0.56,
+            0.56
+          ],
+          "translation": [
+            1.5,
+            1.5,
+            0
+          ]
+        }
+      },
+      "gui_light": "front"
+    }
+  },
+  "textures": {
+    "particle": "maledict:item/ephemeral_banquet"
+  }
+}

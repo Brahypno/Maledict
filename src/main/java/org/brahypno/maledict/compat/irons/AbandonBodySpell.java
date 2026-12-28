@@ -60,7 +60,10 @@ public final class AbandonBodySpell extends AbstractSpell {
     public void onCast(Level world, int level, LivingEntity caster, CastSource source, MagicData data) {
         if (!(caster instanceof ServerPlayer player)) return;
         var ward = MalumPlayerDataCapability.getCapability(player).soulWardHandler;
-        if (ward.soulWard < WARD_COST || !AbandonBody.begin(player, seconds(level) * 20)) return;
+        if (ward.soulWard < WARD_COST || !AbandonBody.begin(player, seconds(level) * 20)) {
+            Banquet.failed(player);
+            return;
+        }
         ward.soulWard -= WARD_COST;
         // A full ward can have zero recharge time left, which would refund a point immediately.
         if (ward.soulWardProgress <= 0) ward.soulWardProgress = SoulWardHandler.getSoulWardCooldown(player);

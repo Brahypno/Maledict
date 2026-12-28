@@ -132,6 +132,9 @@ public final class MaledictCreativeTabs {
         output.accept(MaledictItems.INFERNAL_SPIRIT_ARROW.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY_SWORD.get());
         output.accept(MaledictItems.HOLLOW_SCEPTER.get());
+        if (ModList.get().isLoaded("irons_spellbooks")) {
+            output.accept(org.brahypno.maledict.compat.irons.Banquet.STAFF.get());
+        }
         output.accept(MaledictItems.OWNERLESS_CIRCLET.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY_PICKAXE.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY_AXE.get());

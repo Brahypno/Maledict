@@ -151,6 +151,9 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         entries.add(buildLumenfallBismuth());
         entries.add(buildLumenfallBismuthStudy());
         entries.add(buildCankerbringer());
+        if (net.minecraftforge.fml.ModList.get().isLoaded("irons_spellbooks")) {
+            entries.add(buildEphemeralBanquet());
+        }
         entries.add(buildEutectic());
         entries.add(buildUmbralGlass());
         entries.add(buildBeacon());
@@ -257,6 +260,18 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         builder.addPage(CraftingPage.fullPage(
                 MaledictBlocks.LUMENFALL_BISMUTH_BLOCK.get().asItem(), MaledictItems.LUMENFALL_BISMUTH_INGOT.get()));
         return builder.build();
+    }
+
+    private PlacedBookEntry buildEphemeralBanquet() {
+        String id = "void.maledict.ephemeral_banquet";
+        var staff = org.brahypno.maledict.compat.irons.Banquet.STAFF;
+        var entry = BookEntry.build(id, 4, 5);
+        entry.configureWidget(widget -> widget.setIcon(staff).setStyle(BookWidgetStyle.SOULWOOD));
+        entry.addPage(new HeadlineTextItemPage(id, id + ".1", staff.get()));
+        entry.addPage(new TextPage(id + ".2"));
+        entry.addPage(new TextPage(id + ".3"));
+        entry.addPage(SpiritInfusionPage.fromOutput(staff.get()));
+        return entry.build();
     }
 
     private PlacedBookEntry buildCankerbringer() {

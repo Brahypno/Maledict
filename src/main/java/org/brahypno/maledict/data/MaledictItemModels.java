@@ -88,14 +88,28 @@ public final class MaledictItemModels extends ItemModelProvider {
 
         basicItem(MaledictItems.BLEEDING_EYE.get());
         basicItem(MaledictItems.HYLIC_MARROW.get());
-        var scepterIcon = withExistingParent("hollow_scepter_gui", mcLoc("item/generated"))
-                .texture("layer0", modLoc("item/hollow_scepter"));
-        var scepter = withExistingParent("hollow_scepter_hand", modLoc("item/hollow_scepter_3d"));
-        withExistingParent("hollow_scepter", mcLoc("item/handheld"))
-                .texture("particle", modLoc("item/hollow_scepter"))
-                .customLoader(SeparateTransformsModelBuilder::begin)
-                .base(scepter)
-                .perspective(ItemDisplayContext.GUI, scepterIcon);
+        for (String name : java.util.List.of("hollow_scepter", "ephemeral_banquet")) {
+            var hand = withExistingParent(name + "_hand", modLoc("item/" + name + "_3d"));
+            var transforms = withExistingParent(name, mcLoc("item/handheld"))
+                    .texture("particle", modLoc("item/" + name))
+                    .customLoader(SeparateTransformsModelBuilder::begin)
+                    .base(hand);
+            if (name.equals("ephemeral_banquet")) {
+                // Show both wings face-on in the slot and in first person.
+                var feathers = modLoc("item/" + name + "_front");
+                var front = nested().parent(getExistingFile(feathers));
+                var gui = withExistingParent(name + "_gui", feathers).guiLight(GuiLight.FRONT);
+                gui.transforms().transform(ItemDisplayContext.GUI)
+                        .rotation(0, 0, -45).translation(1.5F, 1.5F, 0).scale(0.56F);
+                transforms.perspective(ItemDisplayContext.GUI, gui)
+                        .perspective(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, front)
+                        .perspective(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, front);
+            } else {
+                var icon = withExistingParent(name + "_gui", mcLoc("item/generated"))
+                        .texture("layer0", modLoc("item/" + name));
+                transforms.perspective(ItemDisplayContext.GUI, icon);
+            }
+        }
         basicItem(MaledictItems.VESTIGE_OF_MEANING.get());
         basicItem(MaledictItems.OWNERLESS_CIRCLET.get());
         basicItem(MaledictItems.BLIGHTED_STAR.get());

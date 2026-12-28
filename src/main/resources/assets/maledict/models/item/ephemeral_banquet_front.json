@@ -1,0 +1,312 @@
+{
+  "textures": {
+    "staff": "maledict:item/ephemeral_banquet_staff",
+    "particle": "maledict:item/ephemeral_banquet"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "translation": [1.5,0,-2.75]
+    },
+    "firstperson_lefthand": {
+      "translation": [1.5,0,-2.75]
+    }
+  },
+  "elements": [
+    {
+      "name": "Stem",
+      "from": [7.5,-15,7.5],
+      "to": [8.5,15,8.5],
+      "faces": {
+        "north": {"uv": [0,0,0.5,15], "texture": "#staff"},
+        "east": {"uv": [0.5,0,1,15], "texture": "#staff"},
+        "south": {"uv": [1.5,0,2,15], "texture": "#staff"},
+        "west": {"uv": [1,0,1.5,15], "texture": "#staff"},
+        "up": {"uv": [9.5,12,10,12.5], "texture": "#staff"},
+        "down": {"uv": [10,12,10.5,12.5], "texture": "#staff"}
+      }
+    },
+    {
+      "name": "Silver flight feathers",
+      "from": [4.2,14.05,8],
+      "to": [11.8,23.25,8],
+      "faces": {
+        "north": {"uv": [2,0,11.5,11.5], "texture": "#staff"},
+        "south": {"uv": [2,0,11.5,11.5], "texture": "#staff"}
+      }
+    },
+    {
+      "name": "Rose crystal",
+      "from": [7,16.85,8],
+      "to": [9,21.25,8],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [12,0,14.5,5.5],
+          "texture": "#staff",
+          "tintindex": 5,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "south": {
+          "uv": [12,0,14.5,5.5],
+          "texture": "#staff",
+          "tintindex": 5,
+          "forge_data": {
+            "block_light": 15
+          }
+        }
+      }
+    },
+    {
+      "name": "Socket",
+      "from": [7.125,12.5,7.125],
+      "to": [8.875,14.25,8.875],
+      "faces": {
+        "south": {"uv": [2,12,4,14], "texture": "#staff"},
+        "north": {"uv": [2,12,4,14], "texture": "#staff"},
+        "east": {"uv": [4.5,12,6.5,14], "texture": "#staff"},
+        "west": {"uv": [4.5,12,6.5,14], "texture": "#staff"},
+        "up": {"uv": [10,12,10.5,12.5], "texture": "#staff"},
+        "down": {"uv": [10,12,10.5,12.5], "texture": "#staff"}
+      }
+    },
+    {
+      "name": "Inlay 1",
+      "from": [7.49,8.75,7.49],
+      "to": [8.51,9.25,8.51],
+      "shade": false,
+      "faces": {
+        "south": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "north": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "east": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "west": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "up": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "down": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15
+          }
+        }
+      }
+    },
+    {
+      "name": "Inlay 2",
+      "from": [7.49,9.75,7.49],
+      "to": [8.51,10.25,8.51],
+      "shade": false,
+      "faces": {
+        "south": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 2,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "north": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 2,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "east": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 2,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "west": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 2,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "up": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 2,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "down": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 2,
+          "forge_data": {
+            "block_light": 15
+          }
+        }
+      }
+    },
+    {
+      "name": "Inlay 3",
+      "from": [7.49,10.75,7.49],
+      "to": [8.51,11.25,8.51],
+      "shade": false,
+      "faces": {
+        "south": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 3,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "north": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 3,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "east": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 3,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "west": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 3,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "up": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 3,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "down": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 3,
+          "forge_data": {
+            "block_light": 15
+          }
+        }
+      }
+    },
+    {
+      "name": "Inlay 4",
+      "from": [7.49,11.75,7.49],
+      "to": [8.51,12.25,8.51],
+      "shade": false,
+      "faces": {
+        "south": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 4,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "north": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 4,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "east": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 4,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "west": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 4,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "up": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 4,
+          "forge_data": {
+            "block_light": 15
+          }
+        },
+        "down": {
+          "uv": [9,12,9.5,12.5],
+          "texture": "#staff",
+          "tintindex": 4,
+          "forge_data": {
+            "block_light": 15
+          }
+        }
+      }
+    },
+    {
+      "name": "Pommel",
+      "from": [7.25,-15.5,7.25],
+      "to": [8.75,-14,8.75],
+      "faces": {
+        "south": {"uv": [7,12,8.5,13.5], "texture": "#staff"},
+        "north": {"uv": [7,12,8.5,13.5], "texture": "#staff"},
+        "east": {"uv": [7,12,8.5,13.5], "texture": "#staff"},
+        "west": {"uv": [7,12,8.5,13.5], "texture": "#staff"},
+        "up": {"uv": [10,12,10.5,12.5], "texture": "#staff"},
+        "down": {"uv": [10,12,10.5,12.5], "texture": "#staff"}
+      }
+    }
+  ]
+}

@@ -21,6 +21,7 @@ def check_world(world: Path, mode: str):
     for item in ("transcendence_rune", "transcendence_upgrade_orb"):
         check_registration(item, mode == "modern")
     check_registration("crown_mirage", mode != "absent")
+    check_registration("ephemeral_banquet", mode != "absent")
     for entity in ("bound_proliferant", "bound_ossiferous"):
         check_registration(entity, mode == "modern")
 

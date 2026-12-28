@@ -84,6 +84,7 @@ public final class Transcendence {
     }
 
     public static void register(IEventBus bus) {
+        Banquet.register(bus);
         var resist = ATTRIBUTES.register("transcendence_magic_resist", () ->
                 new MagicRangedAttribute("attribute.name.maledict.transcendence_magic_resist", 1, 0, 100).setSyncable(true));
         ATTRIBUTES.register(bus);

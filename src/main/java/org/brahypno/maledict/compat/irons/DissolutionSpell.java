@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -134,6 +135,7 @@ public abstract class DissolutionSpell extends AbstractSpell {
             }
         } else if (!area) {
             var victim = target(caster);
+            if (victim == null && caster instanceof ServerPlayer player) Banquet.failed(player);
             if (victim != null) {
                 MaledictNetwork.erosion(caster, CLASP, victim.getBoundingBox().getCenter(), victim.getId());
                 victim.playSound(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.3F, .58F);

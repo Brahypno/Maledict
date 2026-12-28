@@ -120,6 +120,7 @@ public final class DisjunctionSpell extends AbstractSpell {
     @Override
     public void onCast(Level world, int level, LivingEntity caster, CastSource source, MagicData data) {
         LivingEntity body = locked(caster, data);
+        if (body == null && caster instanceof net.minecraft.server.level.ServerPlayer player) Banquet.failed(player);
         if (!world.isClientSide && body != null)
             SoulDisplacementEvents.disjoin(body, caster, 20 * (5 + level), transfer(level, caster),
                                            getRarity(level) == SpellRarity.LEGENDARY);

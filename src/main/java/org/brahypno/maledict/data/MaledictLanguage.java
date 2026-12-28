@@ -328,6 +328,25 @@ public final class MaledictLanguage extends LanguageProvider {
         add("biome.maledict.blighted_salt_flats", "腐枯盐原", "Blighted Salt Flats");
         add("biome.maledict.blighted_snowfields", "腐枯雪原", "Blighted Snowfields");
         addItem(MaledictItems.HOLLOW_SCEPTER, "空冕权杖", "Hollow Scepter");
+        add("item.maledict.ephemeral_banquet", "顷刻的欢宴", "Ephemeral Banquet");
+        add("malum.gui.book.entry.void.maledict.ephemeral_banquet", "顷刻的欢宴", "Ephemeral Banquet");
+        add("malum.gui.book.entry.void.maledict.ephemeral_banquet.description", "一人之宴", "A Feast for One");
+        add("malum.gui.book.entry.page.headline.void.maledict.ephemeral_banquet", "顷刻的欢宴", "Ephemeral Banquet");
+        add("malum.gui.book.entry.page.text.void.maledict.ephemeral_banquet.1",
+                "我用从腐枯界带回的沉辉铋， 把失义残痕嵌进了空冕权杖。 四种精魂融入杖身，银翼随之 舒展开来，托起了一颗红晶。",
+                "I set the Vestiges of Meaning into the Hollow Scepter with Lumenfall Bismuth from the "
+                + "Blighted Realm. As the four spirits sank into the shaft, silver wings unfurled around a "
+                + "red crystal.");
+        add("malum.gui.book.entry.page.text.void.maledict.ephemeral_banquet.2",
+                "我接连试了四种不同的法术。 风声刚歇，一只杯盏便落在我 手上。紧随其后的是羽毛笔、 餐刀和圆盘。看来，今晚有人 想请我赴宴。",
+                "I tried four different spells in succession. As the wind died down, a goblet settled in my "
+                + "hand, followed by a quill, a knife and a plate. It seems someone has invited me to a feast "
+                + "tonight.");
+        add("malum.gui.book.entry.page.text.void.maledict.ephemeral_banquet.3",
+                "杯盏替我付了下一道法术所需 的法力，便消散了。其余三件 也依次帮了我一回。等到圆盘 消散，我才想起还没喝上茶。 于是我搁下法杖，烧了壶水。",
+                "The goblet supplied the mana for my next spell and vanished. The others each lent a hand "
+                + "in turn. When the plate vanished, I realized I hadn't had a sip of tea. I put the staff "
+                + "down and set the kettle on.");
         addItem(MaledictItems.OWNERLESS_CIRCLET, "无主的冠饰", "Ownerless Circlet");
         addItem(MaledictItems.VESTIGE_OF_MEANING, "失义残痕", "Vestige of Meaning");
         addItem(MaledictItems.HYLIC_MARROW, "凡性髓质", "Hylic Marrow");

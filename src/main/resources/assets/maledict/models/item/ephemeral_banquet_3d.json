@@ -1,0 +1,73 @@
+{
+  "loader": "forge:composite",
+  "textures": {
+    "staff": "maledict:item/ephemeral_banquet_staff",
+    "particle": "maledict:item/ephemeral_banquet"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "translation": [0,3,1.25]
+    },
+    "thirdperson_lefthand": {
+      "translation": [0,3,1.25]
+    },
+    "ground": {
+      "translation": [0,9.5,0],
+      "scale": [0.5,0.5,0.5]
+    },
+    "fixed": {
+      "translation": [0,1.5,0],
+      "scale": [0.42,0.42,0.42]
+    }
+  },
+  "children": {
+    "front": {
+      "parent": "maledict:item/ephemeral_banquet_front"
+    },
+    "profile": {
+      "textures": {
+        "staff": "maledict:item/ephemeral_banquet_staff",
+        "particle": "maledict:item/ephemeral_banquet"
+      },
+      "elements": [
+        {
+          "name": "Side feathers",
+          "from": [8,14.05,4.2],
+          "to": [8,23.25,11.8],
+          "faces": {
+            "east": {"uv": [2,0,11.5,11.5], "texture": "#staff"},
+            "west": {"uv": [2,0,11.5,11.5], "texture": "#staff"}
+          }
+        },
+        {
+          "name": "Crystal profile",
+          "from": [8,16.85,7],
+          "to": [8,21.25,9],
+          "shade": false,
+          "faces": {
+            "east": {
+              "uv": [12,0,14.5,5.5],
+              "texture": "#staff",
+              "tintindex": 5,
+              "forge_data": {
+                "block_light": 15
+              }
+            },
+            "west": {
+              "uv": [12,0,14.5,5.5],
+              "texture": "#staff",
+              "tintindex": 5,
+              "forge_data": {
+                "block_light": 15
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "item_render_order": [
+    "front",
+    "profile"
+  ]
+}

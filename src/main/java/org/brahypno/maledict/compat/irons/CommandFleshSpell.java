@@ -101,6 +101,8 @@ public final class CommandFleshSpell extends AbstractSpell {
                 recasts.addRecast(new RecastInstance(getSpellId(), level, getRecastCount(level, caster),
                         DURATION, source, summons), data);
                 caster.playSound(SoundEvents.WARDEN_EMERGE, 1.3F, 1.45F);
+            } else if (caster instanceof ServerPlayer player) {
+                Banquet.failed(player);
             }
         } else {
             caster.playSound(SoundEvents.SOUL_ESCAPE, 1, .72F);
