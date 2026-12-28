@@ -110,6 +110,11 @@ public final class MaledictBlocks {
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DIAMOND_ORE)));
     public static final RegistryObject<Block> TWISTED_GLOAM_ANTIMONY_ORE = BLOCKS.register("twisted_gloam_antimony_ore",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_DIAMOND_ORE)));
+    public static final RegistryObject<RotatedPillarBlock> CRYSTALLIZED_LOG = BLOCKS.register("crystallized_log",
+            () -> new RotatedPillarBlock(BlockBehaviour.Properties.copy(Blocks.AMETHYST_BLOCK)));
+    public static final RegistryObject<Block> CRYSTALLIZED_LEAVES = BLOCKS.register("crystallized_leaves",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.AMETHYST_BLOCK).noOcclusion().strength(0.5F)));
+
     public static final RegistryObject<Block> VENTSTONE = BLOCKS.register("ventstone",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE)));
     public static final RegistryObject<Block> SULFUROUS_SEDIMENT = BLOCKS.register("sulfurous_sediment",

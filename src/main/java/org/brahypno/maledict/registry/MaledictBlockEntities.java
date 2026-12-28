@@ -4,6 +4,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+import org.brahypno.maledict.common.realm.CrystalFire;
+import org.brahypno.maledict.common.realm.CrystalForm;
+import org.brahypno.maledict.common.realm.CrystalSpecimen;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.block.MnemonicObeliskBlockEntity;
 import org.brahypno.maledict.common.block.SoulwoodObeliskBlockEntity;
@@ -28,6 +31,15 @@ public final class MaledictBlockEntities {
     public static final RegistryObject<BlockEntityType<OfferingPedestal>> OFFERING_PEDESTAL =
             BLOCK_ENTITY_TYPES.register("offering_pedestal", () -> BlockEntityType.Builder.of(
                     OfferingPedestal::new, MaledictBlocks.OFFERING_PEDESTAL.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<CrystalSpecimen>> CRYSTAL_SPECIMEN =
+            BLOCK_ENTITY_TYPES.register("crystal_specimen", () -> {
+                var blocks = new java.util.ArrayList<net.minecraft.world.level.block.Block>();
+                blocks.add(CrystalForm.SPECIMEN.block());
+                for (var fire : CrystalFire.values()) blocks.add(CrystalForm.SPECIMEN.lamp(fire));
+                return BlockEntityType.Builder.of(CrystalSpecimen::new,
+                        blocks.toArray(net.minecraft.world.level.block.Block[]::new)).build(null);
+            });
 
     private MaledictBlockEntities() {
     }

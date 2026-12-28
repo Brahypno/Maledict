@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "maledict:block/crystallized_log_top",
+    "side": "maledict:block/crystallized_log"
+  }
+}

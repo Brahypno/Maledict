@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "charge=0,facing=east,fire=soul": {
+      "model": "maledict:block/crystallized_slime",
+      "y": 90
+    },
+    "charge=0,facing=east,fire=torch": {
+      "model": "maledict:block/crystallized_slime",
+      "y": 90
+    },
+    "charge=0,facing=north,fire=soul": {
+      "model": "maledict:block/crystallized_slime"
+    },
+    "charge=0,facing=north,fire=torch": {
+      "model": "maledict:block/crystallized_slime"
+    },
+    "charge=0,facing=south,fire=soul": {
+      "model": "maledict:block/crystallized_slime",
+      "y": 180
+    },
+    "charge=0,facing=south,fire=torch": {
+      "model": "maledict:block/crystallized_slime",
+      "y": 180
+    },
+    "charge=0,facing=west,fire=soul": {
+      "model": "maledict:block/crystallized_slime",
+      "y": 270
+    },
+    "charge=0,facing=west,fire=torch": {
+      "model": "maledict:block/crystallized_slime",
+      "y": 270
+    },
+    "charge=1,facing=east,fire=soul": {
+      "model": "maledict:block/crystallized_slime_soul_lamp",
+      "y": 90
+    },
+    "charge=1,facing=east,fire=torch": {
+      "model": "maledict:block/crystallized_slime_lamp",
+      "y": 90
+    },
+    "charge=1,facing=north,fire=soul": {
+      "model": "maledict:block/crystallized_slime_soul_lamp"
+    },
+    "charge=1,facing=north,fire=torch": {
+      "model": "maledict:block/crystallized_slime_lamp"
+    },
+    "charge=1,facing=south,fire=soul": {
+      "model": "maledict:block/crystallized_slime_soul_lamp",
+      "y": 180
+    },
+    "charge=1,facing=south,fire=torch": {
+      "model": "maledict:block/crystallized_slime_lamp",
+      "y": 180
+    },
+    "charge=1,facing=west,fire=soul": {
+      "model": "maledict:block/crystallized_slime_soul_lamp",
+      "y": 270
+    },
+    "charge=1,facing=west,fire=torch": {
+      "model": "maledict:block/crystallized_slime_lamp",
+      "y": 270
+    },
+    "charge=2,facing=east,fire=soul": {
+      "model": "maledict:block/crystallized_slime_soul_lamp",
+      "y": 90
+    },
+    "charge=2,facing=east,fire=torch": {
+      "model": "maledict:block/crystallized_slime_lamp",
+      "y": 90
+    },
+    "charge=2,facing=north,fire=soul": {
+      "model": "maledict:block/crystallized_slime_soul_lamp"
+    },
+    "charge=2,facing=north,fire=torch": {
+      "model": "maledict:block/crystallized_slime_lamp"
+    },
+    "charge=2,facing=south,fire=soul": {
+      "model": "maledict:block/crystallized_slime_soul_lamp",
+      "y": 180
+    },
+    "charge=2,facing=south,fire=torch": {
+      "model": "maledict:block/crystallized_slime_lamp",
+      "y": 180
+    },
+    "charge=2,facing=west,fire=soul": {
+      "model": "maledict:block/crystallized_slime_soul_lamp",
+      "y": 270
+    },
+    "charge=2,facing=west,fire=torch": {
+      "model": "maledict:block/crystallized_slime_lamp",
+      "y": 270
+    },
+    "charge=3,facing=east,fire=soul": {
+      "model": "maledict:block/crystallized_slime_soul_lamp",
+      "y": 90
+    },
+    "charge=3,facing=east,fire=torch": {
+      "model": "maledict:block/crystallized_slime_lamp",
+      "y": 90
+    },
+    "charge=3,facing=north,fire=soul": {
+      "model": "maledict:block/crystallized_slime_soul_lamp"
+    },
+    "charge=3,facing=north,fire=torch": {
+      "model": "maledict:block/crystallized_slime_lamp"
+    },
+    "charge=3,facing=south,fire=soul": {
+      "model": "maledict:block/crystallized_slime_soul_lamp",
+      "y": 180
+    },
+    "charge=3,facing=south,fire=torch": {
+      "model": "maledict:block/crystallized_slime_lamp",
+      "y": 180
+    },
+    "charge=3,facing=west,fire=soul": {
+      "model": "maledict:block/crystallized_slime_soul_lamp",
+      "y": 270
+    },
+    "charge=3,facing=west,fire=torch": {
+      "model": "maledict:block/crystallized_slime_lamp",
+      "y": 270
+    }
+  }
+}

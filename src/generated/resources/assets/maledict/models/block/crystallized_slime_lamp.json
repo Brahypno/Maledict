@@ -1,0 +1,6 @@
+{
+  "parent": "maledict:block/crystallized_slime",
+  "textures": {
+    "crystal": "maledict:block/crystal_facet_torchlit"
+  }
+}

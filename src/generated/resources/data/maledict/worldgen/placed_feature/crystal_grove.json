@@ -1,0 +1,12 @@
+{
+  "feature": "maledict:crystal_grove",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 8
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

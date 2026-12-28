@@ -123,6 +123,10 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
     public static final ResourceKey<PlacedFeature> PLACED_DETAILS = ResourceKey.create(Registries.PLACED_FEATURE, id("blighted_details"));
     public static final ResourceKey<PlacedFeature> PLACED_SWAMP_MUSHROOMS =
             ResourceKey.create(Registries.PLACED_FEATURE, SWAMP_MUSHROOMS.location());
+    public static final ResourceKey<ConfiguredFeature<?, ?>> CRYSTAL_GROVE =
+            ResourceKey.create(Registries.CONFIGURED_FEATURE, id("crystal_grove"));
+    public static final ResourceKey<PlacedFeature> PLACED_CRYSTAL_GROVE =
+            ResourceKey.create(Registries.PLACED_FEATURE, CRYSTAL_GROVE.location());
     private static final ResourceKey<ConfiguredFeature<?, ?>> SILENT_VENT =
             ResourceKey.create(Registries.CONFIGURED_FEATURE, id("silent_vent"));
     private static final ResourceKey<PlacedFeature> PLACED_SILENT_VENT =
@@ -202,6 +206,8 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
     }
 
     private static void features(BootstapContext<ConfiguredFeature<?, ?>> context) {
+        context.register(CRYSTAL_GROVE, new ConfiguredFeature<>(MaledictRealmFeatures.CRYSTAL_GROVE.get(),
+                NoneFeatureConfiguration.INSTANCE));
         context.register(SILENT_VENT, new ConfiguredFeature<>(MaledictRealmFeatures.SILENT_VENT.get(), NoneFeatureConfiguration.INSTANCE));
         context.register(MERCURIAL_POOL, new ConfiguredFeature<>(MaledictRealmFeatures.MERCURIAL_POOL.get(), NoneFeatureConfiguration.INSTANCE));
         context.register(SNOW_COVER, new ConfiguredFeature<>(MaledictRealmFeatures.SNOW_COVER.get(), NoneFeatureConfiguration.INSTANCE));
@@ -306,6 +312,8 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
                 RarityFilter.onAverageOnceEvery(64), InSquarePlacement.spread(),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR_WG), BiomeFilter.biome())));
         context.register(PLACED_WEATHERED_PILLAR, new PlacedFeature(features.getOrThrow(WEATHERED_PILLAR), aridRockPlacement(20)));
+        context.register(PLACED_CRYSTAL_GROVE, new PlacedFeature(features.getOrThrow(CRYSTAL_GROVE),
+                List.of(RarityFilter.onAverageOnceEvery(8), BiomeFilter.biome())));
         context.register(PLACED_SILENT_VENT, new PlacedFeature(features.getOrThrow(SILENT_VENT),
                 List.of(RarityFilter.onAverageOnceEvery(5), BiomeFilter.biome())));
         var pool = features.getOrThrow(MERCURIAL_POOL);
@@ -415,7 +423,6 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         var generation = new BiomeGenerationSettings.Builder(context.lookup(Registries.PLACED_FEATURE),
                 context.lookup(Registries.CONFIGURED_CARVER));
         BiomeDefaultFeatures.addDefaultCarversAndLakes(generation);
-        BiomeDefaultFeatures.addDefaultCrystalFormations(generation);
         BiomeDefaultFeatures.addDefaultMonsterRoom(generation);
         // Keep useful underground soil/gravel and lichen without inserting ordinary decorative stone deposits.
         generation.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, OrePlacements.ORE_DIRT);
@@ -463,6 +470,7 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         } else if (desert) {
             generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PLACED_FALLEN_TREE);
         }
+        generation.addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, PLACED_CRYSTAL_GROVE);
         generation.addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, PLACED_SILENT_VENT);
         if (saltFlats) generation.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, SALT_POOL);
         if (biome.equals(BlightedRealm.WASTES)) generation.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, BURIED_POOL);

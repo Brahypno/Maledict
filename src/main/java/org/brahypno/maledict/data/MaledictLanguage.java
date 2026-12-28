@@ -7,6 +7,8 @@ import net.minecraftforge.common.data.LanguageProvider;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.EffectTooltip;
 import org.brahypno.maledict.common.item.curio.CurioEffectKeys;
+import org.brahypno.maledict.common.realm.CrystalFire;
+import org.brahypno.maledict.common.realm.CrystalForm;
 import org.brahypno.maledict.registry.MaledictBlocks;
 import org.brahypno.maledict.registry.MaledictItems;
 
@@ -330,6 +332,16 @@ public final class MaledictLanguage extends LanguageProvider {
         addItem(MaledictItems.VESTIGE_OF_MEANING, "失义残痕", "Vestige of Meaning");
         addItem(MaledictItems.HYLIC_MARROW, "凡性髓质", "Hylic Marrow");
         addItem(MaledictItems.ASHEN_SULFUR, "烬硫", "Ashen Sulfur");
+        for (var form : CrystalForm.values()) {
+            addBlock(form::block, form.zh, form.en);
+            for (var fire : CrystalFire.values()) addBlock(() -> form.lamp(fire), fire.zh + form.zh, fire.en + form.en);
+        }
+        add(CrystalForm.SPECIMEN.block().getDescriptionId() + ".named", "晶华%s", "Crystallized %s");
+        for (var fire : CrystalFire.values()) {
+            add(CrystalForm.SPECIMEN.lamp(fire).getDescriptionId() + ".named", fire.zh + "晶华%s", fire.en + "Crystallized %s");
+        }
+        addBlock(MaledictBlocks.CRYSTALLIZED_LOG, "晶华树干", "Crystallized Log");
+        addBlock(MaledictBlocks.CRYSTALLIZED_LEAVES, "晶华树叶", "Crystallized Leaves");
         addBlock(MaledictBlocks.VENTSTONE, "排气岩", "Ventstone");
         addBlock(MaledictBlocks.SULFUROUS_SEDIMENT, "硫质沉积岩", "Sulfurous Sediment");
         addBlock(MaledictBlocks.ASHEN_SULFUR_CLUSTER, "烬硫晶簇", "Ashen Sulfur Cluster");

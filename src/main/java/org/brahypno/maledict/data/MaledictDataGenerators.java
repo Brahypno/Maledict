@@ -1,5 +1,10 @@
 package org.brahypno.maledict.data;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.tags.TagEntry;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
@@ -14,6 +19,7 @@ import net.minecraftforge.data.event.GatherDataEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.MaledictTags;
 import org.brahypno.maledict.registry.MaledictItems;
 
 import java.util.List;
@@ -40,6 +46,17 @@ public final class MaledictDataGenerators {
         generator.addProvider(event.includeServer(), new MaledictBiomeTags(output, worldgen.getRegistryProvider(), existingFiles));
         generator.addProvider(event.includeServer(), new MaledictDamageTypeTags(output, worldgen.getRegistryProvider(), existingFiles));
         generator.addProvider(event.includeServer(), new MaledictBiomeModifiers(output));
+        generator.addProvider(event.includeServer(), new TagsProvider<PlacedFeature>(
+                output, Registries.PLACED_FEATURE, worldgen.getRegistryProvider(), Maledict.MODID, existingFiles) {
+            @Override protected void addTags(HolderLookup.Provider lookup) {
+                tag(MaledictTags.CRYSTAL_SPREADING);
+                tag(MaledictTags.CRYSTAL_CONIFER);
+                var draped = tag(MaledictTags.CRYSTAL_DRAPED);
+                for (String tree : List.of("runewood_tree", "rare_runewood_tree", "azure_runewood_tree", "rare_azure_runewood_tree")) {
+                    draped.add(TagEntry.optionalElement(ResourceLocation.fromNamespaceAndPath("malum", tree)));
+                }
+            }
+        });
         generator.addProvider(event.includeServer(), new LootTableProvider(
                 output,
                 Set.of(),

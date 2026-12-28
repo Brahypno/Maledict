@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "malum:runewood_tree",
+      "required": false
+    },
+    {
+      "id": "malum:rare_runewood_tree",
+      "required": false
+    },
+    {
+      "id": "malum:azure_runewood_tree",
+      "required": false
+    },
+    {
+      "id": "malum:rare_azure_runewood_tree",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "maledict:block/crystallized_fox",
+  "textures": {
+    "crystal": "maledict:block/crystal_facet_lit"
+  }
+}

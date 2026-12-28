@@ -165,6 +165,11 @@ public final class MaledictItems {
             () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
     public static final RegistryObject<Item> HYLIC_MARROW = ITEMS.register("hylic_marrow", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> ASHEN_SULFUR = ITEMS.register("ashen_sulfur", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> CRYSTALLIZED_LOG = ITEMS.register("crystallized_log",
+            () -> new BlockItem(MaledictBlocks.CRYSTALLIZED_LOG.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CRYSTALLIZED_LEAVES = ITEMS.register("crystallized_leaves",
+            () -> new BlockItem(MaledictBlocks.CRYSTALLIZED_LEAVES.get(), new Item.Properties()));
+
     public static final RegistryObject<Item> VENTSTONE = ITEMS.register("ventstone",
             () -> new BlockItem(MaledictBlocks.VENTSTONE.get(), new Item.Properties()));
     public static final RegistryObject<Item> SULFUROUS_SEDIMENT = ITEMS.register("sulfurous_sediment",
