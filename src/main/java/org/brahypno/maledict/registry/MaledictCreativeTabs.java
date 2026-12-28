@@ -31,27 +31,47 @@ public final class MaledictCreativeTabs {
                            .title(Component.translatable("itemGroup.maledict.lightfall_remains"))
                            .icon(() -> MaledictItems.WITHERLIGHT_LAMP.get().getDefaultInstance())
                            .withTabsBefore(MALEDICT.getId())
-                           .displayItems((parameters, output) -> {
-                               output.accept(MaledictItems.WITHERED_LEAF_LITTER.get());
-                               output.accept(MaledictItems.EXPOSED_SOULWOOD_ROOTS.get());
-                               output.accept(MaledictItems.BLIGHTED_SAND.get());
-                               output.accept(MaledictItems.BLIGHTED_SANDSTONE.get());
-                               output.accept(MaledictItems.CRACKED_BLIGHTED_SOIL.get());
-                               output.accept(MaledictItems.PALE_SALT_CRUST.get());
-                               output.accept(MaledictItems.BLIGHTED_SNOW.get());
-                               output.accept(MaledictItems.BLIGHTED_ICE.get());
-                               output.accept(MaledictItems.AMALGAM.get());
-                               output.accept(MaledictItems.MERCURIAL_REMNANT_BUCKET.get());
-                               output.accept(MaledictItems.SALT.get());
-                               output.accept(MaledictItems.SOULWOOD_STILT_ROOTS.get());
-                               output.accept(MaledictItems.FALLEN_SOULWOOD_BRANCHES.get());
-                               output.accept(MaledictItems.WITHERLIGHT_MUSHROOM.get());
-                               output.accept(MaledictItems.WITHERLIGHT_LAMP.get());
-                               output.accept(MaledictItems.OFFERING_PEDESTAL.get());
-                               output.accept(MaledictItems.BLIGHTED_BEACON.get());
-                               output.accept(MaledictItems.UMBRAL_SPIRITED_GLASS.get());
-                           })
+                           .displayItems(MaledictCreativeTabs::displayLightfallItems)
                            .build());
+
+    private static void displayLightfallItems(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
+        output.accept(MaledictItems.WITHERED_LEAF_LITTER.get());
+        output.accept(MaledictItems.EXPOSED_SOULWOOD_ROOTS.get());
+        output.accept(MaledictItems.BLIGHTED_SAND.get());
+        output.accept(MaledictItems.BLIGHTED_SANDSTONE.get());
+        output.accept(MaledictItems.CRACKED_BLIGHTED_SOIL.get());
+        output.accept(MaledictItems.PALE_SALT_CRUST.get());
+        output.accept(MaledictItems.BLIGHTED_SNOW.get());
+        output.accept(MaledictItems.BLIGHTED_ICE.get());
+        output.accept(MaledictItems.AMALGAM.get());
+        output.accept(MaledictItems.MERCURIAL_REMNANT_BUCKET.get());
+        output.accept(MaledictItems.SALT.get());
+        output.accept(MaledictItems.SOULWOOD_STILT_ROOTS.get());
+        output.accept(MaledictItems.FALLEN_SOULWOOD_BRANCHES.get());
+        output.accept(MaledictItems.WITHERLIGHT_MUSHROOM.get());
+        output.accept(MaledictItems.WITHERLIGHT_LAMP.get());
+        output.accept(MaledictItems.OFFERING_PEDESTAL.get());
+        output.accept(MaledictItems.BLIGHTED_BEACON.get());
+        output.accept(MaledictItems.UMBRAL_SPIRITED_GLASS.get());
+        output.accept(MaledictItems.VENTSTONE.get());
+        output.accept(MaledictItems.SULFUROUS_SEDIMENT.get());
+        output.accept(MaledictItems.ASHEN_SULFUR_CLUSTER.get());
+        output.accept(MaledictItems.ASHEN_SULFUR.get());
+
+        output.accept(CrystalForm.HOLLOW.block());
+        output.accept(MaledictItems.CRYSTALLIZED_LOG.get());
+        output.accept(MaledictItems.CRYSTALLIZED_LEAVES.get());
+        var specimens = CrystalPrototype.displayForms();
+        for (var source : specimens) {
+            if (source.plant()) output.accept(source.item());
+        }
+        for (var form : CrystalForm.values()) {
+            if (form.mob != null) output.accept(form.block());
+        }
+        for (var source : specimens) {
+            if (!source.plant()) output.accept(source.item());
+        }
+    }
 
     private static void displayMainItems(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
         output.accept(MaledictItems.LIGHTFALL_CODEX.get());
@@ -59,14 +79,6 @@ public final class MaledictCreativeTabs {
             output.accept(Transcendence.Upgrades.RUNE.get());
             output.accept(Transcendence.Upgrades.ORB.get());
         }
-        output.accept(MaledictItems.ASHEN_SULFUR.get());
-        for (var form : CrystalForm.values()) if (form != CrystalForm.SPECIMEN) output.accept(form.block());
-        for (var source : CrystalPrototype.displayForms()) output.accept(source.item());
-        output.accept(MaledictItems.CRYSTALLIZED_LOG.get());
-        output.accept(MaledictItems.CRYSTALLIZED_LEAVES.get());
-        output.accept(MaledictItems.VENTSTONE.get());
-        output.accept(MaledictItems.SULFUROUS_SEDIMENT.get());
-        output.accept(MaledictItems.ASHEN_SULFUR_CLUSTER.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY_BLOCK.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY_CLUSTER.get());
