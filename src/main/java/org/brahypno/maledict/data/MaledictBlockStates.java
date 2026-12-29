@@ -52,7 +52,9 @@ public final class MaledictBlockStates extends BlockStateProvider {
                                                                                  mcLoc("block/end_stone_bricks"), mcLoc("block/crying_obsidian")));
         layeredOre(MaledictBlocks.TAINTED_MALIGNANT_LEAD_ORE.get(), "tainted/tainted_rock", "malignant_lead");
         layeredOre(MaledictBlocks.TWISTED_MALIGNANT_LEAD_ORE.get(), "twisted/twisted_rock", "malignant_lead");
+        layeredOre(MaledictBlocks.TAINTED_TERMINAL_CINNABAR_ORE.get(), "tainted/tainted_rock", "tainted_terminal_cinnabar");
         layeredOre(MaledictBlocks.TAINTED_BLINDSKY_ORE.get(), "tainted/tainted_rock", "tainted_blindsky");
+        layeredOre(MaledictBlocks.TWISTED_TERMINAL_CINNABAR_ORE.get(), "twisted/twisted_rock", "twisted_terminal_cinnabar");
         layeredOre(MaledictBlocks.TWISTED_BLINDSKY_ORE.get(), "twisted/twisted_rock", "twisted_blindsky");
         layeredOre(MaledictBlocks.TAINTED_FLESH_COPPER_ORE.get(), "tainted/tainted_rock", "tainted_flesh_copper");
         layeredOre(MaledictBlocks.TWISTED_FLESH_COPPER_ORE.get(), "twisted/twisted_rock", "twisted_flesh_copper");

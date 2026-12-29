@@ -194,8 +194,12 @@ public final class MaledictItemTags extends ItemTagsProvider {
                 .add(MaledictItems.FLESH_COPPER_INGOT.get());
 
         tag(Tags.Items.ENCHANTING_FUELS).add(MaledictItems.BLINDSKY.get());
+        tag(Tags.Items.ORES).add(MaledictItems.TAINTED_TERMINAL_CINNABAR_ORE.get(), MaledictItems.TWISTED_TERMINAL_CINNABAR_ORE.get());
         tag(Tags.Items.ORES).add(MaledictItems.TAINTED_BLINDSKY_ORE.get(), MaledictItems.TWISTED_BLINDSKY_ORE.get());
+        tag(Tags.Items.ORE_RATES_DENSE).add(MaledictItems.TAINTED_TERMINAL_CINNABAR_ORE.get(), MaledictItems.TWISTED_TERMINAL_CINNABAR_ORE.get());
         tag(Tags.Items.ORE_RATES_DENSE).add(MaledictItems.TAINTED_BLINDSKY_ORE.get(), MaledictItems.TWISTED_BLINDSKY_ORE.get());
+        tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "ores/terminal_cinnabar")))
+                .add(MaledictItems.TAINTED_TERMINAL_CINNABAR_ORE.get(), MaledictItems.TWISTED_TERMINAL_CINNABAR_ORE.get());
         tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "ores/blindsky")))
                 .add(MaledictItems.TAINTED_BLINDSKY_ORE.get(), MaledictItems.TWISTED_BLINDSKY_ORE.get());
         tag(Tags.Items.GEMS).add(MaledictItems.BLINDSKY.get());
@@ -228,6 +232,7 @@ public final class MaledictItemTags extends ItemTagsProvider {
                 MaledictItems.TAINTED_FLESH_COPPER_ORE.get(), MaledictItems.TWISTED_FLESH_COPPER_ORE.get(),
                 MaledictItems.TAINTED_MALIGNANT_LEAD_ORE.get(),
                 MaledictItems.TWISTED_MALIGNANT_LEAD_ORE.get(),
+                MaledictItems.TAINTED_TERMINAL_CINNABAR_ORE.get(), MaledictItems.TWISTED_TERMINAL_CINNABAR_ORE.get(),
                 MaledictItems.TAINTED_BLINDSKY_ORE.get(), MaledictItems.TWISTED_BLINDSKY_ORE.get(),
                 MaledictItems.TAINTED_GLOAM_ANTIMONY_ORE.get(), MaledictItems.TWISTED_GLOAM_ANTIMONY_ORE.get(),
                 MaledictItems.LUMENFALL_BISMUTH_ORE.get());

@@ -79,12 +79,15 @@ public final class MaledictCreativeTabs {
             output.accept(Transcendence.Upgrades.RUNE.get());
             output.accept(Transcendence.Upgrades.ORB.get());
         }
+        output.accept(MaledictItems.TERMINAL_CINNABAR.get());
         output.accept(MaledictItems.BLINDSKY.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY_BLOCK.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY_CLUSTER.get());
+        output.accept(MaledictItems.TAINTED_TERMINAL_CINNABAR_ORE.get());
         output.accept(MaledictItems.TAINTED_BLINDSKY_ORE.get());
         output.accept(MaledictItems.TAINTED_GLOAM_ANTIMONY_ORE.get());
+        output.accept(MaledictItems.TWISTED_TERMINAL_CINNABAR_ORE.get());
         output.accept(MaledictItems.TWISTED_BLINDSKY_ORE.get());
         output.accept(MaledictItems.TWISTED_GLOAM_ANTIMONY_ORE.get());
         output.accept(MaledictItems.TAINTED_FLESH_COPPER_ORE.get());

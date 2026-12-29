@@ -141,6 +141,7 @@ public final class MaledictItemModels extends ItemModelProvider {
         basicItem(MaledictItems.ASHEN_SULFUR.get());
         withExistingParent("ashen_sulfur_cluster", mcLoc("item/generated"))
                 .texture("layer0", modLoc("block/ashen_sulfur_cluster"));
+        basicItem(MaledictItems.TERMINAL_CINNABAR.get());
         basicItem(MaledictItems.BLINDSKY.get());
         basicItem(MaledictItems.GLOAM_ANTIMONY.get());
         for (String tool : new String[]{"sword", "pickaxe", "axe", "shovel", "hoe", "knife"}) {

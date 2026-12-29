@@ -9,6 +9,7 @@
 | [eightfold-manifestation.md](eightfold-manifestation.md) | 八重显现的精魂组合、主冠与触发规则 |
 | [ephemeral-banquet.md](ephemeral-banquet.md) | 法杖「顷刻的欢宴」的精魂灌注、兴致、自动秘仪和闲暇 |
 | [blindsky.md](blindsky.md) | 盲天石矿与随机附魔 |
+| [terminal-cinnabar.md](terminal-cinnabar.md) | 终末朱砂矿的生成与采集 |
 | [dynamic-impetus.md](dynamic-impetus.md) | 动态矿物促符、原生黑名单和配方覆写 |
 | [crystallization.md](crystallization.md) | 晶华林、空晶、雕像采掘与储光 |
 | [blighted-spawns.md](blighted-spawns.md) | 腐枯界各群系的怪物权重与生成条件 |

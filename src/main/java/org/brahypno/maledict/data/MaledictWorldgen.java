@@ -87,6 +87,10 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
     public static final ResourceKey<PlacedFeature> PLACED_MARSH_SOULWOOD =
             ResourceKey.create(Registries.PLACED_FEATURE, MARSH_SOULWOOD.location());
     public static final ResourceKey<PlacedFeature> PLACED_GROWTH = ResourceKey.create(Registries.PLACED_FEATURE, GROWTH_ID);
+    private static final ResourceKey<ConfiguredFeature<?, ?>> TERMINAL_CINNABAR = ResourceKey.create(Registries.CONFIGURED_FEATURE, id("ore_terminal_cinnabar"));
+    private static final ResourceKey<PlacedFeature> PLACED_TERMINAL_CINNABAR = orePlacement(TERMINAL_CINNABAR);
+    private static final ResourceKey<PlacedFeature> PLACED_TERMINAL_CINNABAR_LOWER =
+            ResourceKey.create(Registries.PLACED_FEATURE, id("ore_terminal_cinnabar_lower"));
     private static final ResourceKey<ConfiguredFeature<?, ?>> BLINDSKY = ResourceKey.create(Registries.CONFIGURED_FEATURE, id("ore_blindsky"));
     private static final ResourceKey<ConfiguredFeature<?, ?>> BLINDSKY_BURIED = ResourceKey.create(Registries.CONFIGURED_FEATURE, id("ore_blindsky_buried"));
     private static final ResourceKey<PlacedFeature> PLACED_BLINDSKY = orePlacement(BLINDSKY);
@@ -236,6 +240,12 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         context.register(MUSHROOM_ROCK, new ConfiguredFeature<>(MaledictRealmFeatures.MUSHROOM_ROCK.get(),
                 NoneFeatureConfiguration.INSTANCE));
         // Forge 1.20.1 diamond configured features, with the two Blighted Realm hosts.
+        var cinnabar = List.of(
+                OreConfiguration.target(new BlockMatchTest(BlockRegistry.TAINTED_ROCK.get()),
+                        MaledictBlocks.TAINTED_TERMINAL_CINNABAR_ORE.get().defaultBlockState()),
+                OreConfiguration.target(new BlockMatchTest(BlockRegistry.TWISTED_ROCK.get()),
+                        MaledictBlocks.TWISTED_TERMINAL_CINNABAR_ORE.get().defaultBlockState()));
+        context.register(TERMINAL_CINNABAR, new ConfiguredFeature<>(Feature.ORE, new OreConfiguration(cinnabar, 8)));
         var blindsky = List.of(
                 OreConfiguration.target(new BlockMatchTest(BlockRegistry.TAINTED_ROCK.get()),
                         MaledictBlocks.TAINTED_BLINDSKY_ORE.get().defaultBlockState()),
@@ -343,6 +353,13 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         context.register(PLACED_GROWTH, new PlacedFeature(features.getOrThrow(GROWTH), List.of(
                 CountPlacement.of(24), InSquarePlacement.spread(),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG), BiomeFilter.biome())));
+        context.register(PLACED_TERMINAL_CINNABAR, new PlacedFeature(features.getOrThrow(TERMINAL_CINNABAR),
+                List.of(CountPlacement.of(4), InSquarePlacement.spread(),
+                        HeightRangePlacement.uniform(VerticalAnchor.bottom(), VerticalAnchor.absolute(15)), BiomeFilter.biome())));
+        context.register(PLACED_TERMINAL_CINNABAR_LOWER, new PlacedFeature(features.getOrThrow(TERMINAL_CINNABAR),
+                List.of(CountPlacement.of(8), InSquarePlacement.spread(),
+                        HeightRangePlacement.triangle(VerticalAnchor.aboveBottom(-32), VerticalAnchor.aboveBottom(32)),
+                        BiomeFilter.biome())));
         context.register(PLACED_BLINDSKY, new PlacedFeature(features.getOrThrow(BLINDSKY),
                 List.of(CountPlacement.of(2), InSquarePlacement.spread(),
                         HeightRangePlacement.triangle(VerticalAnchor.absolute(-32), VerticalAnchor.absolute(32)), BiomeFilter.biome())));
@@ -455,6 +472,8 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
         var replacements = Map.of(OrePlacements.ORE_GOLD, PLACED_LEAD_ORE,
                 OrePlacements.ORE_COPPER, PLACED_FLESH_COPPER_ORE,
                 OrePlacements.ORE_GOLD_LOWER, PLACED_LEAD_ORE_LOWER,
+                OrePlacements.ORE_REDSTONE, PLACED_TERMINAL_CINNABAR,
+                OrePlacements.ORE_REDSTONE_LOWER, PLACED_TERMINAL_CINNABAR_LOWER,
                 OrePlacements.ORE_LAPIS, PLACED_BLINDSKY,
                 OrePlacements.ORE_LAPIS_BURIED, PLACED_BLINDSKY_BURIED,
                 OrePlacements.ORE_DIAMOND, PLACED_ANTIMONY_SMALL,
