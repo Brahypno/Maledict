@@ -6,7 +6,6 @@ import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.capabilities.magic.RecastInstance;
-import io.redspace.ironsspellbooks.item.weapons.StaffItem;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -15,7 +14,6 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Rarity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.MinecraftForge;
@@ -44,8 +42,7 @@ import static org.brahypno.maledict.compat.irons.BanquetState.*;
 
 public final class Banquet {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, Maledict.MODID);
-    public static final RegistryObject<Item> STAFF = ITEMS.register("ephemeral_banquet", () ->
-            new StaffItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC), 4, -2.8, Map.of()));
+    public static final RegistryObject<Item> STAFF = ITEMS.register("ephemeral_banquet", BanquetStaffItem::new);
     private static final String COOLDOWN = "maledict:banquet_ready";
     private static final UUID BONUS = UUID.fromString("87a74546-4c91-4d47-8c88-5423170b268f");
     private static final UUID QUILL = UUID.fromString("8595364b-2000-43da-857b-e55ac75bd0d8");

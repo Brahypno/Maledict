@@ -10,7 +10,7 @@
 
 ## 可重复的状态检查
 
-在仓库根目录用 JDK 17 运行以下命令。覆盖重复施法延长记录、四种法术开宴、造物顺序、冷却到点仍需再施法、换手衰减、闲暇以及秘仪超时。
+在仓库根目录用 JDK 17 运行以下命令。覆盖重复施法延长记录、施放四种法术后展开宴会、造物顺序、冷却到点仍需再施法、换手衰减、闲暇以及秘仪超时。
 
 ```powershell
 javac -encoding UTF-8 -d build/banquet-check src/main/java/org/brahypno/maledict/compat/irons/BanquetState.java tools/irons-check/CheckBanquet.java

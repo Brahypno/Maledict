@@ -329,6 +329,26 @@ public final class MaledictLanguage extends LanguageProvider {
         add("biome.maledict.blighted_snowfields", "腐枯雪原", "Blighted Snowfields");
         addItem(MaledictItems.HOLLOW_SCEPTER, "空冕权杖", "Hollow Scepter");
         add("item.maledict.ephemeral_banquet", "顷刻的欢宴", "Ephemeral Banquet");
+        add("tooltip.maledict.ephemeral_banquet.whim", "兴致", "Whim");
+        add("tooltip.maledict.ephemeral_banquet.whim.desc",
+                "施放过去20秒内未施放过的法术，获得1层兴致，至多4层。",
+                "Cast a spell unused for 20s to gain a stack of Whim, up to 4.");
+        add("tooltip.maledict.ephemeral_banquet.whim.bonus",
+                "每层使法术强度和吟唱速度提高5%，法力消耗降低5%。",
+                "Each stack grants 5% spell power and cast speed and reduces mana costs by 5%.");
+        add("tooltip.maledict.ephemeral_banquet.rite", "小小的秘仪", "A Little Rite");
+        add("tooltip.maledict.ephemeral_banquet.rite.desc",
+                "施法后若兴致满层且秘仪就绪，消耗全部兴致，展开宴会。",
+                "Ending a cast at full Whim consumes all stacks to start the feast if ready.");
+        add("tooltip.maledict.ephemeral_banquet.rite.effects",
+                "随后四次施法依次免耗法力、法强提高50%、免除冷却、吟唱时间缩至¼。",
+                "Next four casts, in order: no mana cost, +50% spell power, no cooldown, ¼ cast time.");
+        add("tooltip.maledict.ephemeral_banquet.rite.timing",
+                "持续20秒，冷却60秒。", "Lasts 20s. 60s cooldown.");
+        add("tooltip.maledict.ephemeral_banquet.leisure", "闲暇", "Leisure");
+        add("tooltip.maledict.ephemeral_banquet.leisure.desc",
+                "持杖平静5秒后，法力自然恢复速度提高25%，10秒后提高至50%。",
+                "Stay calm with the staff in hand for 5s to gain 25% mana regeneration, rising to 50% after 10s.");
         add("malum.gui.book.entry.void.maledict.ephemeral_banquet", "顷刻的欢宴", "Ephemeral Banquet");
         add("malum.gui.book.entry.void.maledict.ephemeral_banquet.description", "一人之宴", "A Feast for One");
         add("malum.gui.book.entry.page.headline.void.maledict.ephemeral_banquet", "顷刻的欢宴", "Ephemeral Banquet");
