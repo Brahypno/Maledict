@@ -1,0 +1,12 @@
+{
+  "priority": 200,
+  "ingredient": { "tag": "maledict:impetus/diamond" },
+  "infusion": { "material_cost_multiplier": 3, "spirit_cost_multiplier": 4 },
+  "focusing": {
+    "spirit_cost_multiplier": 4,
+    "duration_multiplier": 3,
+    "durability_cost_multiplier": 3,
+    "output_count": 1
+  },
+  "repair": { "spirit_cost_multiplier": 2.25 }
+}

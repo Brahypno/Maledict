@@ -1,0 +1,12 @@
+{
+  "priority": 300,
+  "ingredient": { "tag": "maledict:impetus/lumenfall_bismuth" },
+  "infusion": { "material_cost_multiplier": 4, "spirit_cost_multiplier": 5 },
+  "focusing": {
+    "spirit_cost_multiplier": 5,
+    "duration_multiplier": 4,
+    "durability_cost_multiplier": 4,
+    "output_count": 1
+  },
+  "repair": { "spirit_cost_multiplier": 2.5 }
+}

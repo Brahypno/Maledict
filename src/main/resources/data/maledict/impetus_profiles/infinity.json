@@ -1,0 +1,12 @@
+{
+  "priority": 600,
+  "ingredient": { "tag": "maledict:impetus/infinity" },
+  "infusion": { "material_cost_multiplier": 7, "spirit_cost_multiplier": 8 },
+  "focusing": {
+    "spirit_cost_multiplier": 8,
+    "duration_multiplier": 7,
+    "durability_cost_multiplier": 7,
+    "output_count": 1
+  },
+  "repair": { "spirit_cost_multiplier": 3.25 }
+}

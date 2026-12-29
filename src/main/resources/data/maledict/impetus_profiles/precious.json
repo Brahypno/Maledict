@@ -1,0 +1,12 @@
+{
+  "priority": 100,
+  "ingredient": { "tag": "maledict:impetus/precious" },
+  "infusion": { "material_cost_multiplier": 2, "spirit_cost_multiplier": 3 },
+  "focusing": {
+    "spirit_cost_multiplier": 3,
+    "duration_multiplier": 2,
+    "durability_cost_multiplier": 2,
+    "output_count": 1
+  },
+  "repair": { "spirit_cost_multiplier": 2 }
+}

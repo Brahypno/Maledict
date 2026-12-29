@@ -1515,6 +1515,12 @@ public final class MaledictLanguage extends LanguageProvider {
     }
 
     private void addInvocationTranslations() {
+        add("item.maledict.dynamic_impetus", "矿物促符", "Mineral Impetus");
+        add("item.maledict.cracked_dynamic_impetus", "碎裂的矿物促符", "Cracked Mineral Impetus");
+        add("item.maledict.dynamic_mineral_node", "矿物结点", "Mineral Node");
+        add("item.maledict.dynamic_impetus.named", "%s促符", "%s Impetus");
+        add("item.maledict.cracked_dynamic_impetus.named", "碎裂的%s促符", "Cracked %s Impetus");
+        add("item.maledict.dynamic_mineral_node.named", "%s结点", "%s Node");
         addItem(MaledictItems.INVOCATION_SIGIL, "召唤印记", "Invocation Sigil");
 
         add("tooltip.maledict.invocation.target", "召唤对象：%s", "Summons: %s");

@@ -7,6 +7,8 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.impetus.MineralDefinition;
+import org.brahypno.maledict.common.impetus.MineralRepair;
 import org.brahypno.maledict.common.ritual.invocation.InvocationDefinition;
 
 public final class MaledictRecipeTypes {
@@ -23,6 +25,13 @@ public final class MaledictRecipeTypes {
                     return "maledict:invocation";
                 }
             });
+
+    public static final RegistryObject<RecipeType<MineralDefinition>> MINERAL =
+            TYPES.register("mineral", () -> new RecipeType<>() {});
+    public static final RegistryObject<RecipeSerializer<MineralDefinition>> MINERAL_SERIALIZER =
+            SERIALIZERS.register("mineral", MineralDefinition.Serializer::new);
+    public static final RegistryObject<RecipeSerializer<MineralRepair>> MINERAL_REPAIR =
+            SERIALIZERS.register("mineral_repair", MineralRepair.Serializer::new);
 
     private MaledictRecipeTypes() {
     }

@@ -51,6 +51,7 @@ public final class Maledict {
         org.brahypno.maledict.common.beacon.BeaconMenu.TYPES.register(modBus);
         MaledictBlockEntities.BLOCK_ENTITY_TYPES.register(modBus);
         MaledictItemTiers.register();
+        org.brahypno.maledict.common.impetus.Minerals.register(modBus);
         MaledictItems.ITEMS.register(modBus);
         MaledictRecipeTypes.SERIALIZERS.register(modBus);
         MaledictRecipeTypes.TYPES.register(modBus);

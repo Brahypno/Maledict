@@ -1,0 +1,7 @@
+{
+  "count": 2,
+  "stages": {
+    "repair": "maledict:test_mineral_repair",
+    "blasting": false
+  }
+}

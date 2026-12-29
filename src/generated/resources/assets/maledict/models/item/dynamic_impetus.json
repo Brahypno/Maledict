@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "maledict:item/impetus/dynamic_impetus_0",
+    "layer1": "maledict:item/impetus/dynamic_impetus_1",
+    "layer2": "maledict:item/impetus/dynamic_impetus_2",
+    "layer3": "maledict:item/impetus/dynamic_impetus_3",
+    "layer4": "maledict:item/impetus/dynamic_impetus_4"
+  }
+}

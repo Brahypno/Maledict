@@ -32,6 +32,12 @@ public final class MaledictItemModels extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
+        for (var form : org.brahypno.maledict.common.impetus.Minerals.FORMS) {
+            String name = form.getId().getPath();
+            var model = getBuilder(name).parent(new ModelFile.UncheckedModelFile(mcLoc("item/generated")));
+            for (int i = 0; i < 5; i++)
+                model.texture("layer" + i, modLoc("item/impetus/" + name + "_" + i));
+        }
         withExistingParent("mercurial_remnant_bucket", "forge:item/bucket")
                 .customLoader(DynamicFluidContainerModelBuilder::begin)
                 .fluid(MaledictFluids.MERCURIAL_REMNANT.get());

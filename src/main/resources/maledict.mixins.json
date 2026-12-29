@@ -5,6 +5,8 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "maledict.refmap.json",
   "mixins": [
+    "ImpetusCrackMixin",
+    "ImpetusRepairMixin",
     "BanquetChannelMixin",
     "BanquetCancelMixin",
     "BanquetSpellMixin",
@@ -29,6 +31,7 @@
     "VoidConduitBlockEntityMixin"
   ],
   "client": [
+    "client.MineralRepairCategoryMixin",
     "GameRendererMixin",
     "ItemRendererSoulbindingMixin",
     "ItemRendererVoidGlintMixin",

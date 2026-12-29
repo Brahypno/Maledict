@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "maledict:lumenfall_bismuth_ingot", "required": false }
+  ]
+}

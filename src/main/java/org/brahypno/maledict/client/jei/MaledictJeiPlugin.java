@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.brahypno.maledict.Maledict;
+import org.brahypno.maledict.common.impetus.Minerals;
 import org.brahypno.maledict.client.ritual.soulbinding.SoulbindingKnowledge;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
 import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPriestessItem;
@@ -38,6 +39,8 @@ public final class MaledictJeiPlugin implements IModPlugin {
 
     @Override
     public void registerItemSubtypes(ISubtypeRegistration registration) {
+        Minerals.FORMS.forEach(form -> registration.registerSubtypeInterpreter(form.get(),
+                (stack, context) -> java.util.Objects.toString(Minerals.material(stack), "")));
         registration.registerSubtypeInterpreter(MaledictItems.INVOCATION_SIGIL.get(), (stack, context) -> {
             var id = InvocationSigilItem.definitionId(stack);
             return id == null ? "" : id.toString();

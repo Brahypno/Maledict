@@ -2,6 +2,11 @@ package org.brahypno.maledict.common.realm;
 
 import com.sammy.malum.common.recipe.FavorOfTheVoidRecipe;
 import com.sammy.malum.common.recipe.SpiritInfusionRecipe;
+import com.sammy.malum.common.recipe.SpiritFocusingRecipe;
+import com.sammy.malum.common.recipe.SpiritRepairRecipe;
+import com.sammy.malum.common.block.curiosities.spirit_crucible.SpiritCrucibleCoreBlockEntity;
+import com.sammy.malum.registry.common.block.BlockRegistry;
+import org.brahypno.maledict.common.impetus.Minerals;
 import com.sammy.malum.registry.common.SpiritTypeRegistry;
 import com.sammy.malum.registry.common.item.ItemRegistry;
 import com.mojang.authlib.GameProfile;
@@ -73,8 +78,90 @@ public final class BlightedOresTest {
         verifyCopperBulb(helper);
         verifyCopperStonecutting(helper);
         verifyBismuthOre(helper);
+        verifyMineralProcessing(helper);
         verifyBracelet(helper);
         verifyCopperGolem(helper);
+    }
+
+    private static void verifyMineralProcessing(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var manager = level.getRecipeManager();
+        String prefix = "maledict:dynamic_impetus/maledict/";
+        helper.assertTrue(manager.byKey(ResourceLocation.parse("maledict:dynamic_impetus/minecraft/flint/definition")).isEmpty(),
+                "Explicit exclusion beats inclusion");
+        var mapped = (SpiritRepairRecipe) manager.byKey(ResourceLocation.parse("maledict:test_mineral_repair")).orElseThrow();
+        var testRecipe = (SpiritInfusionRecipe) manager.byKey(ResourceLocation.parse(prefix + "test_mineral/infusion")).orElseThrow();
+        var testInput = testRecipe.extraItems.get(2).ingredient;
+        var testSmelt = (AbstractCookingRecipe) manager.byKey(ResourceLocation.parse(prefix + "test_mineral/smelting")).orElseThrow();
+        var result = testSmelt.getResultItem(level.registryAccess());
+        helper.assertTrue(testInput.test(new ItemStack(Items.BRICK)) && testInput.test(new ItemStack(Items.NETHER_BRICK))
+                && result.is(Items.BRICK) && result.getCount() == 2,
+                "Equivalent products share one recipe with deterministic output and configured count");
+        helper.assertTrue(mapped.spirits.get(0).count == 7
+                && manager.byKey(ResourceLocation.parse(prefix + "test_mineral/repair")).isEmpty()
+                && manager.byKey(ResourceLocation.parse(prefix + "test_mineral/blasting")).isEmpty(),
+                "Mapped repair and disabled blasting do not suppress smelting");
+        for (String nativeId : List.of("iron", "gold", "copper", "lead", "tin", "osmium"))
+            helper.assertTrue(manager.byKey(ResourceLocation.parse(prefix + nativeId + "/definition")).isEmpty(),
+                    "Native Malum material duplicated: " + nativeId);
+        String path = prefix + "lumenfall_bismuth/";
+        var material = ResourceLocation.parse("maledict:lumenfall_bismuth");
+        var diamond = ResourceLocation.parse("maledict:diamond");
+        var infusion = (SpiritInfusionRecipe) manager.byKey(ResourceLocation.parse(path + "infusion")).orElseThrow();
+        var focus = (SpiritFocusingRecipe) manager.byKey(ResourceLocation.parse(path + "focusing")).orElseThrow();
+        var precious = (SpiritFocusingRecipe) manager.byKey(ResourceLocation.parse(prefix + "diamond/focusing")).orElseThrow();
+        var repair = (SpiritRepairRecipe) manager.byKey(ResourceLocation.parse(path + "repair")).orElseThrow();
+        var stack = ItemStack.of(infusion.output.save(new CompoundTag()));
+        stack.setDamageValue(stack.getMaxDamage() - 1);
+        helper.assertTrue(focus.doesInputMatch(stack) && !precious.doesInputMatch(stack)
+                && precious.time == 2700 && focus.time == 3600 && focus.output.getCount() == 1,
+                "Damaged bismuth matches only its own focusing profile");
+        var tiers = Map.of("lapis", 0, "emerald", 1, "diamond", 2, "lumenfall_bismuth", 3,
+                "refracted_lead_bismuth_eutectic", 4, "infinity", 6);
+        for (var entry : tiers.entrySet()) {
+            String base = prefix + entry.getKey() + "/";
+            int tier = entry.getValue();
+            if (tier == 6 && !net.minecraftforge.fml.ModList.get().isLoaded("avaritia")) {
+                helper.assertTrue(manager.byKey(ResourceLocation.parse(base + "definition")).isEmpty(),
+                        "Absent Avaritia must not create a phantom mineral");
+                continue;
+            }
+            var create = (SpiritInfusionRecipe) manager.byKey(ResourceLocation.parse(base + "infusion")).orElseThrow();
+            var use = (SpiritFocusingRecipe) manager.byKey(ResourceLocation.parse(base + "focusing")).orElseThrow();
+            var restore = (SpiritRepairRecipe) manager.byKey(ResourceLocation.parse(base + "repair")).orElseThrow();
+            helper.assertTrue(create.extraItems.get(2).count == 6 * (tier + 1)
+                    && create.spirits.get(0).count == (tier == 0 ? 8 : 8 * (tier + 2))
+                    && use.time == 900 * (tier + 1) && use.durabilityCost == 2 * (tier + 1)
+                    && use.spirits.get(0).count == (tier == 0 ? 2 : 2 * (tier + 2))
+                    && use.output.getCount() == (tier == 0 ? 3 : 1)
+                    && restore.spirits.get(0).count == (tier == 0 ? 16 : 28 + 4 * tier),
+                    "Unexpected mineral costs for " + entry.getKey());
+        }
+        var pos = helper.absolutePos(new BlockPos(1, 45, 1));
+        var crucible = new SpiritCrucibleCoreBlockEntity(pos, BlockRegistry.SPIRIT_CRUCIBLE.get().defaultBlockState());
+        crucible.setLevel(level);
+        crucible.inventory.setStackInSlot(0, stack);
+        for (int i = 0; i < focus.spirits.size(); i++) crucible.spiritInventory.setStackInSlot(i, focus.spirits.get(i).getStack());
+        crucible.recipe = focus;
+        try {
+            crucible.craft();
+            var cracked = crucible.inventory.getStackInSlot(0);
+            helper.assertTrue(repair.doesInputMatch(cracked)
+                    && !repair.doesInputMatch(Minerals.stack(Minerals.CRACKED.get(), diamond))
+                    && ItemStack.matches(SpiritRepairRecipe.getRepairRecipeOutput(cracked), infusion.output),
+                    "Cracking and restoration preserve bismuth and reset damage");
+            var nodes = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3),
+                    e -> e.getItem().is(Minerals.NODE.get()));
+            helper.assertTrue(nodes.size() == 1 && material.equals(Minerals.material(nodes.get(0).getItem())),
+                    "The crucible drops bismuth nodes");
+            var furnace = new SimpleContainer(nodes.get(0).getItem());
+            var smelt = manager.getRecipeFor(RecipeType.SMELTING, furnace, level).orElseThrow();
+            helper.assertTrue(smelt.assemble(furnace, level.registryAccess()).is(MaledictItems.LUMENFALL_BISMUTH_INGOT.get())
+                    && !smelt.matches(new SimpleContainer(precious.output), level), "Node smelting respects material");
+        } finally {
+            level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3),
+                    e -> material.equals(Minerals.material(e.getItem()))).forEach(ItemEntity::discard);
+        }
     }
 
     private static void verifyBracelet(GameTestHelper helper) {

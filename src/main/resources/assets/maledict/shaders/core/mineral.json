@@ -1,0 +1,23 @@
+{
+  "vertex": "minecraft:rendertype_entity_cutout_no_cull",
+  "fragment": "maledict:mineral",
+  "attributes": ["Position", "Color", "UV0", "UV1", "UV2", "Normal"],
+  "samplers": [{"name":"Sampler0"}, {"name":"Sampler1"}, {"name":"Sampler2"}],
+  "uniforms": [
+    {"name":"ModelViewMat","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
+    {"name":"ProjMat","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
+    {"name":"IViewRotMat","type":"matrix3x3","count":9,"values":[1,0,0,0,1,0,0,0,1]},
+    {"name":"ColorModulator","type":"float","count":4,"values":[1]},
+    {"name":"Light0_Direction","type":"float","count":3,"values":[0]},
+    {"name":"Light1_Direction","type":"float","count":3,"values":[0]},
+    {"name":"FogStart","type":"float","count":1,"values":[0]},
+    {"name":"FogEnd","type":"float","count":1,"values":[0]},
+    {"name":"FogColor","type":"float","count":4,"values":[0]},
+    {"name":"FogShape","type":"int","count":1,"values":[0]},
+    {"name":"Shade0","type":"float","count":3,"values":[0]},
+    {"name":"Shade1","type":"float","count":3,"values":[0]},
+    {"name":"Shade2","type":"float","count":3,"values":[0]},
+    {"name":"Shade3","type":"float","count":3,"values":[0]},
+    {"name":"Shade4","type":"float","count":3,"values":[0]}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "priority": 400,
+  "ingredient": { "tag": "maledict:impetus/refracted_lead_bismuth_eutectic" },
+  "infusion": { "material_cost_multiplier": 5, "spirit_cost_multiplier": 6 },
+  "focusing": {
+    "spirit_cost_multiplier": 6,
+    "duration_multiplier": 5,
+    "durability_cost_multiplier": 5,
+    "output_count": 1
+  },
+  "repair": { "spirit_cost_multiplier": 2.75 }
+}
