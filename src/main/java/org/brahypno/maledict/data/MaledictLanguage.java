@@ -1702,11 +1702,12 @@ public final class MaledictLanguage extends LanguageProvider {
         add("crown.maledict.exalted.7", "擢升时，消耗 2 点灵魂护盾可将半径扩大至 5 格，至多命中 5 个敌人。",
             "When exalted, spend 2 Soul Ward in total to hit up to 5 enemies within 5 blocks.");
         add("spell.maledict.command_flesh", "驱役血肉", "Command Flesh");
-        add("spell.maledict.command_flesh.stats", "增生者 × %s · 骨孳者 × %s · 10 分钟", "%s Proliferants · %s Ossiferous · 10 min");
-        add("spell.maledict.command_flesh.growth", "随从生命 +%s%% · 攻击 +%s%%", "Summon health +%s%% · Attack +%s%%");
+        add("spell.maledict.command_flesh.stats",
+            "增生者 × %s · 骨孳者 × %s",
+            "%s Proliferants · %s Ossiferous");
         add("spell.maledict.command_flesh.guide",
-            "唤起增生者与骨孳者，追随你并为你作战。增生者近身挥击，骨孳者在后方发射骨刺。持续 10 分钟，期间再次施法可解散全队。每级多召唤一名随从。等级和法强提高召唤时的生命上限、近战与骨刺伤害。",
-            "Raise Proliferants and Ossiferous to follow and defend you. Proliferants strike in melee while Ossiferous fire bone spikes from afar. Lasts 10 minutes. Cast again to dismiss the group. Each level adds one follower. Level and spell power increase maximum health, melee damage and spike damage at summoning.");
+            "召唤增生者与骨孳者为你作战。法术强度越高，随从的生命值和伤害越高。",
+            "Summon Proliferants and Ossiferous to fight for you. Higher spell power grants them more health and damage.");
         add("entity.maledict.bound_proliferant", "受役增生者", "Bound Proliferant");
         add("entity.maledict.bound_ossiferous", "受役骨孳者", "Bound Ossiferous");
         add("spell.maledict.denial_of_creation", "拒绝凡造", "Denial of Creation");
@@ -1715,15 +1716,16 @@ public final class MaledictLanguage extends LanguageProvider {
         add("spell.maledict.denial_of_creation.defense", "压制 75% 护甲、韧性与魔抗，强化超验法术",
                 "Suppresses 75% of armor, toughness and magic resistance. Empowers Transcendence spells.");
         add("spell.maledict.denial_of_creation.guide",
-                "令领域内的敌人与敌方投射物静止。敌人仍会受伤，无法格挡。首领提前恢复行动，防御压制持续至领域消散。析离全额转伤，失律自动积累失稳，崩解共享失稳增长。驱役的生物攻击加快并拦截投射物，弃身时仍可施放超验法术，八重显现暂停计时。",
-                "Stops enemies and hostile projectiles. Enemies still take damage and cannot block. Bosses resume moving early but remain weakened. Disjunction transfers all damage, Discord builds instability and Dissolution shares gains. Flesh summons attack faster and intercept shots. Abandon Body permits Transcendence casting and Eightfold Manifestation pauses its timer.");
+            "令领域内的敌人与敌方投射物静止，敌人无法格挡。首领在领域后半段恢复行动。灵肉析离全额转伤，形骸失律每秒积累失稳，凡质崩解使目标共享新增的失稳。驱役血肉的随从加快攻击并拦截投射物。弃身期间仍可施放超验法术，八重显现的计时暂停。",
+            "Freeze enemies and hostile projectiles and prevent blocking. Bosses can move again halfway through. Disjunction transfers all damage. Somatic Discord builds instability each second. Targets of Material Dissolution share instability gains. Command Flesh summons attack faster and intercept projectiles. You can cast Transcendence spells during Abandon Body. The timer for Eightfold Manifestation pauses.");
         add("spell.maledict.abandon_body", "弃身", "Abandon Body");
-        add("spell.maledict.abandon_body.stats", "消耗 %s 点灵魂护盾，旁观与速度 II 持续 %s 秒",
-            "Costs %s Soul Ward. Spectator mode and Speed II last %s seconds.");
+        add("spell.maledict.abandon_body.stats",
+            "消耗 %s 点灵魂护盾，进入旁观模式并获得速度 II，持续 %s 秒",
+            "Spend %s Soul Ward to enter Spectator mode and gain Speed II for %s seconds.");
         add("spell.maledict.abandon_body.ward", "灵魂护盾不足，弃身需要 %s 点灵魂护盾。", "Abandon Body requires %s Soul Ward.");
         add("spell.maledict.abandon_body.guide",
-            "消耗 2 点灵魂护盾，立即进入旁观模式并获得速度 II。时间一到，在当前位置恢复原来的游戏模式。卡墙时清除与身体重叠的方块，不产生掉落物。若有方块不能破坏，则保留全部方块，在周围 4×4×4 范围内寻找最近的安全位置。找不到时原地恢复，可能受到挤压伤害。",
-            "Spend 2 Soul Ward to enter Spectator mode instantly and gain Speed II. When the spell ends, resume your previous game mode where you are. If trapped in a wall, clear the blocks overlapping your body without drops. If any cannot be broken, leave them intact and seek the nearest safe spot in a 4×4×4 area. If none exists, you return in place and may suffocate.");
+            "消耗灵魂护盾，进入旁观模式并获得速度 II。结束时在当前位置恢复原模式。若身陷墙内，法术会尝试破开方块或将你移至附近的安全位置。",
+            "Spend Soul Ward to enter Spectator mode and gain Speed II. Return to your previous mode where you end up. If inside a wall, the spell tries to clear the blocks or move you to safety nearby.");
         add("spell.maledict.somatic_discord", "形骸失律", "Somatic Discord");
         add("spell.maledict.material_dissolution", "凡质崩解", "Material Dissolution");
         add("effect.maledict.blighted_erosion", "腐枯侵蚀", "Blighted Erosion");
@@ -1733,11 +1735,11 @@ public final class MaledictLanguage extends LanguageProvider {
         add("spell.maledict.material_dissolution.legendary", "首次崩解向周围同批目标传播 20 点失稳，最多接收 40 点",
             "First collapse spreads 20 instability to nearby targets of this cast. Each can receive up to 40.");
         add("spell.maledict.somatic_discord.guide",
-            "令准星所指的非友方目标遭受腐枯侵蚀，射程 20 格。移动、攻击、施法与受伤积累失稳。每损失 4 点生命就留下 1 点缺损，上限为基础伤害的两倍。每满 100 点失稳，形骸崩裂，造成基础伤害与积存的缺损。崩解能够破碎灵魂。传说级首次崩解返还 50 点失稳。",
-            "Instantly erode a non-allied target within 20 blocks. Movement, attacks, spells and wounds build instability. Every 4 health lost stores 1 point of damage, up to twice the base damage. At 100 instability the body fractures for base plus stored damage. Collapses can shatter souls. At Legendary the first collapse returns 50 instability.");
+            "使 20 格内的单个目标遭受腐枯侵蚀。移动、攻击、施法与受伤都会积累失稳。每满 100 点失稳，目标崩解并可能破碎灵魂。侵蚀期间损失的生命越多，崩解伤害越高。",
+            "Inflict Blighted Erosion on one target within 20 blocks. Moving, attacking, casting and taking damage build instability. At 100 instability the target collapses, potentially shattering its soul. Health lost before each collapse increases its damage.");
         add("spell.maledict.material_dissolution.guide",
-            "在 20 格内展开半径 5 格的法阵，使其中的非友方目标遭受腐枯侵蚀。行动与受伤积累失稳，每满 100 点引发崩解，额外造成实际损血的四分之一，额外伤害上限为基础伤害的两倍。崩解能够破碎灵魂。传说级首次崩解向 5 格内同批目标传播 20 点失稳，每个目标最多接收 40 点。",
-            "Raise a seal within 20 blocks. Non-allies within 5 blocks suffer Blighted Erosion. Actions and wounds build instability. At 100 the body collapses, adding a quarter of lost health up to twice the base damage. Collapses can shatter souls. At Legendary each first collapse spreads 20 instability within 5 blocks to others marked by this cast, up to 40 per recipient.");
+            "在 20 格内展开半径 5 格的法阵，使其中的敌人遭受腐枯侵蚀。行动与受伤都会积累失稳。每满 100 点失稳，目标崩解并可能破碎灵魂。侵蚀期间损失的生命越多，崩解伤害越高。",
+            "Create a seal within 20 blocks, inflicting Blighted Erosion on enemies within a 5-block radius. Actions and wounds build instability. At 100 instability each target collapses, potentially shattering its soul. Health lost before each collapse increases its damage.");
         add("death.attack.maledict.transcendence", "%1$s的形骸崩解了", "%1$s fell apart");
         add("death.attack.maledict.somatic_discord", "%1$s的形骸在%2$s面前崩解了", "%1$s came apart before %2$s");
         add("death.attack.maledict.material_dissolution", "%1$s的形骸被%2$s瓦解了", "%2$s dissolved %1$s");
@@ -1745,8 +1747,8 @@ public final class MaledictLanguage extends LanguageProvider {
         add("spell.maledict.disjunction.stats", "转伤 %s%%，持续 %s 秒", "%s%% damage transferred for %s seconds");
         add("spell.maledict.disjunction.pause", "回响存在期间暂停目标 AI", "Suspends the target’s AI while the echo is active");
         add("spell.maledict.disjunction.guide",
-            "点按施法，锁定准星所指的单个非友方生物（射程 20 格）。吟唱完成后，剥离出一个跟随目标的灵魂回响。任何人攻击回响时，本体都会按比例承受伤害。传说级还会在回响存在期间暂停目标的 AI。",
-            "Tap to lock onto a single non-allied creature under your crosshair within 20 blocks. When the cast completes, a Soul Echo separates from the target and follows it. The target takes a share of the damage dealt to its echo by any attacker. At Legendary rarity, the target’s AI is suspended while the echo lasts.");
+            "从 20 格内的敌人身上剥离出跟随本体的灵魂回响。攻击回响会将部分伤害转移给本体。传说级回响存在期间，本体停止行动。",
+            "Draw a Soul Echo from an enemy within 20 blocks. The echo follows its host and transfers a share of incoming damage to it. At Legendary rarity, the host’s AI is suspended while the echo lasts.");
         addBlock(MaledictBlocks.LUMENFALL_BISMUTH_ORE, "沉辉铋矿", "Lumenfall Bismuth Ore");
         addBlock(MaledictBlocks.LUMENFALL_BISMUTH_BLOCK, "沉辉铋块", "Block of Lumenfall Bismuth");
         addItem(MaledictItems.LUMENFALL_BISMUTH_INGOT, "沉辉铋锭", "Lumenfall Bismuth Ingot");

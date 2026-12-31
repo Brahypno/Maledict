@@ -56,10 +56,7 @@ public final class CommandFleshSpell extends AbstractSpell {
     @Override
     public List<MutableComponent> getUniqueInfo(int level, LivingEntity caster) {
         int count = FleshFormation.count(level);
-        var growth = FleshFormation.growth(getSpellPower(level, caster));
-        return List.of(Component.translatable("spell.maledict.command_flesh.stats", (count + 1) / 2, count / 2),
-                Component.translatable("spell.maledict.command_flesh.growth",
-                        Math.round(growth.health() * 10000) / 100F, Math.round(growth.attack() * 10000) / 100F));
+        return List.of(Component.translatable("spell.maledict.command_flesh.stats", (count + 1) / 2, count / 2));
     }
 
     @Override
