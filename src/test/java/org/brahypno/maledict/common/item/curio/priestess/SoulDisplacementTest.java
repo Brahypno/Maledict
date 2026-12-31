@@ -187,11 +187,45 @@ public final class SoulDisplacementTest {
                               "Reloading without the unsaved echo restores AI");
             reloaded.discard();
         }
+        assertDragonDisjunction(helper);
         assertMeltfallCreatesEcho(helper, EntityType.WARDEN);
         assertMeltfallCreatesEcho(helper, EntityType.byString("dummmmmmy:target_dummy").orElseThrow());
         assertWitherEchoDeath(helper, false);
         assertWitherEchoDeath(helper, true);
         helper.succeed();
+    }
+
+    private static void assertDragonDisjunction(GameTestHelper helper) {
+        var dragon = EntityType.ENDER_DRAGON.create(helper.getLevel());
+        try (Caster caster = new Caster(helper, 0)) {
+            FakePlayer player = caster.player;
+            player.moveTo(player.getX(), 220, player.getZ(), 0, -90);
+            Vec3 eye = player.getEyePosition();
+            dragon.setPos(eye.add(0, 23, 0));
+            dragon.setNoAi(true);
+            helper.assertTrue(helper.getLevel().addFreshEntity(dragon), "Dragon fixture spawned");
+            for (var part : dragon.getParts())
+                part.setPos(dragon.position());
+            SoulEchoEntity previous = null;
+            for (var part : List.of(dragon.head, dragon.getSubEntities()[6])) {
+                part.setPos(eye.add(0, 18, 0));
+                LivingEntity body = DisjunctionTarget.pick(player);
+                helper.assertTrue(body == dragon && DisjunctionTarget.inReach(player, body),
+                                  "A visible dragon " + part.name + " in range locks the distant parent");
+                SoulDisplacementEvents.disjoin(body, player, 120, .6F, false);
+                var active = echoes(helper, dragon);
+                helper.assertTrue(active.size() == 1 && active.get(0).visualBody() == dragon
+                                  && (previous == null || previous.isRemoved()), "One whole dragon per recast");
+                previous = active.get(0);
+                float before = dragon.getHealth();
+                previous.hurt(dragon.damageSources().playerAttack(player), 10);
+                equal(helper, 2.5, before - dragon.getHealth(), "Dragon body applies 6 / 4 + 1 regardless of aim");
+                part.setPos(dragon.position());
+                helper.assertTrue(!DisjunctionTarget.inReach(player, body), "All parts left range");
+            }
+        } finally {
+            dragon.discard();
+        }
     }
 
     private static void assertWitherEchoDeath(GameTestHelper helper, boolean probeFallback) {

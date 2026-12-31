@@ -17,12 +17,10 @@ import org.brahypno.maledict.network.MaledictNetwork;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.curio.priestess.SoulDisplacementEvents;
-import org.brahypno.maledict.common.item.curio.priestess.SoulEchoEntity;
+import org.brahypno.maledict.common.item.curio.priestess.DisjunctionTarget;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,33 +52,16 @@ public final class DisjunctionSpell extends AbstractSpell {
         return Math.min(1, getSpellPower(level, caster) / 100);
     }
 
-    private static LivingEntity target(LivingEntity caster) {
-        Vec3 eye = caster.getEyePosition();
-        Vec3 end = caster.pick(20, 1, false).getLocation();
-        var hit = ProjectileUtil.getEntityHitResult(caster, eye, end,
-                caster.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1),
-                entity -> entity instanceof LivingEntity living && !(living instanceof SoulEchoEntity)
-                        && living.isAlive() && living.isPickable() && !living.isSpectator()
-                        && !caster.isAlliedTo(living), eye.distanceToSqr(end));
-        return hit == null ? null : (LivingEntity) hit.getEntity();
-    }
-
     @Override
     public boolean checkPreCastConditions(Level world, int level, LivingEntity caster, MagicData data) {
-        LivingEntity body = target(caster);
-        return body != null && inReach(caster, body) && caster.hasLineOfSight(body)
+        return DisjunctionTarget.pick(caster) != null
                 && super.checkPreCastConditions(world, level, caster, data);
-    }
-
-    private static boolean inReach(LivingEntity caster, LivingEntity body) {
-        return body.isAlive() && !body.isSpectator() && caster.distanceToSqr(body) <= 400
-                && !caster.isAlliedTo(body);
     }
 
     @Override
     public void onServerPreCast(Level world, int level, LivingEntity caster, MagicData data) {
         super.onServerPreCast(world, level, caster, data);
-        LivingEntity body = target(caster);
+        LivingEntity body = DisjunctionTarget.pick(caster);
         if (body != null) {
             data.setAdditionalCastData(new TargetEntityCastData(body));
             MaledictNetwork.disjunction(caster, body, data.getCastDuration());
@@ -92,7 +73,7 @@ public final class DisjunctionSpell extends AbstractSpell {
                 || !(data.getAdditionalCastData() instanceof TargetEntityCastData lock))
             return null;
         LivingEntity body = lock.getTarget(server);
-        return body != null && inReach(caster, body) ? body : null;
+        return DisjunctionTarget.inReach(caster, body) ? body : null;
     }
 
     @Override
