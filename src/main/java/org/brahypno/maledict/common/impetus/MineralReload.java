@@ -20,6 +20,7 @@ import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.brahypno.maledict.config.MaledictConfig;
 import org.slf4j.Logger;
 
 import java.util.*;
@@ -37,6 +38,7 @@ public final class MineralReload {
     public static void register(AddReloadListenerEvent event) {
         // The registries still expose the previous tags here. Forge's condition context has the new ones.
         event.addListener((ResourceManagerReloadListener) resources -> {
+            if (!MaledictConfig.DYNAMIC_IMPETUS_ENABLED.get()) return;
             var manager = event.getServerResources().getRecipeManager();
             var reload = new MineralReload();
             manager.getRecipes().forEach(recipe -> reload.recipes.put(recipe.getId(), recipe));

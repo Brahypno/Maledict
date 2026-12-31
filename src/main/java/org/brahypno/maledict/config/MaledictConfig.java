@@ -12,6 +12,7 @@ public final class MaledictConfig {
     public static final ForgeConfigSpec CLIENT_SPEC;
 
     public static final ForgeConfigSpec.BooleanValue BLINDSKY_COMPATIBLE_ONLY;
+    public static final ForgeConfigSpec.BooleanValue DYNAMIC_IMPETUS_ENABLED;
 
     // Items
     // Hangman Fool
@@ -124,6 +125,11 @@ public final class MaledictConfig {
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
         BLINDSKY_COMPATIBLE_ONLY = builder.define("blindskyCompatibleOnly", false);
+        DYNAMIC_IMPETUS_ENABLED = builder.comment(
+                "自动生成矿物促符及配方，修改后执行 /reload。关闭后保留原生和数据包配方。",
+                "在数据包 data/maledict/impetus_profiles/<模板>.json 中调整各档倍率。",
+                "自写配方可用同名文件覆盖，如 data/maledict/recipes/dynamic_impetus/maledict/diamond/focusing.json。")
+                .define("dynamicImpetusEnabled", true);
         // Common item settings
         builder.push("gloamAntimony");
         BESTIAL_OBSESSION_DAMAGE_PER_HIT = builder.comment("Extra damage in percent per repeat hit, up to five increments.")
