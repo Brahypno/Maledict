@@ -31,6 +31,7 @@
     "VoidConduitBlockEntityMixin"
   ],
   "client": [
+    "client.ThreadSurfaceMixin",
     "client.MineralRepairCategoryMixin",
     "GameRendererMixin",
     "ItemRendererSoulbindingMixin",

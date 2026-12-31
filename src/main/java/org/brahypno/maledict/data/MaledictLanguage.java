@@ -846,6 +846,9 @@ public final class MaledictLanguage extends LanguageProvider {
     private void addEmperorInTheEggshellTranslations() {
         addItem(MaledictItems.EMPEROR_IN_THE_EGGSHELL, "蛋壳中的皇帝", "The Emperor within the Eggshell");
         addItem(MaledictItems.STARWATER_REFLECTION, "镜水映星", "Starwater Reflection");
+        addItem(MaledictItems.CRIMSONTHREAD_FINGERS, "绯玉牵丝镯", "Ruby Threadweaver's Bangle");
+        add("tooltip.maledict.crimsonthread_fingers", "攻击蓄力超过90%时挥击，牵住16格内至多5名敌人，各造成3点伤害",
+                "Swing above 90% charge to thread up to 5 enemies within 16 blocks for 3 damage each.");
         addItem(MaledictItems.CRIMSONTHREAD_BRACELET, "绛缕手环", "Crimsonthread Bracelet");
         add("tooltip.maledict.crimsonthread_bracelet", "与32格内的宠物和召唤物均衡生命比例，差距越大，转移越快",
                 "Share health with pets and summons within 32 blocks. Larger health percentage gaps close faster.");

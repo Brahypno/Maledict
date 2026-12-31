@@ -45,6 +45,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import org.brahypno.maledict.common.item.curio.PuppetThreads;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
@@ -80,6 +82,7 @@ public final class BlightedOresTest {
         verifyBismuthOre(helper);
         verifyMineralProcessing(helper);
         verifyBracelet(helper);
+        verifyFingerstalls(helper);
         verifyCopperGolem(helper);
     }
 
@@ -162,6 +165,49 @@ public final class BlightedOresTest {
             level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3),
                     e -> material.equals(Minerals.material(e.getItem()))).forEach(ItemEntity::discard);
         }
+    }
+
+    private static void verifyFingerstalls(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var scene = new GameTestScene(helper);
+        var player = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "ThreadTest")) {
+            @Override public float getAttackStrengthScale(float partial) { return 1; }
+        };
+        var pos = helper.absolutePos(new BlockPos(1, 0, 1)).atY(250).getCenter();
+        player.setPos(pos);
+        player.tickCount = 100;
+        var inventory = CuriosApi.getCuriosInventory(player).resolve().orElseThrow();
+        inventory.setCurios(Map.of("hands", new CurioStacksHandler(inventory, "hands", 1, true, true, true,
+                ICurio.DropRule.DEFAULT)));
+        inventory.setEquippedCurio("hands", 0, new ItemStack(MaledictItems.CRIMSONTHREAD_FINGERS.get()));
+        var mobs = new java.util.ArrayList<net.minecraft.world.entity.monster.Creeper>();
+        for (int i = 1; i <= 6; i++) {
+            var mob = EntityType.CREEPER.create(level);
+            mob.setNoAi(true);
+            mob.setPos(pos.add(i, 0, 0));
+            helper.assertTrue(scene.spawn(mob), "Spawn thread target");
+            mobs.add(mob);
+        }
+        helper.assertTrue(inventory.findFirstCurio(MaledictItems.CRIMSONTHREAD_FINGERS.get()).isPresent(), "Equipped fingerstalls");
+        helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.monster.Creeper.class,
+                player.getBoundingBox().inflate(16)).size() == 6, "All six creepers are loaded");
+        helper.assertTrue(mobs.stream().allMatch(m -> player.hasLineOfSight(m) && level.getEntity(m.getId()) == m),
+                "Visible and tracked targets at " + pos);
+        helper.assertTrue(player.isAlive() && !player.isSpectator(), "Active fake player");
+        PuppetThreads.cast(player, mobs.get(5));
+        PuppetThreads.cast(player, null);
+        for (int tick = 1; tick <= PuppetThreads.END; tick++) {
+            player.tickCount++;
+            PuppetThreads.tick(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player));
+            for (int i = 0; i < mobs.size(); i++) {
+                var mob = mobs.get(i);
+                helper.assertTrue(mob.getHealth() == mob.getMaxHealth() - (tick >= 12 && i != 4 ? 3 : 0),
+                        "Expected primary and nearest four to lose 3 HP at tick 12, tick " + tick + ", target " + i
+                                + ", HP " + mobs.stream().map(m -> m.getHealth()).toList());
+                mob.invulnerableTime = 0;
+            }
+        }
+        mobs.forEach(mob -> mob.discard());
     }
 
     private static void verifyBracelet(GameTestHelper helper) {

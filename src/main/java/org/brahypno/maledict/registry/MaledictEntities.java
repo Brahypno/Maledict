@@ -39,6 +39,7 @@ import org.brahypno.maledict.common.entity.wither.OssuaryFangs;
 import org.brahypno.maledict.common.entity.wither.WeepingWitherEntity;
 import org.brahypno.maledict.common.entity.wither.WeepingWitherSkeletonEntity;
 import org.brahypno.maledict.common.entity.wither.WeepingWitherSkull;
+import org.brahypno.maledict.common.item.curio.ThreadBindingEntity;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanTrapEntity;
 import org.brahypno.maledict.common.item.curio.priestess.SoulEchoEntity;
 import org.brahypno.maledict.common.item.weapon.cankerbringer.CankerbringerShotEntity;
@@ -83,6 +84,11 @@ public final class MaledictEntities {
                     .of(SoulEchoEntity::new, MobCategory.MISC).sized(0.6F, 1.8F)
                     .clientTrackingRange(8).updateInterval(20).noSave().noSummon().fireImmune()
                     .build("soul_echo"));
+
+    public static final RegistryObject<EntityType<ThreadBindingEntity>> THREAD_BINDING =
+            ENTITY_TYPES.register("thread_binding", () -> EntityType.Builder
+                    .of(ThreadBindingEntity::new, MobCategory.MISC).sized(0.01F, 0.01F)
+                    .noSave().noSummon().fireImmune().build("thread_binding"));
 
     public static final RegistryObject<EntityType<HangmanTrapEntity>> HANGMAN_TRAP =
             ENTITY_TYPES.register("hangman_trap", () -> EntityType.Builder

@@ -184,6 +184,7 @@ public final class MaledictCreativeTabs {
         }
         output.accept(MaledictItems.EMPEROR_IN_THE_EGGSHELL.get());
         output.accept(MaledictItems.STARWATER_REFLECTION.get());
+        output.accept(MaledictItems.CRIMSONTHREAD_FINGERS.get());
         output.accept(MaledictItems.CRIMSONTHREAD_BRACELET.get());
         for (int stage = 0; stage <= 3; stage++) {
             output.accept(HangmanFoolItem.create(stage));

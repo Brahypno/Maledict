@@ -66,7 +66,7 @@ public final class MaledictNetwork {
      * <p>38 -> 39: AscensionJumpPacket requests and confirms individual air jumps.
      * <p>39 -> 40: Synchronize soulbinding knowledge independently of opening the codex.
      */
-    private static final String PROTOCOL = "40";
+    private static final String PROTOCOL = "41";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "main"),
             () -> PROTOCOL,
@@ -188,6 +188,10 @@ public final class MaledictNetwork {
                                 AscensionJumpPacket::decode, AscensionJumpPacket::handle);
         CHANNEL.registerMessage(28, BowFlightPacket.class, BowFlightPacket::encode, BowFlightPacket::decode,
                                 BowFlightPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(33, PuppetThreadPacket.class, PuppetThreadPacket::encode, PuppetThreadPacket::decode,
+                PuppetThreadPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(34, PuppetThreadPacket.Swing.class, (packet, buf) -> {}, buf -> new PuppetThreadPacket.Swing(),
+                PuppetThreadPacket.Swing::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(32, SoulbindingKnowledgePacket.class, SoulbindingKnowledgePacket::encode,
                 SoulbindingKnowledgePacket::decode, SoulbindingKnowledgePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
@@ -199,6 +203,15 @@ public final class MaledictNetwork {
 
     public static void trackErosion(ServerPlayer viewer, ErosionPacket packet) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> viewer), packet);
+    }
+
+    public static void swingThreads() {
+        CHANNEL.sendToServer(new PuppetThreadPacket.Swing());
+    }
+
+    public static void threads(LivingEntity player, int[] targets) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
+                new PuppetThreadPacket(player.getId(), targets));
     }
 
     public static void disjunction(LivingEntity caster, LivingEntity target, int duration) {

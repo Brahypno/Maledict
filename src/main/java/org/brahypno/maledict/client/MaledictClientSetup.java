@@ -165,6 +165,8 @@ public final class MaledictClientSetup {
         event.registerEntityRenderer(MaledictEntities.WEEPING_WITHER_SKELETON.get(),
                                      WeepingWitherSkeletonRenderer::new);
         event.registerEntityRenderer(MaledictEntities.OSSUARY_FANGS.get(), OssuaryFangsRenderer::new);
+        // Draw bindings with their leads after the target's animated model has been submitted.
+        event.registerEntityRenderer(MaledictEntities.THREAD_BINDING.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(MaledictEntities.SOUL_ECHO.get(), SoulEchoRenderer::new);
         event.registerEntityRenderer(MaledictEntities.HANGMAN_TRAP.get(), HangmanTrapRenderer::new);
         event.registerEntityRenderer(MaledictEntities.SPIRIT_ARROW.get(), SpiritArrowRenderer::new);
@@ -264,6 +266,7 @@ public final class MaledictClientSetup {
             if (renderer != null){
                 ErosionLayer.attach(renderer);
                 renderer.addLayer(new RavenShoulderLayer(renderer, event.getEntityModels()));
+                renderer.addLayer(new org.brahypno.maledict.client.item.curio.ThreadBracelet(renderer));
                 renderer.addLayer(new PitchBlackTowerStaffMirrors(renderer));
             }
         }
