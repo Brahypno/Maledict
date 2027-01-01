@@ -24,6 +24,8 @@ import team.lodestar.lodestone.helpers.RandomHelper;
 import javax.annotation.Nullable;
 
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * 启蒙之年的玩法钩子。常驻加速、半血刷魂息虚空、击杀续效果都要求护符在饰品栏里；传染与近战翻倍只看启蒙之年这个效果本身。
@@ -31,7 +33,7 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = Maledict.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class AgeOfEnlightenmentEvents {
 
-    private static final double DEFAULT_COOLDOWN_SPEED = 2.0D;
+    private static final Map<LivingEntity, Integer> LAST_VOID = new WeakHashMap<>();
 
     private static final float VOID_SPREAD = 0.4F;
 
@@ -42,11 +44,6 @@ public final class AgeOfEnlightenmentEvents {
     private static final int VOID_COUNT_OTHER = 2;
 
     private static final int EFFECT_DURATION_TICKS = 200;
-
-    /**
-     * 近战伤害倍率：配置读不到时的退路，与 {@code meleeDamageMultiplier} 的默认值一致。
-     */
-    private static final float DEFAULT_MELEE_DAMAGE_MULTIPLIER = 2.0F;
 
     /**
      * 半径（格）；击杀以玩家为心，传染以受击者为心。
@@ -65,31 +62,7 @@ public final class AgeOfEnlightenmentEvents {
         if (player.level().isClientSide()){
             return;
         }
-        CooldownSpeed.apply(player, cooldownSpeed());
-    }
-
-    /**
-     * 配置可能在处理器启动前被读取，读不到就退回默认倍率。
-     */
-    private static double cooldownSpeed() {
-        try {
-            return MaledictConfig.ENLIGHTENMENT_COOLDOWN_SPEED.get();
-        }
-        catch (RuntimeException exception) {
-            return DEFAULT_COOLDOWN_SPEED;
-        }
-    }
-
-    /**
-     * 同 {@link #cooldownSpeed()}：配置读不到就退回默认倍率。
-     */
-    private static float meleeDamageMultiplier() {
-        try {
-            return MaledictConfig.ENLIGHTENMENT_MELEE_DAMAGE_MULTIPLIER.get().floatValue();
-        }
-        catch (RuntimeException exception) {
-            return DEFAULT_MELEE_DAMAGE_MULTIPLIER;
-        }
+        CooldownSpeed.apply(player, MaledictConfig.ENLIGHTENMENT_COOLDOWN_SPEED.get());
     }
 
     /**
@@ -111,10 +84,11 @@ public final class AgeOfEnlightenmentEvents {
         if (!AgeOfEnlightenmentItem.isEquipped(wearer)){
             return;
         }
-        if (!SpiritVoidCooldownCapability.tryUse(target)){
+        if (!HalfHealth.voidReady(target.tickCount, LAST_VOID.get(target))){
             return;
         }
 
+        LAST_VOID.put(target, target.tickCount);
         spawnSpiritVoid(target, wearer);
     }
 
@@ -202,7 +176,7 @@ public final class AgeOfEnlightenmentEvents {
             return;
         }
 
-        event.setAmount(event.getAmount() * meleeDamageMultiplier());
+        event.setAmount(event.getAmount() * MaledictConfig.ENLIGHTENMENT_MELEE_DAMAGE_MULTIPLIER.get().floatValue());
     }
 
     /**

@@ -40,7 +40,7 @@ public final class MaledictRecipes extends RecipeProvider {
     protected void buildRecipes(Consumer<FinishedRecipe> recipes) {
         fleshCopperRecipes(recipes);
         gloamAntimonyRecipes(recipes);
-        if (ModList.get().isLoaded("irons_spellbooks")) {
+        if (Maledict.MODERN_IRONS) {
             var id = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_infusion/ephemeral_banquet");
             new SpiritInfusionRecipeBuilder(MaledictItems.HOLLOW_SCEPTER.get(), 1,
                     org.brahypno.maledict.compat.irons.Banquet.STAFF.get(), 1)
@@ -50,10 +50,9 @@ public final class MaledictRecipes extends RecipeProvider {
                     .addSpirit(SpiritTypeRegistry.AERIAL_SPIRIT, 8)
                     .addSpirit(SpiritTypeRegistry.AQUEOUS_SPIRIT, 8)
                     .addSpirit(SpiritTypeRegistry.INFERNAL_SPIRIT, 8)
-                    .build(recipe -> ConditionalRecipe.builder().addCondition(new ModLoadedCondition("irons_spellbooks"))
+                    .build(recipe -> ConditionalRecipe.builder().addCondition(new ItemExistsCondition(Transcendence.Upgrades.RUNE.getId()))
                             .addRecipe(recipe).build(recipes, id), id);
-        }
-        if (ModList.get().isLoaded("irons_spellbooks") && Transcendence.MODERN) {
+
             Consumer<FinishedRecipe> optional = recipe -> ConditionalRecipe.builder()
                     .addCondition(new ItemExistsCondition(recipe.getId())).addRecipe(recipe).build(recipes, recipe.getId());
             ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Transcendence.Upgrades.RUNE.get())

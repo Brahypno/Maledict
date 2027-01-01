@@ -1,6 +1,9 @@
 package org.brahypno.maledict.common.item.equipment.lightward;
 
 import com.mojang.authlib.GameProfile;
+import com.sammy.malum.common.capability.MalumPlayerDataCapability;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent;
 import com.sammy.malum.registry.common.DamageTypeRegistry;
 import com.sammy.malum.registry.common.SpiritTypeRegistry;
 import net.minecraft.core.BlockPos;
@@ -114,6 +117,18 @@ public final class LightwardTransferTest {
                           "Half charge must scale both eight-point channels to 3.2 on each target: pet="
                           + petChannels.stream().map(DamageRequestEvent::initialAmount).toList() + ", master="
                           + masterChannels.stream().map(DamageRequestEvent::initialAmount).toList());
+        var wearer = armed.player();
+        var ward = MalumPlayerDataCapability.getCapability(wearer).soulWardHandler;
+        ward.soulWard = 0;
+        LightwardSetEvents.equipmentChanged(new LivingEquipmentChangeEvent(wearer, EquipmentSlot.HEAD,
+                ItemStack.EMPTY, wearer.getItemBySlot(EquipmentSlot.HEAD)));
+        double baseSpeed = wearer.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        ward.soulWard = 1;
+        LightwardSetEvents.onPlayerTick(new TickEvent.PlayerTickEvent(TickEvent.Phase.START, wearer));
+        helper.assertTrue(wearer.getAttributeValue(Attributes.MOVEMENT_SPEED) > baseSpeed, "Recovered ward activates speed");
+        ward.soulWard = 0;
+        LightwardSetEvents.onPlayerTick(new TickEvent.PlayerTickEvent(TickEvent.Phase.START, wearer));
+        helper.assertTrue(wearer.getAttributeValue(Attributes.MOVEMENT_SPEED) == baseSpeed, "Empty ward removes speed");
         armed.remove();
         helper.succeed();
     }

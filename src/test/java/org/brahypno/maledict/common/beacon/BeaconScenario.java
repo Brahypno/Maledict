@@ -104,6 +104,9 @@ public final class BeaconScenario {
             copy.load(beacon.saveWithoutMetadata());
             helper.assertTrue(beacon.active(DECAY) && copy.grief==80 && copy.selected.equals(beacon.selected) && copy.target==AFTERGLOW,
                     "Restored tier and saved choices survive interruption");
+            beacon.setRemoved();
+            helper.assertTrue(BeaconPowers.strength(player, DECAY) == 0 && BeaconPowers.strength(player, AFTERGLOW) == 0,
+                    "Removing the beacon must stop both item and player powers");
         } finally {
             player.setPos(previous);
             snapshots.forEach((cell,state) -> realm.setBlock(cell,state,2));

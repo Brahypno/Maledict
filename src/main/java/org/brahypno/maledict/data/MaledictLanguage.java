@@ -716,9 +716,8 @@ public final class MaledictLanguage extends LanguageProvider {
             "Right-click to reclaim confiscated curios that are still in custody. The token only disappears "
             + "once everything has been handed back.");
         add("message.maledict.first_vicissitude.curio_return_pending",
-            "还有 %s 件饰品由无常保管：腾出背包或饰品栏空间后会自动归还",
-            "%s curio(s) are still in custody: free up inventory or curio slots and they will be returned "
-            + "automatically");
+            "还有 %s 件饰品由无常保管，腾出空间后使用凭证领取",
+            "%s curio(s) remain in custody. Make room and use the token to reclaim them.");
         add("message.maledict.first_vicissitude.curio_return_complete",
             "被没收的饰品已全部归还",
             "Every confiscated curio has been returned");

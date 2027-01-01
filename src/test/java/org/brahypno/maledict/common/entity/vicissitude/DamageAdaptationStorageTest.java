@@ -32,7 +32,11 @@ class DamageAdaptationStorageTest {
         NbtIo.write(saved, new DataOutputStream(bytes));
         CompoundTag decoded = NbtIo.read(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())));
         DamageAdaptation loaded = new DamageAdaptation();
-        DamageAdaptationStorage.load(loaded, decoded.getList("DamageAdaptation", Tag.TAG_COMPOUND));
+        var entries = decoded.getList("DamageAdaptation", Tag.TAG_COMPOUND);
+        CompoundTag missingCount = new CompoundTag();
+        missingCount.putString("Message", "missing");
+        entries.add(missingCount);
+        DamageAdaptationStorage.load(loaded, entries);
 
         assertEquals(List.of("B", "A"), loaded.snapshot());
         assertEquals(Map.of("A", 5, "B", 2), loaded.hitCounts());

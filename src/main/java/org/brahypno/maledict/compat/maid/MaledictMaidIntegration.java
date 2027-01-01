@@ -1,7 +1,6 @@
 package org.brahypno.maledict.compat.maid;
 
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.brahypno.maledict.Maledict;
@@ -12,11 +11,10 @@ import org.brahypno.maledict.Maledict;
  */
 @Mod.EventBusSubscriber(modid = Maledict.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class MaledictMaidIntegration {
-    public static final String MAID_MOD_ID = "touhou_little_maid";
 
     @SubscribeEvent
     public static void onCommonSetup(FMLCommonSetupEvent event) {
-        if (!ModList.get().isLoaded(MAID_MOD_ID))
+        if (!Maledict.MAID)
             return;
         event.enqueueWork(MaidEvents::register);
     }

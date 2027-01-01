@@ -31,8 +31,7 @@ public final class VicissitudeCurioLedger extends SavedData {
     public static final String FILE_ID = "maledict_vicissitude_curios";
 
     private final Map<UUID, List<Entry>> pending = new LinkedHashMap<>();
-    private final Map<UUID, Long> lastAttempt = new LinkedHashMap<>();
-    private final Map<UUID, Long> awaitingEquipment = new LinkedHashMap<>();
+    private final Set<UUID> issuedBarrels = new HashSet<>();
     private final Set<UUID> delivering = new HashSet<>();
 
     /**
@@ -83,7 +82,9 @@ public final class VicissitudeCurioLedger extends SavedData {
                 }
             }
             if (!entries.isEmpty()){
-                ledger.pending.put(compound.getUUID("Player"), entries);
+                UUID owner = compound.getUUID("Player");
+                ledger.pending.put(owner, entries);
+                if (compound.getBoolean("TokenBarrel")) ledger.issuedBarrels.add(owner);
             }
         }
         return ledger;
@@ -98,6 +99,7 @@ public final class VicissitudeCurioLedger extends SavedData {
             }
             CompoundTag player = new CompoundTag();
             player.putUUID("Player", entry.getKey());
+            if (issuedBarrels.contains(entry.getKey())) player.putBoolean("TokenBarrel", true);
             ListTag items = new ListTag();
             for (Entry curio : entry.getValue()) {
                 CompoundTag item = new CompoundTag();
@@ -152,35 +154,20 @@ public final class VicissitudeCurioLedger extends SavedData {
     public void replace(UUID owner, List<Entry> remaining) {
         if (remaining.isEmpty()){
             pending.remove(owner);
-            lastAttempt.remove(owner);
-            awaitingEquipment.remove(owner);
+            issuedBarrels.remove(owner);
         }else {
             pending.put(owner, new ArrayList<>(remaining));
         }
         setDirty();
     }
 
-    public long lastAttempt(UUID owner) {
-        return lastAttempt.getOrDefault(owner, Long.MIN_VALUE);
+    boolean hasTokenBarrel(UUID owner) {
+        return issuedBarrels.contains(owner);
     }
 
-    public void markAttempt(UUID owner, long gameTime) {
-        lastAttempt.put(owner, gameTime);
-    }
-
-    public void equipmentChanged(UUID owner, long gameTime) {
-        awaitingEquipment.put(owner, gameTime);
-    }
-
-    public void equipmentUpdated(UUID owner, long gameTime) {
-        Long changedAt = awaitingEquipment.get(owner);
-        // A Curios callback may restore more equipment within this very tick; it needs a later pass.
-        if (changedAt != null && gameTime > changedAt)
-            awaitingEquipment.remove(owner);
-    }
-
-    public boolean equipmentHasSettled(UUID owner) {
-        return !awaitingEquipment.containsKey(owner);
+    void markTokenBarrel(UUID owner) {
+        issuedBarrels.add(owner);
+        setDirty();
     }
 
     public boolean beginDelivery(UUID owner) {

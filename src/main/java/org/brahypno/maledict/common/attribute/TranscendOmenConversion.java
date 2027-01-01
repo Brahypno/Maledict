@@ -108,6 +108,7 @@ public final class TranscendOmenConversion {
         if (entity.level().isClientSide) {
             return;
         }
+        if (STATES.isEmpty()) return;
         State state = STATES.get(entity);
         if (state == null || !state.rebuilding) {
             return;
@@ -118,6 +119,11 @@ public final class TranscendOmenConversion {
         // Include base/modifiers: a -100% cancellation hides changes to malignant.getValue().
         if (!conversionInputs(entity).equals(state.conversionInputs)) {
             state.snapshot = Map.of();
+            return;
+        }
+        // Cancellation and reverse modifiers are now gone, and Malum has run its forward pass.
+        if (omen(entity) == 0) {
+            STATES.remove(entity);
             return;
         }
         double strength = state.reverseStrength;

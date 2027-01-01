@@ -3037,37 +3037,17 @@ public final class FirstVicissitudeBossEntity extends VicissitudeBossEntity {
                                                                   tag.getCompound("RiteSummonTotem"));
             }
         }
-        boolean hasStage = tag.contains("VicissitudeStage", Tag.TAG_BYTE);
-        String savedDifficulty = tag.contains("VicissitudeDifficulty", Tag.TAG_STRING)
-                                 ? tag.getString("VicissitudeDifficulty")
-                                 : tag.getString("PhaseTwoMode");
-        bossDifficulty = BossDifficulty.fromName(savedDifficulty);
+        bossDifficulty = BossDifficulty.fromName(tag.getString("VicissitudeDifficulty"));
         entityData.set(DATA_WEAPON_TIER, (byte) bossDifficulty.ordinal());
-        if (hasStage){
-            stage = VicissitudeBossStage.byId(tag.getByte("VicissitudeStage"));
-        }else {
-            // Legacy saves only know the boolean flags.
-            stage = tag.getBoolean("PhaseTwoStarted") ? VicissitudeBossStage.PHASE_TWO
-                                                      : tag.getBoolean("PhaseOneStarted") ? VicissitudeBossStage.PHASE_ONE
-                                                                                          : VicissitudeBossStage.DORMANT;
-        }
+        stage = VicissitudeBossStage.byId(tag.getByte("VicissitudeStage"));
         phaseOneDurationLocked = tag.getBoolean("PhaseOneDurationLocked");
         phaseTwoReached = stage == VicissitudeBossStage.PHASE_TWO || tag.getBoolean("PhaseTwoReached");
         entityData.set(DATA_PHASE_TWO_REACHED, phaseTwoReached);
         // 存档里已经是二阶段的，血条皮肤要跟着回来，否则读档后血条会退回一阶段的样子。
         bossEvent.setStyle(phaseTwoReached ? VicissitudeBossEvent.STYLE_PHASE_TWO
                                            : VicissitudeBossEvent.STYLE_PHASE_ONE);
-        int savedDuration = tag.getInt("PhaseOneDuration");
-        int savedTicks = Mth.clamp(tag.getInt("PhaseOneTicks"), 0, 6000);
-        if (savedDuration > 0){
-            phaseOneDurationTicks = savedDuration;
-            phaseOneTicks = Mth.clamp(savedTicks, 0, savedDuration);
-        }else {
-            phaseOneDurationTicks = bossDifficulty.phaseOneDurationTicks();
-            // Legacy progress was measured against the old five minute timer; keep the ratio.
-            float completed = Mth.clamp(savedTicks / 6000.0F, 0.0F, 1.0F);
-            phaseOneTicks = Math.round(completed * phaseOneDurationTicks);
-        }
+        phaseOneDurationTicks = Math.max(1, tag.getInt("PhaseOneDuration"));
+        phaseOneTicks = Mth.clamp(tag.getInt("PhaseOneTicks"), 0, phaseOneDurationTicks);
         targetCursor = Math.max(0, tag.getInt("PhaseOneTargetCursor"));
         curioReturnCursor = Math.max(0, tag.getInt("CurioReturnCursor"));
         curioReturnedAt = tag.contains("CurioReturnedAt", Tag.TAG_LONG)

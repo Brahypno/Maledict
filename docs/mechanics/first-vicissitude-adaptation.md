@@ -3,6 +3,8 @@
 - 配置：`firstVicissitude.adaptationLevel`，默认 **2**，`0` 关闭。
 - 实现：`DamageAdaptation` + `FirstVicissitudeBossEntity.modifyIncomingDamage`。
 
+重新加载时只恢复带有效命中次数的伤害记录。
+
 ## 模型
 
 适应看的不是「谁打的」，而是**最近命中的几条伤害消息**。每条伤害都带一个死亡消息 id

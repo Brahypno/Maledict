@@ -28,6 +28,8 @@ def check_world(world: Path, mode: str):
     config = world / "serverconfig" / "irons_spellbooks-server.toml"
     if config.exists() != (mode != "absent"):
         raise AssertionError(f"Unexpected Iron server config state for {mode}")
+    if (world / "serverconfig" / "maledict-banquet.toml").exists() != (mode == "modern"):
+        raise AssertionError(f"Unexpected banquet config state for {mode}")
     if mode != "legacy":
         return
 

@@ -20,6 +20,7 @@ import org.brahypno.maledict.common.effect.AbandonBody;
 
 import java.util.List;
 
+@SuppressWarnings("removal") // Iron 3.4 scans this annotation for spell configuration.
 @AutoSpellConfig
 public final class AbandonBodySpell extends AbstractSpell {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "abandon_body");

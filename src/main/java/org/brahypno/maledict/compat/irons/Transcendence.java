@@ -28,11 +28,10 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.EntityAttributeModificationEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
-import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.erosion.Erosion;
 import org.brahypno.maledict.common.item.codex.LightfallCodexItem;
@@ -41,9 +40,7 @@ import top.theillusivec4.curios.api.SlotContext;
 import java.util.UUID;
 
 public final class Transcendence {
-    public static final boolean MODERN = ModList.get().getModContainerById("irons_spellbooks")
-            .map(mod -> mod.getModInfo().getVersion().compareTo(new DefaultArtifactVersion("1.20.1-3.15.0")) >= 0)
-            .orElse(false);
+    public static final boolean MODERN = Maledict.MODERN_IRONS;
     static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "transcendence");
 
     private static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(ForgeRegistries.ATTRIBUTES, Maledict.MODID);
@@ -83,8 +80,8 @@ public final class Transcendence {
                 new AttributeContainer(AttributeRegistry.MAX_MANA, 200, AttributeModifier.Operation.ADDITION));
     }
 
-    public static void register(IEventBus bus) {
-        Banquet.register(bus);
+    public static void register(IEventBus bus, ModLoadingContext context) {
+        Banquet.register(bus, context);
         var resist = ATTRIBUTES.register("transcendence_magic_resist", () ->
                 new MagicRangedAttribute("attribute.name.maledict.transcendence_magic_resist", 1, 0, 100).setSyncable(true));
         ATTRIBUTES.register(bus);

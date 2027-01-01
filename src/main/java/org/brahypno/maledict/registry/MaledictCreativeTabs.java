@@ -5,7 +5,6 @@ import org.brahypno.maledict.common.realm.CrystalPrototype;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraftforge.fml.ModList;
 import org.brahypno.maledict.compat.irons.Transcendence;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
@@ -73,7 +72,7 @@ public final class MaledictCreativeTabs {
 
     private static void displayMainItems(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
         output.accept(MaledictItems.LIGHTFALL_CODEX.get());
-        if (ModList.get().isLoaded("irons_spellbooks") && Transcendence.MODERN) {
+        if (Maledict.MODERN_IRONS) {
             output.accept(Transcendence.Upgrades.RUNE.get());
             output.accept(Transcendence.Upgrades.ORB.get());
         }
@@ -125,7 +124,7 @@ public final class MaledictCreativeTabs {
         output.accept(MaledictItems.BLEEDING_EYE.get());
 
         output.accept(MaledictItems.INCURSUS_BLADE.get());
-        if (ModList.get().isLoaded("touhou_little_maid")){
+        if (Maledict.MAID){
             output.accept(MaledictItems.YEARNING_SWORD.get());
             output.accept(MaledictItems.FORSAKEN_VOW.get());
         }
@@ -148,7 +147,7 @@ public final class MaledictCreativeTabs {
         output.accept(MaledictItems.INFERNAL_SPIRIT_ARROW.get());
         output.accept(MaledictItems.GLOAM_ANTIMONY_SWORD.get());
         output.accept(MaledictItems.HOLLOW_SCEPTER.get());
-        if (ModList.get().isLoaded("irons_spellbooks")) {
+        if (Maledict.MODERN_IRONS) {
             output.accept(org.brahypno.maledict.compat.irons.Banquet.STAFF.get());
         }
         output.accept(MaledictItems.OWNERLESS_CIRCLET.get());

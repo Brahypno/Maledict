@@ -17,17 +17,14 @@ import java.util.Map;
 public final class InvocationLedger extends SavedData {
     private final Map<BlockPos, ItemStack> entries = new HashMap<>();
 
-    public static InvocationLedger get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(InvocationLedger::load, InvocationLedger::new,
-                                                      "maledict_invocations");
+    boolean hasPending() {
+        return !entries.isEmpty();
     }
 
     void refundLoaded(ServerLevel level) {
-        if (!entries.isEmpty()){
-            for (var pair : new ArrayList<>(entries.entrySet())) {
-                if (level.hasChunkAt(pair.getKey()))
-                    dropRefund(level, pair.getKey(), pair.getValue());
-            }
+        for (var pair : new ArrayList<>(entries.entrySet())) {
+            if (level.hasChunkAt(pair.getKey()))
+                dropRefund(level, pair.getKey(), pair.getValue());
         }
     }
 

@@ -234,7 +234,8 @@ public final class WisdomSacrifice {
                 continue;
             }
             player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, SIGHT_LOSS_TICKS));
-            player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, SIGHT_LOSS_TICKS));
+            if (DelusionSlotEvents.hasVisionSlot(player)) player.removeEffect(MobEffects.DARKNESS);
+            else player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, SIGHT_LOSS_TICKS));
             MaledictNetwork.sendWisdomBlackout(player, BLACKOUT_TICKS);
         }
         PENDING_SIGHT_LOSS.clear();

@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.brahypno.changelib.DamageHelper.DamageStage;
+import org.brahypno.maledict.client.entity.demiurge.DemiurgeAwakeningEffects;
 import org.brahypno.maledict.common.entity.vicissitude.VicissitudeBossEntity;
 import org.brahypno.maledict.config.MaledictConfig;
 import org.brahypno.maledict.registry.MaledictEntities;
@@ -87,7 +88,6 @@ public final class DemiurgeStatueEntity extends VicissitudeBossEntity {
             DemiurgeStatueEntity.class, EntityDataSerializers.FLOAT);
     private float currentHeight = 4.2F;
     private boolean roarPlayed;
-    private boolean clientRoarPending;
     private final DemiurgeTrail trail = new DemiurgeTrail();
     private double slitherClock;
     private double previousSlitherClock;
@@ -874,19 +874,10 @@ public final class DemiurgeStatueEntity extends VicissitudeBossEntity {
     @Override
     public void handleEntityEvent(byte event) {
         if (event == DemiurgeAwakening.ROAR_EVENT){
-            clientRoarPending = true;
+            if (level().isClientSide) DemiurgeAwakeningEffects.roar(this);
         }else {
             super.handleEntityEvent(event);
         }
-    }
-
-    /**
-     * Client-only presentation consumes a vanilla entity event without common-side client imports.
-     */
-    public boolean consumeRoarPulse() {
-        boolean pending = clientRoarPending;
-        clientRoarPending = false;
-        return pending;
     }
 
     /**

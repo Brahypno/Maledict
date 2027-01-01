@@ -31,11 +31,13 @@ import static org.brahypno.maledict.network.ErosionPacket.Kind.*;
 
 public abstract class DissolutionSpell extends AbstractSpell {
     // Iron 3.4 discovers each spell's configuration via a public no-argument constructor.
+    @SuppressWarnings("removal")
     @AutoSpellConfig
     public static final class SomaticDiscord extends DissolutionSpell {
         public SomaticDiscord() { super(false); }
     }
 
+    @SuppressWarnings("removal")
     @AutoSpellConfig
     public static final class MaterialDissolution extends DissolutionSpell {
         public MaterialDissolution() { super(true); }

@@ -44,10 +44,6 @@ public final class IncursusRiftClientManager {
      * 超过这个距离的实例不再绘制，也不会被创建。
      */
     private static final double MAX_RENDER_DISTANCE = 96.0;
-    /**
-     * 开发期对照开关，只在 -D 里给，不进玩家配置。
-     */
-    private static final String LEGACY_SWITCH = "maledict.incursus.legacySlash";
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private static final List<IncursusRiftInstance> ACTIVE = new ArrayList<>();
@@ -110,14 +106,11 @@ public final class IncursusRiftClientManager {
     }
 
     /**
-     * 裂隙渲染这条路是否可用：配置开启、未被开发期开关强制关掉、刀痕贴图在位。
+     * 裂隙渲染这条路是否可用：配置开启、刀痕贴图在位。
      *
      * <p>贴图缺失只警告一次：这是 Malum 改名才会出现的情况，每一次挥砍都刷一条日志没有意义。
      */
     public static boolean riftReady() {
-        if (Boolean.getBoolean(LEGACY_SWITCH)){
-            return false;
-        }
         try {
             if (!enabled()){
                 return false;

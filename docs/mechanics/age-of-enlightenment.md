@@ -2,6 +2,8 @@
 
 配置：`ageOfEnlightenment.meleeDamageMultiplier`，默认 **2.0**。实现：`AgeOfEnlightenmentEvents#onMeleeHurt`。
 
+佩戴护符攻击剩余生命不超过一半的生物时，同一目标每 100 刻最多触发一次魂息虚空。不同攻击者共用该目标的冷却。
+
 ## 它是什么
 
 一个**普通的近战伤害倍率**：在 `LivingHurtEvent` 里，当伤害来源的**直接实体是玩家**、且该玩家有效果时，

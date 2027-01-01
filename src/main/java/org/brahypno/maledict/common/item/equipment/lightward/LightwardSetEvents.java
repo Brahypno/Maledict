@@ -13,6 +13,8 @@ import net.minecraftforge.event.ItemAttributeModifierEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -23,6 +25,9 @@ import org.brahypno.maledict.config.MaledictConfig;
 
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * 2 级弃形与 3 级以魂代形。
@@ -47,29 +52,41 @@ public final class LightwardSetEvents {
         if (LightwardSet.isBroken(event.getItemStack())) event.setCanceled(true);
     }
 
-    /**
-     * 固定 UUID：每 tick 都按它查重，换 UUID 会叠出一堆修饰符。
-     */
+    private static final Set<ServerPlayer> WEARERS = Collections.newSetFromMap(new WeakHashMap<>());
     private static final UUID SPEED_MODIFIER_ID = UUID.nameUUIDFromBytes(
             "maledict:aufheben_lightward/abnegation_speed".getBytes(StandardCharsets.UTF_8));
     private static final double SPEED_BONUS = 0.15D;
 
     @SubscribeEvent
+    public static void equipmentChanged(LivingEquipmentChangeEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) refreshEquipment(player);
+    }
+
+    @SubscribeEvent
+    public static void syncEquipment(OnDatapackSyncEvent event) {
+        if (event.getPlayer() != null) refreshEquipment(event.getPlayer());
+        else event.getPlayerList().getPlayers().forEach(LightwardSetEvents::refreshEquipment);
+    }
+
+    private static void refreshEquipment(ServerPlayer player) {
+        if (LightwardSet.equippedPieces(player) >= LightwardSet.SPEED_THRESHOLD) {
+            WEARERS.add(player);
+            updateSpeed(player, LightwardSet.hasSoulWard(player));
+        } else if (WEARERS.remove(player)) updateSpeed(player, false);
+    }
+
+    // Malum exposes no event for every ward change, including passive recovery.
+    @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.START){
-            return;
-        }
-        Player player = event.player;
-        // 只在服务端挂：属性值本来就会同步给本人，客户端再挂一次会被同步包清掉又补回来，
-        // 来回之间本地移速会短暂算两遍。
-        if (player.level().isClientSide()){
-            return;
-        }
+        if (event.phase == TickEvent.Phase.START && event.player instanceof ServerPlayer player && WEARERS.contains(player))
+            updateSpeed(player, LightwardSet.hasSoulWard(player));
+    }
+
+    private static void updateSpeed(ServerPlayer player, boolean wanted) {
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed == null){
             return;
         }
-        boolean wanted = LightwardSet.grantsSpeedBonus(player);
         boolean present = speed.getModifier(SPEED_MODIFIER_ID) != null;
         if (wanted && !present){
             speed.addTransientModifier(new AttributeModifier(

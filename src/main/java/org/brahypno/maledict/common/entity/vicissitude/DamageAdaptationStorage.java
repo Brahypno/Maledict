@@ -35,10 +35,9 @@ final class DamageAdaptationStorage {
             if (tag instanceof CompoundTag entry){
                 String message = entry.getString("Message");
                 window.add(message);
-                hits.putIfAbsent(message, Math.max(1, entry.getInt("Hits")));
+                hits.putIfAbsent(message, entry.getInt("Hits"));
             }
         }
-        // Legacy entries have no counter and retain the old one-hit fallback.
         adaptation.restore(window, hits);
     }
 }

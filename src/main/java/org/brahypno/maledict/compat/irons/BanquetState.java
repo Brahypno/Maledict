@@ -32,12 +32,12 @@ final class BanquetState {
             stacks--;
             decayAt += timing.decay;
         }
-        if (now % 20 == 0) recent.values().removeIf(until -> until <= now);
     }
 
     void success(String id, long now, Timing timing) {
         interrupt();
-        Long until = recent.put(id, now + 400);
+        recent.values().removeIf(until -> until <= now);
+        boolean fresh = recent.put(id, now + 400) == null;
         if (next != null) {
             next = switch (next) {
                 case CUP -> Relic.QUILL;
@@ -48,7 +48,7 @@ final class BanquetState {
             if (next == null) expires = 0;
             return;
         }
-        if (until == null || until <= now) stacks = Math.min(4, stacks + 1);
+        if (fresh) stacks = Math.min(4, stacks + 1);
         decayAt = now + timing.firstDecay;
         if (stacks == 4 && now >= ready) {
             stacks = 0;

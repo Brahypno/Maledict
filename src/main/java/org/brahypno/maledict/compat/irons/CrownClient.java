@@ -23,6 +23,7 @@ final class CrownClient {
     static CrownChoice choice = CrownChoice.DEFAULT;
     private static final KeyMapping CONFIG = new KeyMapping(EightfoldSpell.CONFIG_KEY, GLFW.GLFW_KEY_K, "key.categories.gameplay");
     static final Map<Integer, CrownPackets.Domain> DOMAINS = new HashMap<>();
+    static final Set<Mirage> MIRAGES = new LinkedHashSet<>();
     static final Set<net.minecraft.world.entity.Entity> STOPPED = new HashSet<>();
 
     static void domain(CrownPackets.Domain m) {
@@ -47,7 +48,7 @@ final class CrownClient {
     @SubscribeEvent
     public static void still(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent event) {
         var entity = event.getEntity();
-        if (entity.level().isClientSide && STOPPED.contains(entity) && entity.isAlive()) {
+        if (entity.level().isClientSide && !STOPPED.isEmpty() && STOPPED.contains(entity) && entity.isAlive()) {
             event.setCanceled(true);
             entity.baseTick();
         }
@@ -98,6 +99,7 @@ final class CrownClient {
             DOMAINS.clear();
             DenialSurface.release();
             STOPPED.clear();
+            MIRAGES.clear();
             EFFECTS.clear();
             held = false;
         }

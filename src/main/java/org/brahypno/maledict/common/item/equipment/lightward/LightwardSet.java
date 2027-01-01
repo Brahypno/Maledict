@@ -214,13 +214,6 @@ public final class LightwardSet {
     }
 
     /**
-     * 2 件套：灵魂护盾尚存时给移速。
-     */
-    public static boolean grantsSpeedBonus(LivingEntity owner) {
-        return owner != null && equippedPieces(owner) >= SPEED_THRESHOLD && hasSoulWard(owner);
-    }
-
-    /**
      * 3 件套：灵魂护盾尚存时追加抵消最终伤害。
      */
     public static boolean grantsAbnegation(LivingEntity owner) {

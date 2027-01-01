@@ -14,6 +14,10 @@ public final class HalfHealth {
         return health <= maxHealth * THRESHOLD;
     }
 
+    static boolean voidReady(int tick, Integer lastTrigger) {
+        return lastTrigger == null || tick - lastTrigger >= 100;
+    }
+
     private HalfHealth() {
     }
 }

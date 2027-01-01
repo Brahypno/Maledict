@@ -71,8 +71,8 @@ final class CrownRender {
             });
             for (var f : EFFECTS) r.effect(f, dt);
             r.fade = 1;
-            for (var entity : mc.level.entitiesForRendering()) {
-                if (entity instanceof Mirage m) r.mirage(m, dt);
+            for (Mirage image : MIRAGES) {
+                if (image.level() == mc.level) r.mirage(image, dt);
             }
             BufferUploader.drawWithShader(r.out.end());
         } finally {

@@ -16,6 +16,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import org.brahypno.maledict.registry.MaledictItems;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayer;
@@ -141,6 +143,19 @@ public final class VicissitudeCurioReturnsTest {
             helper.assertTrue(!VicissitudeCurioReturns.deliverAll(f.player), "No available chest location must retain every item");
             helper.assertTrue(f.ledger.entries(f.player.getUUID()).size() == 28 && chestContents(helper, site).isEmpty(),
                               "Failed placement must not remove debt or overwrite blocks");
+            BlockPos barrelPos = site.above(3).east();
+            restore.put(barrelPos, helper.getLevel().getBlockState(barrelPos));
+            helper.getLevel().setBlock(barrelPos, Blocks.AIR.defaultBlockState(), 3);
+            f.player.setPos(site.above(3).getCenter());
+            VicissitudeCurioReturns.deliverAll(f.player);
+            helper.assertTrue(helper.getLevel().getBlockEntity(barrelPos) instanceof BarrelBlockEntity barrel
+                    && barrel.getItem(0).is(MaledictItems.CURIO_RETURN_TOKEN.get()), "A full backpack needs a token barrel");
+            var saved = VicissitudeCurioLedger.load(f.ledger.save(new CompoundTag()));
+            helper.assertTrue(saved.hasTokenBarrel(f.player.getUUID()), "The barrel must only be issued once across reloads");
+            ((BarrelBlockEntity) helper.getLevel().getBlockEntity(barrelPos)).clearContent();
+            helper.getLevel().setBlock(barrelPos, Blocks.AIR.defaultBlockState(), 3);
+            VicissitudeCurioReturns.deliverAll(f.player);
+            helper.assertTrue(helper.getLevel().isEmptyBlock(barrelPos), "Do not replace a collected barrel");
             f.roundTripLedger();
             helper.getLevel().setBlock(site, Blocks.AIR.defaultBlockState(), 3);
             helper.getLevel().setBlock(site.above(), Blocks.AIR.defaultBlockState(), 3);
@@ -151,6 +166,14 @@ public final class VicissitudeCurioReturnsTest {
                 helper.assertTrue(boxed.stream().filter(stack -> ItemStack.matches(stack, entry.stack())).count() == 1,
                                   "Retry must retain each entry's full NBT exactly once");
             f.assertBackpackStillFull();
+            var finalEntry = entries("last-slot", 1).get(0);
+            f.ledger.addAll(f.player.getUUID(), List.of(finalEntry));
+            var token = new ItemStack(MaledictItems.CURIO_RETURN_TOKEN.get());
+            f.player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, token);
+            var result = token.use(helper.getLevel(), f.player, net.minecraft.world.InteractionHand.MAIN_HAND);
+            helper.assertTrue(ItemStack.matches(result.getObject(), finalEntry.stack())
+                    && ItemStack.matches(f.player.getMainHandItem(), finalEntry.stack()),
+                    "Claiming into the last slot must return the real stack in hand");
             restore.forEach((pos, state) -> {
                 if (helper.getLevel().getBlockEntity(pos) instanceof ChestBlockEntity chest)
                     chest.clearContent();

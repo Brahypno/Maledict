@@ -36,7 +36,6 @@ import java.util.UUID;
 public final class HollowCrowned extends CourtGuard implements LedgerHealth.Owner {
     private final LedgerHealth vitality = new LedgerHealth(this);
     private final BossDamage damageBatch = new BossDamage();
-    private float legacyHealth = Float.NaN;
 
     public enum Move {
         IDLE(0, 0), ROAR(24, 12), SWEEP(20, 24), RESONATE(12, 16);
@@ -89,9 +88,8 @@ public final class HollowCrowned extends CourtGuard implements LedgerHealth.Owne
         super.onAddedToWorld();
         if (level() instanceof ServerLevel server && !vitality.isBound()) {
             float maximum = getMaxHealth();
-            float initial = Float.isFinite(legacyHealth) ? Mth.clamp(legacyHealth, 0, maximum) : maximum;
             vitality.bind(server, MaledictEntities.HOLLOW_CROWNED.getId(), DamageStage.D3_STORAGE_WRITE,
-                    maximum, initial, () -> Float.POSITIVE_INFINITY);
+                    maximum, maximum, () -> Float.POSITIVE_INFINITY);
             dead = vitality.deathConfirmed();
         }
     }
@@ -115,7 +113,6 @@ public final class HollowCrowned extends CourtGuard implements LedgerHealth.Owne
 
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         if (vitality.isBound()) super.setUUID(vitality.identity());
-        else legacyHealth = tag.contains("Health", 99) ? tag.getFloat("Health") : Float.NaN;
         super.readAdditionalSaveData(vitality.readEntityData(tag));
         loss = tag.getFloat("ResonanceLoss");
         pending = tag.getBoolean("ResonancePending");

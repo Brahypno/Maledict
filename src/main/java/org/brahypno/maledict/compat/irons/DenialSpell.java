@@ -14,6 +14,7 @@ import org.brahypno.maledict.Maledict;
 
 import java.util.List;
 
+@SuppressWarnings("removal") // Iron 3.4 scans this annotation for spell configuration.
 @AutoSpellConfig
 public final class DenialSpell extends AbstractSpell {
     static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "denial_of_creation");

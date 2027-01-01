@@ -1,9 +1,7 @@
 package org.brahypno.maledict.common.ritual.wisdom;
 
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -25,18 +23,7 @@ public final class DelusionSlotEvents {
         }
     }
 
-    /**
-     * 获得槽位之前已有的黑暗，在效果迭代结束后清除并由原版同步到客户端。
-     */
-    @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player
-            && player.hasEffect(MobEffects.DARKNESS) && hasVisionSlot(player)){
-            player.removeEffect(MobEffects.DARKNESS);
-        }
-    }
-
-    private static boolean hasVisionSlot(Player player) {
+    static boolean hasVisionSlot(Player player) {
         return CuriosApi.getCuriosInventory(player)
                         .map(inventory -> inventory.getStacksHandler(WisdomSacrifice.DELUSION_SLOT)
                                                    .map(stacks -> stacks.getSlots() > 0).orElse(false))

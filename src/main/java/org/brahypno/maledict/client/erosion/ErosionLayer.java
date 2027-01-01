@@ -46,7 +46,7 @@ public final class ErosionLayer<T extends LivingEntity, M extends EntityModel<T>
     }
 
     public static <T extends LivingEntity, M extends EntityModel<T>> void attach(LivingEntityRenderer<T, M> renderer) {
-        if (net.minecraftforge.fml.ModList.get().isLoaded("irons_spellbooks")) {
+        if (Maledict.IRONS) {
             renderer.addLayer(new ErosionLayer<>(renderer));
         }
     }

@@ -32,6 +32,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraftforge.registries.ForgeRegistries;
+import org.brahypno.maledict.Maledict;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -90,6 +92,20 @@ public final class BlightedOresTest {
     private static void verifyMineralProcessing(GameTestHelper helper) {
         var level = helper.getLevel();
         var manager = level.getRecipeManager();
+        var staff = ForgeRegistries.ITEMS.getValue(id("ephemeral_banquet"));
+        helper.assertTrue(ForgeRegistries.ITEMS.containsKey(id("ephemeral_banquet")) == Maledict.IRONS,
+                "Banquet registration must follow Iron installation");
+        helper.assertTrue(manager.byKey(id("spirit_infusion/ephemeral_banquet")).isPresent() == Maledict.MODERN_IRONS,
+                "Only modern Iron can craft the banquet staff");
+        if (Maledict.MODERN_IRONS) {
+            var modifiers = new ItemStack(staff).getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+            var cooldown = ForgeRegistries.ATTRIBUTES.getValue(ResourceLocation.parse("irons_spellbooks:cooldown_reduction"));
+            helper.assertTrue(modifiers.get(cooldown).stream().anyMatch(modifier -> modifier.getAmount() == 0.05
+                    && modifier.getOperation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_BASE),
+                    "The modern staff must grant 5% cooldown reduction in the main hand");
+        } else if (Maledict.IRONS) {
+            helper.assertTrue(staff.getClass() == net.minecraft.world.item.Item.class, "Legacy Iron keeps the ID as a plain item");
+        }
         String prefix = "maledict:dynamic_impetus/maledict/";
         helper.assertTrue(manager.byKey(ResourceLocation.parse("maledict:dynamic_impetus/minecraft/flint/definition")).isEmpty(),
                 "Explicit exclusion beats inclusion");

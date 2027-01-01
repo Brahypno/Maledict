@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import org.brahypno.changelib.DamageHelper.DamageRequestEvent;
@@ -169,6 +170,21 @@ public final class LoverAxeTest {
         Cow restored = cow(helper);
         restored.load(victim.saveWithoutId(new CompoundTag()));
         equal(helper, 96.04, restored.getMaxHealth(), "Wound survives save/load");
+        var tick = new LivingEvent.LivingTickEvent(player);
+        player.tickCount = 19;
+        LoverAxeEvents.tick(tick);
+        equal(helper, 4, descent(player), "No change between one-second boundaries");
+        player.tickCount = 20;
+        LoverAxeEvents.tick(tick);
+        equal(helper, 4.1, descent(player), "Holding the axe increases Descent once");
+        player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        player.tickCount = 40;
+        LoverAxeEvents.tick(tick);
+        equal(helper, 4, descent(player), "Descent fades after unequipping");
+        restored.tickCount = 20;
+        restored.getAttribute(MaledictAttributes.DESCENT.get()).setBaseValue(0.05);
+        LoverAxeEvents.tick(new LivingEvent.LivingTickEvent(restored));
+        equal(helper, 0, descent(restored), "A non-player with external Descent decays to zero");
         helper.succeed();
     }
 

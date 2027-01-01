@@ -59,6 +59,11 @@ public final class TranscendOmenTest {
             f.omen(0);
             f.expect(2, 20, 0.25, "Removing Omen restores the complete original state");
 
+            f.omen(0.5);
+            f.expect(13D / 6, 10, 0.125, "Re-equipping Omen must rebuild from the clean attributes");
+            f.omen(0);
+            f.tick();
+            f.expect(2, 20, 0.25, "No reverse modifiers remain while idle");
             // 100% MULTIPLY_TOTAL suppression must be removed, never counteracted after the fact.
             f.rules(new MalignantConversionData(magic(), 1, true, rule(magic()).targetAttributes()));
             f.base(AttributeRegistry.MALIGNANT_CONVERSION.get(), 1);

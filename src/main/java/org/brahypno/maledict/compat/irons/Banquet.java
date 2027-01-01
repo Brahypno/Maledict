@@ -42,7 +42,8 @@ import static org.brahypno.maledict.compat.irons.BanquetState.*;
 
 public final class Banquet {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, Maledict.MODID);
-    public static final RegistryObject<Item> STAFF = ITEMS.register("ephemeral_banquet", BanquetStaffItem::new);
+    public static final RegistryObject<Item> STAFF = ITEMS.register("ephemeral_banquet", () ->
+            Transcendence.MODERN ? new BanquetStaffItem() : new Item(new Item.Properties().stacksTo(1)));
     private static final String COOLDOWN = "maledict:banquet_ready";
     private static final UUID BONUS = UUID.fromString("87a74546-4c91-4d47-8c88-5423170b268f");
     private static final UUID QUILL = UUID.fromString("8595364b-2000-43da-857b-e55ac75bd0d8");
@@ -60,9 +61,10 @@ public final class Banquet {
     private static final ForgeConfigSpec.DoubleValue POWER = CONFIG.defineInRange("quillPower", .50, 0, 10);
     private static final ForgeConfigSpec.DoubleValue REGEN = CONFIG.defineInRange("leisurePerTier", .25, 0, 10);
 
-    static void register(IEventBus bus) {
+    static void register(IEventBus bus, ModLoadingContext context) {
         ITEMS.register(bus);
-        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, CONFIG.build(), "maledict-banquet.toml");
+        if (!Transcendence.MODERN) return;
+        context.registerConfig(ModConfig.Type.SERVER, CONFIG.build(), "maledict-banquet.toml");
         MinecraftForge.EVENT_BUS.register(Banquet.class);
         CHANNEL.messageBuilder(View.class, 0, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder((v,b) -> b.writeInt(v.owner).writeByte(v.stacks).writeByte(v.leisure)
@@ -80,6 +82,7 @@ public final class Banquet {
 
     private final BanquetState state = new BanquetState();
     private View sent;
+    private boolean idle;
     private Cast cast;
 
     private static final class Cast {
@@ -102,7 +105,7 @@ public final class Banquet {
     }
 
     private static boolean held(Player p) {
-        return p.isAlive() && !p.isSpectator() && p.getMainHandItem().is(STAFF.get());
+        return Transcendence.MODERN && p.isAlive() && !p.isSpectator() && p.getMainHandItem().is(STAFF.get());
     }
 
     private static boolean manual(CastSource source) {
@@ -138,8 +141,9 @@ public final class Banquet {
     private static void tick(ServerPlayer p) {
         boolean held = held(p);
         var b = held ? PLAYERS.computeIfAbsent(p, Banquet::new) : PLAYERS.get(p);
-        if (b == null) return;
-        boolean casting = MagicData.getPlayerMagicData(p).isCasting();
+        if (b == null || (!held && b.idle)) return;
+        b.idle = !held;
+        boolean casting = held && MagicData.getPlayerMagicData(p).isCasting();
         if (!held || !casting) b.cast = null;
         b.state.tick(p.level().getGameTime(), held, casting, timing());
         b.update(p);

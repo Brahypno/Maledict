@@ -32,7 +32,7 @@ public final class CurioReturnTokenItem extends Item {
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
         VicissitudeCurioReturns.claim(serverPlayer);
-        return InteractionResultHolder.success(stack);
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
     @Override

@@ -710,7 +710,7 @@
   "message.maledict.first_vicissitude.adaptation": "Rigid convention, blind adherence to the old ways: Vicissitude regards them as filth.",
   "message.maledict.first_vicissitude.attack": "Fate always drives people to the edge of a cliff, like an unwelcome guest calling.",
   "message.maledict.first_vicissitude.curio_return_complete": "Every confiscated curio has been returned",
-  "message.maledict.first_vicissitude.curio_return_pending": "%s curio(s) are still in custody: free up inventory or curio slots and they will be returned automatically",
+  "message.maledict.first_vicissitude.curio_return_pending": "%s curio(s) remain in custody. Make room and use the token to reclaim them.",
   "message.maledict.first_vicissitude.phase_two": "Vicissitude is the fate even sages meet while walking the righteous path.",
   "message.maledict.incursus_blade.infused_many": "Consumed %1$s spirits. Gained %2$s levels in total.",
   "message.maledict.incursus_blade.infused_single": "Consumed %1$s %2$s. Gained %3$s levels.",

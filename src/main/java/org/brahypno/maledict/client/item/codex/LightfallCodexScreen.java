@@ -151,7 +151,7 @@ public final class LightfallCodexScreen extends AbstractProgressionCodexScreen {
         entries.add(buildLumenfallBismuth());
         entries.add(buildLumenfallBismuthStudy());
         entries.add(buildCankerbringer());
-        if (net.minecraftforge.fml.ModList.get().isLoaded("irons_spellbooks")) {
+        if (Maledict.MODERN_IRONS) {
             entries.add(buildEphemeralBanquet());
         }
         entries.add(buildEutectic());

@@ -1,5 +1,6 @@
 package org.brahypno.maledict.common.item.curio;
 
+import org.brahypno.maledict.Maledict;
 import com.Polarice3.Goety.api.entities.IOwned;
 import io.redspace.ironsspellbooks.capabilities.magic.SummonManager;
 import io.redspace.ironsspellbooks.entity.mobs.IMagicSummon;
@@ -16,7 +17,6 @@ import java.lang.reflect.Method;
 
 final class CompanionOwner {
     private static final boolean GOETY = ModList.get().isLoaded("goety");
-    private static final boolean IRONS = ModList.get().isLoaded("irons_spellbooks");
 
     private CompanionOwner() {}
 
@@ -32,7 +32,7 @@ final class CompanionOwner {
                 current = vex.getOwner();
             } else if (GOETY && Goety.ownedBy(current, player)) {
                 return true;
-            } else if (IRONS) {
+            } else if (Maledict.IRONS) {
                 current = Transcendence.MODERN ? ModernIrons.owner(current) : LegacyIrons.owner(current);
             } else {
                 return false;

@@ -2,15 +2,16 @@ package org.brahypno.maledict.common.entity.vicissitude.curio;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import net.minecraftforge.event.TickEvent;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -31,6 +32,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * Confiscation and return of Curios for the Vicissitude encounter; confiscation skips stacks in
@@ -43,10 +46,7 @@ import java.util.UUID;
 public final class VicissitudeCurioReturns {
     public static final String REMAINING_MESSAGE_KEY = "message.maledict.first_vicissitude.curio_return_pending";
     private static final String COMPLETED_MESSAGE_KEY = "message.maledict.first_vicissitude.curio_return_complete";
-    /**
-     * Low-frequency retry for owners that are online but were short on space.
-     */
-    private static final int QUEUE_INTERVAL_TICKS = 20;
+    private static final Map<ServerPlayer, Long> WAITING = new WeakHashMap<>();
 
     private VicissitudeCurioReturns() {
     }
@@ -133,12 +133,9 @@ public final class VicissitudeCurioReturns {
                     remaining.add(entry);
                 }
             }
-            long now = player.level().getGameTime();
-            // Native Curios onEquip/slot modifiers run on the next living tick, not setEquippedCurio.
-            // Also give a newly loaded player's equipment one tick before declaring slots absent.
-            if (equipped || ledger.lastAttempt(owner) == Long.MIN_VALUE)
-                ledger.equipmentChanged(owner, now);
-            if (!remaining.isEmpty() && ledger.equipmentHasSettled(owner)){
+            // Curios applies newly equipped slot providers on the next living tick.
+            if (equipped && !remaining.isEmpty()) WAITING.put(player, player.level().getGameTime());
+            if (!remaining.isEmpty() && !WAITING.containsKey(player)){
                 // The claim token must not occupy the last inventory space owed to a real item.
                 consumeTokens(player);
                 List<VicissitudeCurioLedger.Entry> overflow = new ArrayList<>();
@@ -156,12 +153,12 @@ public final class VicissitudeCurioReturns {
                     remaining.add(added);
             ledger.replace(owner, remaining);
             if (remaining.isEmpty()){
+                WAITING.remove(player);
                 consumeTokens(player);
                 player.displayClientMessage(Component.translatable(COMPLETED_MESSAGE_KEY), true);
                 return true;
             }
-            ledger.markAttempt(owner, now);
-            issueToken(player, remaining.size());
+            if (!WAITING.containsKey(player)) issueToken(player, ledger, remaining.size());
             return false;
         }
         finally {
@@ -245,22 +242,33 @@ public final class VicissitudeCurioReturns {
         return true;
     }
 
-    /**
-     * Guarantees the player holds exactly one claim token while a balance is undeliverable.
-     */
-    private static void issueToken(ServerPlayer player, int remaining) {
+    private static void issueToken(ServerPlayer player, VicissitudeCurioLedger ledger, int remaining) {
         boolean hasToken = player.getInventory().items.stream()
                                                       .anyMatch(stack -> stack.is(MaledictItems.CURIO_RETURN_TOKEN.get()))
                            || player.getInventory().offhand.stream()
                                                            .anyMatch(stack -> stack.is(MaledictItems.CURIO_RETURN_TOKEN.get()));
-        if (!hasToken){
+        if (!hasToken) {
             ItemStack token = new ItemStack(MaledictItems.CURIO_RETURN_TOKEN.get());
-            if (!player.getInventory().add(token)){
-                // Even the token does not fit; the ledger keeps the balance and retries later.
-                return;
+            if (!player.getInventory().add(token) && !ledger.hasTokenBarrel(player.getUUID())) {
+                placeTokenBarrel(player, ledger, token);
             }
         }
         player.displayClientMessage(Component.translatable(REMAINING_MESSAGE_KEY, remaining), true);
+    }
+
+    private static void placeTokenBarrel(ServerPlayer player, VicissitudeCurioLedger ledger, ItemStack token) {
+        ServerLevel level = player.serverLevel();
+        BlockPos origin = player.blockPosition();
+        var state = Blocks.BARREL.defaultBlockState();
+        for (BlockPos pos : BlockPos.spiralAround(origin, 2, Direction.EAST, Direction.SOUTH)) {
+            if (pos.equals(origin) || !level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos)
+                    || !level.isEmptyBlock(pos) || !level.isUnobstructed(state, pos, CollisionContext.empty())) continue;
+            if (level.setBlock(pos, state, 3) && level.getBlockEntity(pos) instanceof BarrelBlockEntity barrel) {
+                barrel.setItem(0, token);
+                ledger.markTokenBarrel(player.getUUID());
+            }
+            return;
+        }
     }
 
     private static void consumeTokens(ServerPlayer player) {
@@ -292,8 +300,8 @@ public final class VicissitudeCurioReturns {
 
     public static void onPlayerJoin(ServerPlayer player) {
         VicissitudeCurioLedger ledger = VicissitudeCurioLedger.get(player.serverLevel());
-        if (ledger.hasPending(player.getUUID()))
-            ledger.equipmentChanged(player.getUUID(), player.level().getGameTime());
+        if (!ledger.hasPending(player.getUUID())) return;
+        WAITING.put(player, player.level().getGameTime());
         deliverAll(player);
     }
 
@@ -302,8 +310,11 @@ public final class VicissitudeCurioReturns {
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onEquipmentTick(LivingEvent.LivingTickEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player){
-            VicissitudeCurioLedger.get(player.serverLevel()).equipmentUpdated(player.getUUID(), player.level().getGameTime());
+        if (!(event.getEntity() instanceof ServerPlayer player) || WAITING.isEmpty()) return;
+        Long changed = WAITING.get(player);
+        if (changed != null && player.level().getGameTime() > changed) {
+            WAITING.remove(player);
+            deliverAll(player);
         }
     }
 
@@ -322,36 +333,9 @@ public final class VicissitudeCurioReturns {
     }
 
     @SubscribeEvent
-    public static void onClone(PlayerEvent.Clone event) {
-        if (event.getEntity() instanceof ServerPlayer player){
-            onPlayerJoin(player);
-        }
-    }
-
-    @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player){
             onPlayerDeath(player);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % QUEUE_INTERVAL_TICKS != 0){
-            return;
-        }
-        MinecraftServer server = event.getServer();
-        VicissitudeCurioLedger ledger = VicissitudeCurioLedger.get(server.overworld());
-        for (UUID owner : ledger.owners()) {
-            ServerPlayer player = server.getPlayerList().getPlayer(owner);
-            if (player == null || !ledger.hasPending(owner)){
-                continue;
-            }
-            long last = ledger.lastAttempt(owner);
-            if (last != Long.MIN_VALUE && player.level().getGameTime() - last < QUEUE_INTERVAL_TICKS){
-                continue;
-            }
-            deliverAll(player);
         }
     }
 }

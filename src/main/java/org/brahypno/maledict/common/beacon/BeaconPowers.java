@@ -31,10 +31,19 @@ public final class BeaconPowers {
     public static void observeHealth(LivingEntity entity,float health) {
         if (entity.level().isClientSide || !HEALTH.containsKey(entity)) return;
         Float before=HEALTH.put(entity,health);
-        if (before>health) BlightedBeacon.covering(entity).forEach(b -> b.collect(before-health));
+        if (before>health && !BlightedBeacon.loaded(entity).isEmpty())
+            BlightedBeacon.covering(entity).forEach(b -> b.collect(before-health));
     }
     public static int strength(Entity entity,BlightedBeacon.Power power) {
-        return BlightedBeacon.covering(entity).filter(b -> b.active(power)).mapToInt(b -> b.boosted(power)?2:1).max().orElse(0);
+        var loaded = BlightedBeacon.loaded(entity);
+        if (loaded.isEmpty()) return 0;
+        int rank = 0;
+        for (var beacon : loaded) {
+            if (!beacon.active(power) || !beacon.covers(entity)) continue;
+            if (beacon.boosted(power)) return 2;
+            rank = 1;
+        }
+        return rank;
     }
     private static Optional<BlightedBeacon> nearest(Entity entity,Predicate<BlightedBeacon> accepts) {
         return BlightedBeacon.covering(entity).filter(accepts).min(Comparator
@@ -43,6 +52,7 @@ public final class BeaconPowers {
     }
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void damage(LivingDamageEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || event.getAmount()<=0) return;
+        if (BlightedBeacon.loaded(player).isEmpty()) return;
         var source=event.getSource();
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(DamageTypeTags.BYPASSES_COOLDOWN)) return;
         int rank=strength(player,ENDURANCE);
@@ -62,7 +72,7 @@ public final class BeaconPowers {
             player.getPersistentData().putInt(AFTERGLOW_RATE,rate);
             MaledictNetwork.sendAfterglow(player,rate);
         }
-        if (player.tickCount%20!=0) return;
+        if (player.tickCount%20!=0 || BlightedBeacon.loaded(player).isEmpty()) return;
         var ward=MalumPlayerDataCapability.getCapability(player).soulWardHandler;
         double missing=player.getAttributeValue(AttributeRegistry.SOUL_WARD_CAP.get())-ward.soulWard;
         if (missing<=0) return;

@@ -1,7 +1,9 @@
 package org.brahypno.maledict.compat.irons;
 
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
+import io.redspace.ironsspellbooks.item.weapons.AttributeContainer;
 import io.redspace.ironsspellbooks.item.weapons.StaffItem;
+import io.redspace.ironsspellbooks.item.weapons.StaffTier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -13,17 +15,13 @@ import org.brahypno.maledict.common.item.EffectTooltip;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 final class BanquetStaffItem extends StaffItem {
     private static final String TOOLTIP = "tooltip.maledict.ephemeral_banquet.";
 
     BanquetStaffItem() {
-        super(new Properties().stacksTo(1).rarity(Rarity.EPIC), 4, -2.8, Map.of(
-                AttributeRegistry.COOLDOWN_REDUCTION.get(), new AttributeModifier(
-                        UUID.fromString("1c0d0a49-c37c-4bbb-a342-6e1f4a8cadd1"), "Ephemeral Banquet cooldown reduction",
-                        0.05, AttributeModifier.Operation.MULTIPLY_BASE)));
+        super(new Properties().stacksTo(1).rarity(Rarity.EPIC), new StaffTier(4, -2.8F,
+                new AttributeContainer(AttributeRegistry.COOLDOWN_REDUCTION, 0.05, AttributeModifier.Operation.MULTIPLY_BASE)));
     }
 
     @Override

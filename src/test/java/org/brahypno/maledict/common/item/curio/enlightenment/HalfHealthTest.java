@@ -23,6 +23,9 @@ class HalfHealthTest {
         assertFalse(HalfHealth.isAtOrBelowHalf(6.0F, 10.0F));
         assertTrue(HalfHealth.isAtOrBelowHalf(250.0F, 500.0F));
         assertFalse(HalfHealth.isAtOrBelowHalf(251.0F, 500.0F));
+        assertTrue(HalfHealth.voidReady(12, null));
+        assertFalse(HalfHealth.voidReady(111, 12));
+        assertTrue(HalfHealth.voidReady(112, 12));
     }
 
 }

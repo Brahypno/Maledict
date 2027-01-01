@@ -16,6 +16,7 @@ import net.minecraftforge.api.distmarker.Dist;
 
 import java.util.List;
 
+@SuppressWarnings("removal") // Iron 3.4 scans this annotation for spell configuration.
 @AutoSpellConfig
 public final class EightfoldSpell extends AbstractSpell {
     static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("maledict", "eightfold_manifestation");

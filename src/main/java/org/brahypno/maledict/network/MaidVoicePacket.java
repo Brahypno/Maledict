@@ -1,10 +1,10 @@
 package org.brahypno.maledict.network;
 
+import org.brahypno.maledict.Maledict;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.network.NetworkEvent;
 import org.brahypno.maledict.compat.maid.client.MaledictMaidVoiceClient;
 
@@ -30,7 +30,7 @@ public record MaidVoicePacket(ResourceLocation sound, String soundPack, double x
     public static void handle(MaidVoicePacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
         NetworkEvent.Context context = contextSupplier.get();
         context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-            if (ModList.get().isLoaded("touhou_little_maid")){
+            if (Maledict.MAID){
                 MaledictMaidVoiceClient.play(packet);
             }
         }));

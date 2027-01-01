@@ -111,12 +111,13 @@ public final class WisdomSacrificeTest {
         player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 1000));
         helper.assertTrue(!player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 2000)),
                           "An empty vision slot with rendering off must reject new darkness");
-        player.doTick();
-        helper.assertTrue(!player.hasEffect(MobEffects.DARKNESS), "The player tick must remove existing darkness");
-        helper.assertTrue(player.hasEffect(MobEffects.NIGHT_VISION), "Darkness immunity must preserve night vision");
         helper.assertTrue(player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 1000)),
                           "The vision slot must not grant immunity to blindness");
-        helper.succeed();
+        helper.runAfterDelay(1, () -> {
+            helper.assertTrue(!player.hasEffect(MobEffects.DARKNESS), "Awarding the slot must clear existing darkness");
+            helper.assertTrue(player.hasEffect(MobEffects.NIGHT_VISION), "Darkness immunity must preserve night vision");
+            helper.succeed();
+        });
     }
 
     private static ServerPlayer createResilientPlayer(GameTestHelper helper) {

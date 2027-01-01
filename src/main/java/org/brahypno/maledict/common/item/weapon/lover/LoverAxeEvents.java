@@ -17,7 +17,7 @@ public final class LoverAxeEvents {
     @SubscribeEvent
     public static void tick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity.level().isClientSide() || !entity.isAlive() || entity.tickCount % 20 != 0)
+        if (entity.tickCount % 20 != 0 || entity.level().isClientSide() || !entity.isAlive())
             return;
         var descent = entity.getAttribute(MaledictAttributes.DESCENT.get());
         if (descent == null)
@@ -27,6 +27,7 @@ public final class LoverAxeEvents {
         boolean holding = main.getItem() instanceof LoverAxeItem && !LightwardSet.isBroken(main)
                           || off.getItem() instanceof LoverAxeItem && !LightwardSet.isBroken(off);
         double previous = descent.getBaseValue();
+        if (!holding && previous == 0) return;
         double next = Math.max(0.0D, previous + (holding ? 0.1D : -0.1D));
         if (next != previous)
             descent.setBaseValue(next);

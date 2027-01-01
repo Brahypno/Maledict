@@ -1,5 +1,6 @@
 package org.brahypno.maledict.common.item.equipment.lightward;
 
+import org.brahypno.maledict.Maledict;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import com.sammy.malum.registry.common.AttributeRegistry;
@@ -21,7 +22,6 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.brahypno.maledict.client.item.equipment.lightward.LightwardArmorClientExtensions;
 import org.brahypno.maledict.compat.irons.Transcendence;
@@ -97,7 +97,7 @@ public final class LightwardArmorItem extends ArmorItem {
         modifiers.put(AttributeRegistry.SOUL_WARD_INTEGRITY.get(), new AttributeModifier(
                 soulWardIntegrityId, "Lightward soul ward integrity", SOUL_WARD_INTEGRITY_PER_PIECE,
                 AttributeModifier.Operation.MULTIPLY_TOTAL));
-        if (ModList.get().isLoaded("irons_spellbooks")) {
+        if (Maledict.IRONS) {
             Transcendence.addLightwardModifiers(modifiers, spellModifierId);
         }
         return modifiers.build();

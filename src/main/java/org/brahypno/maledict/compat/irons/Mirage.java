@@ -39,6 +39,16 @@ public final class Mirage extends PathfinderMob {
         noPhysics = true;
     }
 
+    @Override public void onAddedToWorld() {
+        super.onAddedToWorld();
+        if (level().isClientSide) CrownClient.MIRAGES.add(this);
+    }
+
+    @Override public void onRemovedFromWorld() {
+        if (level().isClientSide) CrownClient.MIRAGES.remove(this);
+        super.onRemovedFromWorld();
+    }
+
     static Mirage distract(ServerPlayer player, List<Mob> enemies, boolean prime, int duration) {
         var image = new Mirage(TYPE.get(), player.level());
         image.caster = player;

@@ -492,8 +492,7 @@ HTML 报告在 `build/reports/tests/test/index.html`，日志在 `build/tests`�
     是按「命中帧刀尖够到设计上限 5 格」反推的，**没有和实际渲染出来的镰刀刃长核对过**。
     进游戏第一件事就是站在 4–5 格看刀刃落点：刀尖明显超出刀刃就调小，明显够不到就调大；
     改完重跑 `tools/rig-probe/` 并更新 02 第 7 节。
-13. 测试层面：`SpiritVoidCooldownCapability`（100 tick 自减计数器）、
-    `AgeOfEnlightenmentEvents#onDarknessBearerHurt` 都没有单测；
+13. `HalfHealthTest` 覆盖魂息虚空的 100 刻冷却边界。`AgeOfEnlightenmentEvents#onDarknessBearerHurt` 尚无单测。
     Malum 是否真的加载 `spirit_data`（目录、主键、命名空间）只能进游戏验证；
     `DamageAdaptation` 的配置读取、清账时机与减伤档位在实体层，只能进游戏验证；
     适应台词（是否只在该触发时出现、10 秒冷却的手感、动作栏是否读得清）同样只在实体层。

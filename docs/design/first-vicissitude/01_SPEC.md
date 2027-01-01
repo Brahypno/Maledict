@@ -111,9 +111,7 @@
 
 NBT 键：`VicissitudeStage`、`PhaseOneTicks`、`PhaseOneDuration`、`VicissitudeDifficulty`、
 `ActionSequence`、`BaseSlotIndex`、`SpecialRotator`、`PhaseOneTargets`、`PhaseOneAnnouncements`、
-`PhaseTwoPlayers`、`PhaseTwoStarted`、`DamageAdaptation`。
-`PhaseTwoStarted=true` 映射 `PHASE_TWO`；旧档缺时长字段时按 `PhaseOneTicks/6000` 的已完成比例换算到新时长；
-旧档不重播没收，也不重复发武器。
+`PhaseTwoPlayers`、`PhaseTwoReached`、`DamageAdaptation`。
 
 ### 姿态基线
 
@@ -478,7 +476,7 @@ NBT 写 `DamageAdaptation` 列表（`Message` + `Hits`，顺序即最新在前�
 | `roundDamagedTargets` / `dashHitTargets` | 本轮已命中的目标 | 每次起手 / 每次冲刺清空 |
 | `confiscated` | 没收但还没还的饰品 | 交付成功后移出；Boss 真死时整体转入世界账本 |
 | `VicissitudeVitalityLedger`（世界级） | 每只无常的真生命 | 故意不清理 |
-| `VicissitudeCurioLedger`（世界级） | 待交付饰品 | 交付后移出；离线玩家由登录/重生/克隆钩子继续送 |
+| `VicissitudeCurioLedger`（世界级） | 待交付饰品 | 交付后移出；离线玩家由登录/重生钩子继续送 |
 
 名单清理每 10 tick 一次（`forgetDeadParticipants`）与回退时一次，规则统一为「**不在场就退出名单**」：
 解不开 UUID（离线、区块没加载、不在世界上）、不在这个维度、已经死了；
@@ -665,9 +663,7 @@ NBT 写 `DamageAdaptation` 列表（`Message` + `Hits`，顺序即最新在前�
    Boss 真死或被实际删除时，仍先尝试原位，再进背包，剩余物品放入 Boss 最终位置附近的新箱子。
    多人分别装箱、超过 27 格继续建箱；周围无可用空位置或区块未加载时保留账本等待重试。
    普通区块卸载、维度转移不结算。已转入账本的条目记录 Boss UUID 和最终维度、位置，离线和重启后仍有效。
-3. 只按 UUID 定向检查：登录、重生、克隆、死亡四个事件，另有一条只含在线待返还 UUID 的
-   低频队列，每 20 tick（`QUEUE_INTERVAL_TICKS`）检查一次，
-   同一 owner 的自动尝试至少间隔 20 tick；事件、领取和新释放物品立即尝试。无人待返还时不扫描。
+3. 登录、重生、死亡、主动领取和新释放物品时尝试交付。装备扩槽饰品后等 Curios 更新再继续，不定时重试。
 4. 成功后只从持久记录扣除已交付条目（`VicissitudeCurioLedger#replace`），
    部分交付不会复制或删除整叠。
 5. 同一 stack 要么在活着的 Boss 手里、要么在账本里，绝不两边都可返还；
@@ -682,12 +678,12 @@ NBT 写 `DamageAdaptation` 列表（`Message` + `Hits`，顺序即最新在前�
 兜底凭证 `maledict:curio_return_token` 只在主人 UUID 上关联世界级记录，
 不把饰品 NBT 塞进可复制物品；全部交付完成后消耗凭证。
 背包回退前也暂时收回凭证，避免凭证占用最后一个可归还位置；仍有余额时重新补发。
-发放时保证持有者最多一枚；连凭证都放不下时账本保留余额、之后重试。
+连凭证也放不下时，在玩家附近空位放一个装有凭证的木桶。同一笔欠账只放一次。
 
 | 类 / 文件 | 作用 |
 | --- | --- |
 | `common/MaledictTags.java` | 免没收标签 |
-| `common/vicissitude/curio/VicissitudeCurioReturns.java` | 没收、原位恢复、等待栏位更新、背包回退、最终箱子交付 + 四个事件订阅 + 20 tick 队列 |
+| `common/vicissitude/curio/VicissitudeCurioReturns.java` | 没收、原位恢复、等待栏位更新、背包回退、最终箱子交付、领取凭证与木桶 |
 | `common/vicissitude/curio/VicissitudeCurioLedger.java` | 世界级 `SavedData`，`FILE_ID = "maledict_vicissitude_curios"` |
 | `common/vicissitude/curio/CurioReturnTokenItem.java` | 凭证物品，右键调用 `VicissitudeCurioReturns.claim` |
 | `common/vicissitude/FirstVicissitudeBossEntity.java` | 持有 `confiscated`，真死或实际删除时移交账本并记录最终交付位置 |

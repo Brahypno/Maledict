@@ -39,9 +39,14 @@ public final class BlightedBeacon extends BlockEntity {
         }
         super.setRemoved();
     }
+    static Set<BlightedBeacon> loaded(Entity entity) {
+        return LOADED.getOrDefault(entity.level(), Set.of());
+    }
+    boolean covers(Entity entity) {
+        return tier > 0 && entity.position().distanceToSqr(Vec3.atCenterOf(worldPosition)) <= Math.pow(8 + 8*tier, 2);
+    }
     static Stream<BlightedBeacon> covering(Entity entity) {
-        return LOADED.getOrDefault(entity.level(), Set.of()).stream().filter(b -> b.tier > 0 &&
-                entity.position().distanceToSqr(Vec3.atCenterOf(b.worldPosition)) <= Math.pow(8 + 8*b.tier, 2));
+        return loaded(entity).stream().filter(b -> b.covers(entity));
     }
     int slots() { return tier == 0 ? 0 : Math.max(1, tier - 1); }
     boolean active(Power power) {

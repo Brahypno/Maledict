@@ -148,7 +148,7 @@ public final class Denial {
     @SubscribeEvent
     public static void living(LivingEvent.LivingTickEvent event) {
         var mob = event.getEntity();
-        if (mob.level().isClientSide || !mob.isAlive() || !FROZEN.contains(mob)) return;
+        if (mob.level().isClientSide || FROZEN.isEmpty() || !FROZEN.contains(mob) || !mob.isAlive()) return;
         // Keep damage cooldowns and status effects ticking without navigation, AI or travel.
         event.setCanceled(true);
         mob.baseTick();

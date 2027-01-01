@@ -21,6 +21,12 @@
   run `node tools/lang-layout/check-lang-layout.mjs`. On overflow, split both languages across matching pages without
   cutting text.
 - When adding text, consider if its necessary to add such. If not, MUST not to add it.
+-
+    5. **不要做多余的事。**
+       加检查、兜底或补偿前先问，去掉它，玩家会明显受挫吗？会造成不可挽回的损失吗？如果只在假设的特殊情况下才会，默认不做。能在事件发生时处理就不持续轮询，启动时已确定的值只查一次。不要为了偶尔背包满了就每刻尝试塞回物品。拿不准性能代价时先实测，再决定是否增加复杂度。
+
+6. **开发中的内容一律不做向后兼容。**
+   只有能确认已随正式版本发布的具体功能、规则或数据格式才算已发布。其余一律按开发中处理，即使已提交、打包、验收或写入存档。修改开发中内容时直接用新实现替换旧实现，禁止为旧实现新增或保留兼容分支、旧字段读取、别名、回退逻辑、数据迁移、自动修复或补偿。不得在登录、加载或保存时为此改写存档，也不得另写迁移脚本。测试数据失效就新建独立测试存档，禁止删除或重置用户存档。
 
 ## Forge pitfalls
 

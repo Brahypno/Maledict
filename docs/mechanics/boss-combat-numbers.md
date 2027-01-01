@@ -52,6 +52,8 @@
 | COMPLETE | 1000 (50 s) | 1000 | Incursus Blade（各词条 3） | MEDIUM | 是 | 2 | FirstVicissitudeBossEntity.java:3203 |
 | EXTREME | 750 (37.5 s) | 1500 | Incursus Blade（各词条 9） | MEDIUM | 是 | 3 | FirstVicissitudeBossEntity.java:3204 |
 
+缴获的饰品优先回到原栏位，再尝试背包。战斗结束后，剩余饰品放在第一化身最终位置附近的箱中。仍无法交付时，腾出空间后右键使用领取凭证。背包装不下凭证时，在玩家附近的空位放一次装有凭证的木桶。没有空位时仍保留欠账，重新登录或复活会再次尝试交付。
+
 > 召唤档位决定生命、限伤、阶段一时长、攻击使用的 `DamagePress` 和武器。二阶段打出的伤害随武器属性变化（`+3` / `+9`）。
 
 **二阶段攻击属性 D = 8 + 武器词条**：COMPLETE 11.0、EXTREME 17.0（`IncursusBladeItem.setStat` 写 `attack_damage` = 3.0 / 9.0，FirstVicissitudeBossEntity.java:2944-2947）。SIMPLE / DIFFICULT 的镰刀加成来自 Malum 物品数据，仓库内无行号，见「不确定项」。

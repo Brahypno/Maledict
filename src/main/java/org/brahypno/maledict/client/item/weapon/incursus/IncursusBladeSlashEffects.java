@@ -20,8 +20,6 @@ import team.lodestar.lodestone.systems.particle.render_types.LodestoneWorldParti
  * <p>两条路径的大小都只由报文里的伤害半径决定，与蓄力无关：画出来的圈就是服务端真正能打到的圈。
  *
  * <p>发布版走裂隙花（{@link IncursusRiftClientManager}）：八张刀痕贴图不变，材质换成星空虚空。
- * 旧粒子实现保留在 {@link #spawnLegacyParticleRing} 里，只有开发期用系统属性
- * {@code -Dmaledict.incursus.legacySlash=true} 或刀痕资源缺失时才会走到，用来逐帧对比。
  * 判定本身在 {@link IncursusRiftClientManager#riftReady()}，飞腾与隐藏锋刃共用同一套降级决定。
  */
 public final class IncursusBladeSlashEffects {
