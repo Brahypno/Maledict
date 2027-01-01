@@ -27,6 +27,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -109,6 +110,26 @@ public final class BlightedOresTest {
                     "Native Malum material duplicated: " + nativeId);
         String path = prefix + "lumenfall_bismuth/";
         var material = ResourceLocation.parse("maledict:lumenfall_bismuth");
+        var tab = org.brahypno.maledict.registry.MaledictCreativeTabs.MALEDICT;
+        var displayed = new java.util.ArrayList<ItemStack>();
+        var whole = Minerals.stack(Minerals.WHOLE.get(), material);
+        var taggedCracked = Minerals.stack(Minerals.CRACKED.get(), material);
+        var nativeImpetus = ItemRegistry.CRACKED_ALCHEMICAL_IMPETUS.get().getDefaultInstance();
+        net.minecraftforge.common.ForgeHooks.onCreativeModeTabBuildContents(tab.get(), tab.getKey(),
+                (params, output) -> {
+                    var blank = new ItemStack(Minerals.WHOLE.get());
+                    blank.setDamageValue(1);
+                    output.accept(blank);
+                    output.accept(Minerals.CRACKED.get());
+                    output.accept(whole);
+                    output.accept(taggedCracked);
+                    output.accept(nativeImpetus);
+                }, new CreativeModeTab.ItemDisplayParameters(level.enabledFeatures(), false, level.registryAccess()),
+                (stack, visibility) -> displayed.add(stack));
+        helper.assertTrue(displayed.containsAll(List.of(whole, taggedCracked, nativeImpetus))
+                        && displayed.stream().noneMatch(stack -> (stack.is(Minerals.WHOLE.get())
+                        || stack.is(Minerals.CRACKED.get())) && Minerals.material(stack) == null),
+                "Creative tabs hide only material-less dynamic impetus, even with damage NBT");
         var diamond = ResourceLocation.parse("maledict:diamond");
         var infusion = (SpiritInfusionRecipe) manager.byKey(ResourceLocation.parse(path + "infusion")).orElseThrow();
         var focus = (SpiritFocusingRecipe) manager.byKey(ResourceLocation.parse(path + "focusing")).orElseThrow();

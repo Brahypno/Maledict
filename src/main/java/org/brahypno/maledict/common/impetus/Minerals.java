@@ -57,14 +57,20 @@ public final class Minerals {
     }
 
     public static void register(IEventBus bus) {
-        bus.addListener(EventPriority.LOW, Minerals::populate);
+        bus.addListener(EventPriority.LOWEST, Minerals::populate);
     }
 
     private static void populate(BuildCreativeModeTabContentsEvent event) {
+        var entries = event.getEntries();
+        for (var iterator = entries.iterator(); iterator.hasNext();) {
+            var stack = iterator.next().getKey();
+            if ((stack.is(WHOLE.get()) || stack.is(CRACKED.get())) && material(stack) == null) {
+                iterator.remove();
+            }
+        }
         if (event.getTab() != CreativeTabRegistry.METALLURGY.get()) return;
         // Keep the two alchemical items last, so each nine-slot row holds three complete groups.
         var end = ItemRegistry.CRACKED_ALCHEMICAL_IMPETUS.get().getDefaultInstance();
-        var entries = event.getEntries();
         boolean hasEnd = entries.contains(end);
         for (var id : visible.keySet().stream().sorted().toList()) {
             for (var form : FORMS) {
