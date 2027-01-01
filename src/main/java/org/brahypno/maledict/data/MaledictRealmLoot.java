@@ -24,6 +24,7 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import org.brahypno.maledict.common.realm.BlightedRemnantFeature;
 import org.brahypno.maledict.common.realm.AbandonedWellStationFeature;
 import org.brahypno.maledict.common.realm.court.CourtCache;
+import org.brahypno.maledict.common.realm.well.FrozenWellPiece;
 import org.brahypno.maledict.registry.MaledictItems;
 
 import java.util.function.BiConsumer;
@@ -33,6 +34,11 @@ final class MaledictRealmLoot {
 
     static void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
         court(output);
+        output.accept(FrozenWellPiece.LOOT, LootTable.lootTable()
+                .withPool(supply(Items.BUCKET, 1, 1))
+                .withPool(supply(MaledictItems.FLESH_COPPER_INGOT.get(), 1, 3))
+                .withPool(supply(Items.BREAD, 2, 4))
+                .withPool(supply(Items.TORCH, 3, 6)));
         output.accept(AbandonedWellStationFeature.LOOT, LootTable.lootTable()
                 .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
                         .add(stack(MaledictItems.MALIGNANT_LEAD_FRAGMENT.get(), 3, 7)))

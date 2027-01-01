@@ -52,6 +52,7 @@ import org.brahypno.maledict.registry.MaledictEntities;
 import org.brahypno.maledict.registry.MaledictRealmFeatures;
 import org.brahypno.maledict.common.realm.reliquary.InvertedReliquaryStructure;
 import org.brahypno.maledict.common.realm.court.SunkenCourtStructure;
+import org.brahypno.maledict.common.realm.well.FrozenWellStructure;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
@@ -71,6 +72,8 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
+    public static final ResourceKey<Structure> FROZEN_WELL = ResourceKey.create(Registries.STRUCTURE, id("frozen_well"));
+    public static final ResourceKey<StructureSet> FROZEN_WELLS = ResourceKey.create(Registries.STRUCTURE_SET, id("frozen_wells"));
     public static final ResourceKey<Structure> COURT = SunkenCourtStructure.KEY;
     public static final ResourceKey<StructureSet> COURTS = ResourceKey.create(Registries.STRUCTURE_SET, id("sunken_courts"));
     public static final ResourceKey<Structure> RELIQUARY = ResourceKey.create(Registries.STRUCTURE, id("inverted_reliquary"));
@@ -199,6 +202,10 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
                 new SpawnerData(MaledictEntities.KEEPER.get(), 2, 1, 1),
                 new SpawnerData(MaledictEntities.PRIEST.get(), 2, 1, 1),
                 new SpawnerData(MaledictEntities.REMNANT.get(), 4, 1, 1));
+        // Place before the surface features so their footprint checks can avoid the hut.
+        context.register(FROZEN_WELL, new FrozenWellStructure(new Structure.StructureSettings(
+                HolderSet.direct(biomes.getOrThrow(BlightedRealm.SNOWFIELDS)), Map.of(),
+                GenerationStep.Decoration.SURFACE_STRUCTURES, TerrainAdjustment.NONE)));
         context.register(COURT, new SunkenCourtStructure(new Structure.StructureSettings(
                 HolderSet.direct(biomes.getOrThrow(BlightedRealm.SALT_FLATS)),
                 Map.of(MobCategory.MONSTER, new StructureSpawnOverride(
@@ -207,6 +214,8 @@ public final class MaledictWorldgen extends DatapackBuiltinEntriesProvider {
     }
 
     private static void structureSets(BootstapContext<StructureSet> context) {
+        context.register(FROZEN_WELLS, new StructureSet(context.lookup(Registries.STRUCTURE).getOrThrow(FROZEN_WELL),
+                new RandomSpreadStructurePlacement(24, 12, RandomSpreadType.LINEAR, 68421539)));
         context.register(COURTS, new StructureSet(context.lookup(Registries.STRUCTURE).getOrThrow(COURT),
                 new RandomSpreadStructurePlacement(12, 8, RandomSpreadType.LINEAR, 37109843)));
         context.register(RELIQUARIES, new StructureSet(context.lookup(Registries.STRUCTURE).getOrThrow(RELIQUARY),

@@ -1,0 +1,6 @@
+{
+  "type": "maledict:frozen_well",
+  "biomes": "maledict:blighted_snowfields",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

@@ -16,6 +16,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -40,6 +45,7 @@ import org.brahypno.maledict.common.entity.proliferant.Proliferant;
 import org.brahypno.maledict.common.entity.proliferant.Proliferation;
 import org.brahypno.maledict.registry.MaledictEntities;
 import org.brahypno.maledict.common.realm.court.CourtCache;
+import org.brahypno.maledict.common.realm.well.FrozenWellPiece;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -939,6 +945,56 @@ public final class BlightedAridTest {
         verifyIndependentWeather(helper, realm);
     }
 
+    private static void verifyFrozenWell(GameTestHelper helper, ServerLevel realm, BlockPos top) {
+        var piece = new FrozenWellPiece(top);
+        var box = piece.getBoundingBox();
+        var base = top.below(FrozenWellPiece.DEPTH);
+        var chestPos = base.offset(6,0,-2);
+        var footprint = BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
+        for (var pos : footprint) {
+            helper.assertTrue(realm.isEmptyBlock(pos), "Snowfield fixture requires clear air");
+        }
+        try {
+            piece.postProcess(realm, realm.structureManager(), realm.getChunkSource().getGenerator(),
+                    RandomSource.create(37), box, new ChunkPos(top), top);
+            helper.assertTrue(realm.getBlockState(top).is(Blocks.LIGHT_GRAY_CARPET)
+                    && realm.getBlockState(top.below()).is(BlockRegistry.SOLID_SOULWOOD_TRAPDOOR.get()),
+                    "Carpet hides the soulwood hatch");
+            helper.assertTrue(realm.getBlockState(top.offset(1,-1,1)).is(BlockRegistry.SOULWOOD_PLANKS.get())
+                    && realm.getBlockState(base.offset(0,0,-1)).is(BlockRegistry.TWISTED_ROCK_BRICKS.get())
+                    && realm.getBlockState(base.offset(0,3,-5)).is(BlockRegistry.SOULWOOD_BEAM.get()),
+                    "The hut and chamber use local wood and masonry");
+            helper.assertTrue(realm.getBlockState(top.offset(1,-1,0)).is(MaledictBlocks.CUT_FLESH_COPPER.get())
+                    && realm.getBlockState(base.offset(0,-1,-3)).is(MaledictBlocks.FLESH_COPPER_GRATE.get())
+                    && realm.getBlockState(base.offset(2,1,-6)).is(MaledictBlocks.FLESH_COPPER_PILLAR.get()),
+                    "Copper trim marks the hatch and the sampling area");
+            realm.removeBlock(top, false);
+            realm.getBlockState(top.below()).use(realm, FakePlayerFactory.getMinecraft(realm),
+                    InteractionHand.MAIN_HAND, new BlockHitResult(top.getCenter(), Direction.UP, top.below(), false));
+            helper.assertTrue(realm.getBlockState(top.below()).getValue(BlockStateProperties.OPEN), "Hatch opens");
+            for (int i = 2; i <= FrozenWellPiece.DEPTH; i++) {
+                var rung = top.below(i);
+                var state = realm.getBlockState(rung);
+                helper.assertTrue(state.is(Blocks.LADDER) && state.canSurvive(realm, rung), "Continuous supported ladder");
+            }
+            var chest = (ChestBlockEntity) realm.getBlockEntity(chestPos);
+            helper.assertTrue(chest != null && chest.countItem(Items.BUCKET) == 1
+                    && chest.countItem(Items.BREAD) >= 2 && chest.countItem(Items.TORCH) >= 3, "Dry room supplies");
+            int copper = chest.countItem(MaledictItems.FLESH_COPPER_INGOT.get());
+            helper.assertTrue(copper >= 1 && copper <= 3, "Frozen well supplies 1–3 crimsonthread copper ingots");
+            var lid = base.offset(0,-1,-4);
+            helper.assertTrue(realm.getBlockState(lid).is(Blocks.PACKED_ICE), "Well is sealed");
+            realm.removeBlock(lid, false);
+            var source = lid.below();
+            var bucket = MaledictBlocks.MERCURIAL_REMNANT.get().pickupBlock(realm, source, realm.getBlockState(source));
+            helper.assertTrue(bucket.is(MaledictItems.MERCURIAL_REMNANT_BUCKET.get()) && realm.isEmptyBlock(source),
+                    "Breaking the cap allows one source to be collected");
+        } finally {
+            if (realm.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) chest.clearContent();
+            for (var pos : footprint) realm.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
     private static void verifySnowfieldFreeze(GameTestHelper helper, ServerLevel realm, MultiNoiseBiomeSource source) {
         int y = realm.getMaxBuildHeight() - 8;
         var sampler = realm.getChunkSource().randomState().sampler();
@@ -968,6 +1024,7 @@ public final class BlightedAridTest {
             }
         }
         helper.assertTrue(chunk != null, "The snowfield has room for an exposed pool inside its biome boundary");
+        verifyFrozenWell(helper, realm, chunk.getPos().getMiddleBlockPosition(y - 10));
 
         var originals = new HashMap<BlockPos, BlockState>();
         var ice = Blocks.ICE;
