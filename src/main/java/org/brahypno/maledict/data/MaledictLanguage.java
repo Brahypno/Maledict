@@ -1528,9 +1528,9 @@ public final class MaledictLanguage extends LanguageProvider {
         add("malum.gui.book.entry." + OBELISKS_ENTRY + ".description", "排斥与回忆", "Rejection and remembrance");
         add("malum.gui.book.entry.page.headline." + SOULWOOD_OBELISK_PAGE, "灵魂木方尖碑", "Soulwood Obelisk");
         add("malum.gui.book.entry.page.text." + SOULWOOD_OBELISK_PAGE + ".1",
-            "巧妙的利用恶念金属对魔法的 排斥可使神圣金的力量更加集 中，从而得到二分之一的加速 效果。",
-            "By exploiting malignant metal's rejection of magic, I can focus the power of Hallowed Gold more "
-            + "intensely, yielding an acceleration of one half.");
+            "巧妙利用恶念金属对魔法的排 斥，可使神圣金的力量更加集 中。每座灵魂木方尖碑可使祭 坛的合成速度提升四分之三。",
+            "I can focus the power of Hallowed Gold by exploiting malignant metal's aversion to magic. "
+            + "Each Soulwood Obelisk increases the Spirit Altar's crafting speed by 75%.");
         add("malum.gui.book.entry.page.headline." + MNEMONIC_OBELISK_PAGE, "回忆方尖碑", "Mnemonic Obelisk");
         add("malum.gui.book.entry.page.text." + MNEMONIC_OBELISK_PAGE + ".1",
             "经验晶已经证明了它的成功。 加入更多忆念残片中凝结的力 量则可以使附魔的力量更加辉 煌，"
