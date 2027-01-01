@@ -1,9 +1,7 @@
 package org.brahypno.maledict.data;
 
-import com.google.gson.JsonObject;
 import com.Polarice3.Goety.common.items.ModItems;
-import net.minecraftforge.fml.ModList;
-import org.brahypno.maledict.compat.irons.Transcendence;
+import com.google.gson.JsonObject;
 import com.sammy.malum.data.recipe.builder.RunicWorkbenchRecipeBuilder;
 import com.sammy.malum.data.recipe.builder.SpiritInfusionRecipeBuilder;
 import com.sammy.malum.data.recipe.builder.SpiritRepairRecipeBuilder;
@@ -22,11 +20,13 @@ import net.minecraftforge.common.crafting.ConditionalRecipe;
 import net.minecraftforge.common.crafting.StrictNBTIngredient;
 import net.minecraftforge.common.crafting.conditions.ItemExistsCondition;
 import net.minecraftforge.common.crafting.conditions.ModLoadedCondition;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.brahypno.maledict.Maledict;
 import org.brahypno.maledict.common.item.curio.hangman.HangmanFoolItem;
 import org.brahypno.maledict.common.item.curio.priestess.EidolonOfTheHighPriestessItem;
 import org.brahypno.maledict.common.item.weapon.remembrance.SpiritArrowType;
+import org.brahypno.maledict.compat.irons.Transcendence;
 import org.brahypno.maledict.registry.MaledictItems;
 
 import java.util.function.Consumer;
@@ -40,10 +40,10 @@ public final class MaledictRecipes extends RecipeProvider {
     protected void buildRecipes(Consumer<FinishedRecipe> recipes) {
         fleshCopperRecipes(recipes);
         gloamAntimonyRecipes(recipes);
-        if (Maledict.MODERN_IRONS) {
+        if (Maledict.MODERN_IRONS){
             var id = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_infusion/ephemeral_banquet");
             new SpiritInfusionRecipeBuilder(MaledictItems.HOLLOW_SCEPTER.get(), 1,
-                    org.brahypno.maledict.compat.irons.Banquet.STAFF.get(), 1)
+                                            org.brahypno.maledict.compat.irons.Banquet.STAFF.get(), 1)
                     .addExtraItem(MaledictItems.VESTIGE_OF_MEANING.get(), 4)
                     .addExtraItem(MaledictItems.LUMENFALL_BISMUTH_INGOT.get(), 2)
                     .addSpirit(SpiritTypeRegistry.EARTHEN_SPIRIT, 8)
@@ -51,25 +51,26 @@ public final class MaledictRecipes extends RecipeProvider {
                     .addSpirit(SpiritTypeRegistry.AQUEOUS_SPIRIT, 8)
                     .addSpirit(SpiritTypeRegistry.INFERNAL_SPIRIT, 8)
                     .build(recipe -> ConditionalRecipe.builder().addCondition(new ItemExistsCondition(Transcendence.Upgrades.RUNE.getId()))
-                            .addRecipe(recipe).build(recipes, id), id);
+                                                      .addRecipe(recipe).build(recipes, id), id);
 
             Consumer<FinishedRecipe> optional = recipe -> ConditionalRecipe.builder()
-                    .addCondition(new ItemExistsCondition(recipe.getId())).addRecipe(recipe).build(recipes, recipe.getId());
+                                                                           .addCondition(new ItemExistsCondition(recipe.getId())).addRecipe(recipe)
+                                                                           .build(recipes, recipe.getId());
             ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Transcendence.Upgrades.RUNE.get())
-                    .define('#', MaledictItemTags.FORGE_INGOTS_LUMENFALL_BISMUTH)
-                    .define('R', ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "blank_rune")))
-                    .pattern("###").pattern("#R#").pattern("###")
-                    .unlockedBy("has_bismuth", has(MaledictItems.LUMENFALL_BISMUTH_INGOT.get())).save(optional);
+                               .define('#', MaledictItemTags.FORGE_INGOTS_LUMENFALL_BISMUTH)
+                               .define('R', ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "blank_rune")))
+                               .pattern("###").pattern("#R#").pattern("###")
+                               .unlockedBy("has_bismuth", has(MaledictItems.LUMENFALL_BISMUTH_INGOT.get())).save(optional);
             ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Transcendence.Upgrades.ORB.get())
-                    .define('#', Transcendence.Upgrades.RUNE.get())
-                    .define('O', ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "upgrade_orb")))
-                    .pattern("###").pattern("#O#").pattern("###")
-                    .unlockedBy("has_rune", has(Transcendence.Upgrades.RUNE.get())).save(optional);
+                               .define('#', Transcendence.Upgrades.RUNE.get())
+                               .define('O', ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "upgrade_orb")))
+                               .pattern("###").pattern("#O#").pattern("###")
+                               .unlockedBy("has_rune", has(Transcendence.Upgrades.RUNE.get())).save(optional);
         }
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, MaledictItems.BONE_ARROW.get(), 4)
-                .pattern("B").pattern("F")
-                .define('B', MaledictItems.BONE_SPIKE.get()).define('F', Items.FEATHER)
-                .unlockedBy("has_bone_spike", has(MaledictItems.BONE_SPIKE.get())).save(recipes);
+                           .pattern("B").pattern("F")
+                           .define('B', MaledictItems.BONE_SPIKE.get()).define('F', Items.FEATHER)
+                           .unlockedBy("has_bone_spike", has(MaledictItems.BONE_SPIKE.get())).save(recipes);
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, MaledictItems.PALE_SALT_CRUST.get())
                            .define('#', MaledictItems.SALT.get()).pattern("##").pattern("##")
                            .unlockedBy("has_salt", has(MaledictItems.SALT.get())).save(recipes);
@@ -167,10 +168,10 @@ public final class MaledictRecipes extends RecipeProvider {
 
         new SpiritInfusionRecipeBuilder(ItemRegistry.TOTEMIC_STAFF.get(), 1,
                                         MaledictItems.BARON_CEREMONIAL_STAFF.get(), 1)
-                .addExtraItem(ItemRegistry.VOID_SALTS.get(), 4)
+                .addExtraItem(ItemRegistry.HEX_ASH.get(), 4)
                 .addExtraItem(ItemRegistry.TWISTED_ROCK.get(), 4)
-                .addSpirit(SpiritTypeRegistry.AQUEOUS_SPIRIT, 16)
-                .addSpirit(SpiritTypeRegistry.AERIAL_SPIRIT, 16)
+                .addSpirit(SpiritTypeRegistry.AQUEOUS_SPIRIT, 4)
+                .addSpirit(SpiritTypeRegistry.AERIAL_SPIRIT, 4)
                 .build(recipes, ResourceLocation.fromNamespaceAndPath(
                         Maledict.MODID, "spirit_infusion/baron_ceremonial_staff"));
         new SpiritInfusionRecipeBuilder(ItemRegistry.CATALYST_LOBBER.get(), 1, MaledictItems.CANKERBRINGER.get(), 1)
@@ -272,7 +273,7 @@ public final class MaledictRecipes extends RecipeProvider {
                                .save(recipes);
         }
 
-        if (ModList.get().isLoaded("goety")) {
+        if (ModList.get().isLoaded("goety")){
             var id = ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "spirit_infusion/lunar_midheaven");
             new SpiritInfusionRecipeBuilder(ModItems.SPIRIT_FABRIC.get(), 4, MaledictItems.LUNAR_MIDHEAVEN.get(), 1)
                     .addExtraItem(ModItems.DARK_FABRIC.get(), 2)
@@ -283,7 +284,7 @@ public final class MaledictRecipes extends RecipeProvider {
                     .addSpirit(SpiritTypeRegistry.WICKED_SPIRIT, 16)
                     .addSpirit(SpiritTypeRegistry.ARCANE_SPIRIT, 16)
                     .build(recipe -> ConditionalRecipe.builder().addCondition(new ModLoadedCondition("goety"))
-                            .addRecipe(recipe).build(recipes, id), id);
+                                                      .addRecipe(recipe).build(recipes, id), id);
         }
 
         new SpiritInfusionRecipeBuilder(MaledictItems.BLEEDING_EYE.get(), 1, MaledictItems.HANGMAN_FOOL.get(), 1)
@@ -597,33 +598,33 @@ public final class MaledictRecipes extends RecipeProvider {
         Item raw = MaledictItems.RAW_FLESH_COPPER.get();
         Item rawBlock = MaledictItems.RAW_FLESH_COPPER_BLOCK.get();
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, rawBlock)
-                .define('#', raw).pattern("###").pattern("###").pattern("###")
-                .unlockedBy("has_raw_flesh_copper", has(raw)).save(recipes);
+                           .define('#', raw).pattern("###").pattern("###").pattern("###")
+                           .unlockedBy("has_raw_flesh_copper", has(raw)).save(recipes);
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, raw, 9).requires(rawBlock)
-                .unlockedBy("has_raw_flesh_copper_block", has(rawBlock))
-                .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "raw_flesh_copper_from_block"));
+                              .unlockedBy("has_raw_flesh_copper_block", has(rawBlock))
+                              .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "raw_flesh_copper_from_block"));
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(rawBlock), RecipeCategory.BUILDING_BLOCKS, storage, 6.3F, 1800)
-                .unlockedBy("has_raw_flesh_copper_block", has(rawBlock))
-                .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "flesh_copper_block_from_smelting"));
+                                  .unlockedBy("has_raw_flesh_copper_block", has(rawBlock))
+                                  .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "flesh_copper_block_from_smelting"));
         SimpleCookingRecipeBuilder.blasting(Ingredient.of(rawBlock), RecipeCategory.BUILDING_BLOCKS, storage, 6.3F, 900)
-                .unlockedBy("has_raw_flesh_copper_block", has(rawBlock))
-                .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "flesh_copper_block_from_blasting"));
+                                  .unlockedBy("has_raw_flesh_copper_block", has(rawBlock))
+                                  .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "flesh_copper_block_from_blasting"));
         for (var input : java.util.List.of(MaledictItems.RAW_FLESH_COPPER, MaledictItems.TAINTED_FLESH_COPPER_ORE,
-                MaledictItems.TWISTED_FLESH_COPPER_ORE)) {
+                                           MaledictItems.TWISTED_FLESH_COPPER_ORE)) {
             String name = input.getId().getPath();
             SimpleCookingRecipeBuilder.smelting(Ingredient.of(input.get()), RecipeCategory.MISC, ingot, 0.7F, 200)
-                    .unlockedBy("has_" + name, has(input.get()))
-                    .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "flesh_copper_ingot_from_smelting_" + name));
+                                      .unlockedBy("has_" + name, has(input.get()))
+                                      .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "flesh_copper_ingot_from_smelting_" + name));
             SimpleCookingRecipeBuilder.blasting(Ingredient.of(input.get()), RecipeCategory.MISC, ingot, 0.7F, 100)
-                    .unlockedBy("has_" + name, has(input.get()))
-                    .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "flesh_copper_ingot_from_blasting_" + name));
+                                      .unlockedBy("has_" + name, has(input.get()))
+                                      .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "flesh_copper_ingot_from_blasting_" + name));
         }
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, storage)
-                .define('#', ingot).pattern("###").pattern("###").pattern("###")
-                .unlockedBy("has_flesh_copper_ingot", has(ingot)).save(recipes);
+                           .define('#', ingot).pattern("###").pattern("###").pattern("###")
+                           .unlockedBy("has_flesh_copper_ingot", has(ingot)).save(recipes);
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ingot, 9).requires(storage)
-                .unlockedBy("has_flesh_copper_block", has(storage))
-                .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "flesh_copper_ingot_from_block"));
+                              .unlockedBy("has_flesh_copper_block", has(storage))
+                              .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, "flesh_copper_ingot_from_block"));
 
         Item cut = MaledictItems.CUT_FLESH_COPPER.get();
         Item slab = MaledictItems.CUT_FLESH_COPPER_SLAB.get();
@@ -631,18 +632,18 @@ public final class MaledictRecipes extends RecipeProvider {
         Item pillar = MaledictItems.FLESH_COPPER_PILLAR.get();
         Item grate = MaledictItems.FLESH_COPPER_GRATE.get();
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, cut, 4)
-                .define('#', storage).pattern("##").pattern("##")
-                .unlockedBy("has_flesh_copper_block", has(storage)).save(recipes);
+                           .define('#', storage).pattern("##").pattern("##")
+                           .unlockedBy("has_flesh_copper_block", has(storage)).save(recipes);
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, pillar, 2)
-                .define('#', storage).pattern("#").pattern("#")
-                .unlockedBy("has_flesh_copper_block", has(storage)).save(recipes);
+                           .define('#', storage).pattern("#").pattern("#")
+                           .unlockedBy("has_flesh_copper_block", has(storage)).save(recipes);
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, grate, 4)
-                .define('#', storage).pattern(" # ").pattern("# #").pattern(" # ")
-                .unlockedBy("has_flesh_copper_block", has(storage)).save(recipes);
+                           .define('#', storage).pattern(" # ").pattern("# #").pattern(" # ")
+                           .unlockedBy("has_flesh_copper_block", has(storage)).save(recipes);
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, MaledictItems.FLESH_COPPER_BULB.get(), 4)
-                .define('#', storage).define('B', Items.BLAZE_ROD).define('R', Items.REDSTONE)
-                .pattern(" # ").pattern("#B#").pattern(" R ")
-                .unlockedBy("has_flesh_copper_block", has(storage)).save(recipes);
+                           .define('#', storage).define('B', Items.BLAZE_ROD).define('R', Items.REDSTONE)
+                           .pattern(" # ").pattern("#B#").pattern(" R ")
+                           .unlockedBy("has_flesh_copper_block", has(storage)).save(recipes);
         slab(recipes, RecipeCategory.BUILDING_BLOCKS, slab, cut);
         stairBuilder(stairs, Ingredient.of(cut)).unlockedBy("has_cut_flesh_copper", has(cut)).save(recipes);
         for (Item result : java.util.List.of(cut, pillar, grate)) {
@@ -657,8 +658,8 @@ public final class MaledictRecipes extends RecipeProvider {
     private void copperStonecutting(Consumer<FinishedRecipe> recipes, Item source, Item result, int count) {
         String name = getItemName(result) + "_from_" + getItemName(source) + "_stonecutting";
         SingleItemRecipeBuilder.stonecutting(Ingredient.of(source), RecipeCategory.BUILDING_BLOCKS, result, count)
-                .unlockedBy("has_" + getItemName(source), has(source))
-                .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, name));
+                               .unlockedBy("has_" + getItemName(source), has(source))
+                               .save(recipes, ResourceLocation.fromNamespaceAndPath(Maledict.MODID, name));
     }
 
     private void gloamAntimonyRecipes(Consumer<FinishedRecipe> recipes) {

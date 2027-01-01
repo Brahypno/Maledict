@@ -3,7 +3,7 @@
   "extra_items": [
     {
       "count": 4,
-      "item": "malum:void_salts"
+      "item": "malum:hex_ash"
     },
     {
       "count": 4,
@@ -20,11 +20,11 @@
   "spirits": [
     {
       "type": "aqueous",
-      "count": 16
+      "count": 4
     },
     {
       "type": "aerial",
-      "count": 16
+      "count": 4
     }
   ]
 }
