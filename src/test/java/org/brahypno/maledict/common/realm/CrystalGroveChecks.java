@@ -43,10 +43,15 @@ final class CrystalGroveChecks {
                             && features.stream().noneMatch(f -> f.is(CavePlacements.AMETHYST_GEODE)),
                     "One crystal grove entry instead of a geode in " + key.location());
         }
+        var residents = CrystalEcology.residents(realm.registryAccess());
+        helper.assertTrue(residents.containsAll(List.of(mob(EntityType.COW), mob(EntityType.DROWNED),
+                        mob(EntityType.ZOMBIE_VILLAGER), mob(EntityType.COD), CrystalPrototype.SLIME,
+                        mob(org.brahypno.maledict.registry.MaledictEntities.HOLLOW_CROWNED.get()))),
+                "Blighted animals, undead and structure spawns are all residents");
         var taiga = Biomes.TAIGA;
         var forest = Biomes.FOREST;
-        var spruce = CrystalEcology.inspect(biomes.getHolderOrThrow(taiga));
-        var oak = CrystalEcology.inspect(biomes.getHolderOrThrow(forest));
+        var spruce = CrystalEcology.inspect(biomes.getHolderOrThrow(taiga), residents);
+        var oak = CrystalEcology.inspect(biomes.getHolderOrThrow(forest), residents);
         helper.assertTrue(spruce.crowns().contains(CrystalEcology.Crown.CONIFER)
                         && spruce.forms().contains(CrystalPrototype.FOX)
                         && !spruce.vegetation().isEmpty() && spruce.spawns().stream().anyMatch(s ->
@@ -54,41 +59,45 @@ final class CrystalGroveChecks {
                                 && s.min() > 0 && s.max() >= s.min() && s.weight() > 0),
                 "Nested trees, vegetation and spawn data in taiga");
         helper.assertTrue(oak.crowns().contains(CrystalEcology.Crown.SPREADING)
-                        && !oak.forms().contains(CrystalPrototype.FOX) && oak.forms().contains(CrystalPrototype.SLIME),
+                        && !oak.forms().contains(CrystalPrototype.FOX) && !oak.forms().contains(CrystalPrototype.SLIME),
                 "Only compatible statues in the source biome");
         helper.assertTrue(oak.vegetation().stream().anyMatch(id -> id.toString().equals("malum:rare_runewood_tree"))
                         && oak.crowns().contains(CrystalEcology.Crown.DRAPED),
                 "Malum runewood decorates forests through its own custom tree configuration");
-        var nether = CrystalEcology.inspect(biomes.getHolderOrThrow(Biomes.CRIMSON_FOREST));
+        var nether = CrystalEcology.inspect(biomes.getHolderOrThrow(Biomes.CRIMSON_FOREST), residents);
         helper.assertTrue(nether.spawns().stream().anyMatch(entry -> entry.id().equals(
-                        org.brahypno.maledict.registry.MaledictEntities.RAVEN.getId())) && nether.forms().containsAll(List.of(mob(EntityType.HOGLIN), mob(org.brahypno.maledict.registry.MaledictEntities.RAVEN.get())))
+                        org.brahypno.maledict.registry.MaledictEntities.RAVEN.getId())) && nether.forms().contains(mob(EntityType.HOGLIN))
+                        && !nether.forms().contains(mob(org.brahypno.maledict.registry.MaledictEntities.RAVEN.get()))
                         && !nether.forms().contains(CrystalPrototype.FOX),
-                "The Forge-added raven has its own statue alongside vanilla nether mobs");
-        var ocean = CrystalEcology.inspect(biomes.getHolderOrThrow(Biomes.OCEAN));
-        var plains = CrystalEcology.inspect(biomes.getHolderOrThrow(Biomes.PLAINS));
-        helper.assertTrue(ocean.forms().containsAll(List.of(mob(EntityType.COD), mob(EntityType.DROWNED)))
+                "The Forge-added raven stays in the spawn records but is excluded from statues");
+        var ocean = CrystalEcology.inspect(biomes.getHolderOrThrow(Biomes.OCEAN), residents);
+        var plains = CrystalEcology.inspect(biomes.getHolderOrThrow(Biomes.PLAINS), residents);
+        helper.assertTrue(ocean.forms().contains(mob(EntityType.DOLPHIN)) && !ocean.forms().contains(mob(EntityType.COD))
                         && ocean.plants().contains(plant(Blocks.SEAGRASS)) && !ocean.forms().contains(mob(EntityType.COW))
-                        && plains.forms().containsAll(List.of(mob(EntityType.COW), mob(EntityType.CREEPER)))
+                        && plains.forms().contains(mob(EntityType.ZOMBIE)) && !plains.forms().contains(mob(EntityType.COW))
+                        && !plains.forms().contains(mob(EntityType.CREEPER))
                         && plains.plants().containsAll(List.of(plant(Blocks.TALL_GRASS), plant(Blocks.POPPY)))
                         && spruce.plants().containsAll(List.of(plant(Blocks.FERN), plant(Blocks.SWEET_BERRY_BUSH))),
                 "Ocean, plains and taiga use their own spawns and nested plant providers");
-        var deep = CrystalEcology.inspect(biomes.getHolderOrThrow(Biomes.DEEP_OCEAN));
-        var warm = CrystalEcology.inspect(biomes.getHolderOrThrow(Biomes.WARM_OCEAN));
+        var deep = CrystalEcology.inspect(biomes.getHolderOrThrow(Biomes.DEEP_OCEAN), residents);
+        var warm = CrystalEcology.inspect(biomes.getHolderOrThrow(Biomes.WARM_OCEAN), residents);
         for (var water : List.of(ocean, deep, warm)) {
             helper.assertTrue(water.crowns().isEmpty() && !water.plants().contains(plant(Blocks.PUMPKIN))
                     && !water.plants().contains(plant(Blocks.GRASS)) && !water.forms().contains(mob(EntityType.ENDERMAN))
-                    && water.forms().contains(mob(EntityType.DROWNED)) && !water.plants().isEmpty(),
+                    && !water.forms().contains(mob(EntityType.DROWNED)) && !water.plants().isEmpty(),
                     "Only aquatic prototypes in " + water.biome() + " " + water.forms());
         }
         var observed = new java.util.TreeSet<CrystalPrototype>();
         biomes.entrySet().forEach(entry -> {
             if (!entry.getKey().location().getNamespace().equals("minecraft")) return;
-            var habitat = CrystalEcology.inspect(biomes.getHolderOrThrow(entry.getKey()));
+            var habitat = CrystalEcology.inspect(biomes.getHolderOrThrow(entry.getKey()), residents);
             observed.addAll(habitat.forms());
             observed.addAll(habitat.plants());
         });
         var vanilla = observed.stream().filter(p -> p.id().getNamespace().equals("minecraft")).toList();
-        helper.assertTrue(vanilla.stream().filter(p -> !p.plant()).count() >= 44
+        helper.assertTrue(java.util.Collections.disjoint(observed, residents)
+                        && vanilla.stream().filter(p -> !p.plant()).count()
+                        + residents.stream().filter(p -> p.id().getNamespace().equals("minecraft")).count() >= 44
                         && vanilla.stream().filter(CrystalPrototype::plant).count() >= 55,
                 "Biome discovery includes vanilla mobs and flora: " + vanilla);
         var cod = mob(EntityType.COD);
@@ -97,12 +106,12 @@ final class CrystalGroveChecks {
                         && CrystalPrototype.mapped(cod, java.util.stream.Stream.of(
                         net.minecraft.resources.ResourceLocation.parse("maledict:crystal_forms/excluded"))) == null,
                 "Explicit redirects and exclusions override discovery");
-        var sources = CrystalEcology.collect(realm.registryAccess(), List.of("minecraft:overworld", "minecraft:overworld"));
+        var sources = CrystalEcology.collect(realm.registryAccess(), List.of("minecraft:overworld", "minecraft:overworld"), residents);
         helper.assertTrue(sources.size() == 1 && !sources.get(0).habitats().isEmpty()
-                        && CrystalEcology.collect(realm.registryAccess(), List.of()).isEmpty()
+                        && CrystalEcology.collect(realm.registryAccess(), List.of(), residents).isEmpty()
                         && CrystalEcology.choose(RandomSource.create(4)).equals(CrystalEcology.choose(RandomSource.create(4))),
                 "Dimension filtering, deduplication and stable sampling");
-        layout(helper, realm);
+        layout(helper, realm, CrystalEcology.fallback(residents));
         var at = helper.absolutePos(new BlockPos(2, 2, 2));
         var level = helper.getLevel();
         var player = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "CrystalTest"));
@@ -237,7 +246,7 @@ final class CrystalGroveChecks {
         return level.getBlockEntity(pos) instanceof CrystalSpecimen specimen && sample.equals(specimen.prototype());
     }
 
-    private static void layout(GameTestHelper helper, ServerLevel level) {
+    private static void layout(GameTestHelper helper, ServerLevel level, CrystalEcology.Palette local) {
         var center = new BlockPos(24104, 280, 24008);
         var feature = MaledictRealmFeatures.CRYSTAL_GROVE.get();
         var area = BlockPos.betweenClosedStream(center.offset(-5, 0, -5), center.offset(5, 7, 5))
@@ -246,15 +255,15 @@ final class CrystalGroveChecks {
         try {
             for (var p : area) if (p.getY() == center.getY()) level.setBlock(p, BlockRegistry.TAINTED_ROCK.get().defaultBlockState(), 2);
             level.setBlock(center.above(3), Blocks.GLASS.defaultBlockState(), 2);
-            helper.assertTrue(!feature.grove(level, center, RandomSource.create(9), CrystalEcology.LOCAL) && level.isEmptyBlock(center.above()),
+            helper.assertTrue(!feature.grove(level, center, RandomSource.create(9), local) && level.isEmptyBlock(center.above()),
                     "A blocked trunk leaves no partial tree");
             level.removeBlock(center.above(3), false);
-            helper.assertTrue(feature.grove(level, center, RandomSource.create(9), CrystalEcology.LOCAL)
-                            && area.stream().anyMatch(p -> level.getBlockState(p).is(CrystalForm.SLIME.block()))
+            helper.assertTrue(feature.grove(level, center, RandomSource.create(9), local)
+                            && area.stream().noneMatch(p -> level.getBlockState(p).is(CrystalForm.SLIME.block()))
                             && area.stream().anyMatch(p -> level.getBlockState(p).is(CrystalForm.FOX.block()))
                             && area.stream().filter(p -> p.getY() == center.getY() + 1
                                     && level.getBlockState(p).is(MaledictBlocks.CRYSTALLIZED_LOG.get())).count() == 3,
-                    "An open grove has both statues and all three trees");
+                    "Fallback keeps the fox and three trees but excludes the local slime");
             for (var p : area) if (p.getY() > center.getY()) level.removeBlock(p, false);
             var pine = new CrystalEcology.Palette(CrystalEcology.Crown.CONIFER, List.of(CrystalPrototype.FOX), List.of(plant(Blocks.FERN)));
             helper.assertTrue(feature.grove(level, center, RandomSource.create(9), pine)
@@ -285,7 +294,7 @@ final class CrystalGroveChecks {
                             && sea.forms().stream().filter(f -> area.stream().anyMatch(p -> matches(level, p, f))).count() == 2,
                     "A treeless scene has two distinct marine statues and local plants");
             for (var p : area) if (p.getY() > center.getY()) level.removeBlock(p, false);
-            helper.assertTrue(feature.fragment(level, center, RandomSource.create(9), CrystalEcology.LOCAL)
+            helper.assertTrue(feature.fragment(level, center, RandomSource.create(9), local)
                             && area.stream().filter(p -> p.getY() > center.getY() && !level.isEmptyBlock(p)).count() == 3,
                     "Tight sites have just a branch, a crystal and a statue");
             for (var p : area) if (p.getY() > center.getY()) level.setBlock(p, Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);

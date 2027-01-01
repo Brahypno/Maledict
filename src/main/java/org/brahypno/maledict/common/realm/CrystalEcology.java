@@ -28,7 +28,9 @@ import org.brahypno.maledict.config.MaledictConfig;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -49,7 +51,11 @@ public final class CrystalEcology {
             return plants.get(random.nextInt(plants.size()));
         }
     }
-    static final Palette LOCAL = new Palette(Crown.SPREADING, List.of(CrystalPrototype.FOX, CrystalPrototype.SLIME), List.of());
+    static Palette fallback(Set<CrystalPrototype> residents) {
+        var forms = List.of(CrystalPrototype.FOX, CrystalPrototype.SLIME).stream()
+                .filter(form -> !residents.contains(form)).toList();
+        return new Palette(Crown.SPREADING, forms, List.of());
+    }
 
     record Spawn(ResourceLocation id, MobCategory category, int weight, int min, int max) {}
     record Habitat(ResourceLocation biome, List<Spawn> spawns, List<ResourceLocation> vegetation,
@@ -61,10 +67,14 @@ public final class CrystalEcology {
     record Source(ResourceLocation dimension, List<Habitat> habitats, List<Habitat> oceans) {}
 
     private static volatile List<Source> sources = List.of();
+    private static volatile Palette local = new Palette(Crown.SPREADING, List.of(), List.of());
 
     @SubscribeEvent
     public static void start(ServerAboutToStartEvent event) {
-        sources = collect(event.getServer().registryAccess(), MaledictConfig.CRYSTAL_SOURCE_DIMENSIONS.get());
+        var access = event.getServer().registryAccess();
+        var residents = residents(access);
+        local = fallback(residents);
+        sources = collect(access, MaledictConfig.CRYSTAL_SOURCE_DIMENSIONS.get(), residents);
         for (var source : sources) {
             LogUtils.getLogger().info("Crystal groves: {} source biomes in {}", source.habitats.size(), source.dimension);
         }
@@ -73,11 +83,12 @@ public final class CrystalEcology {
     @SubscribeEvent
     public static void stop(ServerStoppedEvent event) {
         sources = List.of();
+        local = new Palette(Crown.SPREADING, List.of(), List.of());
     }
 
     static Palette choose(RandomSource random) {
         var snapshot = sources;
-        if (snapshot.isEmpty()) return LOCAL;
+        if (snapshot.isEmpty()) return local;
         var habitats = snapshot.get(random.nextInt(snapshot.size())).habitats;
         return habitats.get(random.nextInt(habitats.size())).choose(random);
     }
@@ -95,7 +106,33 @@ public final class CrystalEcology {
         return selected;
     }
 
-    static List<Source> collect(RegistryAccess access, List<? extends String> dimensions) {
+    static Set<CrystalPrototype> residents(RegistryAccess access) {
+        var residents = new HashSet<CrystalPrototype>();
+        var stem = access.registryOrThrow(Registries.LEVEL_STEM).get(BlightedRealm.STEM);
+        if (stem == null) return residents;
+        var biomes = stem.generator().getBiomeSource().possibleBiomes();
+        for (var biome : biomes) {
+            for (var category : MobCategory.values()) {
+                addResidents(residents, biome.value().getMobSettings().getMobs(category).unwrap());
+            }
+        }
+        for (var structure : access.registryOrThrow(Registries.STRUCTURE)) {
+            if (structure.biomes().stream().noneMatch(biomes::contains)) continue;
+            for (var override : structure.spawnOverrides().values()) {
+                addResidents(residents, override.spawns().unwrap());
+            }
+        }
+        return residents;
+    }
+
+    private static void addResidents(Set<CrystalPrototype> residents,
+                                     List<net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData> spawns) {
+        for (var spawn : spawns) {
+            if (spawn.getWeight().asInt() > 0 && spawn.maxCount > 0) residents.add(CrystalPrototype.mob(spawn.type));
+        }
+    }
+
+    static List<Source> collect(RegistryAccess access, List<? extends String> dimensions, Set<CrystalPrototype> residents) {
         var stems = access.registryOrThrow(Registries.LEVEL_STEM);
         var sources = new ArrayList<Source>();
         var ids = dimensions.stream().map(ResourceLocation::tryParse)
@@ -110,7 +147,7 @@ public final class CrystalEcology {
             var oceans = new TreeMap<ResourceLocation, Habitat>();
             for (var holder : stem.generator().getBiomeSource().possibleBiomes()) {
                 holder.unwrapKey().ifPresent(key -> {
-                    var habitat = inspect(holder);
+                    var habitat = inspect(holder, residents);
                     if (!habitat.crowns.isEmpty() || !habitat.forms.isEmpty() || !habitat.plants.isEmpty()) {
                         habitats.put(key.location(), habitat);
                         if (oceanBiome(holder)) oceans.put(key.location(), habitat);
@@ -132,7 +169,7 @@ public final class CrystalEcology {
                 || SpawnPlacements.getPlacementType(type) == SpawnPlacements.Type.IN_WATER;
     }
 
-    static Habitat inspect(Holder<Biome> holder) {
+    static Habitat inspect(Holder<Biome> holder, Set<CrystalPrototype> residents) {
         var id = holder.unwrapKey().orElseThrow().location();
         var biome = holder.value();
         boolean ocean = oceanBiome(holder);
@@ -181,9 +218,11 @@ public final class CrystalEcology {
                 if (entry.getWeight().asInt() <= 0 || entry.maxCount <= 0 || type == EntityType.PLAYER) continue;
                 spawns.add(new Spawn(EntityType.getKey(type), category, entry.getWeight().asInt(), entry.minCount, entry.maxCount));
                 if (!CrystalPrototype.eligible(type) || ocean && !aquatic(category, type)) continue;
-                var form = CrystalPrototype.mapped(CrystalPrototype.mob(type),
+                var source = CrystalPrototype.mob(type);
+                if (residents.contains(source)) continue;
+                var form = CrystalPrototype.mapped(source,
                         type.builtInRegistryHolder().tags().map(net.minecraft.tags.TagKey::location));
-                if (form != null) forms.add(form);
+                if (form != null && !residents.contains(form)) forms.add(form);
             }
         }
         spawns.sort(Comparator.comparing(Spawn::id).thenComparing(Spawn::category));
